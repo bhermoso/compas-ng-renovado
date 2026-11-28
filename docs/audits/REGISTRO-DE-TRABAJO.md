@@ -22,6 +22,29 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-11-28 (noche) · Fase 2: restos de la revisión de la pestaña Perfil
+
+**Hechos observados.** (5) El Actualizador rotulaba los rótulos y temas con
+«contrato 2.5.0»; el contrato vigente es el 3.1.0. (6) La sección de Zagra en
+«Gestión y versiones» ofrecía añadir seis prevalencias de 2015, las defunciones,
+la tasa bruta de mortalidad y la incidencia de cáncer con identificadores
+`zagra-relas-*`. La revisión 0.6.0 ya contiene esas cifras con identificadores
+`zagra-armon-*`, de modo que el botón estaba activo y las habría duplicado.
+
+**Cambios.** El rótulo dice «(Art. 4 quater)». Se retiran la sección de Zagra,
+`zagraHistoricalEvidence.ts` y su prueba. Suite: 3030 pruebas, 2 omitidas. Lint
+sin avisos.
+
+**Pendiente en Atarfe (sin cambio).** La cita [13] sigue sin documento en el
+expediente; necesita el listado de Localiza del 5/11/2026 o una redacción nueva
+de la referencia, decisión del responsable.
+
+**Hojas de lectura para la elección (Claude Docs, fuera del repositorio).**
+Loja, Zagra y Alfacar. En Alfacar 0.10.0, el texto da por hecha en cinco lugares
+una selección del Grupo Motor del 1/10/2026 que no consta en el expediente.
+
+---
+
 ## 2026-11-28 (tarde) · Plan de mejora · fase 2: revisión de la pestaña Perfil, P1
 
 **Hechos observados** (Atarfe, Loja, Zagra y Alfacar en la aplicación publicada).
