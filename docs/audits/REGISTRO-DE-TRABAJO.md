@@ -41,6 +41,23 @@ edad exacta dentro de su sexo y grupo quinquenal. Conserva recuentos, registros
 válidos y medias globales y por estrato; el expediente canónico de Atarfe se
 reconstruye igual byte a byte. Se actualiza el SHA-256 documentado. Después se
 reescribe el historial sustituyendo cada versión real por la sintética.
+
+**Reescritura del historial (autorizada por el responsable, 28/11/2026).** Con
+`git filter-repo` se sustituyeron las dos versiones reales del fichero por la
+sintética en todos los commits y se hizo force push de las 33 ramas. Comprobado
+en un clon nuevo: ninguna rama alcanza ya una versión real; el contenido de
+master no cambió (mismo árbol). Las referencias de solo lectura de las PR
+(`refs/pull/*`) siguen apuntando a los commits anteriores: la purga completa
+requiere una solicitud al soporte de GitHub. Los clones existentes deben
+reiniciarse sobre `origin/master`.
+
+**Hecho observado.** El force push disparó el flujo «Deploy Firestore rules»,
+que falló al autenticarse en Google Cloud: el secreto
+`FIREBASE_SERVICE_ACCOUNT_COMPAS_98DD7` no está disponible. Las reglas no
+cambiaron; la publicación en GitHub Pages se completó.
+
+---
+
 ## 2026-11-28 (tarde) · Plan de mejora · fase 1: microdatos fuera de la web publicada
 
 **Hechos observados.** El repositorio es público. `fixtures/` contiene
