@@ -22,6 +22,28 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-11-28 (tarde) · Plan de mejora · fase 2: revisión de la pestaña Perfil, P1
+
+**Hechos observados** (Atarfe, Loja, Zagra y Alfacar en la aplicación publicada).
+(1) La cabecera repite revisión y fecha: «… · revisión 0.10.0 · 24/11/2026 ·
+Revisión 0.10.0 · 24/11/2026; población 2025…». (2) En «Gestión y versiones»,
+«Gestionar archivos y versiones» lleva a la misma pestaña, y «Crear nueva
+revisión» y «Editar una nueva revisión» hacen lo mismo. (3) «Perfil en datos»
+ofrece cuatro salidas en PDF; dos descargan el mismo original. (4) En Atarfe el
+PDF original es de la revisión 0.7.1 y la lectura vigente, de la 0.10.0. (5) El
+Actualizador rotula un cambio con «contrato 2.5.0». (6) Zagra tiene en
+«Gestión y versiones» una sección propia de recuperación de indicadores
+históricos. (7) «Eliminar versión» está disponible en la versión vigente. (8)
+Loja (0.7.0), Zagra (0.6.0) y Alfacar (0.10.0) están en revisión con 0 de 21, 21
+y 24 propuestas resueltas.
+
+**Cambios (P1).** Cabecera sin la revisión repetida. En «Gestión y versiones», sin
+el botón que lleva a sí misma y con una sola acción, «Crear una nueva revisión».
+El panel de datos ya no repite la descarga del original; la de arriba indica su
+versión cuando no coincide con la lectura. Suite: 3031 pruebas.
+
+---
+
 ## 2026-11-28 (tarde) · Plan de mejora · fase 1: Monitor IBSE de Atarfe sintético
 
 **Decisiones del responsable (28/11/2026).** Reescribir el historial para retirar

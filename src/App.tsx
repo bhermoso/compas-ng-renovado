@@ -169,6 +169,7 @@ import { removeSupersededValidatedPlan, type PlanDocument } from "./domain/actio
 import type { ProfilePlanLink } from "./application/action-plan/profilePlanLinks";
 import { openIndicatorFicha } from "./ui/components/openIndicatorFicha";
 import { planIndicatorOptions } from "./application/action-plan/planIndicatorOptions";
+import { profilePeriodLabel } from "./application/health-profile/profilePeriodLabel";
 import "./App.css";
 
 // ── Tipos de ámbito territorial ──────────────────────────────
@@ -4164,7 +4165,7 @@ export default function App() {
                 context="02 · Perfilar"
                 subtitle={<><strong>{municipality.name}</strong>{municipality.province && ` · ${municipality.province}`}{municipality.ineCode && ` · INE ${municipality.ineCode}`}</>}
                 side={<p className="hp-cover__mission">{active
-                  ? <>Vigente: <strong>{active.title}</strong>{active.period && ` · ${active.period}`} · {active.status === "validated" ? "validada" : "en revisión"}{pending > 0 && ` · ${pending} ${pending === 1 ? "revisión pendiente" : "revisiones pendientes"}`}</>
+                  ? <>Vigente: <strong>{active.title}</strong>{profilePeriodLabel(active.title, active.period) && ` · ${profilePeriodLabel(active.title, active.period)}`} · {active.status === "validated" ? "validada" : "en revisión"}{pending > 0 && ` · ${pending} ${pending === 1 ? "revisión pendiente" : "revisiones pendientes"}`}</>
                   : "Ningún Perfil incorporado. El Perfil se elabora fuera de COMPÁS y condiciona la priorización y el Plan de Acción."}</p>}
               />
               <ExternalProfileDashboard

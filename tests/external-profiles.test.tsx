@@ -326,7 +326,7 @@ describe('Gestión documental de perfiles · custodia y eliminación sin reapari
    municipalityId:'alfacar',municipalityName:'Alfacar',library:{profiles:[p],attachments:[],activeId:p.id},authorName:'Equipo',onSave:async()=>{}
   }));
   expect(html).toContain('Gestionar archivos y versiones');
-  expect(html).toContain('Crear nueva revisión');
+  expect(html).toContain('Crear una nueva revisión');
   expect(html).toContain('Archivos y versiones');
  });
 });
