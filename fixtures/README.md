@@ -23,7 +23,7 @@ Los fixtures se clasifican en tres categorías según su origen:
 | `sueno-eas-granada.csv` | `provincial-eas-granada` | 3.064 |
 | `cage-eas-granada.csv` | `provincial-eas-granada` | 3.064 |
 | `ipaq-eas-granada.csv` | `provincial-eas-granada` | 3.064 |
-| `ibse-atarfe.csv` | `municipal-demo` | 909 (REDCap Atarfe 2026) |
+| `ibse-atarfe.csv` | `synthetic-validation` (derivado, 28/11/2026) | 910 |
 | `ibse-granada-provincia.csv` | `municipal-demo` | 891 (monitor IBSE provincial) |
 | `auditc-municipal.csv` | `synthetic-validation` | 95 |
 | `ghq12-municipal.csv` | `synthetic-validation` | 100 |
@@ -373,6 +373,16 @@ scripts/export-cage-granada.mjs
 ---
 
 ## `ibse-atarfe.csv`
+
+> **Sintético desde el 28/11/2026.** El fichero ya no contiene respuestas de
+> ninguna persona. Se generó con `scripts/synthesise-ibse-fixture.py` a partir de
+> la exportación real, que no se versiona: cada pregunta se permutó de forma
+> independiente dentro de su estrato (validez × menores de 16 / 16 o más × sexo)
+> y la edad exacta dentro de su sexo y grupo quinquenal. Conserva exactamente el
+> número de registros, los recuentos por sexo y edad, los registros válidos y las
+> medias globales y por estrato; las relaciones entre preguntas de una misma
+> persona no se conservan. Las versiones reales anteriores se retiraron también
+> del historial del repositorio. Lo que sigue describe la exportación de origen.
 
 ### Origen
 
