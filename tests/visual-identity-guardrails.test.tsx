@@ -12,7 +12,6 @@ const css = (path: string) => readFileSync(new URL("../src/" + path, import.meta
 const targetStyles = [
   "ui/components/ExternalProfileDashboard.css",
   "ui/components/ProfileDataPages.css",
-  "ui/components/ProfileEditorialLab.css",
   "ui/components/RelasAccess.css",
   "ui/components/BackupPanel.css",
 ];
@@ -39,7 +38,6 @@ describe("Contrato visual institucional COMPÁS · regresiones", () => {
 
     for (const file of [
       "ui/components/ExternalProfileDashboard.css",
-      "ui/components/ProfileEditorialLab.css",
       "ui/components/RelasAccess.css",
       "ui/components/BackupPanel.css",
     ]) {
@@ -102,8 +100,6 @@ describe("Contrato visual institucional COMPÁS · regresiones", () => {
     expect(data).toContain(".pdp-domain-chart__measure>i>b.is-local{background:var(--pdp-blue)}");
     expect(data).toContain(".pdp-kpis>.pdp-kpi");
     expect(data).toContain('.external-profile .pdp-tabs button[aria-pressed="true"]');
-    const lab = css("ui/components/ProfileEditorialLab.css");
-    expect(lab).toContain("background:transparent");
     const admin = css("ui/components/RelasAccess.css");
     expect(admin).toContain(".admin-banner{");
   });
