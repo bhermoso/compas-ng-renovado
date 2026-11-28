@@ -22,6 +22,32 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-11-28 (noche) · Fase 2 certificada; fase 3: prioridades del Grupo Motor en el Plan Local de Salud
+
+**Decisión del responsable (28/11/2026).** Certifica la fase 2.
+
+**Cita [13] de Atarfe (resuelta antes de esta entrada).** La revisión vigente
+0.10.0 ya cita «Selección expresa de los 20 recursos de Localiza Salud de
+Atarfe, 24 de noviembre de 2026», y el expediente guarda ese listado («Activos
+Localiza Salud Atarfe», 20 líneas, cargado el 24/11/2026) con su declaración de
+validación de 20 recursos. El pendiente del 24/11 se refería a la revisión 0.9.0.
+Comprobado en la copia del expediente del navegador, no en Firebase.
+
+**Hecho observado.** El borrador del Plan Local de Salud
+(`compileInitialLocalHealthPlan`) tomaba las prioridades de un Perfil compilado
+por COMPÁS (`compiledProfiles[].priorizacion`). Con el Perfil externo no hay
+Perfil compilado, de modo que el apartado 3 decía «No constan prioridades»
+aunque el Grupo Motor hubiera decidido (Atarfe, Zagra).
+
+**Cambio.** El apartado pasa a «3. Prioridades del Grupo Motor» y reproduce la
+decisión registrada en «Priorización»; avisa si está desfasada y dice si no la
+hay. Los dos contratos del Plan Local de Salud llevan una revisión v3 en la
+cabecera que declara no vigentes el Perfil generado, el PSL-C y los gates que los
+leen. La reescritura completa de ambos contratos queda pendiente. Suite: 3038
+pruebas, 2 omitidas.
+
+---
+
 ## 2026-11-28 (noche) · Líneas de base del Monitor IBSE calculadas en código
 
 **Hecho observado.** Las líneas de base de BEM-I1.1, I1.2, I1.3 e I2.1 de Atarfe

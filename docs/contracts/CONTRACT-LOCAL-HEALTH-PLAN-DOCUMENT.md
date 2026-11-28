@@ -13,6 +13,18 @@
 > Revisión — 2026-09-25: se formaliza `LocalHealthPlanOutline` como proyección
 > evolutiva previa al documento institucional, consultable antes de registrar
 > actuaciones.
+>
+> Revisión v3 — 2026-11-28 (contrato metodológico del Perfil v3.1.0):
+> el Perfil vigente es la revisión externa cargada y validada
+> (`CONTRACT-PROFILE-PRODUCTION-AND-CUSTODY`), con las propuestas descartadas
+> rotuladas (§7.3). COMPÁS no genera el Perfil: las menciones a `LocalHealthProfile`
+> generado, al PSL-C, a sus capítulos V a VII y a los gates que los leen
+> (G-PLS-1 a G-PLS-4 y G-PLS-9) describen la versión anterior y no son vigentes.
+> Las prioridades son del Grupo Motor y se leen de su decisión registrada en
+> «Priorización» (`DeliberativePrioritySelection`), con las prioridades propias,
+> su origen y su motivación (Art. 16 bis); no se leen del Perfil. Las actuaciones
+> se leen de la Agenda (`CONTRACT-AGENDA-ACTUATIONS` §4). El resto del contrato
+> conserva su valor hasta su reescritura.
 
 ---
 

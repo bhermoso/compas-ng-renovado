@@ -1072,6 +1072,10 @@ export default function App() {
     () => createMunicipalityRuntime({ workspace }),
     [workspace]
   );
+  const groupMotorPlanContext = useMemo(
+    () => ({ lectura: runtime.lectura ?? undefined, isStale: runtime.prioritySelectionIsStale }),
+    [runtime.lectura, runtime.prioritySelectionIsStale]
+  );
 
   // ── Estado Territorial Evolutivo — historial acumulativo ────────────────
   // Appends a compact snapshot each time the evidence version changes.
@@ -4316,7 +4320,7 @@ export default function App() {
         {view === "plan-local" && (
           <>
           <WorkspaceDisclosure title="Documento del Plan Local de Salud">
-            <InitialLocalHealthPlanPanel workspace={workspace} pslIsStale={runtime.pslIsStale} />
+            <InitialLocalHealthPlanPanel workspace={workspace} pslIsStale={runtime.pslIsStale} groupMotor={groupMotorPlanContext} />
           </WorkspaceDisclosure>
           <WorkspaceDisclosure title="Estructura y contenido del Plan">
           <LocalHealthPlanOutline
