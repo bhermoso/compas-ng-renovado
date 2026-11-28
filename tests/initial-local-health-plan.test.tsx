@@ -248,12 +248,40 @@ describe("Compilación inicial del Plan Local de Salud", () => {
   ws.validatedPSL!.status = "approved";
   expect(compileInitialLocalHealthPlan(ws, false).ok).toBe(true);
  });
- it("proyecta prioridades del Perfil sellado y no la selección viva", () => {
+ it("proyecta la decisión del Grupo Motor registrada en Priorización, no las prioridades de un Perfil compilado", () => {
   const ws = workspace();
-  ws.compiledProfiles![1].priorizacion.tematicasSeleccionadasLabels = ["PRIORIDAD VALIDADA"];
+  ws.compiledProfiles![1].priorizacion.tematicasSeleccionadasLabels = ["PRIORIDAD DEL PERFIL COMPILADO"];
+  ws.deliberativePrioritySelection = {
+   id: "dps-1", municipalityId: ws.municipality.identity.id, sourceLecturaId: "lec-1", sourcePSLId: "psl-1", sourcePSLVersion: "v1",
+   candidateScenarioIds: ["esc-1"], selectedScenarioIds: ["esc-1"],
+   catalogModuleLinks: [{ scenarioId: "esc-1", moduleId: "env-2027-2030" }],
+   ownPriorities: [{ id: "own-1", title: "Bienestar emocional", origin: "citizen-prioritisation", citizenTopicIds: ["bienestar-emocional"], catalogModuleIds: [], rationale: "Primera temática de la consulta." }],
+   citizenTopicIds: ["bienestar-emocional"], deliberationRationale: "Acuerdo por consenso.", citizenInfluenceStatement: "La consulta orientó la segunda prioridad.",
+   decidedBy: "Grupo Motor", decidedByRole: "group-motor", decidedAt: "2026-11-26T12:00:00.000Z", requiresHumanValidation: true,
+  };
+  const lectura = { escenarios: [{ id: "esc-1", tema: "Envejecimiento saludable" }] } as unknown as import("../src/domain/strategic-scenario").LecturaEstrategicaLocal;
+  const result = compileInitialLocalHealthPlan(ws, false, "2026-11-28T10:00:00Z", { lectura, isStale: false });
+  expect(result.ok).toBe(true);
+  if (!result.ok) return;
+  const section = result.document.sections.find(s => s.title === "3. Prioridades del Grupo Motor")!;
+  const text = section.paragraphs.join("\n");
+  expect(text).not.toContain("PRIORIDAD DEL PERFIL COMPILADO");
+  expect(text).toContain("Decisión registrada por Grupo Motor el 26/11/2026.");
+  expect(text).toContain("Recomendación del Perfil adoptada: Envejecimiento saludable. Línea del Plan de Acción:");
+  expect(text).toContain("Prioridad propia del Grupo Motor, que no procede del Perfil: Bienestar emocional. Origen: Priorización ciudadana");
+  expect(text).toContain("Motivación: Primera temática de la consulta.");
+  expect(text).toContain("Motivación de la decisión: Acuerdo por consenso.");
+  expect(text).not.toContain("debe renovarla");
+  const stale = compileInitialLocalHealthPlan(ws, false, "2026-11-28T10:00:00Z", { lectura, isStale: true });
+  expect(stale.ok && JSON.stringify(stale.document)).toContain("el Grupo Motor debe renovarla");
+ });
+ it("sin decisión del Grupo Motor lo dice, sin tomar prioridades de otra parte", () => {
+  const ws = workspace();
+  delete ws.deliberativePrioritySelection;
   const result = compileInitialLocalHealthPlan(ws, false);
   expect(result.ok).toBe(true);
-  if (result.ok) expect(JSON.stringify(result.document)).toContain("PRIORIDAD VALIDADA");
+  if (result.ok) expect(result.document.sections.find(s => s.title === "3. Prioridades del Grupo Motor")!.paragraphs)
+   .toEqual(["El Grupo Motor no ha registrado su decisión en «Priorización»."]);
  });
  it("ofrece generación solo cuando están disponibles las fuentes", () => {
   const enabled = renderToStaticMarkup(<InitialLocalHealthPlanPanel workspace={workspace()} pslIsStale={false} />);

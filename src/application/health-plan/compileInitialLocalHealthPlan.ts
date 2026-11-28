@@ -8,6 +8,49 @@ import { readSealedCanonicalDocument } from "../psl-c-canonical";
 import { buildPSLCDocumentModel, type PSLCDocumentModel, type PSLCDocumentSection } from "../psl-c-export";
 import { assessProfileValidation, type ProfileValidationCriterion } from "../../domain/quality/ProfileValidationCriterion";
 import { planActionParagraphs, planActuationParagraphs } from "../action-plan/exportPlanDocument";
+import type { LecturaEstrategicaLocal } from "../../domain/strategic-scenario";
+import { OWN_PRIORITY_ORIGIN_LABELS } from "../../domain/deliberative-prioritisation";
+import { ACTION_PLAN_CATALOG } from "../../domain/action-plan-catalog";
+import { THEMATIC_TOPICS } from "../../domain/thematic-prioritisation";
+
+/** Lectura con la que se registró la decisión y si ha quedado desfasada respecto al Perfil vigente. */
+export interface GroupMotorDecisionContext { lectura?: LecturaEstrategicaLocal; isStale: boolean }
+
+const esDate = (iso: string) => {
+ const d = new Date(iso);
+ return Number.isNaN(d.getTime()) ? iso : `${String(d.getUTCDate()).padStart(2, "0")}/${String(d.getUTCMonth() + 1).padStart(2, "0")}/${d.getUTCFullYear()}`;
+};
+
+/**
+ * Decisión del Grupo Motor tal como está registrada en «Priorización» (Art. 16 bis):
+ * recomendaciones del Perfil adoptadas, prioridades propias con su origen y su
+ * motivación, y líneas del Plan de Acción. No interpreta ni completa.
+ */
+export function groupMotorDecisionParagraphs(workspace: MunicipalityWorkspace, context: GroupMotorDecisionContext = { isStale: false }): string[] {
+ const selection = workspace.deliberativePrioritySelection;
+ if (!selection || selection.municipalityId !== workspace.municipality.identity.id) {
+  return ["El Grupo Motor no ha registrado su decisión en «Priorización»."];
+ }
+ const moduleTitle = (id: string) => ACTION_PLAN_CATALOG.find(m => m.id === id)?.title ?? id;
+ const out = [`Decisión registrada por ${selection.decidedBy} el ${esDate(selection.decidedAt)}.`];
+ if (context.isStale) out.push("La decisión es anterior al Perfil vigente, a sus recomendaciones elegidas o a la priorización ciudadana actual: el Grupo Motor debe renovarla.");
+ for (const id of selection.selectedScenarioIds) {
+  const title = context.lectura?.escenarios.find(e => e.id === id)?.tema ?? id;
+  const lines = (selection.catalogModuleLinks ?? []).filter(l => l.scenarioId === id).map(l => moduleTitle(l.moduleId));
+  out.push(`Recomendación del Perfil adoptada: ${title}${lines.length ? `. Línea del Plan de Acción: ${lines.join(", ")}` : ""}.`);
+ }
+ for (const own of selection.ownPriorities ?? []) {
+  const topics = own.citizenTopicIds.map(t => THEMATIC_TOPICS.find(x => x.id === t)?.label ?? t);
+  out.push([
+   `Prioridad propia del Grupo Motor, que no procede del Perfil: ${own.title}. Origen: ${OWN_PRIORITY_ORIGIN_LABELS[own.origin]}${topics.length ? ` (${topics.join(", ")})` : ""}.`,
+   own.catalogModuleIds.length ? `Línea del Plan de Acción: ${own.catalogModuleIds.map(moduleTitle).join(", ")}.` : "",
+   own.rationale ? `Motivación: ${own.rationale}` : "",
+  ].filter(Boolean).join(" "));
+ }
+ if (selection.deliberationRationale) out.push(`Motivación de la decisión: ${selection.deliberationRationale}`);
+ if (selection.citizenInfluenceStatement) out.push(`Influencia de la priorización ciudadana: ${selection.citizenInfluenceStatement}`);
+ return out;
+}
 
 export type InitialPlanCompilation =
  | { ok: true; document: PSLCDocumentModel; profileValidation: ProfileValidationCriterion }
@@ -40,7 +83,8 @@ function actionImplementationParagraphs(plan: NonNullable<ReturnType<typeof late
 export function compileInitialLocalHealthPlan(
  workspace: MunicipalityWorkspace,
  pslIsStale: boolean,
- generatedAt = new Date().toISOString()
+ generatedAt = new Date().toISOString(),
+ groupMotor: GroupMotorDecisionContext = { isStale: false }
 ): InitialPlanCompilation {
  const municipalityId = workspace.municipality.identity.id;
  const external = workspace.externalProfileLibrary?.profiles.find(p => p.id === workspace.externalProfileLibrary?.activeId && p.municipalityId === municipalityId);
@@ -71,21 +115,17 @@ export function compileInitialLocalHealthPlan(
    actionSections.push({title: paragraph.heading ? paragraph.text : "Versión del Plan de Acción", level: 2, paragraphs: paragraph.heading ? [] : [paragraph.text]});
   } else actionSections[actionSections.length - 1].paragraphs.push(paragraph.text);
  }
- const priorities = profile?.priorizacion.tematicasSeleccionadasLabels ?? [];
  const name = workspace.municipality.identity.name;
  const sections: PSLCDocumentSection[] = [
   {title: "1. Identidad y alcance", level: 1, paragraphs: [
    "Compilación inicial del Plan Local de Salud de " + name + ".",
-   "Documento de trabajo para revisión por el grupo. Integra el Perfil externo o histórico vigente, si existe, y la última versión validada del Plan de Acción.",
+   "Documento de trabajo para revisión por el grupo. Integra el Perfil vigente, si existe, la decisión del Grupo Motor registrada en «Priorización» y la última versión validada del Plan de Acción.",
    "Criterio de calidad «Perfil validado»: " + (profileValidation.met ? "cumplido" : "no cumplido") + ". " + profileValidation.detail + (profileModel ? "" : " El Perfil no está incorporado en esta versión."),
    "Las fichas de actuaciones, responsables, calendario, recursos y aprobación institucional se incorporarán en una fase posterior."
   ]},
   {title: "2. Perfil de Salud Local", level: 1, paragraphs: profileModel ? profileModel.portada : ["Perfil de Salud Local no compilado en esta versión. Esta sección se completará cuando el Perfil esté compilado."]},
   ...(profileModel ? profileModel.sections : []),
-  {title: "3. Prioridades recogidas en el Perfil", level: 1, paragraphs: [
-   ...(priorities.length ? priorities : ["No constan prioridades seleccionadas en esta versión del Perfil; pendiente de incorporar."]),
-   ...(profile?.priorizacion.deliberacionNota ? [profile.priorizacion.deliberacionNota] : [])
-  ]},
+  {title: "3. Prioridades del Grupo Motor", level: 1, paragraphs: groupMotorDecisionParagraphs(workspace, groupMotor)},
   {title: "4. Plan de Acción validado", level: 1, paragraphs: []},
   ...actionSections,
   {title: "5. Actuaciones y agenda de implementación", level: 1, paragraphs: [

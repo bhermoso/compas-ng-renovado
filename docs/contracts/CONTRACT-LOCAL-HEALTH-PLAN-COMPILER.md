@@ -11,6 +11,18 @@
 >
 > Revisión — 2026-09-25: `LocalHealthPlanOutline` se reconoce como proyección
 > previa, fuera del compilador terminal y sin gates de entrada.
+>
+> Revisión v3 — 2026-11-28 (contrato metodológico del Perfil v3.1.0):
+> el Perfil vigente es la revisión externa cargada y validada
+> (`CONTRACT-PROFILE-PRODUCTION-AND-CUSTODY`), con las propuestas descartadas
+> rotuladas (§7.3). COMPÁS no genera el Perfil: las menciones a `LocalHealthProfile`
+> generado, al PSL-C, a sus capítulos V a VII y a los gates que los leen
+> (G-PLS-1 a G-PLS-4 y G-PLS-9) describen la versión anterior y no son vigentes.
+> Las prioridades son del Grupo Motor y se leen de su decisión registrada en
+> «Priorización» (`DeliberativePrioritySelection`), con las prioridades propias,
+> su origen y su motivación (Art. 16 bis); no se leen del Perfil. Las actuaciones
+> se leen de la Agenda (`CONTRACT-AGENDA-ACTUATIONS` §4). El resto del contrato
+> conserva su valor hasta su reescritura.
 
 ---
 
@@ -392,10 +404,17 @@ Este contrato NO regula:
 
 La acción «Generar borrador del Plan Local de Salud» produce un documento de
 trabajo independiente del compilador terminal y del esbozo vivo. Incluye el
-modelo completo del PSL-C vigente (lectura y anexo técnico), prioridades del
-Perfil sellado y último Plan de Acción validado del mismo municipio.
-Requiere Perfil validado o aprobado, no obsoleto, y un PSL-C canónico coherente
-con su versión y contenido. No reconstruye documentos desde borradores vivos.
+Perfil vigente, la decisión del Grupo Motor y el último Plan de Acción validado
+del mismo municipio, con las actuaciones de la Agenda que contenga.
+
+Actualización 2026-11-28 (v3): el apartado «3. Prioridades del Grupo Motor»
+reproduce la decisión registrada en «Priorización»: quién la registró y cuándo,
+las recomendaciones del Perfil adoptadas con su línea, las prioridades propias
+con su origen y su motivación, y la motivación de la decisión y la influencia
+ciudadana. Si la decisión ha quedado desfasada respecto al Perfil vigente, lo
+dice; si no hay decisión, lo dice, y no toma prioridades de otra parte. La
+validación del Perfil es criterio de calidad, no requisito. Solo exige un Plan de
+Acción validado. No reconstruye documentos desde borradores vivos.
 
 Las actuaciones, agenda, recursos, evaluación incompleta y aprobación se
 declaran pendientes sin bloquear esta compilación inicial. No satisface ni
