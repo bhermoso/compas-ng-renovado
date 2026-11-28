@@ -85,7 +85,7 @@ export const IBSE_DOCUMENT_ID = "doc-ibse-atarfe"; // documento del repositorio 
 export const ATARFE_INPUT_SHA256 = {
   healthReportDocx:
     "597fcacf0342eeb8970ef61b3a9b1d58cfe9eeb1c6703af7639e843a6c5b8e2c",
-  ibseCsv: "3f23693fb62f80bbfd12c55a6da054110deb2d48dca9eaa5599b0a75c36f25be",
+  ibseCsv: "04d9ce91d4a0b93c9a964a084014ae296293bc9d9eaa66309bdfd910e853ff47",
 } as const;
 
 const HEALTH_REPORT_DOCX = fixturePath("health-reports/Informe_Salud_Atarfe.docx");
