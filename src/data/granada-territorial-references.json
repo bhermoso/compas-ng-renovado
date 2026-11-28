@@ -1,0 +1,88 @@
+{
+  "_fuente": "Agregados calculados con los parsers de COMPÁS sobre los microdatos de la Encuesta Andaluza de Salud 2023 (submuestra de Granada, PROV=18) y del monitor IBSE provincial. Solo contiene recuentos y estadísticos agregados; los microdatos no se publican con la aplicación (28/11/2026).",
+  "ibse": {
+    "n": 891,
+    "nValid": 814,
+    "meanTotal": 78.4,
+    "meanFactorVinculo": 86.1,
+    "meanFactorSituacion": 79.2,
+    "meanFactorControl": 70.2,
+    "meanFactorPersona": 78.3
+  },
+  "duke": {
+    "n": 3028,
+    "nValidGlobal": 3028,
+    "nValidConfidential": 3028,
+    "nValidAffective": 3028,
+    "meanGlobal": 49.2,
+    "meanConfidential": 31.1,
+    "meanAffective": 18.1,
+    "lowGlobalCount": 1658,
+    "lowConfidentialCount": 1605,
+    "lowAffectiveCount": 1360,
+    "normalGlobalCount": 1370,
+    "normalConfidentialCount": 1423,
+    "normalAffectiveCount": 1668,
+    "incompleteGlobalCount": 0,
+    "incompleteConfidentialCount": 0,
+    "incompleteAffectiveCount": 0,
+    "lowGlobalPercentage": 54.8,
+    "lowConfidentialPercentage": 53,
+    "lowAffectivePercentage": 44.9
+  },
+  "predimed": {
+    "n": 3064,
+    "nValid": 712,
+    "meanScore": 7.6,
+    "lowCount": 256,
+    "mediumCount": 186,
+    "highCount": 270,
+    "lowPercentage": 36,
+    "mediumPercentage": 26.1,
+    "highPercentage": 37.9,
+    "incompleteCount": 2352
+  },
+  "sf12": {
+    "n": 3064,
+    "nValidPCS": 3047,
+    "nValidMCS": 3047,
+    "meanPCS": 49.552,
+    "meanMCS": 51.139,
+    "missingPCS": 17,
+    "missingMCS": 17
+  },
+  "sueno": {
+    "n": 3064,
+    "nValidP33R": 3004,
+    "missingP33R": 60,
+    "nInsufficientSleep": 985,
+    "pctInsufficientSleep": 32.8,
+    "nValidP33A": 2306,
+    "missingP33A": 758,
+    "nNoRest": 665,
+    "pctNoRest": 28.8
+  },
+  "cage": {
+    "n": 3064,
+    "nValidCAGER": 2513,
+    "missingCAGER": 551,
+    "nRisk": 14,
+    "pctRisk": 0.6,
+    "nValidCAGE": 2513,
+    "nCAGE1": 2499,
+    "nCAGE2": 7,
+    "nCAGE3": 3,
+    "nCAGE4": 4
+  },
+  "ipaq": {
+    "n": 3064,
+    "nValidIPAQ": 1603,
+    "missingIPAQ": 1461,
+    "nHigh": 251,
+    "pctHigh": 15.7,
+    "nValidP34AR": 3058,
+    "missingP34AR": 6,
+    "nInactive": 1047,
+    "pctInactive": 34.2
+  }
+}
