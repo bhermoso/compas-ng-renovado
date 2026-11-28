@@ -116,3 +116,11 @@ describe("Procedencia del catálogo y documentación de apoyo", () => {
     expect(SUPPORT_DOCUMENTS.filter((d) => d.location.kind === "compas").map((d) => d.id).sort()).toEqual(["epvsa", "esa-2030", "esca", "mayores", "pesma-a"]);
   });
 });
+
+describe("procedencia sin rótulo repetido (28/11/2026)", () => {
+  it("la fuente de un elemento propio no repite «Propio de COMPÁS», que ya pone la interfaz", async () => {
+    const { EMOTIONAL_WELLBEING_MODULE } = await import("../src/domain/action-plan-catalog/ActionPlanCatalog");
+    const sources = EMOTIONAL_WELLBEING_MODULE.generalObjectives.flatMap((g) => g.specificObjectives).map((o) => o.provenance?.source ?? "");
+    expect(sources.some((s) => s.startsWith("Propio de COMPÁS"))).toBe(false);
+  });
+});
