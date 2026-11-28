@@ -41,6 +41,27 @@ edad exacta dentro de su sexo y grupo quinquenal. Conserva recuentos, registros
 válidos y medias globales y por estrato; el expediente canónico de Atarfe se
 reconstruye igual byte a byte. Se actualiza el SHA-256 documentado. Después se
 reescribe el historial sustituyendo cada versión real por la sintética.
+## 2026-11-28 (tarde) · Plan de mejora · fase 1: microdatos fuera de la web publicada
+
+**Hechos observados.** El repositorio es público. `fixtures/` contiene
+respuestas individuales: el Monitor IBSE de Atarfe 2026 (910 registros con sexo
+y edad exacta, incluidos menores de 13 a 15 años), el monitor IBSE provincial y
+los microdatos de la Encuesta Andaluza de Salud (Granada y Andalucía), además de
+copias de expedientes en `fixtures/seeds/`. La aplicación publicada importaba en
+el navegador los siete CSV de Granada para calcular las referencias de Estudios
+complementarios: GitHub Pages servía esos microdatos como ficheros del sitio.
+
+**Cambio.** La aplicación lee las referencias de Granada de un JSON de agregados
+(`src/data/granada-territorial-references.json`, 1,9 kB: recuentos y medias). Una
+prueba los recalcula con los parsers canónicos sobre los microdatos locales y
+comprueba que coinciden; se omite si los microdatos no están. El build ya no
+contiene ningún CSV de microdatos. Suite: 3028 pruebas.
+
+**Pendiente (decisión del responsable).** Retirar los microdatos y las copias de
+expedientes del repositorio: reescribir el historial (force push), hacer privado
+el repositorio o retirar solo los ficheros actuales.
+
+**Hipótesis no verificada.** Que los microdatos de la EAS se puedan redistribuir.
 
 ---
 
