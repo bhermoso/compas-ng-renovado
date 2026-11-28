@@ -138,7 +138,11 @@ export interface IBSECSVParseOptions {
 }
 
 export interface IBSECSVParseResult {
-  adjustmentRows?: Array<{ age: string; sex: string; values: Record<IBSEMeanField, number> }>;
+  adjustmentRows?: Array<{
+    age: string; sex: string; values: Record<IBSEMeanField, number>;
+    /** Respuestas de los ocho ítems, solo cuando se puntúa desde ellos. */
+    items?: Record<string, number>;
+  }>;
   aggregates: IBSEAggregates;
   methodologicalCautions: string[];
   warnings: string[];
@@ -292,6 +296,7 @@ export function parseIBSECSV(
           ? (rowAge !== undefined && Number.isFinite(rawAge) && rawAge !== rowAge ? String(rowAge) : row[idxEdad]?.trim() ?? "")
           : "",
         sex: idxSexo >= 0 ? row[idxSexo]?.trim() ?? "" : "",
+        ...(scoreFromItems ? { items: Object.fromEntries(IBSE_ITEM_SCORING.map((it, k) => [it.column, Number(row[itemIdx[k]])])) } : {}),
         // Con puntuación por ítems, los valores ya están validados ítem a ítem. Sin ítems,
         // se conserva la lectura estricta (Number) para no reparar sufijos no numéricos.
         values: scoreFromItems ? {

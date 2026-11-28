@@ -22,6 +22,30 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-11-28 (noche) · Líneas de base del Monitor IBSE calculadas en código
+
+**Hecho observado.** Las líneas de base de BEM-I1.1, I1.2, I1.3 e I2.1 de Atarfe
+(dos series, decisión del responsable del 28/11/2026) se calcularon desde el
+navegador y se guardaron como texto en las fichas; no había función que las
+reprodujera.
+
+**Cambio.** `computeIBSEBaselines` (`src/application/ibse/ibseBaselines.ts`)
+calcula, para 16 o más años y menores de 16 por separado, el índice total medio,
+la diferencia entre mujeres y hombres, la diferencia entre grupos de edad
+(16–24, 25–44, 45–64, 65 o más) y las proporciones que se sintieron tranquilas o
+solas «buena parte del tiempo» o «casi siempre». Usa los registros válidos del
+parser, que ahora conserva los ocho ítems en `adjustmentRows`. No cambia la
+interfaz ni las fichas guardadas.
+
+**Comprobación.** Con el fixture sintético, la función reproduce exactamente las
+cifras guardadas en Atarfe para esas cuatro fichas (666 y 145 respuestas; 61,0 y
+67,6; 2,1 y 4,7 puntos; 322 y 78; 125 y 24, con su reparto por sexo). Las
+medias por grupo de edad no se pueden comprobar con el fixture, que no conserva
+la relación entre edad y respuestas dentro de cada estrato: el 63,3 y el 59,4 de
+BEM-I1.2 quedan sin verificar en código. Suite: 3037 pruebas, 2 omitidas.
+
+---
+
 ## 2026-11-28 (noche) · Fase 2: restos de la revisión de la pestaña Perfil
 
 **Hechos observados.** (5) El Actualizador rotulaba los rótulos y temas con
