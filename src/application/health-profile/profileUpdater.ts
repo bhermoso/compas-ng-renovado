@@ -22,7 +22,7 @@ import type { ProfileBinding, ProfileCondition, ProfileReviewFlag } from "../../
 export type ProfileUpdateKind = "paginas-datos" | "indicadores" | "rotulos" | "cifras-conclusiones" | "paquete-texto" | "campos-derivados";
 
 export const PROFILE_UPDATE_LABEL: Record<ProfileUpdateKind, string> = {
-  rotulos: "Rótulos y temas del modelo de determinantes sociales (contrato 2.5.0)",
+  rotulos: "Rótulos y temas del modelo de determinantes sociales (Art. 4 quater)",
   "paginas-datos": "Páginas de datos compiladas desde la última descarga",
   indicadores: "Indicadores de la descarga en los resultados del Perfil",
   "cifras-conclusiones": "Cifras enlazadas de las conclusiones y comprobación de sus condiciones",
