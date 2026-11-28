@@ -22,6 +22,28 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-11-28 (tarde) · Plan de mejora · fase 1: Monitor IBSE de Atarfe sintético
+
+**Decisiones del responsable (28/11/2026).** Reescribir el historial para retirar
+los microdatos; los de la Encuesta Andaluza de Salud son públicos y se quedan.
+
+**Hechos observados.** En todo el historial, el único fichero con respuestas
+individuales e identificadores indirectos (sexo y edad exacta) es
+`fixtures/ibse-atarfe.csv`, en sus sucesivas versiones. El monitor IBSE
+provincial (`fixtures/ibse-granada-provincia.csv`) solo tiene puntuaciones por
+factor, sin sexo, edad ni identificador. Los Excel y presentaciones de Zagra en
+`municipalities/zagra/` contienen nombres de profesionales y un teléfono móvil.
+
+**Cambio.** `fixtures/ibse-atarfe.csv` pasa a ser sintético
+(`scripts/synthesise-ibse-fixture.py`): permutación independiente de cada
+pregunta dentro de su estrato (validez × menores de 16 / 16 o más × sexo) y de la
+edad exacta dentro de su sexo y grupo quinquenal. Conserva recuentos, registros
+válidos y medias globales y por estrato; el expediente canónico de Atarfe se
+reconstruye igual byte a byte. Se actualiza el SHA-256 documentado. Después se
+reescribe el historial sustituyendo cada versión real por la sintética.
+
+---
+
 ## 2026-11-28 (tarde) · Revisión a fondo del Plan de Acción · F1, mecánica
 
 Pages servía `f867ce7`. Revisión del código y de la aplicación publicada con
