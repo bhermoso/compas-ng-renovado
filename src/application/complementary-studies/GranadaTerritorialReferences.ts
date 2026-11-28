@@ -5,13 +5,6 @@ import type { IPAQAggregates } from "../../domain/ipaq";
 import type { PREDIMEDAggregates } from "../../domain/predimed";
 import type { SF12Aggregates } from "../../domain/sf12";
 import type { SuenoAggregates } from "../../domain/sueno";
-import { parseCAGECSV } from "../cage";
-import { parseDUKECSV } from "../duke";
-import { parseIBSECSV } from "../ibse";
-import { parseIPAQCSV } from "../ipaq";
-import { parsePREDIMEDCSV } from "../predimed";
-import { parseSF12CSV } from "../sf12";
-import { parseSuenoCSV } from "../sueno";
 
 export interface GranadaTerritorialReferences {
   ibse: IBSEAggregates;
@@ -42,32 +35,17 @@ export interface TerritorialComparison {
   methodologicalNote?: string;
 }
 
-let referencesPromise: Promise<GranadaTerritorialReferences> | undefined;
-
 /**
- * Calcula las referencias con los mismos parsers usados por la importación municipal.
- * Los CSV se cargan en chunks separados para no penalizar la carga inicial de la app.
+ * Referencias de Granada como agregados precalculados (28/11/2026). Antes se
+ * calculaban en el navegador a partir de los microdatos, que así se publicaban
+ * con la aplicación. Los agregados son los mismos: una prueba los recalcula con
+ * los parsers canónicos mientras los microdatos estén disponibles en local.
  */
 export function loadGranadaTerritorialReferences(): Promise<GranadaTerritorialReferences> {
-  referencesPromise ??= Promise.all([
-    import("../../../fixtures/ibse-granada-provincia.csv?raw"),
-    import("../../../fixtures/duke-eas-granada.csv?raw"),
-    import("../../../fixtures/predimed-eas-granada.csv?raw"),
-    import("../../../fixtures/sf12-eas-granada.csv?raw"),
-    import("../../../fixtures/sueno-eas-granada.csv?raw"),
-    import("../../../fixtures/cage-eas-granada.csv?raw"),
-    import("../../../fixtures/ipaq-eas-granada.csv?raw"),
-  ]).then(([ibse, duke, predimed, sf12, sueno, cage, ipaq]) => ({
-    ibse: parseIBSECSV(ibse.default).aggregates,
-    duke: parseDUKECSV(duke.default).aggregates,
-    predimed: parsePREDIMEDCSV(predimed.default).aggregates,
-    sf12: parseSF12CSV(sf12.default).aggregates,
-    sueno: parseSuenoCSV(sueno.default).aggregates,
-    cage: parseCAGECSV(cage.default).aggregates,
-    ipaq: parseIPAQCSV(ipaq.default).aggregates,
-  }));
-
-  return referencesPromise;
+  return import("../../data/granada-territorial-references.json").then((module) => {
+    const { ibse, duke, predimed, sf12, sueno, cage, ipaq } = module.default as unknown as GranadaTerritorialReferences;
+    return { ibse, duke, predimed, sf12, sueno, cage, ipaq };
+  });
 }
 
 function position(value: number, reference: number, tolerance: number): "above" | "similar" | "below" {
