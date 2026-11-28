@@ -41,8 +41,12 @@ interfaz ni las fichas guardadas.
 cifras guardadas en Atarfe para esas cuatro fichas (666 y 145 respuestas; 61,0 y
 67,6; 2,1 y 4,7 puntos; 322 y 78; 125 y 24, con su reparto por sexo). Las
 medias por grupo de edad no se pueden comprobar con el fixture, que no conserva
-la relación entre edad y respuestas dentro de cada estrato: el 63,3 y el 59,4 de
-BEM-I1.2 quedan sin verificar en código. Suite: 3037 pruebas, 2 omitidas.
+la relación entre edad y respuestas dentro de cada estrato. Se comprobaron en el
+navegador con el fichero real, sin sacarlo de él, aplicando las mismas reglas
+(no la función): 16–24, 63,30 (129); 25–44, 59,40 (177); 45–64, 59,51 (216);
+65 o más, 63,34 (144). La diferencia de 3,9 puntos entre 65 o más y 25–44 que
+guarda BEM-I1.2 es correcta; el grupo de 16–24 queda a 0,04 puntos del más alto.
+Suite: 3037 pruebas, 2 omitidas.
 
 ---
 
