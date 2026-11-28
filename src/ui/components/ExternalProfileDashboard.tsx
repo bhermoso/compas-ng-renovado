@@ -375,8 +375,8 @@ export function ExternalProfileDashboard({compact=false,municipalityId,municipal
    {(!compact || tab==='versions') && <div className="ep-document-toolbar" aria-label="Acceso a archivos y versiones">
      <div className="ep-document-toolbar__top">
        <span><strong>Archivos y versiones</strong> · {selected.status==='validated'?'Validada':'En revisión'}{selected.archivedAt?' · Archivada':''}</span>
-       <button type="button" disabled={busy} onClick={()=>setTab('versions')}>Gestionar archivos y versiones</button>
-       <button type="button" disabled={busy} onClick={edit}>Crear nueva revisión</button>
+       {tab!=='versions'&&<button type="button" disabled={busy} onClick={()=>setTab('versions')}>Gestionar archivos y versiones</button>}
+       {tab!=='versions'&&<button type="button" disabled={busy} onClick={edit}>Crear una nueva revisión</button>}
      </div>
      <div className="ep-document-toolbar__files">
        {files.map(file=><span key={file.id} className="ep-document-toolbar__file">
@@ -399,9 +399,9 @@ export function ExternalProfileDashboard({compact=false,municipalityId,municipal
     <div className="ep-complete-download pdp-noprint">
       <div><strong>Perfil de Salud Local completo</strong><span>Datos, interpretación, conclusiones y recomendaciones de esta versión. La exportación de COMPÁS no sustituye el PDF original.</span></div>
       <button type="button" className="ep-primary" disabled={busy} onClick={exportProfilePdf}>↓ {structure ? 'Exportar Perfil a PDF' : 'Exportar resultados disponibles · PDF'}</button>
-      {pdf && fileUrls[pdf.id] ? <a className="ep-original-download" href={fileUrls[pdf.id]} download={pdf.name}>↓ Descargar PDF original · {pdf.name}</a> : <span className="ep-help">PDF original no adjunto a esta versión.</span>}
+      {pdf && fileUrls[pdf.id] ? <a className="ep-original-download" href={fileUrls[pdf.id]} download={pdf.name}>↓ Descargar PDF original{custody?.distinctOriginal && custody.attachmentVersions.length ? ` (versión ${custody.attachmentVersions.join(", ")})` : ""} · {pdf.name}</a> : <span className="ep-help">PDF original no adjunto a esta versión.</span>}
     </div>
-    <div ref={fullProfileRef}><ProfileResultsDashboard profile={selected} municipalityName={municipalityName} structure={structure} discarded={discarded} pdfUrl={pdf ? fileUrls[pdf.id] : undefined} pdfName={pdf?.name} onOpenReader={anchor=>{setReaderAnchor(anchor);setTab('document');}}/></div></main>}
+    <div ref={fullProfileRef}><ProfileResultsDashboard profile={selected} municipalityName={municipalityName} structure={structure} discarded={discarded} onOpenReader={anchor=>{setReaderAnchor(anchor);setTab('document');}}/></div></main>}
    {tab==='document'&&<main className="ep-main ep-main--document"><section className="ep-document-view"><h2>{selected.title}</h2>
     {selected.revisionOf&&<p className="ep-help">El texto puede contener cambios de esta revisión. Los archivos adjuntos siguen siendo los originales aportados.</p>}
     {structure ? <ProfileReader key={selected.id} structure={structure} title={selected.title} pdf={originalPdf} discarded={discarded} onExport={exportProfilePdf}/>
@@ -421,7 +421,7 @@ export function ExternalProfileDashboard({compact=false,municipalityId,municipal
      <div className="ep-file-actions"><button type="button" disabled={busy} onClick={()=>void exportRevision()}>↓ Descargar esta revisión · Word</button>{files.map(file=><a key={file.id} aria-disabled={!fileUrls[file.id]} href={fileUrls[file.id]} download={file.name}>↓ Descargar original · {file.name}</a>)}
      {selected.text&&<button type="button" onClick={()=>download(new Blob([selected.text],{type:'text/plain;charset=utf-8'}),`${selected.title}.txt`)}>↓ Descargar texto de esta revisión</button>}
      <button type="button" onClick={()=>download(new Blob([JSON.stringify({schema:'compas-profile-package/v1',municipalityId,title:selected.title,period:selected.period,author:selected.author,summary:selected.summary,text:selected.text,results:selected.results,findings:selected.findings,limitations:selected.limitations,areas:selected.areas},null,2)],{type:'application/json'}),`${selected.title}-resultados.json`)}>↓ Descargar paquete de resultados</button>
-    </div><button className="ep-primary" disabled={busy} onClick={edit}>Editar una nueva revisión</button>
+    </div><button className="ep-primary" disabled={busy} onClick={edit}>Crear una nueva revisión</button>
     <p className="ep-help">Los archivos originales adjuntos no se modifican. Las ediciones nuevas se registran aparte; una revisión anterior solo puede recuperarse si continúa conservada en esta biblioteca. No se reconstruye a partir de sus menciones textuales.</p>
    </aside>
     <section className="ep-versions"><p className="ep-eyebrow">HISTORIAL CONSERVADO EN FIREBASE</p><h2>Versiones del perfil</h2><p className="ep-version-summary" role="status">{library.profiles.length} versiones · {library.activeId?1:0} vigente{library.activeId?'':'s'} · {library.profiles.length} eliminables. <strong>Eliminar</strong> está disponible incluso en la versión vigente; <strong>Archivar</strong> solo en las no vigentes. Ninguna acción se realiza sin confirmación y guardado remoto.</p>{[...library.profiles].reverse().map(p=><article key={p.id}><div><h3>{p.title}</h3><p>{date(p.createdAt)} · {p.author||'Autoría no declarada'} · {p.status==='validated'?'Validada':'En revisión'}{p.id===library.activeId?' · Vigente':''}{p.archivedAt?' · Archivada':''}</p>{p.revisionLog?.length?<details className="ep-revision-log"><summary>Cambios aplicados por COMPÁS ({p.revisionLog.length})</summary><ol>{p.revisionLog.map((n,i)=><li key={i}>{n}</li>)}</ol></details>:null}</div><div className="ep-actions"><button onClick={()=>{setSelectedId(p.id);setTab('document');}}>Consultar versión</button>{p.id!==library.activeId&&!p.archivedAt&&<button disabled={busy} onClick={()=>void commit({...library,activeId:p.id},'Versión vigente actualizada en Firebase.')}>Establecer como vigente</button>}
