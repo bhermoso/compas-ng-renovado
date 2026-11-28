@@ -42,6 +42,14 @@ el botón que lleva a sí misma y con una sola acción, «Crear una nueva revisi
 El panel de datos ya no repite la descarga del original; la de arriba indica su
 versión cuando no coincide con la lectura. Suite: 3031 pruebas.
 
+**Decisiones del responsable (28/11/2026).** Retirar el «Laboratorio
+experimental». Mantener «Eliminar versión» también en la vigente. Preparar, por
+expediente, una hoja de lectura de las propuestas para la elección, empezando
+por Loja.
+
+**Cambio (P2).** Se retira el «Laboratorio experimental» (componente, estilos y
+pruebas). Suite: 3031 pruebas.
+
 ---
 
 ## 2026-11-28 (tarde) · Plan de mejora · fase 1: Monitor IBSE de Atarfe sintético

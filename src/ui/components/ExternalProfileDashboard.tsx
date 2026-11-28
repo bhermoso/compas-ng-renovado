@@ -13,7 +13,6 @@ import type { LocalHealthProfileArtifact } from '../../domain/health-profile-art
 import { appendExternalProfile, archiveExternalProfileVersion, deleteExternalProfileVersion, importProfileFile, prepareImportedProfileRevision, profileAttachmentBlob } from '../../application/health-profile/externalProfiles';
 import { PSLCArtifactViewer } from './PSLCArtifactViewer';
 import { ProfileResultsDashboard } from './ProfileResultsDashboard';
-import { ProfileEditorialLab } from './ProfileEditorialLab';
 import { ProfileOriginalVerifier } from './ProfileOriginalVerifier';
 import { ProfileUpdaterPanel, type ProfileUpdateOutcome } from './ProfileUpdaterPanel';
 import { printCompleteProfile } from './printCompleteProfile';
@@ -50,7 +49,7 @@ function emptyProfile(municipalityId: string): ExternalHealthProfile {
 }
 export function ExternalProfileDashboard({compact=false,municipalityId,municipalityName,library,archiveRequest,legacyProfiles=[],legacyText,authorName,onSave,onDirtyChange,incomingTerritorialRevision,onIncomingTerritorialRevisionConsumed,updaterMunicipalities,onRunProfileUpdates}: Props) {
  const [selectedId,setSelectedId]=useState(archiveRequest?.profileId ?? library.activeId);
- const [tab,setTab]=useState<'results'|'document'|'choice'|'versions'|'laboratory'|'updater'|null>(archiveRequest ? 'versions' : compact ? null : 'results');
+ const [tab,setTab]=useState<'results'|'document'|'choice'|'versions'|'updater'|null>(archiveRequest ? 'versions' : compact ? null : 'results');
  const [draft,setDraft]=useState<ExternalHealthProfile>();
  const [newFiles,setNewFiles]=useState<ProfileAttachment[]>([]);
  const [busy,setBusy]=useState(false); const [message,setMessage]=useState(''); const [error,setError]=useState('');
@@ -282,7 +281,6 @@ export function ExternalProfileDashboard({compact=false,municipalityId,municipal
   ['choice','Elección del equipo técnico', proposalCount ? `${proposalCount-pendingChoices.length} de ${proposalCount} resueltas` : 'Sin conclusiones ni recomendaciones reconocibles'],
   ['versions','Gestión y versiones', `${library.profiles.length} ${library.profiles.length===1?'versión':'versiones'} · ${selected.status==='validated'?'validada':'en revisión'}`],
   ...(onRunProfileUpdates ? [['updater','Actualizador de perfiles','Nuevas fuentes, en una revisión aparte'] as const] : []),
-  ['laboratory','Laboratorio experimental','Ensayos editoriales sin efecto en el Perfil'],
  ] as const) : [];
  return <section className={compact ? "external-profile external-profile--compact" : "external-profile"} aria-label="Perfil de Salud Local">
   {!compact && !selected && <header className="ep-header"><div className="ep-header__body"><div><p className="ep-eyebrow">PERFIL DE SALUD LOCAL · {municipalityName}</p><h1>Incorporar un perfil</h1></div></div></header>}
@@ -410,7 +408,6 @@ export function ExternalProfileDashboard({compact=false,municipalityId,municipal
    </section></main>}
    {tab==='choice'&&<main className="ep-main ep-main--choice"><ProfileChoiceMenu key={selected.id} profile={selected} authorName={authorName} busy={busy} onSave={next=>commit({...library,profiles:library.profiles.map(p=>p.id===next.id?next:p)},'Elección registrada en Firebase.')}/></main>}
    {tab==='updater'&&onRunProfileUpdates&&<main className="ep-main ep-main--statistics"><ProfileUpdaterPanel municipalities={updaterMunicipalities??[]} currentId={municipalityId} onRun={onRunProfileUpdates}/></main>}
-   {tab==='laboratory'&&<main className="ep-main ep-main--laboratory"><ProfileEditorialLab key={selected.id} profile={selected}/></main>}
    {tab==='versions'&&<main className="ep-main ep-main--management">
     <section className="ep-management-upload"><div><p className="ep-eyebrow">ADMINISTRACIÓN DOCUMENTAL</p><h2>Gestionar el perfil de {municipalityName}</h2><p>Para incorporar una revisión, selecciona conjuntamente su PDF original y su paquete JSON de resultados. Se conservará la versión anterior y la nueva quedará en revisión, sin validación automática.</p></div><button type="button" className="ep-primary" disabled={busy} onClick={()=>fileInput.current?.click()}>↑ Incorporar nueva revisión</button></section>
     <div className="ep-management-grid"><aside className="ep-document-card"><p className="ep-eyebrow">DOCUMENTO DE REFERENCIA</p>
