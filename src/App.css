@@ -12148,3 +12148,14 @@ h3 {
 .pcm-group-motor-notice[data-state="none"], .pcm-group-motor-notice[data-state="stale"] { border-left-color: var(--amarillo); }
 .pcm-line-fold__adoption { font-size: .75rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--borde); color: var(--texto-secundario); }
 .pcm-line-fold__adoption[data-adoption="adopted"] { border-color: var(--azul); color: var(--azul); }
+
+/* Vista Evaluación (CONTRACT-EVALUATION). */
+.evaluation-panel__form, .evaluation-indicator__decision, .evaluation-objective__reading { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
+.evaluation-panel label { display: flex; flex-direction: column; gap: 6px; font-size: .9rem; font-weight: 600; }
+.evaluation-panel input, .evaluation-panel select, .evaluation-panel textarea { font: inherit; font-weight: 400; padding: 7px; }
+.evaluation-objective { margin: 22px 0; padding-top: 12px; border-top: 1px solid currentColor; }
+.evaluation-indicator { margin: 14px 0; }
+.evaluation-series { width: 100%; border-collapse: collapse; font-size: .9rem; margin: 6px 0; }
+.evaluation-series th, .evaluation-series td { text-align: left; padding: 5px 8px; border-bottom: 1px solid currentColor; vertical-align: top; }
+@media (max-width: 800px) { .evaluation-panel__form, .evaluation-indicator__decision, .evaluation-objective__reading { grid-template-columns: 1fr; } }
+

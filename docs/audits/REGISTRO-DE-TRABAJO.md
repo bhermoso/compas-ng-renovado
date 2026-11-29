@@ -22,6 +22,33 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-11-29 · Fase 4: vista Evaluación
+
+**Cambio.** La vista Evaluación sustituye al marcador. Sin Plan de Acción
+validado, dice dónde se valida. Con él:
+- crea rondas (momento, rótulo, fecha de corte, responsable) sobre la última
+  versión validada del Plan, con una valoración por indicador;
+- muestra por objetivo y por indicador la tabla por serie: línea base, valor del
+  periodo con su fecha de cierre, cambio con signo, meta y distancia a la meta;
+- avisa de lo que impide evaluar (sin ficha, sin tiempo cero, sin dato cerrado,
+  consolidaciones sin cerrar);
+- pide declarar la comparabilidad y su motivo si no es comparable; ofrece solo
+  los estados que los hechos admiten; recoge la nota y las tres partes de la
+  lectura del objetivo;
+- lista lo que falta para validar y valida con nombre y fecha; una ronda
+  validada queda en solo lectura y admite crear una revisión.
+
+**Comprobación.** `tests/evaluation-panel.test.tsx`, con datos sintéticos. No
+comprobado en la web: necesita la fusión y un expediente con Plan de Acción
+validado; ninguno de los cuatro lo tiene según lo observado en Atarfe.
+
+**Corrección de método.** Hasta ahora comprobaba los tipos con
+`tsc --noEmit -p .`, que no comprueba nada porque `tsconfig.json` solo tiene
+referencias. Lo correcto es `tsc -b`, como el `build` del proyecto. Las PR
+anteriores pasaron por la comprobación de GitHub, que construye con `tsc -b`.
+
+---
+
 ## 2026-11-29 · Fase 4: captura de los valores por serie en la ficha del indicador
 
 **Cambio.** La ficha del indicador tiene un apartado «Valores para la

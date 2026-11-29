@@ -1,0 +1,69 @@
+/**
+ * Indicadores que se evalúan: los de la versión validada del Plan de Acción,
+ * cada uno con su ficha y el sentido que le da el catálogo.
+ */
+import type { IndicatorWorksheet } from "../../domain/action-plan-catalog/IndicatorWorksheet";
+import type { ActionPlanTraceabilityLink } from "../../domain/action-plan-catalog/ActionPlanTraceability";
+import type { PlanDocument } from "../../domain/action-plan-catalog/PlanDocument";
+import { ACTION_PLAN_CATALOG } from "../../domain/action-plan-catalog/ActionPlanCatalog";
+import { municipalActionPlanModule } from "../../domain/action-plan-catalog/MunicipalActionPlanModule";
+import type { EvaluationRound, IndicatorAssessment } from "../../domain/evaluation";
+
+export interface PlanEvaluationIndicator {
+  link: ActionPlanTraceabilityLink;
+  worksheet?: IndicatorWorksheet;
+  direction: "ascending" | "descending";
+  unit: string;
+}
+
+function catalogIndicator(municipalityId: string, moduleId: string, code: string) {
+  const original = ACTION_PLAN_CATALOG.find(m => m.id === moduleId);
+  if (!original) return undefined;
+  const module = municipalActionPlanModule(municipalityId, original);
+  for (const og of module.generalObjectives) for (const oe of og.specificObjectives) if (oe.indicator.code === code) return oe.indicator;
+  return undefined;
+}
+
+export function planEvaluationIndicators(
+  plan: PlanDocument,
+  worksheets: readonly IndicatorWorksheet[] = [],
+): PlanEvaluationIndicator[] {
+  const bySheet = new Map(worksheets.map(w => [`${w.context.municipalityId}/${w.context.moduleId}/${w.context.indicatorCode}`, w]));
+  return (plan.traceabilityLinks ?? []).map((link) => {
+    const template = catalogIndicator(plan.municipalityId, link.moduleId, link.indicatorCode);
+    const worksheet = bySheet.get(link.indicatorWorksheetKey);
+    return {
+      link,
+      ...(worksheet ? { worksheet } : {}),
+      direction: template?.direction ?? "ascending",
+      unit: worksheet?.context.unit ?? template?.unit ?? "",
+    };
+  });
+}
+
+/** La versión validada que evalúa una ronda; si ya no está, la última validada. */
+export function planForRound(round: Pick<EvaluationRound, "planGeneratedAt">, validated: readonly PlanDocument[]): PlanDocument | undefined {
+  return validated.find(p => p.generatedAt === round.planGeneratedAt) ?? validated.at(-1);
+}
+
+/**
+ * Ronda nueva en borrador con una valoración vacía por indicador. Los
+ * indicadores del catálogo están asociados a objetivos específicos: son de
+ * resultado (§2.3).
+ */
+export function createEvaluationRound(input: {
+  id: string; municipalityId: string; moment: EvaluationRound["moment"]; label: string; cutoffDate: string; responsible: string;
+  plan: PlanDocument; now: string;
+}): EvaluationRound {
+  const assessments: IndicatorAssessment[] = (input.plan.traceabilityLinks ?? []).map(link => ({
+    worksheetKey: link.indicatorWorksheetKey,
+    indicatorCode: link.indicatorDisplayCode ?? link.indicatorCode,
+    objectiveCode: link.objectiveCode,
+    level: "result",
+  }));
+  return {
+    id: input.id, municipalityId: input.municipalityId, moment: input.moment, label: input.label, cutoffDate: input.cutoffDate,
+    responsible: input.responsible, planGeneratedAt: input.plan.generatedAt, status: "draft",
+    assessments, objectiveReadings: [], createdAt: input.now, updatedAt: input.now,
+  };
+}
