@@ -96,7 +96,8 @@ export function EvaluationPanel({ municipalityId, municipalityName, validatedPla
 
   const locked = active?.status === "validated";
   const questions = plan?.evaluationFramework?.evaluationQuestions ?? [];
-  const problems = active ? roundProblems(active, comparisons, questions) : [];
+  const planIndicators = indicators.map(i => ({ worksheetKey: i.link.indicatorWorksheetKey, code: i.link.indicatorDisplayCode ?? i.link.indicatorCode }));
+  const problems = active ? roundProblems(active, comparisons, questions, planIndicators) : [];
   const report = active && plan ? buildEvaluationReport({ round: active, plan, municipalityName, worksheets, agendaActuations }) : undefined;
   const objectives = [...new Map(indicators.map(i => [i.link.objectiveCode, i.link.objectiveTitle])).entries()];
 
@@ -149,7 +150,9 @@ export function EvaluationPanel({ municipalityId, municipalityName, validatedPla
           {indicators.filter(i => i.link.objectiveCode === objectiveCode).map(i => {
             const key = i.link.indicatorWorksheetKey;
             const assessment = active.assessments.find(a => a.worksheetKey === key);
-            if (!assessment) return null;
+            if (!assessment) return <p key={key} role="alert" className="phase-blocked-notice">{i.link.indicatorDisplayCode ?? i.link.indicatorCode} forma parte del Plan de Acción y no está en esta evaluación.
+              {locked ? " Crea una revisión para incluirlo." : <> <button type="button" onClick={() => edit(d => ({ ...d, assessments: [...d.assessments, {
+                worksheetKey: key, indicatorCode: i.link.indicatorDisplayCode ?? i.link.indicatorCode, objectiveCode: i.link.objectiveCode, level: "result" }] }))}>Añadirlo a la evaluación</button></>}</p>;
             const series = comparisons.get(key) ?? [];
             const allowed = allowedStatuses(active, assessment, series);
             const reasons = [...new Set(series.flatMap(c => c.notEvaluable))];
@@ -280,7 +283,7 @@ export function EvaluationPanel({ municipalityId, municipalityName, validatedPla
           : <p>No falta nada. La validación la hace una persona y queda registrada con su nombre y la fecha.</p>}
         {!person.trim() && <p className="panel-note">Escribe arriba quién valida.</p>}
         <button type="button" disabled={problems.length > 0 || !person.trim()} onClick={() => {
-          const result = validateRound(active, comparisons, person, new Date().toISOString(), questions);
+          const result = validateRound(active, comparisons, person, new Date().toISOString(), questions, planIndicators);
           if (result.ok) { save(result.round); setMessage(""); } else setMessage(result.message);
         }}>Validar la evaluación</button>
       </div>}
