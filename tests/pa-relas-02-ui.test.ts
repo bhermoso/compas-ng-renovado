@@ -4,7 +4,7 @@ import { ACTION_PLAN_CATALOG } from "../src/domain/action-plan-catalog/ActionPla
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { ActionPlanCatalogPanel } from "../src/ui/components/ActionPlanCatalogPanel";
+import { ActionPlanCatalogPanel } from "../src/ui/components/BrowserCanonicalActionPlanPanel";
 import { getEligibleActionPlanModules } from "../src/domain/action-plan-catalog";
 import { createIndicatorWorksheet } from "../src/domain/action-plan-catalog/IndicatorWorksheet";
 import type { DeliberativePrioritySelection } from "../src/domain/deliberative-prioritisation";

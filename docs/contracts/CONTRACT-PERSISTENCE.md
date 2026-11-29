@@ -335,30 +335,13 @@ persistible en localStorage sin explosión de tamaño.
 
 ---
 
-## 9. Interfaz `WorkspacePersistence`
+## 9. Interfaz `WorkspacePersistence` (retirada el 2026-11-29)
 
-La interfaz `WorkspacePersistence` (en `src/contracts/workspace/`) define el
-contrato abstracto de persistencia:
-
-```typescript
-interface WorkspacePersistence {
-  save(workspace: MunicipalityWorkspace): Promise<void>;
-  load(municipalityId: MunicipalityId): Promise<MunicipalityWorkspace | null>;
-  exists(municipalityId: MunicipalityId): Promise<boolean>;
-}
-```
-
-Existen dos implementaciones:
-
-| Implementación | Almacenamiento | Estado |
-|---|---|---|
-| `LocalStorageWorkspacePersistence` | `localStorage` del navegador | En producción (funciones exportadas, no clase) |
-| `InMemoryWorkspacePersistence` | Mapa en memoria | Disponible; no inyectada en la aplicación |
-
-`InMemoryWorkspacePersistence` implementa la interfaz correctamente y es
-adecuada para pruebas y entornos sin acceso a `localStorage`. Su comentario
-de cabecera indica explícitamente que no está inyectada en la aplicación
-actual y que el workspace vive en estado React.
+La interfaz abstracta `WorkspacePersistence` (`src/contracts/workspace/`) y su
+implementación en memoria `InMemoryWorkspacePersistence` no se usaban en la
+aplicación ni en las pruebas y se retiraron en la fase 5 del plan de mejora. La
+persistencia vigente es la de `localStorage`, IndexedDB y Firebase descrita en
+los apartados anteriores.
 
 ---
 
