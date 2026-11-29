@@ -21,12 +21,20 @@ const esDate = (iso: string) => {
  return Number.isNaN(d.getTime()) ? iso : `${String(d.getUTCDate()).padStart(2, "0")}/${String(d.getUTCMonth() + 1).padStart(2, "0")}/${d.getUTCFullYear()}`;
 };
 
+/**
+ * Título de una recomendación adoptada tal como lo encabeza el Perfil
+ * («R1. Bienestar emocional»). Si el texto no sigue esa forma, se devuelve entero.
+ */
+export function recommendationTitle(text: string): string {
+ return /^([CR]\d+\.\s+[^.]+)\./.exec(text.trim())?.[1] ?? text;
+}
+
 /** Prioridades del Grupo Motor en forma de lista, para el esbozo del Plan. */
 export function groupMotorPriorityTitles(workspace: MunicipalityWorkspace, lectura?: LecturaEstrategicaLocal): string[] | undefined {
  const selection = workspace.deliberativePrioritySelection;
  if (!selection || selection.municipalityId !== workspace.municipality.identity.id) return undefined;
  return [
-  ...selection.selectedScenarioIds.map(id => `${lectura?.escenarios.find(e => e.id === id)?.tema ?? id} (recomendación del Perfil)`),
+  ...selection.selectedScenarioIds.map(id => `${recommendationTitle(lectura?.escenarios.find(e => e.id === id)?.tema ?? id)} (recomendación del Perfil)`),
   ...(selection.ownPriorities ?? []).map(own => `${own.title} (prioridad propia · ${OWN_PRIORITY_ORIGIN_LABELS[own.origin]})`),
  ];
 }
@@ -45,7 +53,7 @@ export function groupMotorDecisionParagraphs(workspace: MunicipalityWorkspace, c
  const out = [`Decisión registrada por ${selection.decidedBy} el ${esDate(selection.decidedAt)}.`];
  if (context.isStale) out.push("La decisión es anterior al Perfil vigente, a sus recomendaciones elegidas o a la priorización ciudadana actual: el Grupo Motor debe renovarla.");
  for (const id of selection.selectedScenarioIds) {
-  const title = context.lectura?.escenarios.find(e => e.id === id)?.tema ?? id;
+  const title = recommendationTitle(context.lectura?.escenarios.find(e => e.id === id)?.tema ?? id);
   const lines = (selection.catalogModuleLinks ?? []).filter(l => l.scenarioId === id).map(l => moduleTitle(l.moduleId));
   out.push(`Recomendación del Perfil adoptada: ${title}${lines.length ? `. Línea del Plan de Acción: ${lines.join(", ")}` : ""}.`);
  }

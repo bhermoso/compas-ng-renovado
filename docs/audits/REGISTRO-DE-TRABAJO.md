@@ -22,6 +22,21 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-11-29 · Fase 3: comprobación en la web y título de las recomendaciones
+
+**Hechos observados en la web (tras #261).** Alfacar: el esbozo dice «El Grupo
+Motor no ha registrado su decisión en «Priorización»». Atarfe: lista R1, R2, R3
+y R6 como recomendaciones adoptadas, pero cada una con su párrafo completo. El
+borrador de Atarfe no se puede generar: no hay versión validada del Plan de
+Acción («Valida y guarda la versión actual del Plan de Acción»).
+
+**Cambio.** Esbozo y borrador muestran el título de cada recomendación adoptada
+tal como lo encabeza el Perfil («R1. Bienestar emocional»)
+(`recommendationTitle`). El texto completo sigue en el apartado del Perfil.
+Suite: 3041 pruebas, 2 omitidas.
+
+---
+
 ## 2026-11-29 · Fase 3: prioridades del esbozo y actuaciones del borrador
 
 **Hechos observados.** El esbozo del Plan («Estructura y contenido del Plan»)

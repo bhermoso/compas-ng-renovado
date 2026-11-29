@@ -376,3 +376,12 @@ describe("Prioridades del Grupo Motor en forma de lista", () => {
   ]);
  });
 });
+
+describe("Título de la recomendación adoptada", () => {
+ it("toma el encabezado del Perfil y deja intacto un texto sin esa forma", async () => {
+  const { recommendationTitle } = await import("../src/application/health-plan/compileInitialLocalHealthPlan");
+  expect(recommendationTitle("R1. Bienestar emocional. Tratar el bienestar emocional como asunto del Plan.")).toBe("R1. Bienestar emocional");
+  expect(recommendationTitle("R6. Equidad territorial. Comprobar con residentes…")).toBe("R6. Equidad territorial");
+  expect(recommendationTitle("Envejecimiento saludable")).toBe("Envejecimiento saludable");
+ });
+});
