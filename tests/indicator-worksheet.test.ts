@@ -95,4 +95,18 @@ describe("Fichas cumplimentables — integridad y entrega", () => {
     expect(value).toContain("la referencia actual ha cambiado");
     expect(value).toContain("Pendiente del Grupo Motor");
   });
+
+  it("Word incluye los valores por serie para la evaluación y la fecha de cierre (datos sintéticos)", async () => {
+    const sheet = createIndicatorWorksheet(context);
+    sheet.baselineValues = [{ series: "16 o más años", value: 61.04, period: "2026", source: "Encuesta sintética", n: 666 }];
+    sheet.consolidations = [{ id: "c1", status: "reviewed", closedAt: "2028-03-01", values: {},
+      measuredValues: [{ series: "16 o más años", value: 62.5, period: "2028", source: "Encuesta sintética", interval: { low: 61.2, high: 63.8 } }] }];
+    const { value } = await mammoth.extractRawText({ buffer: await Packer.toBuffer(buildIndicatorWorksheetDocument(sheet, "x", false)) });
+    expect(value).toContain("Valores para la evaluación");
+    expect(value).toContain("16 o más años: 61,04 · periodo 2026 · Encuesta sintética · n = 666");
+    expect(value).toContain("Meta: sin valores anotados.");
+    expect(value).toContain("cerrada el 01/03/2028");
+    expect(value).toContain("16 o más años: 62,5 · periodo 2028 · Encuesta sintética · intervalo 61,2–63,8");
+  });
 });
+
