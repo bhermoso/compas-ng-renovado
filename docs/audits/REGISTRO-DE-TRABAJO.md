@@ -22,6 +22,32 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-11-29 · Fase 3 certificada; fase 4: modelo de datos de la evaluación
+
+**Decisiones del responsable (29/11/2026).** Certifica la fase 3. Los valores
+que compara la evaluación se guardan en la ficha del indicador, por serie.
+
+**Hecho observado.** La vista Evaluación es un marcador sin contenido. La ficha
+guarda línea base, meta y resultado de las consolidaciones como texto libre (en
+Atarfe, la línea base de BEM-I1.1 es un párrafo con dos series), y las
+consolidaciones no tienen fecha de cierre.
+
+**Cambio (sin interfaz todavía).**
+- Ficha: `baselineValues`, `targetValues` y, en cada consolidación,
+  `measuredValues` y `closedAt`. Sin migración: los campos son opcionales.
+- `EvaluationRound` en el expediente (`evaluationRounds`): momento, fecha de
+  corte, responsable, versión validada del Plan, valoraciones por indicador y
+  lecturas por objetivo.
+- `compareIndicator`: por serie, última consolidación revisada y cerrada hasta
+  el corte, cambio sin redondear y relación con la meta según el sentido del
+  indicador; declara sin tiempo cero y sin dato cerrado.
+- Reglas: COMPÁS solo restringe el estado cuando un hecho lo impone (sin tiempo
+  cero, sin dato cerrado, no comparable, impacto en una intermedia); lista lo
+  que impide validar; una ronda validada no se edita y se revisa.
+- Pruebas con datos sintéticos declarados (`tests/evaluation-model.test.ts`).
+
+---
+
 ## 2026-11-29 · Fase 3: comprobación en la web y título de las recomendaciones
 
 **Hechos observados en la web (tras #261).** Alfacar: el esbozo dice «El Grupo

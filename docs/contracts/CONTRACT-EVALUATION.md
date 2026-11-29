@@ -102,6 +102,10 @@ COMPÁS prepara el borrador con los datos del expediente. La prosa de las lectur
 
 Por fases: modelo de datos (una ronda de evaluación por momento, con fecha de corte, estado y responsable, la valoración de cada indicador y la lectura de cada objetivo, guardada en el expediente y en Firebase y leyendo la ficha del indicador sin duplicarla); vista Evaluación, que sustituye al marcador actual; Informe de Evaluación con exportación; cierre del ciclo hacia el Perfil siguiente y comparación de muestras con SAM. Cuando exista la vista se retiran el panel de seguimiento heredado y el resumen de resultados de la agenda.
 
+**Valores comparables (decisión del responsable, 29/11/2026).** Los valores que se comparan se guardan en la ficha del indicador, por serie: línea base (`baselineValues`), meta con su horizonte (`targetValues`) y valor de cada consolidación revisada con su fecha de cierre (`measuredValues`, `closedAt`). Cada valor lleva serie, periodo, fuente y, si procede, tamaño y el intervalo que publique la fuente. El texto de la ficha queda como nota. La evaluación los lee sin copiarlos.
+
+**Estado de la implementación (29/11/2026).** Modelo de datos y reglas: `src/domain/evaluation`, `src/application/evaluation` (comparación por serie, estados admitidos, problemas que impiden validar, validación y revisión). Pendientes: vista Evaluación y captura de valores en la ficha; Informe de Evaluación; preguntas de evaluación, menú de conclusiones y recomendaciones, contexto de implantación; cierre del ciclo y SAM.
+
 Ningún expediente real tiene todavía indicadores medidos en dos momentos (el I Plan de Loja tendrá vigencia 2027–2030). Las pruebas se hacen con el expediente de ensayo neutro y datos sintéticos declarados como tales.
 
 ## Relaciones
@@ -118,3 +122,4 @@ Ningún expediente real tiene todavía indicadores medidos en dos momentos (el I
 | Fecha | Versión | Cambio |
 |---|---|---|
 | 2026-11-23 | 1.0 | Creación a partir de la propuesta del mismo día. Decisiones del responsable: cinco estados de indicador; un dato de implantación por objetivo, sin atribución; indicadores de impacto valorados solo en la evaluación final; conclusiones y recomendaciones como menú elegible |
+| 2026-11-29 | 1.0 | Decisión del responsable: los valores comparables se guardan en la ficha por serie. Modelo de datos y reglas implementados |
