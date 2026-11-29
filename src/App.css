@@ -12167,3 +12167,10 @@ h3 {
 .measured-values__sample label { margin: 6px 0; }
 .evaluation-sam { margin: 8px 0; }
 
+
+/* Plan de Acción · estado del marco de evaluación de cada línea (29/11/2026) */
+.pcm-framework-state { font-size: .75rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--borde); color: var(--texto-secundario); }
+.pcm-framework-state--complete { border-color: var(--azul); color: var(--azul); }
+.pcm-framework-state--missing, .pcm-framework-state--incomplete { border-color: var(--amarillo); color: var(--texto-principal); }
+.pcm-framework__fields label { display: flex; flex-direction: column; gap: 4px; margin: 0 0 10px; }
+.pcm-framework__fields input, .pcm-framework__fields textarea { width: 100%; box-sizing: border-box; font: inherit; }

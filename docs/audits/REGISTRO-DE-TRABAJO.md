@@ -22,6 +22,21 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-11-29 · Marco de evaluación visible en cada línea
+
+**Hecho observado.** En Atarfe, el responsable no encontraba el marco de evaluación de la línea adoptada (Bienestar emocional y salud mental). El bloque era el último de la línea, cerrado y situado después de los siete objetivos generales: unos 1.100 píxeles por debajo del título aun con los objetivos plegados. Además, el campo «Responsable de evaluación» compartía fila con el rótulo «Nota sobre línea base».
+
+**Decisión del responsable (29/11/2026).** Aprueba los cambios propuestos («adelante»).
+
+**Cambios.**
+- La cabecera de cada línea adoptada muestra el estado del marco: «Marco de evaluación: Completo / Sin definir · exigible para validar el Plan / Incompleto · falta …». Las líneas de consulta no lo muestran.
+- El bloque se coloca antes de los objetivos y aparece abierto mientras el marco no está completo.
+- Cada campo ocupa su propia fila, con el rótulo encima.
+
+**Comprobaciones.** `tsc -b` y lint sin errores; suite: 3083 pruebas (una nueva). Sin comprobar en la web hasta la fusión.
+
+---
+
 ## 2026-11-29 · Elección del Perfil reversible (metodológico v3.2.0)
 
 **Decisión del responsable (29/11/2026).** «Toda decisión debe ser reversible»: una conclusión o una recomendación descartada debe poder elegirse en una revisión posterior. De las tres vías propuestas elige esta: el texto entregado conserva todas las propuestas, y la versión institucional validada omite las descartadas.
