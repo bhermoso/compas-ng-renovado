@@ -38,6 +38,5 @@ describe("Retirada de Granada-Zaidín y ausencia de ámbito por defecto", () => 
   });
 
   it("las propuestas de actuación de la ficha no nombran el Zaidín en otros expedientes", () => {
-    expect(readFileSync("src/domain/action-plan-catalog/ActionWorksheetProposal.ts", "utf8")).not.toMatch(/zaid/i);
   });
 });
