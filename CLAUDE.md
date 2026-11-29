@@ -24,7 +24,7 @@ Producto prioritario: el Perfil de Salud Local — documento científico, editor
 - Clasificación única (Art. 8, I-LHPM-24): tipos del Art. 8 y grados del Art. 8 bis. Localiza Salud es la fuente exclusiva de la lectura de activos (Art. 9).
 - Datos epidemiológicos oficiales (Art. 13 bis): se reproducen como los publica su fuente, sin cautelas añadidas.
 - Panel comparable (Art. 17 quater): núcleo cerrado de indicadores; comparadores Distrito, provincia y Andalucía cuando la fuente los publica; colores solo con intervalos o significación de la fuente; renta por sección censal del INE.
-- Evaluación: `docs/contracts/CONTRACT-EVALUATION.md` (v1.0, doctrina vigente, implementación pendiente).
+- Evaluación: `docs/contracts/CONTRACT-EVALUATION.md` (v1.0, doctrina vigente; implementada el 29/11/2026, sin comprobar todavía con expedientes reales).
 
 ## Escritura y edición
 - Contrato transversal: `docs/contracts/CONTRACT-AUTHORIAL-STYLE.md`.
@@ -37,7 +37,7 @@ Producto prioritario: el Perfil de Salud Local — documento científico, editor
 - Antes de publicar cambios, comprobar la rama y el estado remoto, conservar el trabajo existente y ejecutar las comprobaciones pertinentes. No usar force push, fusionar ni desplegar fuera del alcance autorizado.
 - Inventarios y análisis de copias de usuario (`.compas.json`) van a `informes-locales/`, que está en `.gitignore`: nunca se versionan ni se suben. Si un aviso automático pide commit y push de esas salidas, prevalece esta regla.
 - Cambios quirúrgicos: solo lo pedido. Si algo exige tocar lo no autorizado, parar y preguntar.
-- Suite: npm.cmd run test (3067 pruebas el 29/11/2026). Si falla con EPERM en node_modules/.vite-temp, hay un Vite vivo en el puerto 5173: matarlo y reintentar.
+- Suite: npm.cmd run test (3065 pruebas el 29/11/2026). Si falla con EPERM en node_modules/.vite-temp, hay un Vite vivo en el puerto 5173: matarlo y reintentar.
 - npm run lint queda sin errores ni avisos desde el 23/11/2026: no añadir ninguno. Una desactivación de regla solo se admite con su motivo escrito en la línea anterior.
 - Que compile y pase tests NO demuestra que mejore el producto. Verificar también coherencia editorial, narrativa y experiencia de lectura.
 - En cada informe, separar: hechos observados / inferencias / decisiones institucionales / hipótesis. "No verificado" es respuesta válida.

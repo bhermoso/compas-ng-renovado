@@ -1,6 +1,6 @@
 # Contrato de evaluación del Plan Local de Salud
 
-> Versión 1.0 — 2026-11-23. Estado: VIGENTE como doctrina; implementación pendiente.
+> Versión 1.0 — 2026-11-23. Estado: VIGENTE. Implementado el 2026-11-29 (§12); sin comprobar todavía con expedientes reales.
 >
 > Procede de la propuesta de sistema de evaluación del 23/11/2026, con las decisiones del responsable del mismo día. Recoge, corregida, la distinción entre seguimiento y evaluación de la propuesta conservada en el repositorio anterior (COMPAS_NG).
 
@@ -104,7 +104,7 @@ Por fases: modelo de datos (una ronda de evaluación por momento, con fecha de c
 
 **Valores comparables (decisión del responsable, 29/11/2026).** Los valores que se comparan se guardan en la ficha del indicador, por serie: línea base (`baselineValues`), meta con su horizonte (`targetValues`) y valor de cada consolidación revisada con su fecha de cierre (`measuredValues`, `closedAt`). Cada valor lleva serie, periodo, fuente y, si procede, tamaño y el intervalo que publique la fuente. El texto de la ficha queda como nota. La evaluación los lee sin copiarlos.
 
-**Estado de la implementación (29/11/2026).** Modelo de datos y reglas: `src/domain/evaluation`, `src/application/evaluation` (comparación por serie, estados admitidos, problemas que impiden validar, validación y revisión). Captura de valores en la ficha del indicador y vista Evaluación (rondas, comparación por serie, comparabilidad, estado, lectura por objetivo y validación). Informe de Evaluación en las siete partes del §8, con el mismo modelo en pantalla, Word y PDF; respuestas a las preguntas del marco con sus objetivos; menú de conclusiones y recomendaciones con elección y autoría; dato de implantación por objetivo. Las preguntas se vinculan a objetivos en la ronda, no en el marco del Plan, porque el Plan validado no se edita. Pendientes: cierre del ciclo hacia el Perfil siguiente y SAM.
+**Estado de la implementación (29/11/2026).** Modelo de datos y reglas: `src/domain/evaluation`, `src/application/evaluation` (comparación por serie, estados admitidos, problemas que impiden validar, validación y revisión). Captura de valores en la ficha del indicador y vista Evaluación (rondas, comparación por serie, comparabilidad, estado, lectura por objetivo y validación). Informe de Evaluación en las siete partes del §8, con el mismo modelo en pantalla, Word y PDF; respuestas a las preguntas del marco con sus objetivos; menú de conclusiones y recomendaciones con elección y autoría; dato de implantación por objetivo. Las preguntas se vinculan a objetivos en la ronda, no en el marco del Plan, porque el Plan validado no se edita. Cierre del ciclo: la última evaluación final validada se ofrece en la vista como evidencia para el Perfil siguiente, con su procedencia, en pantalla y en CSV; el Perfil se elabora fuera de COMPÁS y la evaluación no escribe en él. SAM: cada valor de encuesta puede llevar la composición de su muestra en recuentos agregados por banda de edad y sexo; con las dos mediciones, SAM describe cada una frente al padrón y se ordenan las diferencias entre ellas, en la vista y en el anexo del informe. El panel de seguimiento heredado (`MonitoringPanel`) y el resumen de resultados de la agenda (`AgendaResultSummary`) se retiraron el 2026-11-29: ninguna vista los usaba.
 
 Ningún expediente real tiene todavía indicadores medidos en dos momentos (el I Plan de Loja tendrá vigencia 2027–2030). Las pruebas se hacen con el expediente de ensayo neutro y datos sintéticos declarados como tales.
 
@@ -125,3 +125,4 @@ Ningún expediente real tiene todavía indicadores medidos en dos momentos (el I
 | 2026-11-29 | 1.0 | Decisión del responsable: los valores comparables se guardan en la ficha por serie. Modelo de datos y reglas implementados |
 | 2026-11-29 | 1.0 | Captura de valores en la ficha y vista Evaluación implementadas |
 | 2026-11-29 | 1.0 | Informe de Evaluación, preguntas, menú de conclusiones y recomendaciones y contexto de implantación implementados |
+| 2026-11-29 | 1.0 | Cierre del ciclo y comparación de muestras con SAM implementados |

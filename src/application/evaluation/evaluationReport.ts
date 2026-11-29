@@ -12,6 +12,7 @@ import { agendaActuationsForIndicator } from "../../domain/action-plan-catalog/A
 import { EVALUATION_MOMENT_LABELS, INDICATOR_EVALUATION_STATUS_LABELS, type EvaluationRound } from "../../domain/evaluation";
 import { NOT_EVALUABLE_REASON_LABELS, compareIndicator, type SeriesComparison } from "./indicatorComparison";
 import { planEvaluationIndicators } from "./planEvaluationIndicators";
+import { compareSamples } from "./sampleComparison";
 
 const num = (n: number) => n.toLocaleString("es-ES", { maximumFractionDigits: 2 });
 const signed = (n: number) => `${n > 0 ? "+" : ""}${num(n)}`;
@@ -121,6 +122,17 @@ export function buildEvaluationReport({ round, plan, municipalityName, worksheet
       nota: `Valores tomados de las fichas de los indicadores; solo consolidaciones revisadas y cerradas hasta el ${esDate(round.cutoffDate)}.`,
     },
   });
+
+  const samParagraphs = indicators.flatMap(i => (comparisons.get(i.link.indicatorWorksheetKey) ?? []).flatMap(c => {
+    const sam = compareSamples(round.municipalityId, c.baseline, c.period);
+    if (!sam) return [];
+    const top = sam.differences.slice(0, 3).map(d => `${d.sex === "male" ? "hombres" : "mujeres"} de ${d.ageBand}, ${signed(d.diffPp)} puntos`).join("; ");
+    return [`${i.link.indicatorDisplayCode ?? i.link.indicatorCode} · ${c.series}. Línea base: ${sam.baselineText} Periodo: ${sam.periodText} Mayores diferencias entre las dos muestras: ${top}.${sam.sameAgeRange ? "" : " Las dos encuestas no declaran las mismas edades."}`];
+  }));
+  if (samParagraphs.length) sections.push({ title: "Composición de las muestras (SAM)", level: 2, paragraphs: [
+    "SAM describe cada muestra frente al padrón y señala las diferencias entre las dos mediciones. No califica: la comparabilidad la declara el equipo técnico.",
+    ...samParagraphs,
+  ] });
 
   return {
     title: "Informe de Evaluación del Plan Local de Salud",

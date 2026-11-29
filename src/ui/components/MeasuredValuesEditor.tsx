@@ -7,9 +7,9 @@ function Row({ value, periodLabel, onCommit, onRemove }: {
 }) {
   const [row, setRow] = useState<MeasuredValueText>(measuredValueToText(value));
   const parsed = rowToValue(row);
-  const set = (key: keyof MeasuredValueText) => (event: React.ChangeEvent<HTMLInputElement>) => setRow({ ...row, [key]: event.target.value });
+  const set = (key: keyof MeasuredValueText) => (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setRow({ ...row, [key]: event.target.value });
   const commit = () => { if (parsed) onCommit(parsed); };
-  return <tr>
+  return <><tr>
     <td><input aria-label="Serie" value={row.series} onChange={set("series")} onBlur={commit} /></td>
     <td><input aria-label="Valor" inputMode="decimal" value={row.value} aria-invalid={row.value.trim() !== "" && parsed === undefined} onChange={set("value")} onBlur={commit} /></td>
     <td><input aria-label={periodLabel} value={row.period} onChange={set("period")} onBlur={commit} /></td>
@@ -19,7 +19,16 @@ function Row({ value, periodLabel, onCommit, onRemove }: {
       {" – "}
       <input aria-label="Intervalo: límite superior" inputMode="decimal" value={row.high} onChange={set("high")} onBlur={commit} /></td>
     <td><button type="button" onClick={onRemove}>Quitar</button></td>
-  </tr>;
+  </tr>
+  <tr className="measured-values__sample"><td colSpan={7}>
+    <details open={row.sample !== ""}>
+      <summary>Composición de la muestra, si es una encuesta (para SAM)</summary>
+      <label>Una línea por banda de edad: banda; hombres; mujeres (por ejemplo «16-19; 12; 15»)
+        <textarea aria-label="Composición de la muestra" rows={3} value={row.sample} onChange={set("sample")} onBlur={commit} /></label>
+      <label>Edades que cubre la encuesta (por ejemplo «16-99»)
+        <input aria-label="Edades que cubre la encuesta" value={row.ageRange} onChange={set("ageRange")} onBlur={commit} /></label>
+    </details>
+  </td></tr></>;
 }
 
 /**

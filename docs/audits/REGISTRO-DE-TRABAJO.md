@@ -22,6 +22,39 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-11-29 · Fase 4: cierre del ciclo y comparación de muestras (SAM)
+
+**Cambio.**
+- Cierre del ciclo (`nextProfileEvidence`): la última evaluación final validada
+  aporta, por indicador y serie, línea base, valor final, cambio y estado, con su
+  procedencia (evaluación, quién la validó y cuándo). La vista Evaluación la
+  muestra y la descarga en CSV para quien redacte el Perfil siguiente. Las
+  intermedias y los borradores no aportan.
+- SAM (`compareSamples`): cada valor de encuesta puede llevar la composición de
+  su muestra en recuentos agregados por banda de edad y sexo, sin datos
+  personales, con las edades que cubre. Con las dos mediciones, SAM describe cada
+  muestra frente al padrón y se ordenan las diferencias entre ellas; se muestra en
+  la vista y en el anexo del informe. SAM no califica: la comparabilidad la
+  declara el equipo técnico. Sin padrón registrado (hoy solo Atarfe, Fuente
+  Vaqueros y Zagra), la descripción dice que no es evaluable.
+
+**Retirada (§12 del contrato).** `MonitoringPanel` y `AgendaResultSummary` no los
+usaba ninguna vista; se retiran con sus pruebas. `MonitoringEngine` se conserva:
+lo usan otras pruebas y su retirada es de la fase 5.
+
+**Hechos observados, sin corregir.**
+- El marco de evaluación se edita por línea del Plan de Acción («Marco de
+  evaluación de la línea»), pero `buildPlanDocument` toma el de la primera línea
+  que lo tenga y descarta los demás. Con varias líneas, las preguntas de las otras
+  no llegan a la evaluación.
+- La indicación de la vista sobre dónde se definen las preguntas se corrige a
+  «Marco de evaluación de la línea».
+
+**Estado.** La fase 4 queda implementada; sin comprobar con expedientes reales.
+Suite: 3065 pruebas, 2 omitidas.
+
+---
+
 ## 2026-11-29 · Fase 4: Informe de Evaluación
 
 **Cambio.**
