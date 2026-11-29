@@ -111,8 +111,30 @@ export interface WorksheetAction {
   activities?: WorksheetActivity[];
   returns: WorksheetReturn[];
 }
+/**
+ * Valor medido de una serie del indicador (desde el 29/11/2026, para la
+ * evaluación: CONTRACT-EVALUATION §3). Lo anota una persona a partir de la
+ * fuente; COMPÁS no lo deduce del texto de la ficha.
+ */
+export interface MeasuredValue {
+  /** «Total» o el grupo acordado para el indicador («16 o más años»). */
+  series: string;
+  value: number;
+  /** Periodo medido; en una meta, su horizonte. */
+  period: string;
+  source: string;
+  /** Tamaño de la muestra o de la población medida, si procede. */
+  n?: number;
+  /** Intervalo que publica la fuente. COMPÁS no lo calcula. */
+  interval?: { low: number; high: number };
+}
+
 export interface WorksheetConsolidation extends WorksheetReturn {
   status: "pending" | "provisional" | "reviewed" | "not-calculable";
+  /** Fecha de cierre (AAAA-MM-DD) de una consolidación revisada. */
+  closedAt?: string;
+  /** Valores del periodo por serie. */
+  measuredValues?: MeasuredValue[];
 }
 export interface IndicatorWorksheet {
   context: WorksheetContext;
@@ -122,6 +144,10 @@ export interface IndicatorWorksheet {
   /** Entregas de datos del indicador, por periodo. */
   returns?: WorksheetReturn[];
   consolidations: WorksheetConsolidation[];
+  /** Línea base por serie, anterior a la ejecución. El texto de `values.baseline` queda como nota. */
+  baselineValues?: MeasuredValue[];
+  /** Meta por serie, con su horizonte en `period`. El texto de `values.target` queda como nota. */
+  targetValues?: MeasuredValue[];
   updatedAt: string;
 }
 

@@ -133,6 +133,8 @@ export interface MunicipalityWorkspace {
   processPresentation?: import("../process/ProcessPresentationPackage").StoredProcessPresentation;
   /** Agenda de actuaciones por entornos (CONTRACT-AGENDA-ACTUATIONS). Se guarda con el expediente. */
   agendaActuations?: AgendaActuation[];
+  /** Rondas de evaluación del Plan, una por momento (CONTRACT-EVALUATION §7). */
+  evaluationRounds?: import("../evaluation").EvaluationRound[];
   /** Actuaciones-tipo propias de este expediente (CONTRACT-ACTUATION-TEMPLATES). */
   actuationTemplates?: import("../agenda/ActuationTemplate").ActuationTemplate[];
   /**
