@@ -22,6 +22,21 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-11-29 · Marco de evaluación: comprobación en la web y líneas de consulta
+
+**Hechos observados en la web (Atarfe, tras #269).** «Plan resultante» muestra
+«Bienestar emocional y salud mental: sin definir», el aviso con dónde se
+completa y el botón de validar desactivado. Las dos líneas de solo consulta
+(Envejecimiento saludable, Adicciones) decían también «Sin definir · exigible
+para validar el Plan», aunque no forman parte del Plan.
+
+**Cambio.** En las líneas de solo consulta, el marco dice «No exigible: la línea
+no forma parte del Plan» y explica que pasará a ser exigible si el Grupo Motor la
+adopta. No se ha escrito nada en el expediente de Atarfe. Suite: 3077 pruebas,
+2 omitidas.
+
+---
+
 ## 2026-11-29 · Marco de evaluación exigible para validar el Plan de Acción
 
 **Decisión del responsable (29/11/2026).** El marco de evaluación es exigible,

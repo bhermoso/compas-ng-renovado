@@ -332,10 +332,12 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
    </details>;
   })}
   {(() => { const fw = evaluationFrameworkStatus(draft?.evaluationFramework); return <details className="pcm-fold-block"><summary><strong>Marco de evaluación de la línea</strong>{" "}
-   <small className={`pcm-framework-state pcm-framework-state--${fw.state}`}>{fw.state === "complete" ? "Completo" : fw.state === "missing" ? "Sin definir · exigible para validar el Plan" : `Incompleto · falta ${fw.missing.join(", ")}`}</small></summary>
+   <small className={`pcm-framework-state pcm-framework-state--${consultation ? "consultation" : fw.state}`}>{consultation ? "No exigible: la línea no forma parte del Plan" : fw.state === "complete" ? "Completo" : fw.state === "missing" ? "Sin definir · exigible para validar el Plan" : `Incompleto · falta ${fw.missing.join(", ")}`}</small></summary>
   <section className="pcm-pls-readiness" aria-label="Marco de evaluación de la línea">
-   <p>El marco dice cómo se evaluará esta línea. Es exigible: el Plan de Acción no se valida mientras alguna línea no lo tenga completo.
-    Al validar el Plan queda fijado en esa versión, y la evaluación lee el de la versión validada. Para cambiarlo después hay que validar una versión nueva.</p>
+   {consultation
+    ? <p>Esta línea no la ha adoptado el Grupo Motor: no forma parte del Plan de Acción y su marco no se exige ni se edita. Si el Grupo Motor la adopta en «Priorización», su marco pasará a ser exigible para validar el Plan.</p>
+    : <p>El marco dice cómo se evaluará esta línea. Es exigible: el Plan de Acción no se valida mientras alguna línea no lo tenga completo.
+    Al validar el Plan queda fijado en esa versión, y la evaluación lee el de la versión validada. Para cambiarlo después hay que validar una versión nueva.</p>}
    <ul className="panel-note">
     <li><strong>Preguntas de evaluación</strong>: una por línea; lo que la evaluación tendrá que contestar sobre los objetivos de la línea.</li>
     <li><strong>Momentos de medición</strong>: uno por línea; cuándo se evalúa (por ejemplo, «Evaluación intermedia, 2028» y «Evaluación final, 2030»).</li>
