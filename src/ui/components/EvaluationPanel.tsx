@@ -9,7 +9,8 @@ import {
   type EvaluationMoment, type EvaluationProposal, type EvaluationQuestionAnswer, type EvaluationRound, type IndicatorAssessment, type IndicatorEvaluationStatus, type ObjectiveReading,
 } from "../../domain/evaluation";
 import {
-  NOT_EVALUABLE_REASON_LABELS, allowedStatuses, buildEvaluationReport, chooseProposal, compareIndicator, createEvaluationRound, editRound, planEvaluationIndicators,
+  NOT_EVALUABLE_REASON_LABELS, allowedStatuses, buildEvaluationReport, chooseProposal, compareIndicator, compareSamples, createEvaluationRound, editRound,
+  nextProfileEvidence, nextProfileEvidenceCsv, planEvaluationIndicators,
   planForRound, reviseRound, roundProblems, validateRound, type SeriesComparison,
 } from "../../application/evaluation";
 
@@ -158,6 +159,16 @@ export function EvaluationPanel({ municipalityId, municipalityName, validatedPla
               <SeriesTable comparisons={series} unit={i.unit} />
               {reasons.length > 0 && <ul className="panel-note">{reasons.map(r => <li key={r}>{NOT_EVALUABLE_REASON_LABELS[r]}{series.length > 1 ? " (en alguna serie)" : ""}.</li>)}</ul>}
               {series.some(c => c.hasUnclosedData) && <p className="panel-note">Hay consolidaciones pendientes o provisionales: ese dato no está cerrado y no se evalúa.</p>}
+              {series.map(c => ({ c, sam: compareSamples(municipalityId, c.baseline, c.period) })).filter(x => x.sam).map(({ c, sam }) => <details key={c.series} className="evaluation-sam">
+                <summary>Composición de las dos muestras · {c.series} (SAM)</summary>
+                <p><strong>Línea base.</strong> {sam!.baselineText}</p>
+                <p><strong>Periodo.</strong> {sam!.periodText}</p>
+                {!sam!.sameAgeRange && <p className="panel-note">Las dos encuestas no declaran las mismas edades.</p>}
+                <p>Mayores diferencias de composición entre las dos muestras (% de respuestas):</p>
+                <ul>{sam!.differences.slice(0, 5).map(d => <li key={`${d.ageBand}-${d.sex}`}>
+                  {d.sex === "male" ? "Hombres" : "Mujeres"} de {d.ageBand}: {num(d.baselinePct)} % en la línea base y {num(d.periodPct)} % en el periodo ({signed(d.diffPp)} puntos)</li>)}</ul>
+                <p className="panel-note">SAM describe y no califica. Si estas diferencias impiden comparar, decláralo arriba con su motivo.</p>
+              </details>)}
               {allowed.length === 0 ? <p className="panel-note">Indicador de impacto: en una evaluación intermedia figura con su último dato, sin estado.</p> : <div className="evaluation-indicator__decision">
                 <label>¿La medición es comparable con la línea base?
                   <select disabled={locked} value={assessment.comparable === undefined ? "" : assessment.comparable ? "yes" : "no"}
@@ -193,7 +204,7 @@ export function EvaluationPanel({ municipalityId, municipalityName, validatedPla
       <section className="evaluation-panel__questions">
         <h4>Preguntas de evaluación</h4>
         {questions.length === 0
-          ? <p className="panel-note">El marco de evaluación del Plan validado no tiene preguntas. Se definen en el Plan de Acción, «Marco de evaluación».</p>
+          ? <p className="panel-note">El marco de evaluación del Plan validado no tiene preguntas. Se definen en cada línea del Plan de Acción, «Marco de evaluación de la línea», antes de validarlo.</p>
           : questions.map(q => {
             const a = active.questionAnswers?.find(x => x.question === q);
             return <fieldset key={q}>
@@ -241,6 +252,26 @@ export function EvaluationPanel({ municipalityId, municipalityName, validatedPla
         }}>Descargar {format === "docx" ? "Word" : "PDF"}</button>)}
         {showReport && <DocumentModelViewer model={report} label="Informe de Evaluación" />}
       </section>}
+
+      {(() => {
+        const evidence = nextProfileEvidence(own, validatedPlans, worksheets);
+        return <section className="evaluation-panel__next">
+          <h4>Evidencia para el Perfil siguiente</h4>
+          {evidence.length === 0
+            ? <p className="panel-note">Cuando se valide una evaluación final, sus resultados quedarán aquí, con su procedencia, para quien redacte el Perfil del ciclo siguiente. La evaluación no escribe en el Perfil.</p>
+            : <>
+              <p className="panel-note">Resultados de la última evaluación final validada ({evidence[0].roundLabel}), para quien redacte el Perfil del ciclo siguiente. El Perfil los lee como antecedente; la evaluación no escribe en él.</p>
+              <table className="evaluation-series"><thead><tr><th>Indicador</th><th>Serie</th><th>Línea base</th><th>Valor final</th><th>Cambio</th><th>Estado</th></tr></thead>
+                <tbody>{evidence.map(e => <tr key={`${e.indicatorCode}-${e.series}`}><td>{e.indicatorCode}</td><td>{e.series}</td>
+                  <td>{num(e.baselineValue)} ({e.baselinePeriod})</td><td>{num(e.periodValue)} ({e.period})</td><td>{signed(e.change)}</td><td>{e.status}</td></tr>)}</tbody></table>
+              <button type="button" onClick={() => {
+                const url = URL.createObjectURL(new Blob(["\ufeff" + nextProfileEvidenceCsv(evidence)], { type: "text/csv;charset=utf-8" }));
+                const link = document.createElement("a"); link.href = url; link.download = `evidencia-evaluacion-${municipalityId}.csv`;
+                document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+              }}>Descargar la evidencia (CSV)</button>
+            </>}
+        </section>;
+      })()}
 
       {!locked && <div className="evaluation-panel__validate">
         <h4>Validación</h4>

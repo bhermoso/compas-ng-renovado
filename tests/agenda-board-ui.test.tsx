@@ -1,9 +1,8 @@
-/** AgendaBoard y AgendaResultSummary: presentación estática. */
+/** AgendaBoard: presentación estática. */
 import { describe, it, expect } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AgendaBoard } from "../src/ui/components/AgendaBoard";
-import { AgendaResultSummary } from "../src/ui/components/AgendaResultSummary";
 import { addManualActuation } from "../src/application/agenda/agendaActuations";
 
 const noop = () => undefined;
@@ -32,12 +31,3 @@ describe("AgendaBoard", () => {
   });
 });
 
-describe("AgendaResultSummary", () => {
-  it("dice que no hay actuaciones y no inventa resultados", () => {
-    expect(renderToStaticMarkup(createElement(AgendaResultSummary, { actuations: [], worksheets: [], onOpen: noop })))
-      .toContain("aún no tiene actuaciones");
-    const html = renderToStaticMarkup(createElement(AgendaResultSummary, { actuations: base("A"), worksheets: [], onOpen: noop }));
-    expect(html).toContain("No registrado");
-    expect(html).toContain("No decidido");
-  });
-});

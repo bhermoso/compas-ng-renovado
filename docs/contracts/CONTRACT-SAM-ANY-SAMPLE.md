@@ -43,6 +43,7 @@ Un municipio entra en el registro (`populationReferenceRegistry`) solo con una f
 | DUKE, PREDIMED, SF-12, Sueño, CAGE | ~ solo dictamen de tamaño (`assessStudies`), sin edad y sexo |
 | Gestor de Encuestas (CSV REDCap del proyecto) | ○ la importación no identifica las variables de sexo y edad |
 | CSV cargado a mano | ○ sin entrada de usuario |
+| Evaluación del Plan (composición de la muestra de cada medición de un indicador) | ✓ vinculado desde el 2026-11-29 (`compareSamples` → `assessSample` con `observedCells`) |
 
 ## 7. Límites
 

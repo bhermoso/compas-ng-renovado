@@ -4,7 +4,7 @@ import { parseDecimal, rowToValue } from "../src/application/evaluation/measured
 import { MeasuredValuesEditor } from "../src/ui/components/MeasuredValuesEditor";
 import { IndicatorWorksheetEditor } from "../src/ui/components/IndicatorWorksheetEditor";
 
-const row = { series: "", value: "", period: "2026", source: "Fuente", n: "", low: "", high: "" };
+const row = { series: "", value: "", period: "2026", source: "Fuente", n: "", low: "", high: "", sample: "", ageRange: "" };
 
 describe("Valores por serie de la ficha", () => {
   it("lee decimales con coma o punto y rechaza lo que no es número", () => {

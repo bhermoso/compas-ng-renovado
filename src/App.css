@@ -12163,3 +12163,7 @@ h3 {
 .evaluation-panel .evaluation-panel__check { flex-direction: row; align-items: center; font-weight: 400; }
 .evaluation-panel__menu li { margin: 6px 0; }
 .evaluation-panel__report button, .evaluation-panel__menu button { margin-right: 8px; }
+.measured-values__sample td { padding-bottom: 10px; }
+.measured-values__sample label { margin: 6px 0; }
+.evaluation-sam { margin: 8px 0; }
+

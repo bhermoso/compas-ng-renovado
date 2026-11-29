@@ -26,7 +26,6 @@ export * from "./OITPanel";
 export * from "./ReconciliacionPanel";
 export * from "./PrioritizationPanel";
 export * from "./EPVSAPanel";
-export * from "./MonitoringPanel";
 export * from "./ThematicPrioritisationModal";
 export * from "./QuestionnaireBuilderPanel";
 export * from "./GESPanel";
@@ -38,6 +37,5 @@ export { ActionPlanCatalogPanel } from "./BrowserCanonicalActionPlanPanel";
 
 export * from "./LocalHealthPlanOutline";
 export * from "./AgendaBoard";
-export * from "./AgendaResultSummary";
 export * from "./ProcessPanel";
 export * from "./GroupMotorDecisionSummary";

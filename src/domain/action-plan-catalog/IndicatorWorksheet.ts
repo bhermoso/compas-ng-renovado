@@ -127,6 +127,12 @@ export interface MeasuredValue {
   n?: number;
   /** Intervalo que publica la fuente. COMPÁS no lo calcula. */
   interval?: { low: number; high: number };
+  /**
+   * Composición de la muestra de una encuesta, en recuentos agregados por banda
+   * de edad y sexo (sin datos personales), para que SAM la describa frente al
+   * padrón (CONTRACT-EVALUATION §9). `ageRange` es el universo de la encuesta.
+   */
+  sample?: { cells: Array<{ ageBand: string; male: number; female: number }>; ageRange?: { min: number; max: number } };
 }
 
 export interface WorksheetConsolidation extends WorksheetReturn {
