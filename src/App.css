@@ -10675,6 +10675,15 @@ h3 {
 .indicator-worksheet__action > summary { cursor: pointer; font-weight: 700; }
 .indicator-worksheet__footer { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; border-top: 1px solid #cedcdf; padding-top: 14px; }
 .indicator-worksheet__footer span { font-size: .75rem; color: var(--texto-secundario); }
+/* Valores por serie para la evaluación (CONTRACT-EVALUATION §3). */
+.measured-values { margin: 12px 0 18px; }
+.measured-values__title { margin: 0 0 6px; }
+.measured-values__table { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: .85rem; }
+.measured-values__table th { text-align: left; font-weight: 600; padding: 4px 6px; }
+.measured-values__table td { padding: 3px 6px; vertical-align: middle; }
+.measured-values__table input { width: 100%; box-sizing: border-box; font: inherit; padding: 6px; }
+.measured-values__table td:nth-child(6) input { width: 42%; }
+.measured-values__table input[aria-invalid="true"] { outline: 2px solid currentColor; outline-offset: -2px; }
 @media (max-width: 800px) { .indicator-worksheet__fields { grid-template-columns: 1fr; } }
 @media (max-width: 800px) { .pcm-tree-module__header, .pcm-tree-block > summary { display: grid; } .pcm-tree-action dl { grid-template-columns: 1fr; } }
 

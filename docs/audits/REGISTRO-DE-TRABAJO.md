@@ -22,6 +22,22 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-11-29 · Fase 4: captura de los valores por serie en la ficha del indicador
+
+**Cambio.** La ficha del indicador tiene un apartado «Valores para la
+evaluación» con la línea base y la meta por serie (valor, periodo u horizonte,
+fuente, tamaño e intervalo de la fuente). Cada consolidación revisada pide su
+fecha de cierre y sus valores del periodo. Los decimales admiten coma o punto;
+una fila sin valor numérico, con tamaño no entero o con intervalo invertido no
+se guarda. La ficha en Word incluye los mismos valores. Los textos de línea base
+y meta quedan como nota: COMPÁS no extrae números de ellos.
+
+**No hecho.** Los valores de Atarfe no se han trasladado de los textos de las
+fichas a los campos nuevos: es una anotación del equipo técnico. Suite: 3054
+pruebas, 2 omitidas.
+
+---
+
 ## 2026-11-29 · Fase 3 certificada; fase 4: modelo de datos de la evaluación
 
 **Decisiones del responsable (29/11/2026).** Certifica la fase 3. Los valores

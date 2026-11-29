@@ -1,4 +1,5 @@
 import { PlanningInstrumentCatalog } from "./PlanningInstrumentCatalog";
+import { MeasuredValuesEditor } from "./MeasuredValuesEditor";
 import { useState } from "react";
 import {
   actionFields, consolidationFields, createIndicatorWorksheet, indicatorFields, indicatorReturnFields,
@@ -82,6 +83,14 @@ export function IndicatorWorksheetEditor({ context, sheet, reviewNotice, onChang
         if (!(draft.values.instrument ?? '').includes(note)) update({...draft, values:{...draft.values,instrument:[draft.values.instrument,note].filter(Boolean).join('\n\n')}});
       }} />
       <Fields fields={indicatorFields} values={draft.values} onChange={(values) => update({ ...draft, values })} />
+      <h4>Valores para la evaluación</h4>
+      <p className="panel-note">La evaluación compara estos valores, serie por serie (por ejemplo, «16 o más años» y «Menores de 16»).
+        Anótalos desde la fuente; los textos de línea base y meta quedan como nota. La línea base debe ser anterior a la ejecución:
+        si se anota después, el indicador no mide el cambio desde el inicio.</p>
+      <MeasuredValuesEditor title="Línea base" values={draft.baselineValues}
+        onChange={(baselineValues) => update({ ...draft, baselineValues })} />
+      <MeasuredValuesEditor title="Meta" periodLabel="Horizonte" values={draft.targetValues}
+        onChange={(targetValues) => update({ ...draft, targetValues })} />
 
       <h4>Actuaciones de la agenda que contribuyen a este indicador</h4>
       {linked.length === 0
@@ -130,6 +139,15 @@ export function IndicatorWorksheetEditor({ context, sheet, reviewNotice, onChang
         <Fields fields={consolidationFields} values={record.values} onChange={(values) => update({ ...draft,
           consolidations: draft.consolidations.map((item) => item.id === record.id ? { ...item, values } : item),
         })} />
+        {record.status === "reviewed" && <label>Fecha de cierre
+          <input type="date" value={record.closedAt ?? ""} onChange={(event) => update({ ...draft,
+            consolidations: draft.consolidations.map((item) => item.id === record.id ? { ...item, closedAt: event.target.value } : item),
+          })} />
+        </label>}
+        <MeasuredValuesEditor title="Valores del periodo" values={record.measuredValues}
+          onChange={(measuredValues) => update({ ...draft,
+            consolidations: draft.consolidations.map((item) => item.id === record.id ? { ...item, measuredValues } : item),
+          })} />
         <button type="button" onClick={() => {
           if (window.confirm("¿Eliminar este periodo de consolidación?")) update({ ...draft,
             consolidations: draft.consolidations.filter((item) => item.id !== record.id),
