@@ -6,6 +6,7 @@ import type { ActionPlanCatalogModule, CatalogElementProvenance, CatalogGeneralO
 import type { PLSEvaluationFramework } from "../../domain/health-plan";
 import { planDecisionWithStatus } from "../../domain/action-plan-catalog/PlanPreparationDraft";
 import {
+  evaluationFrameworkStatus,
   cleanActionPlanProposalText,
   cleanObsoleteActionPlanProgramLabels,
   consolidatedTextFor,
@@ -124,8 +125,8 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
    baselineNote: previous?.baselineNote ?? "",
    ...patch,
   };
-  const empty = next.evaluationQuestions.length === 0 &&
-   next.evaluationMoments.length === 0 &&
+  const empty = next.evaluationQuestions.every(q => !q.trim()) &&
+   next.evaluationMoments.every(m => !m.trim()) &&
    !next.evaluationResponsible.trim() &&
    !next.baselineNote.trim();
   emitDraftPatch({evaluationFramework: empty ? undefined : next});
@@ -330,18 +331,27 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
     })}
    </details>;
   })}
-  <details className="pcm-fold-block"><summary><strong>Marco de evaluación de la línea</strong> <small>preguntas, momentos, responsable y línea base</small></summary>
+  {(() => { const fw = evaluationFrameworkStatus(draft?.evaluationFramework); return <details className="pcm-fold-block"><summary><strong>Marco de evaluación de la línea</strong>{" "}
+   <small className={`pcm-framework-state pcm-framework-state--${fw.state}`}>{fw.state === "complete" ? "Completo" : fw.state === "missing" ? "Sin definir · exigible para validar el Plan" : `Incompleto · falta ${fw.missing.join(", ")}`}</small></summary>
   <section className="pcm-pls-readiness" aria-label="Marco de evaluación de la línea">
+   <p>El marco dice cómo se evaluará esta línea. Es exigible: el Plan de Acción no se valida mientras alguna línea no lo tenga completo.
+    Al validar el Plan queda fijado en esa versión, y la evaluación lee el de la versión validada. Para cambiarlo después hay que validar una versión nueva.</p>
+   <ul className="panel-note">
+    <li><strong>Preguntas de evaluación</strong>: una por línea; lo que la evaluación tendrá que contestar sobre los objetivos de la línea.</li>
+    <li><strong>Momentos de medición</strong>: uno por línea; cuándo se evalúa (por ejemplo, «Evaluación intermedia, 2028» y «Evaluación final, 2030»).</li>
+    <li><strong>Responsable de evaluación</strong>: persona o entidad que coordina la evaluación.</li>
+    <li><strong>Nota sobre línea base</strong>: de dónde sale el tiempo cero de los indicadores y si ya está medido antes de ejecutar.</li>
+   </ul>
    <p className="panel-note">Las necesidades diagnosticadas que no se priorizan se documentan una sola vez, para todo el Plan, en «Plan resultante».</p>
    <fieldset className="pcm-admin-review">
     <legend>Marco de evaluación</legend>
-    <label>Preguntas de evaluación<textarea aria-label="Preguntas de evaluación" rows={3} disabled={!canEditProposal} value={(draft?.evaluationFramework?.evaluationQuestions ?? []).join("\n")} onChange={e => updateEvaluationFramework({evaluationQuestions: e.target.value.split(/\r?\n/g).map(cleanActionPlanProposalText).filter(Boolean)})}/></label>
-    <label>Momentos de medición<textarea aria-label="Momentos de medición" rows={2} disabled={!canEditProposal} value={(draft?.evaluationFramework?.evaluationMoments ?? []).join("\n")} onChange={e => updateEvaluationFramework({evaluationMoments: e.target.value.split(/\r?\n/g).map(cleanActionPlanProposalText).filter(Boolean)})}/></label>
+    <label>Preguntas de evaluación<textarea aria-label="Preguntas de evaluación" rows={3} disabled={!canEditProposal} value={(draft?.evaluationFramework?.evaluationQuestions ?? []).join("\n")} onChange={e => updateEvaluationFramework({evaluationQuestions: e.target.value.split(/\r?\n/g)})}/></label>
+    <label>Momentos de medición<textarea aria-label="Momentos de medición" rows={2} disabled={!canEditProposal} value={(draft?.evaluationFramework?.evaluationMoments ?? []).join("\n")} onChange={e => updateEvaluationFramework({evaluationMoments: e.target.value.split(/\r?\n/g)})}/></label>
     <label>Responsable de evaluación<input aria-label="Responsable de evaluación" disabled={!canEditProposal} value={draft?.evaluationFramework?.evaluationResponsible ?? ""} onChange={e => updateEvaluationFramework({evaluationResponsible: e.target.value})}/></label>
     <label>Nota sobre línea base<textarea aria-label="Nota sobre línea base" rows={2} disabled={!canEditProposal} value={draft?.evaluationFramework?.baselineNote ?? ""} onChange={e => updateEvaluationFramework({baselineNote: e.target.value})}/></label>
    </fieldset>
   </section>
-  </details>
+  </details>; })()}
   <p role="status">{persistenceMessage ?? (consultation ? (draft ? "Hay trabajo guardado en esta línea: se conserva sin cambios." : "Sin trabajo guardado en esta línea.") : directTerritorialEdit ? (draft ? "Cambios consolidados en el expediente de este territorio." : "Sin cambios territoriales guardados. Las modificaciones se guardan directamente en este expediente.") : (draft ? "Borrador guardado en este navegador. Para cambiar de equipo, conserva y traslada el expediente." : "Sin elecciones guardadas. Los cambios se guardan en este navegador."))}</p>
  </details>
  </article>;

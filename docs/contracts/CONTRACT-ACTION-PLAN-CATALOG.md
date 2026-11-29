@@ -286,3 +286,10 @@ prevalece sobre las menciones anteriores a ese expediente.
   `ENV-OEb.n` y `ENV-Ib.n` no cambian.
 - Los documentos del expediente retirado permanecen en el historial Git; no se
   copian a ningún otro expediente ni salida.
+
+## 13. Marco de evaluación exigible para validar — decisión del responsable de 2026-11-29
+
+1. Nada que forme parte del Plan de Acción queda sin evaluar. Cada línea tiene su marco de evaluación: preguntas de evaluación, momentos de medición, responsable de evaluación y nota sobre línea base.
+2. El Plan de Acción no se valida mientras alguna línea no tenga completas las cuatro piezas. COMPÁS dice en cada línea si su marco está completo, incompleto (y qué le falta) o sin definir, y junto al botón de validar enumera las líneas pendientes y dónde se completan («Líneas e indicadores», «Marco de evaluación de la línea»).
+3. Al validar, el marco de todas las líneas se reúne en la versión validada sin descartar ninguno, y queda fijado en ella. La evaluación lee el de la versión validada; para cambiarlo hay que validar una versión nueva.
+4. Las versiones validadas antes de esta fecha sin marco se conservan; la vista Evaluación lo dice y explica cómo obtener una versión con marco.

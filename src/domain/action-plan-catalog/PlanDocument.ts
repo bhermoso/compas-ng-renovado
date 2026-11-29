@@ -3,6 +3,7 @@ import { pendingPreparationDecisionCount, resolvedPlanDecisionText } from "./Def
 import type { PLSEvaluationFramework, UnaddressedNeed } from "../health-plan";
 import {
  compareActionPlanNotation,
+ evaluationFrameworkStatus,
  hasCompleteEvaluationFramework,
  normaliseEvaluationFramework,
  normaliseUnaddressedNeedsForPlan,
@@ -150,6 +151,10 @@ export function validatePlanDocument(
   if (draft && draft.version !== module.version) throw new Error("La referencia del borrador ha cambiado. Revisa su versión antes de validar.");
   if (Object.values(draft?.decisions??{}).some(d=>d.status==="modified"&&!d.text?.trim())) throw new Error("Completa las redacciones modificadas vacías.");
  }
+ const withoutFramework = active.map(({module,draft}) => ({ title: module.title, status: evaluationFrameworkStatus(draft?.evaluationFramework) })).filter(x => x.status.state !== "complete");
+ if (withoutFramework.length) throw new Error(
+  `Completa el marco de evaluación antes de validar: ${withoutFramework.map(x => `«${x.title}» (falta ${x.status.missing.join(", ")})`).join("; ")}. Se completa en «Líneas e indicadores», en cada línea, «Marco de evaluación de la línea».`
+ );
  const doc = buildPlanDocument(municipalityId,active,date,options);
  if (!doc.paragraphs.length) throw new Error("Incluye objetivos antes de validar.");
  return {...doc,status:"validated",validatedBy:name.trim()};

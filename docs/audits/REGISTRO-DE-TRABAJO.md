@@ -22,6 +22,35 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-11-29 · Marco de evaluación exigible para validar el Plan de Acción
+
+**Decisión del responsable (29/11/2026).** El marco de evaluación es exigible,
+y tiene que quedar claro cuándo existe, cuándo no y cómo completarlo.
+
+**Cambio.**
+- `validatePlanDocument` no valida si alguna línea no tiene completas las cuatro
+  piezas del marco; el mensaje dice qué línea, qué falta y dónde se completa.
+- `evaluationFrameworkStatus`: completo, incompleto (con lo que falta) o sin
+  definir.
+- Cada línea muestra el estado en «Marco de evaluación de la línea», explica qué
+  es cada pieza, que es exigible y que queda fijado al validar.
+- Junto al botón de validar se enumera el estado de cada línea; el botón queda
+  desactivado con el motivo mientras falte alguna.
+- La vista Evaluación explica qué hacer con una versión validada antes de esta
+  fecha sin marco.
+- `CONTRACT-ACTION-PLAN-CATALOG` §13.
+
+**Defecto corregido.** Los cuadros de preguntas y de momentos de medición
+limpiaban el texto en cada pulsación (quitaban el espacio final y las líneas
+vacías): no se podía escribir una pregunta de varias palabras ni pasar a la
+línea siguiente. Ahora guardan el texto tal como se escribe y se limpia al
+validar. Puede explicar que el marco de Atarfe esté vacío (inferencia, no
+comprobada).
+
+Suite: 3076 pruebas, 2 omitidas.
+
+---
+
 ## 2026-11-29 · Fase 4: nada del Plan de Acción queda sin evaluar
 
 **Decisión del responsable (29/11/2026).** «No se puede quedar nada que forme

@@ -169,6 +169,29 @@ export function normaliseEvaluationFramework(framework: PLSEvaluationFramework |
  return { evaluationQuestions, evaluationMoments, evaluationResponsible, baselineNote };
 }
 
+export type EvaluationFrameworkState = "missing" | "incomplete" | "complete";
+
+/** Las cuatro piezas del marco de evaluación de una línea, en el orden del formulario. */
+export const EVALUATION_FRAMEWORK_PARTS = [
+ "preguntas de evaluación", "momentos de medición", "responsable de evaluación", "nota sobre línea base",
+] as const;
+
+/**
+ * Estado del marco de evaluación de una línea y lo que le falta. Desde el
+ * 29/11/2026 el marco completo es exigible para validar el Plan de Acción.
+ */
+export function evaluationFrameworkStatus(framework: PLSEvaluationFramework | undefined): { state: EvaluationFrameworkState; missing: string[] } {
+ const clean = normaliseEvaluationFramework(framework);
+ if (!clean) return { state: "missing", missing: [...EVALUATION_FRAMEWORK_PARTS] };
+ const missing = [
+  clean.evaluationQuestions.length === 0 ? EVALUATION_FRAMEWORK_PARTS[0] : "",
+  clean.evaluationMoments.length === 0 ? EVALUATION_FRAMEWORK_PARTS[1] : "",
+  clean.evaluationResponsible ? "" : EVALUATION_FRAMEWORK_PARTS[2],
+  clean.baselineNote ? "" : EVALUATION_FRAMEWORK_PARTS[3],
+ ].filter(Boolean);
+ return { state: missing.length ? "incomplete" : "complete", missing };
+}
+
 export function hasCompleteEvaluationFramework(framework: PLSEvaluationFramework | undefined): boolean {
  const clean = normaliseEvaluationFramework(framework);
  return !!clean &&

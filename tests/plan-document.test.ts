@@ -12,8 +12,10 @@ import {
 } from "../src/domain/action-plan-catalog/PlanDocument";
 import { createIndicatorWorksheet } from "../src/domain/action-plan-catalog/IndicatorWorksheet";
 import { buildPlanWord,buildPlanPdf,planDocumentParagraphs,planActionParagraphs,planActuationParagraphs } from "../src/application/action-plan/exportPlanDocument";
+/** Marco de evaluación completo: exigible para validar desde el 29/11/2026. */
+const FRAMEWORK={evaluationQuestions:["¿Han cambiado los objetivos de la línea?"],evaluationMoments:["Evaluación final"],evaluationResponsible:"Equipo técnico",baselineNote:"Tiempo cero en las fichas."};
 function fixture(){
- const draft:PlanPreparationDraft={municipalityId:"municipio-ensayo",moduleId:module.id,version:module.version,updatedAt:"2026-09-16",decisions:{}};
+ const draft:PlanPreparationDraft={municipalityId:"municipio-ensayo",moduleId:module.id,version:module.version,updatedAt:"2026-09-16",decisions:{},evaluationFramework:{...FRAMEWORK}};
  const put=(id:string,text:string)=>{draft.decisions[id]={status:"included",sourceText:text};};
  put(module.id,module.strategicObjective);
  for(const g of module.generalObjectives){put(g.code,g.title);for(const s of g.specificObjectives){put(s.code,s.title);put(s.indicator.code,s.indicator.title);}}
@@ -97,7 +99,8 @@ describe("Versiones documentales del Plan",()=>{
  });
  it("declara gates pendientes para alimentar el futuro PLS si faltan necesidades no priorizadas o evaluación",()=>{
   const draft=fixture();
-  const doc=validatePlanDocument(draft.municipalityId,buildDefinitiveActionPlanProjection(draft.municipalityId,[module],[draft]),"Equipo","2026-09-16");
+  delete draft.evaluationFramework;
+  const doc=buildPlanDocument(draft.municipalityId,buildDefinitiveActionPlanProjection(draft.municipalityId,[module],[draft]),"2026-09-16");
   expect(validatePlanDocumentForLocalHealthPlan(doc).map(v=>v.gate)).toEqual(["G-PLS-7","G-PLS-10"]);
  });
  it("conserva necesidades no priorizadas y marco de evaluación en la versión validada",()=>{
@@ -156,5 +159,14 @@ describe("Versiones documentales del Plan",()=>{
   expect(actuations).toContain("Actuaciones y agenda de implementación");
   expect(actuations).toContain("Actuación conectada");
   expect(actuations).toContain("Taller inicial");
+ });
+ it("no valida si una línea no tiene completo su marco de evaluación y dice qué falta y dónde se completa",()=>{
+  const draft=fixture();
+  draft.evaluationFramework={evaluationQuestions:["¿P?"],evaluationMoments:[],evaluationResponsible:"",baselineNote:"Nota"};
+  expect(()=>validatePlanDocument(draft.municipalityId,buildDefinitiveActionPlanProjection(draft.municipalityId,[module],[draft]),"Equipo","2026-09-16"))
+   .toThrow(`Completa el marco de evaluación antes de validar: «${module.title}» (falta momentos de medición, responsable de evaluación). Se completa en «Líneas e indicadores», en cada línea, «Marco de evaluación de la línea».`);
+  delete draft.evaluationFramework;
+  expect(()=>validatePlanDocument(draft.municipalityId,buildDefinitiveActionPlanProjection(draft.municipalityId,[module],[draft]),"Equipo","2026-09-16"))
+   .toThrow("(falta preguntas de evaluación, momentos de medición, responsable de evaluación, nota sobre línea base)");
  });
 });

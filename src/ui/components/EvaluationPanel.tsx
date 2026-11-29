@@ -207,7 +207,7 @@ export function EvaluationPanel({ municipalityId, municipalityName, validatedPla
       <section className="evaluation-panel__questions">
         <h4>Preguntas de evaluación</h4>
         {questions.length === 0
-          ? <p className="panel-note">El marco de evaluación del Plan validado no tiene preguntas. Se definen en cada línea del Plan de Acción, «Marco de evaluación de la línea», antes de validarlo.</p>
+          ? <p className="panel-note">Esta versión del Plan de Acción se validó sin marco de evaluación, antes de que fuera exigible (29/11/2026), y no tiene preguntas. Para tenerlas, completa el marco de cada línea en «Marco de evaluación de la línea» y valida una versión nueva; las evaluaciones nuevas leerán esa.</p>
           : questions.map(q => {
             const a = active.questionAnswers?.find(x => x.question === q);
             return <fieldset key={q}>
