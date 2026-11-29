@@ -1,7 +1,7 @@
 # CONTRACT-LOCAL-HEALTH-PLAN-DOCUMENT
 
 > COMPÁS — Contrato del Plan Local de Salud como documento institucional
-> Versión 2.0 — 2026-11-29. Estado: PROPUESTA, pendiente de aprobación del responsable.
+> Versión 2.0 — 2026-11-29. Estado: VIGENTE (aprobado por el responsable el 2026-11-29).
 > Sustituye a la versión de 2026-06-28 y a sus revisiones, conservadas en
 > `docs/historico/contratos-plan/`.
 >
@@ -189,4 +189,5 @@ El Plan cierra la planificación y abre la evaluación, que regula `CONTRACT-EVA
 | 2026-09-25 | 1 rev. | Esbozo evolutivo del Plan |
 | 2026-10-19 | 1 rev. | Plan de Acción y actuaciones, dos instrumentos |
 | 2026-11-28 | 1 rev. | Nota v3 en la cabecera |
-| 2026-11-29 | 2.0 (propuesta) | Reescritura conforme al contrato metodológico v3.1.0: Perfil vigente cargado, decisión del Grupo Motor, actuaciones de la agenda; requisitos redefinidos |
+| 2026-11-29 | 2.0 | Reescritura conforme al contrato metodológico v3.1.0: Perfil vigente cargado, decisión del Grupo Motor, actuaciones de la agenda; requisitos redefinidos |
+| 2026-11-29 | 2.0 | Aprobado por el responsable |

@@ -1,7 +1,7 @@
 # CONTRACT-LOCAL-HEALTH-PLAN-COMPILER
 
 > COMPÁS — Contrato de producción del Plan Local de Salud
-> Versión 2.0 — 2026-11-29. Estado: PROPUESTA, pendiente de aprobación del responsable.
+> Versión 2.0 — 2026-11-29. Estado: VIGENTE (aprobado por el responsable el 2026-11-29).
 > Sustituye a la versión de 2026-06-28 y a sus revisiones, conservadas en
 > `docs/historico/contratos-plan/`.
 >
@@ -106,4 +106,5 @@ El tipo `LocalHealthPlanDocument` conserva los apartados de la versión anterior
 | 2026-09-25 | 1 rev. | Esbozo como proyección previa |
 | 2026-09-28 | 1 rev. | Compilación inicial para revisión |
 | 2026-11-28 | 1 rev. | Prioridades del Grupo Motor en el borrador; nota v3 en la cabecera |
-| 2026-11-29 | 2.0 (propuesta) | Reescritura conforme al contrato metodológico v3.1.0: tres representaciones, entradas vigentes, desajustes conocidos |
+| 2026-11-29 | 2.0 | Reescritura conforme al contrato metodológico v3.1.0: tres representaciones, entradas vigentes, desajustes conocidos |
+| 2026-11-29 | 2.0 | Aprobado por el responsable |

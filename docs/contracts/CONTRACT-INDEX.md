@@ -244,7 +244,7 @@ En `docs/historico/contratos-perfil/`, como historial y sin vigencia: CONTRACT-P
 ## Nivel de compilación — Documentos institucionales exportables
 
 ### CONTRACT-LOCAL-HEALTH-PLAN-DOCUMENT
-**Estado:** PROPUESTA 2.0 (2026-11-29), pendiente de aprobación del responsable. Versión anterior en `docs/historico/contratos-plan/`.
+**Estado:** VIGENTE 2.0 (aprobado por el responsable el 2026-11-29). Versión anterior en `docs/historico/contratos-plan/`.
 
 Qué es el Plan Local de Salud y qué contiene, conforme al contrato metodológico del Perfil v3.1.0: lugar en la cadena del Art. 16 bis, objetos que reúne (Perfil vigente, decisión del Grupo Motor, Plan de Acción validado, actuaciones de la agenda), estructura del documento, requisitos del documento institucional (G-PLS-1 a G-PLS-10, redefinidos), contenido humano, congelación, invariantes (I-PLS-1 a I-PLS-9) y pendientes.
 
@@ -255,7 +255,7 @@ Qué es el Plan Local de Salud y qué contiene, conforme al contrato metodológi
 ---
 
 ### CONTRACT-LOCAL-HEALTH-PLAN-COMPILER
-**Estado:** PROPUESTA 2.0 (2026-11-29), pendiente de aprobación del responsable. Versión anterior en `docs/historico/contratos-plan/`.
+**Estado:** VIGENTE 2.0 (aprobado por el responsable el 2026-11-29). Versión anterior en `docs/historico/contratos-plan/`.
 
 Cómo se produce el Plan Local de Salud: tres representaciones (esbozo, borrador y documento institucional), entradas y su regla de lectura, reglas del borrador, condiciones del documento institucional pendiente, invariantes (I-PLSC-1 a I-PLSC-6) y desajustes conocidos.
 

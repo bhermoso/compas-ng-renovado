@@ -22,15 +22,15 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
-## 2026-11-29 · Fase 3: contratos del Plan Local de Salud reescritos (propuesta 2.0)
+## 2026-11-29 · Fase 3: contratos del Plan Local de Salud reescritos (2.0, aprobados)
 
 **Cambio.** `CONTRACT-LOCAL-HEALTH-PLAN-DOCUMENT` y
 `CONTRACT-LOCAL-HEALTH-PLAN-COMPILER` se reescriben conforme al contrato
 metodológico v3.1.0. Las versiones de 2026-06-28, con sus revisiones, pasan a
-`docs/historico/contratos-plan/`. Ambas quedan como PROPUESTA hasta que el
-responsable las apruebe.
+`docs/historico/contratos-plan/`. El responsable aprueba las dos versiones y
+las decisiones siguientes el 2026-11-29.
 
-**Decisiones que la propuesta toma y que el responsable debe confirmar.**
+**Decisiones aprobadas por el responsable (2026-11-29).**
 1. El Plan reúne el Perfil vigente cargado (no el PSL-C), la decisión del Grupo
    Motor, el Plan de Acción validado y las actuaciones que este contiene.
 2. Se conservan los códigos G-PLS-1 a G-PLS-10; los que leían el Perfil generado
