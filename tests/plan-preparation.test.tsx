@@ -142,6 +142,25 @@ describe("Preparación independiente del Plan", () => {
  expect(changes[1].unaddressedNeeds).toEqual(changes[0].unaddressedNeeds);
  expect(changes[1].evaluationFramework?.evaluationQuestions).toEqual(["¿Se reduce la soledad?","¿Mejora la participación?"]);
  });
+ it("el marco de evaluación se escribe con normalidad: no pierde el espacio final ni la línea nueva mientras se escribe", () => {
+ const changes: PlanPreparationDraft[] = [];
+ const panel = PlanPreparationPanel({module: AGING_FOUR_BLOCKS_BASE, municipalityId: draft.municipalityId, draft, onChange: next => changes.push(next), renderWorksheet: () => null});
+ const questions = findElement(panel, element => element.type === "textarea" && element.props["aria-label"] === "Preguntas de evaluación")!;
+ (questions.props.onChange as (event: {target: {value: string}}) => void)({target: {value: "¿Se reduce "}});
+ expect(changes[0].evaluationFramework?.evaluationQuestions).toEqual(["¿Se reduce "]);
+ const moments = findElement(panel, element => element.type === "textarea" && element.props["aria-label"] === "Momentos de medición")!;
+ (moments.props.onChange as (event: {target: {value: string}}) => void)({target: {value: "Evaluación intermedia, 2028\n"}});
+ expect(changes[1].evaluationFramework?.evaluationMoments).toEqual(["Evaluación intermedia, 2028", ""]);
+ });
+ it("dice si el marco de evaluación de la línea existe, qué le falta y que es exigible", () => {
+ const none = renderToStaticMarkup(<PlanPreparationPanel module={AGING_FOUR_BLOCKS_BASE} municipalityId={draft.municipalityId} draft={{...draft, evaluationFramework: undefined}} onChange={() => {}} renderWorksheet={() => null}/>);
+ expect(none).toContain("Sin definir · exigible para validar el Plan");
+ expect(none).toContain("el Plan de Acción no se valida mientras alguna línea no lo tenga completo");
+ const partial = renderToStaticMarkup(<PlanPreparationPanel module={AGING_FOUR_BLOCKS_BASE} municipalityId={draft.municipalityId} draft={{...draft, evaluationFramework: {evaluationQuestions: ["¿P?"], evaluationMoments: [], evaluationResponsible: "R", baselineNote: ""}}} onChange={() => {}} renderWorksheet={() => null}/>);
+ expect(partial).toContain("Incompleto · falta momentos de medición, nota sobre línea base");
+ const full = renderToStaticMarkup(<PlanPreparationPanel module={AGING_FOUR_BLOCKS_BASE} municipalityId={draft.municipalityId} draft={{...draft, evaluationFramework: {evaluationQuestions: ["¿P?"], evaluationMoments: ["2030"], evaluationResponsible: "R", baselineNote: "N"}}} onChange={() => {}} renderWorksheet={() => null}/>);
+ expect(full).toContain(">Completo<");
+ });
  it("sanea propuestas antiguas guardadas con campañas entre paréntesis", () => {
  const campaign = ["CAMPAÑA", "FESTIVAL"].join("/");
  const fest = ["CENTRO", "SENIOR", "FEST"].join(" ");
