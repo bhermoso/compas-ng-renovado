@@ -20,7 +20,12 @@ export interface PlanDocumentOptions {
  /** Actuaciones de la agenda: la trazabilidad lee las que declaran contribuir a cada indicador. */
  agendaActuations?: readonly AgendaActuation[];
  profilePlanLinks?: ProfilePlanLinkDetail[];
+ /** Uso interno: estado del marco de evaluación de cada línea. */
+ lineEvaluationFrameworks?: PlanLineEvaluationFramework[];
 }
+
+/** Si cada línea tiene completo su marco de evaluación (preguntas, momentos, responsable, línea base). */
+export interface PlanLineEvaluationFramework { moduleId: string; moduleTitle: string; complete: boolean }
 
 export interface PlanDocument {
  schemaVersion: 1;
@@ -31,6 +36,8 @@ export interface PlanDocument {
  moduleVersions?: {moduleId: string; version: string}[];
  unaddressedNeeds?: UnaddressedNeed[];
  evaluationFramework?: PLSEvaluationFramework;
+ /** Marco de evaluación de cada línea, desde el 29/11/2026. */
+ lineEvaluationFrameworks?: PlanLineEvaluationFramework[];
  traceabilityLinks?: ActionPlanTraceabilityLink[];
  profilePlanLinks?: ProfilePlanLinkDetail[];
  paragraphs: { text: string; heading?: boolean }[];
@@ -42,11 +49,35 @@ export interface PlanDocumentPLSReadinessViolation {
  message: string;
 }
 
+/**
+ * Marco de evaluación de todo el Plan: reúne el de cada línea sin descartar
+ * ninguno (decisión del responsable, 29/11/2026: nada del Plan de Acción queda
+ * sin evaluar). Preguntas y momentos se suman sin repetir; responsables y notas
+ * de línea base se identifican por línea cuando hay más de una.
+ */
+export function mergeLineEvaluationFrameworks(lines: ReadonlyArray<{ title: string; framework?: PLSEvaluationFramework }>): PLSEvaluationFramework | undefined {
+ const withFramework = lines.map(l => ({ title: l.title, framework: normaliseEvaluationFramework(l.framework) }))
+  .filter((l): l is { title: string; framework: PLSEvaluationFramework } => l.framework !== undefined);
+ if (withFramework.length === 0) return undefined;
+ if (withFramework.length === 1) return withFramework[0].framework;
+ const unique = (xs: string[]) => [...new Set(xs)];
+ const labelled = (pick: (f: PLSEvaluationFramework) => string) =>
+  withFramework.filter(l => pick(l.framework)).map(l => `${l.title}: ${pick(l.framework)}`).join(" · ");
+ return {
+  evaluationQuestions: unique(withFramework.flatMap(l => l.framework.evaluationQuestions)),
+  evaluationMoments: unique(withFramework.flatMap(l => l.framework.evaluationMoments)),
+  evaluationResponsible: labelled(f => f.evaluationResponsible),
+  baselineNote: labelled(f => f.baselineNote),
+ };
+}
+
 function optionsFromDrafts(active: DefinitiveActionPlanModuleProjection[]): PlanDocumentOptions {
  const drafts = active.map((item) => item.draft).filter(Boolean);
+ const evaluationFramework = mergeLineEvaluationFrameworks(active.map(({ module, draft }) => ({ title: module.title, framework: draft?.evaluationFramework })));
  return {
   unaddressedNeeds: drafts.find((draft) => draft?.unaddressedNeeds !== undefined)?.unaddressedNeeds,
-  evaluationFramework: drafts.find((draft) => draft?.evaluationFramework !== undefined)?.evaluationFramework,
+  ...(evaluationFramework ? { evaluationFramework } : {}),
+  lineEvaluationFrameworks: active.map(({ module, draft }) => ({ moduleId: module.id, moduleTitle: module.title, complete: hasCompleteEvaluationFramework(draft?.evaluationFramework) })),
  };
 }
 
@@ -90,6 +121,7 @@ export function buildPlanDocument(
  const draftOptions = optionsFromDrafts(active);
  const unaddressedNeeds = normaliseUnaddressedNeedsForPlan(options.unaddressedNeeds ?? draftOptions.unaddressedNeeds);
  const evaluationFramework = normaliseEvaluationFramework(options.evaluationFramework ?? draftOptions.evaluationFramework);
+ const lineEvaluationFrameworks = draftOptions.lineEvaluationFrameworks;
  const traceabilityLinks = buildActionPlanTraceability(municipalityId, active, options.worksheets, options.agendaActuations);
  return {
   schemaVersion: 1,
@@ -99,6 +131,7 @@ export function buildPlanDocument(
   moduleVersions: active.map(({module}) => ({moduleId: module.id, version: module.version})),
   ...(unaddressedNeeds !== undefined ? { unaddressedNeeds } : {}),
   ...(evaluationFramework !== undefined ? { evaluationFramework } : {}),
+  ...(lineEvaluationFrameworks?.length ? { lineEvaluationFrameworks } : {}),
   ...(traceabilityLinks.length > 0 ? { traceabilityLinks } : {}),
   ...(options.profilePlanLinks?.length ? { profilePlanLinks: options.profilePlanLinks } : {}),
   paragraphs,
@@ -168,6 +201,13 @@ export function validatePlanDocumentForLocalHealthPlan(plan: PlanDocument): Plan
   violations.push({
    gate: "G-PLS-10",
    message: "Define preguntas, momentos, responsable y nota de línea base para el marco de evaluación del PLS.",
+  });
+ }
+ const lines = plan.lineEvaluationFrameworks ?? [];
+ for (const line of lines.length > 1 ? lines : []) {
+  if (!line.complete) violations.push({
+   gate: "G-PLS-10",
+   message: `La línea «${line.moduleTitle}» no tiene completo su marco de evaluación: sin él, la línea quedaría sin evaluar.`,
   });
  }
  return violations;

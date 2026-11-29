@@ -37,8 +37,13 @@ export function roundProblems(
   comparisonsByWorksheet: ReadonlyMap<string, readonly SeriesComparison[]>,
   /** Preguntas del marco de evaluación del Plan validado. */
   questions: readonly string[] = [],
+  /** Indicadores del Plan validado (`indicatorWorksheetKey` y código): ninguno queda sin valorar. */
+  planIndicators: ReadonlyArray<{ worksheetKey: string; code: string }> = [],
 ): RoundProblem[] {
   const problems: RoundProblem[] = [];
+  for (const i of planIndicators) {
+    if (!round.assessments.some(a => a.worksheetKey === i.worksheetKey)) problems.push({ indicatorCode: i.code, message: `${i.code}: el indicador forma parte del Plan de Acción y no está en esta evaluación.` });
+  }
   for (const question of questions) {
     const answer = round.questionAnswers?.find(a => a.question === question);
     if (!answer?.answer.trim()) problems.push({ message: `Falta contestar la pregunta «${question}».` });
@@ -91,10 +96,11 @@ export function validateRound(
   by: string,
   at: string,
   questions: readonly string[] = [],
+  planIndicators: ReadonlyArray<{ worksheetKey: string; code: string }> = [],
 ): RoundEdit {
   if (round.status === "validated") return { ok: false, message: "La evaluación ya está validada." };
   if (!by.trim()) return { ok: false, message: "Falta quién valida." };
-  const problems = roundProblems(round, comparisonsByWorksheet, questions);
+  const problems = roundProblems(round, comparisonsByWorksheet, questions, planIndicators);
   if (problems.length) return { ok: false, message: problems.map(p => p.message).join(" ") };
   return { ok: true, round: { ...structuredClone(round), status: "validated", validatedBy: by, validatedAt: at, updatedAt: at } };
 }

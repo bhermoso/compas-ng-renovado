@@ -22,6 +22,31 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-11-29 · Fase 4: nada del Plan de Acción queda sin evaluar
+
+**Decisión del responsable (29/11/2026).** «No se puede quedar nada que forme
+parte del plan de acción sin evaluar.»
+
+**Cambio.**
+- `buildPlanDocument` reúne el marco de evaluación de todas las líneas
+  (`mergeLineEvaluationFrameworks`): preguntas y momentos sin repetir;
+  responsables y notas de línea base identificados por línea. Antes tomaba el de
+  la primera línea y descartaba los demás. Guarda además si el marco de cada
+  línea está completo (`lineEvaluationFrameworks`).
+- La preparación para el Plan Local de Salud (G-PLS-10) señala cada línea sin
+  marco completo cuando hay más de una.
+- Una evaluación no se valida si le falta algún indicador del Plan validado; la
+  vista lo avisa y permite añadirlo mientras es borrador.
+
+**Atarfe (copia del navegador, 29/11/2026).** El Grupo Motor adoptó el 26/11 la
+línea Bienestar emocional y salud mental (R1, R2, R3 y R6). El Plan de Acción
+figura «Listo para versión definitiva», con 17 objetivos específicos y 17
+indicadores, pero «Ninguna versión validada». El marco de evaluación de la
+línea está vacío y la agenda tiene 0 actuaciones. No se ha validado: es decisión
+del equipo.
+
+---
+
 ## 2026-11-29 · Fase 4: cierre del ciclo y comparación de muestras (SAM)
 
 **Cambio.**
