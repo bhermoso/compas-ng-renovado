@@ -161,6 +161,12 @@ describe("Preparación independiente del Plan", () => {
  const full = renderToStaticMarkup(<PlanPreparationPanel module={AGING_FOUR_BLOCKS_BASE} municipalityId={draft.municipalityId} draft={{...draft, evaluationFramework: {evaluationQuestions: ["¿P?"], evaluationMoments: ["2030"], evaluationResponsible: "R", baselineNote: "N"}}} onChange={() => {}} renderWorksheet={() => null}/>);
  expect(full).toContain(">Completo<");
  });
+ it("una línea de solo consulta no exige marco: no forma parte del Plan", () => {
+ const html = renderToStaticMarkup(<PlanPreparationPanel module={AGING_FOUR_BLOCKS_BASE} municipalityId={draft.municipalityId} draft={{...draft, evaluationFramework: undefined}} adoption="consultation" onChange={() => {}} renderWorksheet={() => null}/>);
+ expect(html).toContain("No exigible: la línea no forma parte del Plan");
+ expect(html).not.toContain("Sin definir · exigible para validar el Plan");
+ expect(html).toContain("su marco pasará a ser exigible");
+ });
  it("sanea propuestas antiguas guardadas con campañas entre paréntesis", () => {
  const campaign = ["CAMPAÑA", "FESTIVAL"].join("/");
  const fest = ["CENTRO", "SENIOR", "FEST"].join(" ");
