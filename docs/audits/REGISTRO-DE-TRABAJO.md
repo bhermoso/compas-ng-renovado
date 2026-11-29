@@ -38,7 +38,39 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 **Hecho observado con expediente real (Firestore, solo lectura).** Atarfe es la única revisión validada con descartes: C6 (desempleo), C7 (renta) y C11 (representatividad del Monitor), los tres descartados el 24/11/2026. Al publicarse este cambio, su versión institucional dejará de mostrarlas rotuladas y las omitirá. Alfacar (0 de 24) y Zagra (0 de 21) no tienen ninguna decisión.
 
-**Comprobaciones.** `tsc -b` y lint sin errores; suite: 3083 pruebas en esta rama. Sin comprobar en la web hasta la fusión.
+**Comprobaciones.** `tsc -b` y lint sin errores; suite: 3082 pruebas tras fusionar la fase 5a. Sin comprobar en la web hasta la fusión.
+
+---
+
+## 2026-11-29 · Fase 5: retirada de módulos sin uso
+
+**Decisión del responsable (29/11/2026).** Aprueba el plan de limpieza de la
+fase 5 («todo lo demás ok»). El texto heredado del Perfil generado de Alfacar
+(`validatedPSL`, 23/10/2026) se conserva visible para consulta histórica.
+
+**Hechos observados.** Revisión manual, a nivel de archivo, de los módulos de
+`src` que nada importa o que solo importan las pruebas. Se retiran los que no
+usa nada:
+
+- `src/contracts/workspace/` (interfaz de persistencia sin implementación en uso);
+- `src/infrastructure/persistence/memory/` (persistencia en memoria);
+- `src/ui/components/ActionPlanCatalogPanel.tsx`, alias duplicado: el barril ya
+  exporta `ActionPlanCatalogPanel` desde `BrowserCanonicalActionPlanPanel`;
+- `src/domain/action-plan-catalog/ActionWorksheetProposal.ts`, propuestas de
+  actuaciones del catálogo que ninguna vista usa.
+
+Se retira la prueba que solo ejercitaba `ActionWorksheetProposal` y se ajustan
+otras dos que lo leían o importaban el alias. `CONTRACT-PERSISTENCE` §9 queda
+como «retirada el 2026-11-29». `tsc -b` y lint sin errores; suite: 3076
+pruebas (una menos, la retirada).
+
+**Límite.** La revisión es por archivo: las reexportaciones de los barriles
+pueden ocultar exportaciones sin uso dentro de archivos que sí se usan.
+
+**Pendiente (PR aparte).** Retirar el generador del Perfil
+(`buildLocalHealthProfile`, `health-profile-compiler`), que unas 15 pruebas usan
+para construir fixtures, y los lectores heredados de `selectExternalProfile` y
+`compileInitialLocalHealthPlan`. Después, dividir `App.tsx`.
 
 ---
 
