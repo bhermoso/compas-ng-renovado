@@ -19,7 +19,10 @@ interface LocalHealthPlanOutlineProps {
   healthReportTitle?: string;
   pslStatus: string;
   pslCompiled: boolean;
+  /** Prioridades del Grupo Motor; `undefined` si no ha registrado su decisión. */
   selectedPriorities?: string[];
+  /** La decisión del Grupo Motor es anterior al Perfil vigente o a la consulta actual. */
+  prioritiesStale?: boolean;
   drafts?: PlanPreparationDraft[];
   /** Actuaciones registradas en la agenda de Implantación (registro de trabajo, no validado). */
   agendaActuations?: readonly AgendaActuation[];
@@ -42,7 +45,8 @@ export function LocalHealthPlanOutline({
   healthReportTitle,
   pslStatus,
   pslCompiled,
-  selectedPriorities = [],
+  selectedPriorities,
+  prioritiesStale = false,
   drafts = [],
   agendaActuations = [],
 }: LocalHealthPlanOutlineProps) {
@@ -102,11 +106,16 @@ export function LocalHealthPlanOutline({
       </section>
 
       <section className="pie-doc-section">
-        <h3>3. Prioridades para la planificación</h3>
-        {selectedPriorities.length > 0 ? (
+        <h3>3. Prioridades del Grupo Motor</h3>
+        {selectedPriorities === undefined ? (
+          <p className="panel-note">El Grupo Motor no ha registrado su decisión en «Priorización».</p>
+        ) : selectedPriorities.length > 0 ? (
           <ul>{selectedPriorities.map((priority) => <li key={priority}>{priority}</li>)}</ul>
         ) : (
-          <p className="panel-note">La selección participativa de prioridades está pendiente de incorporarse.</p>
+          <p className="panel-note">La decisión registrada no contiene prioridades.</p>
+        )}
+        {selectedPriorities !== undefined && prioritiesStale && (
+          <p className="panel-note">La decisión es anterior al Perfil vigente o a la consulta actual: el Grupo Motor debe renovarla.</p>
         )}
       </section>
 

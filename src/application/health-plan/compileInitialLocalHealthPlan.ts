@@ -21,6 +21,16 @@ const esDate = (iso: string) => {
  return Number.isNaN(d.getTime()) ? iso : `${String(d.getUTCDate()).padStart(2, "0")}/${String(d.getUTCMonth() + 1).padStart(2, "0")}/${d.getUTCFullYear()}`;
 };
 
+/** Prioridades del Grupo Motor en forma de lista, para el esbozo del Plan. */
+export function groupMotorPriorityTitles(workspace: MunicipalityWorkspace, lectura?: LecturaEstrategicaLocal): string[] | undefined {
+ const selection = workspace.deliberativePrioritySelection;
+ if (!selection || selection.municipalityId !== workspace.municipality.identity.id) return undefined;
+ return [
+  ...selection.selectedScenarioIds.map(id => `${lectura?.escenarios.find(e => e.id === id)?.tema ?? id} (recomendación del Perfil)`),
+  ...(selection.ownPriorities ?? []).map(own => `${own.title} (prioridad propia · ${OWN_PRIORITY_ORIGIN_LABELS[own.origin]})`),
+ ];
+}
+
 /**
  * Decisión del Grupo Motor tal como está registrada en «Priorización» (Art. 16 bis):
  * recomendaciones del Perfil adoptadas, prioridades propias con su origen y su
@@ -60,13 +70,13 @@ function actionImplementationParagraphs(plan: NonNullable<ReturnType<typeof late
  const links = plan.traceabilityLinks ?? [];
  if (!traceabilityHasLinkedActionFichas(links)) {
   return [
-   "Pendiente de incorporar y validar las fichas de actuaciones, su vinculación con objetivos e indicadores, responsables, calendario, recursos y agenda anual."
+   "Pendiente de registrar en la agenda las actuaciones, con el indicador al que contribuyen, su responsable, su calendario y sus recursos, y de validar después el Plan de Acción."
   ];
  }
  const actionCount = links.reduce((total, link) => total + link.actionCards.length, 0);
  const activityCount = links.reduce((total, link) => total + link.actionCards.reduce((sum, action) => sum + action.activities.length, 0), 0);
  const paragraphs = [
-  `La versión validada del Plan de Acción incorpora ${actionCount} fichas de actuación vinculadas a indicadores y ${activityCount} actividades, hitos o productos verificables.`,
+  `La versión validada del Plan de Acción reúne ${actionCount === 1 ? "1 actuación de la agenda vinculada" : `${actionCount} actuaciones de la agenda vinculadas`} a indicadores y ${activityCount === 1 ? "1 actividad, hito o producto verificable" : `${activityCount} actividades, hitos o productos verificables`}.`,
  ];
  for (const link of links.filter((item) => item.actionCards.length > 0)) {
   paragraphs.push(`${link.objectiveCode} → ${link.indicatorDisplayCode ?? link.indicatorCode}: ${link.actionCards.map((action) => action.name).join("; ")}.`);
@@ -74,8 +84,8 @@ function actionImplementationParagraphs(plan: NonNullable<ReturnType<typeof late
   if (pending.length) paragraphs.push(`Pendiente de cierre en ${link.indicatorDisplayCode ?? link.indicatorCode}: ${pending.join("; ")}.`);
  }
  const missing = links.filter((link) => link.actionCards.length === 0).map((link) => link.indicatorDisplayCode ?? link.indicatorCode);
- if (missing.length) paragraphs.push(`Indicadores todavía sin ficha de actuación vinculada: ${missing.join(", ")}.`);
- paragraphs.push("Estas fichas documentan el estado de preparación; no sustituyen la aprobación institucional ni la agenda anual validada.");
+ if (missing.length) paragraphs.push(`Indicadores todavía sin actuaciones de la agenda vinculadas: ${missing.join(", ")}.`);
+ paragraphs.push("Estas actuaciones documentan el estado de preparación; no sustituyen la aprobación institucional.");
  return paragraphs;
 }
 

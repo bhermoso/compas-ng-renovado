@@ -63,4 +63,16 @@ describe("Esbozo del Plan Local de Salud", () => {
     expect(html).toContain("no está validado");
     expect(html).not.toContain("Actuaciones pendientes de registro");
   });
+
+  it("muestra las prioridades del Grupo Motor y no las temáticas de la consulta ciudadana", () => {
+    const none = render({});
+    expect(none).toContain("3. Prioridades del Grupo Motor");
+    expect(none).toContain("El Grupo Motor no ha registrado su decisión en «Priorización».");
+    expect(none).not.toContain("Prioridades para la planificación");
+    const html = render({ selectedPriorities: ["Envejecimiento saludable (recomendación del Perfil)", "Bienestar emocional (prioridad propia · Priorización ciudadana)"] });
+    expect(html).toContain("Envejecimiento saludable (recomendación del Perfil)");
+    expect(html).toContain("Bienestar emocional (prioridad propia · Priorización ciudadana)");
+    expect(html).not.toContain("debe renovarla");
+    expect(render({ selectedPriorities: ["X"], prioritiesStale: true })).toContain("el Grupo Motor debe renovarla");
+  });
 });
