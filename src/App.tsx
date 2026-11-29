@@ -18,6 +18,8 @@ import { EMPTY_PROFILE_LIBRARY, isExternalProfileLibrary } from "./application/h
 import type { ExternalProfileLibrary } from "./domain/health-profile/ExternalHealthProfile";
 import { InitialLocalHealthPlanPanel } from "./ui/components/InitialLocalHealthPlanPanel";
 import { groupMotorPriorityTitles } from "./application/health-plan/compileInitialLocalHealthPlan";
+import { EvaluationPanel } from "./ui/components/EvaluationPanel";
+import type { EvaluationRound } from "./domain/evaluation";
 import { DeleteWorkspaceDialog } from "./ui/components/DeleteWorkspaceDialog";
 import { CompasCover, HomePortada, WorkspaceDisclosure } from "./ui/components/HomePortada";
 import { ExpedienteArchive } from "./ui/components/ExpedienteArchive";
@@ -1534,6 +1536,10 @@ export default function App() {
     const surveyYear = workspace.ibseStudy ? new Date(workspace.ibseStudy.exportedAt ?? workspace.ibseStudy.createdAt).getFullYear() : undefined;
     return buildProcessPresentation(workspace, { ibseCsvText, surveyYear });
   }, [workspace]);
+
+  const handleEvaluationRoundsChange = useCallback((next: EvaluationRound[]) => {
+    setWorkspace((prev) => ({ ...prev, evaluationRounds: next, updatedAt: new Date().toISOString() }));
+  }, [setWorkspace]);
 
   const handleAgendaChange = useCallback((next: AgendaActuation[]) => {
     setWorkspace((prev) => ({ ...prev, agendaActuations: next, updatedAt: new Date().toISOString() }));
@@ -4365,20 +4371,16 @@ export default function App() {
 
         {/* ── ⑨ Evaluación — espacio canónico (pendiente de implementación) */}
         {view === "evaluacion" && (
-          <WorkspaceDisclosure title="Seguimiento e informe de evaluación">
-          <section className="workspace-panel">
-            <p className="eyebrow">Evaluación del Plan · {municipality.name}</p>
-            <h2>Evaluación del Plan Local de Salud</h2>
-            <p className="panel-note">
-              El Informe de Evaluación valora el grado de cumplimiento del Plan Local de Salud,
-              los resultados alcanzados y las recomendaciones para el ciclo siguiente. Puede
-              realizarse de forma anual, bianual, trianual o como evaluación final del plan.
-            </p>
-            <p className="panel-note">
-              Este espacio estará disponible cuando el Plan Local de Salud se encuentre en
-              fase de seguimiento y evaluación.
-            </p>
-          </section>
+          <WorkspaceDisclosure title="Evaluación del Plan">
+            <EvaluationPanel
+              key={municipality.id}
+              municipalityId={workspace.municipality.identity.id}
+              municipalityName={municipality.name}
+              validatedPlans={(workspace.validatedActionPlans ?? []).filter((p) => p.municipalityId === workspace.municipality.identity.id && p.status === "validated")}
+              worksheets={workspace.indicatorWorksheets}
+              rounds={workspace.evaluationRounds}
+              onRoundsChange={handleEvaluationRoundsChange}
+            />
           </WorkspaceDisclosure>
         )}
 

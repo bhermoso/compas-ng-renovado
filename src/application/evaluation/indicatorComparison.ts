@@ -45,10 +45,11 @@ function closedConsolidations(worksheet: IndicatorWorksheet, cutoffDate: string)
  * `direction` es el sentido del indicador en el catálogo.
  */
 export function compareIndicator(
-  worksheet: IndicatorWorksheet,
+  worksheet: IndicatorWorksheet | undefined,
   cutoffDate: string,
   direction: "ascending" | "descending" = "ascending",
 ): SeriesComparison[] {
+  if (!worksheet) return [{ series: DEFAULT_SERIES, hasUnclosedData: false, notEvaluable: ["no-baseline", "no-closed-data"] }];
   const closed = closedConsolidations(worksheet, cutoffDate);
   const hasUnclosedData = worksheet.consolidations.some(c => c.status === "pending" || c.status === "provisional");
   const names = new Set<string>([
