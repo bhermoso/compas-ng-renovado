@@ -35,8 +35,16 @@ export interface RoundProblem { indicatorCode?: string; objectiveCode?: string; 
 export function roundProblems(
   round: EvaluationRound,
   comparisonsByWorksheet: ReadonlyMap<string, readonly SeriesComparison[]>,
+  /** Preguntas del marco de evaluación del Plan validado. */
+  questions: readonly string[] = [],
 ): RoundProblem[] {
   const problems: RoundProblem[] = [];
+  for (const question of questions) {
+    const answer = round.questionAnswers?.find(a => a.question === question);
+    if (!answer?.answer.trim()) problems.push({ message: `Falta contestar la pregunta «${question}».` });
+  }
+  const unresolved = (round.proposals ?? []).filter(p => !p.choice);
+  if (unresolved.length) problems.push({ message: unresolved.length === 1 ? "Queda 1 conclusión o recomendación sin elegir ni descartar." : `Quedan ${unresolved.length} conclusiones o recomendaciones sin elegir ni descartar.` });
   if (!round.cutoffDate) problems.push({ message: "Falta la fecha de corte." });
   if (!round.responsible.trim()) problems.push({ message: "Falta el responsable de la evaluación." });
   for (const a of round.assessments) {
@@ -82,12 +90,19 @@ export function validateRound(
   comparisonsByWorksheet: ReadonlyMap<string, readonly SeriesComparison[]>,
   by: string,
   at: string,
+  questions: readonly string[] = [],
 ): RoundEdit {
   if (round.status === "validated") return { ok: false, message: "La evaluación ya está validada." };
   if (!by.trim()) return { ok: false, message: "Falta quién valida." };
-  const problems = roundProblems(round, comparisonsByWorksheet);
+  const problems = roundProblems(round, comparisonsByWorksheet, questions);
   if (problems.length) return { ok: false, message: problems.map(p => p.message).join(" ") };
   return { ok: true, round: { ...structuredClone(round), status: "validated", validatedBy: by, validatedAt: at, updatedAt: at } };
+}
+
+/** Elegir o descartar una conclusión o recomendación, con autoría y fecha (§6). */
+export function chooseProposal(round: EvaluationRound, id: string, decision: "chosen" | "discarded", by: string, at: string): RoundEdit {
+  if (!by.trim()) return { ok: false, message: "Falta quién elige." };
+  return editRound(round, d => ({ ...d, proposals: (d.proposals ?? []).map(p => p.id === id ? { ...p, choice: { decision, by, at } } : p) }), at);
 }
 
 /** Revisión nueva de una ronda validada: borrador con las mismas valoraciones y lecturas. */

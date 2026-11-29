@@ -12158,4 +12158,8 @@ h3 {
 .evaluation-series { width: 100%; border-collapse: collapse; font-size: .9rem; margin: 6px 0; }
 .evaluation-series th, .evaluation-series td { text-align: left; padding: 5px 8px; border-bottom: 1px solid currentColor; vertical-align: top; }
 @media (max-width: 800px) { .evaluation-panel__form, .evaluation-indicator__decision, .evaluation-objective__reading { grid-template-columns: 1fr; } }
-
+.evaluation-panel__questions fieldset { margin: 10px 0; }
+.evaluation-panel__objectives { display: flex; flex-wrap: wrap; gap: 12px; margin: 6px 0; }
+.evaluation-panel .evaluation-panel__check { flex-direction: row; align-items: center; font-weight: 400; }
+.evaluation-panel__menu li { margin: 6px 0; }
+.evaluation-panel__report button, .evaluation-panel__menu button { margin-right: 8px; }
