@@ -14,7 +14,7 @@
  * que debe persistir aunque el borrador cambie. Si el borrador cambia después
  * de la validación, el registro detecta la obsolescencia via `sourcePSLVersion`.
  *
- * Referencia: CONTRACT-INSTITUTIONAL-LIFECYCLE §4, CONTRACT-LOCAL-HEALTH-PLAN-COMPILER §5
+ * Referencia: CONTRACT-INSTITUTIONAL-LIFECYCLE §4, CONTRACT-LOCAL-HEALTH-PLAN-DOCUMENT §5
  */
 
 import type { InstitutionalActorRole } from "./InstitutionalActor";

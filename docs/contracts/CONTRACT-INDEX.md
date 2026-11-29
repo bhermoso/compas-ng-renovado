@@ -244,27 +244,24 @@ En `docs/historico/contratos-perfil/`, como historial y sin vigencia: CONTRACT-P
 ## Nivel de compilación — Documentos institucionales exportables
 
 ### CONTRACT-LOCAL-HEALTH-PLAN-DOCUMENT
-**Estado:** VIGENTE
+**Estado:** PROPUESTA 2.0 (2026-11-29), pendiente de aprobación del responsable. Versión anterior en `docs/historico/contratos-plan/`.
 
-Contrato del Plan Local de Salud (PLS) como documento institucional definitivo. Define naturaleza, estructura, entradas, gates, contenido humano obligatorio, congelación y versionado. Complementado por CONTRACT-LOCAL-HEALTH-PLAN-COMPILER, que define cómo se produce el PLS. Define la naturaleza del PLS (compromiso explícito y verificable), la distinción entre PLS, PSL-C, ActionPlanDraft, AgendaDraft y MonitoringDraft, la estructura canónica de 15 secciones (RE + I a XII + AN), los 10 gates de compilación (G-PLS-1 a G-PLS-10), el contenido humano obligatorio (validación política, responsables, plazos, recursos, necesidades no priorizadas), las reglas de congelación y versionado, y los 9 invariantes (I-PLS-1 a I-PLS-9).
+Qué es el Plan Local de Salud y qué contiene, conforme al contrato metodológico del Perfil v3.1.0: lugar en la cadena del Art. 16 bis, objetos que reúne (Perfil vigente, decisión del Grupo Motor, Plan de Acción validado, actuaciones de la agenda), estructura del documento, requisitos del documento institucional (G-PLS-1 a G-PLS-10, redefinidos), contenido humano, congelación, invariantes (I-PLS-1 a I-PLS-9) y pendientes.
 
-**Productores:** `LocalHealthPlanCompiler` (tipos de dominio en Sprint 2.3; implementación del compilador pendiente).
-**Consumidores:** Equipo técnico, corporación municipal, Distrito Sanitario, Junta de Andalucía.
-**Relacionado con:** CONTRACT-MIT-PSL (histórico), CONTRACT-LOCAL-HEALTH-PROFILE-COMPILER (histórico), CONTRACT-DELIBERATIVE-PRIORITISATION, CONTRACT-ACTION-PLAN-CATALOG, CONTRACT-AGENDA-ACTUATIONS, CONTRACT-PROFILE-VALIDATION-QUALITY (histórico), CONTRACT-MTE, CONTRACT-COMPILER (reserva histórica), CONTRACT-LOCAL-HEALTH-PLAN-COMPILER.
+**Productores:** `compileInitialLocalHealthPlan` (borrador); documento institucional pendiente.
+**Consumidores:** Equipo técnico, Grupo Motor, corporación municipal, Distrito Sanitario.
+**Relacionado con:** CONTRACT-LOCAL-HEALTH-PROFILE-METHODOLOGY, CONTRACT-PROFILE-PRODUCTION-AND-CUSTODY, CONTRACT-DELIBERATIVE-PRIORITISATION, CONTRACT-ACTION-PLAN-CATALOG, CONTRACT-AGENDA-ACTUATIONS, CONTRACT-EVALUATION, CONTRACT-INSTITUTIONAL-LIFECYCLE, CONTRACT-LOCAL-HEALTH-PLAN-COMPILER.
 
 ---
 
 ### CONTRACT-LOCAL-HEALTH-PLAN-COMPILER
-**Estado:** VIGENTE
+**Estado:** PROPUESTA 2.0 (2026-11-29), pendiente de aprobación del responsable. Versión anterior en `docs/historico/contratos-plan/`.
 
-Contrato del `LocalHealthPlanCompiler`. Define cómo se produce el `LocalHealthPlanDocument`: 10 gates de compilación (G-PLS-1 a G-PLS-10), la integración del PSL-C por referencia (Opción A), la distinción entre ActionPlanDraft y el capítulo VII del PLS compilado, el `CompilationManifest` embarcado, las reglas de articulación institucional provisional vs canónica, el versionado y la persistencia. También define la arquitectura de exportación Compilador → Renderer → Exporter (separación de responsabilidades).
+Cómo se produce el Plan Local de Salud: tres representaciones (esbozo, borrador y documento institucional), entradas y su regla de lectura, reglas del borrador, condiciones del documento institucional pendiente, invariantes (I-PLSC-1 a I-PLSC-6) y desajustes conocidos.
 
-**Productores:** `LocalHealthPlanCompiler` (pendiente de implementar; tipos de dominio en Sprint 2.3).
-**Consumidores:** Equipo técnico, UI (exportación futura DOCX/PDF/HTML).
-**Tipos:** `src/domain/health-plan/LocalHealthPlanDocument.ts`, `src/domain/compilation/CompilationManifest.ts`.
-**Relacionado con:** CONTRACT-LOCAL-HEALTH-PLAN-DOCUMENT, CONTRACT-MIT-PSL (histórico), CONTRACT-LOCAL-HEALTH-PROFILE-COMPILER (histórico), CONTRACT-DELIBERATIVE-PRIORITISATION, CONTRACT-ACTION-PLAN-CATALOG, CONTRACT-PROFILE-VALIDATION-QUALITY (histórico), CONTRACT-MTE, CONTRACT-COMPILER (reserva histórica), CONTRACT-INSTITUTIONAL-LIFECYCLE.
-**Prerequisitos satisfechos (Sprint 2):** actor model `approved` implementado (CONTRACT-INSTITUTIONAL-LIFECYCLE); validación formal del Nivel 3 implementada (`FormalValidationRecord`, `createFormalValidation.ts`).
-**Prerequisitos pendientes:** implementación completa del `LocalHealthPlanCompiler`. El soporte de dominio, captura UI y transporte documental para G-PLS-7 y G-PLS-10 existe desde 2026-09-24 (`PlanPreparationPanel` → `PlanPreparationDraft` → `PlanDocument`). Ver §16 de este contrato.
+**Productores:** `LocalHealthPlanOutline`, `compileInitialLocalHealthPlan`, `downloadInitialLocalHealthPlan`; compilador del documento institucional pendiente.
+**Tipos:** `src/domain/health-plan/LocalHealthPlanDocument.ts` (apartados de la versión anterior; redefinir antes de implementar), `src/domain/compilation/CompilationManifest.ts`.
+**Relacionado con:** CONTRACT-LOCAL-HEALTH-PLAN-DOCUMENT, CONTRACT-PROFILE-PRODUCTION-AND-CUSTODY, CONTRACT-DELIBERATIVE-PRIORITISATION, CONTRACT-ACTION-PLAN-CATALOG, CONTRACT-AGENDA-ACTUATIONS, CONTRACT-INSTITUTIONAL-LIFECYCLE, CONTRACT-EVALUATION.
 
 ---
 
