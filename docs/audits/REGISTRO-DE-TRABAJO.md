@@ -22,6 +22,37 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-11-29 · Fase 3: contratos del Plan Local de Salud reescritos (2.0, aprobados)
+
+**Cambio.** `CONTRACT-LOCAL-HEALTH-PLAN-DOCUMENT` y
+`CONTRACT-LOCAL-HEALTH-PLAN-COMPILER` se reescriben conforme al contrato
+metodológico v3.1.0. Las versiones de 2026-06-28, con sus revisiones, pasan a
+`docs/historico/contratos-plan/`. El responsable aprueba las dos versiones y
+las decisiones siguientes el 2026-11-29.
+
+**Decisiones aprobadas por el responsable (2026-11-29).**
+1. El Plan reúne el Perfil vigente cargado (no el PSL-C), la decisión del Grupo
+   Motor, el Plan de Acción validado y las actuaciones que este contiene.
+2. Se conservan los códigos G-PLS-1 a G-PLS-10; los que leían el Perfil generado
+   (1 a 4 y 9) se redefinen. La validación del Perfil (G-PLS-9) se declara y no
+   bloquea, como dice la custodia §8.3.
+3. Salen de la estructura el marco institucional, el contexto territorial y el
+   diagnóstico propio del Plan: los aporta el Perfil. La articulación con las
+   estrategias queda como pendiente sujeto a decisión.
+4. El resumen ejecutivo se conserva como primera sección, de redacción humana.
+5. Se conserva el §3.1 bis del contrato del documento, que cita el contrato
+   metodológico.
+
+**Desajustes de código registrados en el contrato del compilador (§6), sin
+corregir.** El esbozo muestra como prioridades las temáticas de la consulta
+ciudadana y no la decisión del Grupo Motor; el apartado 5 del borrador dice
+«1 fichas de actuación»; el tipo `LocalHealthPlanDocument` conserva los
+apartados anteriores; el borrador aún puede leer el Perfil generado.
+
+Sin cambios de comportamiento. Suite: 3038 pruebas, 2 omitidas.
+
+---
+
 ## 2026-11-28 (noche) · Fase 2 certificada; fase 3: prioridades del Grupo Motor en el Plan Local de Salud
 
 **Decisión del responsable (28/11/2026).** Certifica la fase 2.

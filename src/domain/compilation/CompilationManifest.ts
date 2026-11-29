@@ -8,7 +8,7 @@
  * Principio de diseño: el manifest acompaña siempre al artefacto como registro
  * inmutable de las condiciones exactas en que fue producido.
  *
- * Referencia: CONTRACT-LOCAL-HEALTH-PLAN-COMPILER §Manifest
+ * Referencia: CONTRACT-LOCAL-HEALTH-PLAN-COMPILER §4
  *
  * Nota de compatibilidad: LocalHealthProfileArtifact (Sprint 2.1) precede al
  * concepto de CompilationManifest. Sus campos de trazabilidad (sourcePSLId,
