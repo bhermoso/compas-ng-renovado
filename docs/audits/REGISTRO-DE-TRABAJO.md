@@ -22,6 +22,32 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-11-29 · Fase 4: Informe de Evaluación
+
+**Cambio.**
+- Ronda: respuestas a las preguntas del marco de evaluación del Plan, con los
+  objetivos que las responden, y menú de conclusiones y recomendaciones que el
+  equipo técnico redacta y después elige o descarta con nombre y fecha. Una
+  pregunta sin respuesta o una propuesta sin resolver impiden validar.
+- `buildEvaluationReport`: las siete partes del §8 en el modelo de documento del
+  borrador del Plan Local de Salud, con el mismo visor y la misma exportación a
+  Word y PDF. La lectura de cada objetivo va antes de la tabla de sus
+  indicadores. Solo entran las propuestas elegidas. El dato de implantación es un
+  recuento por objetivo de las actuaciones de la agenda vinculadas, finalizadas y
+  suspendidas, sin relación con los estados.
+- La vista Evaluación añade preguntas, menú, informe en pantalla y descargas.
+
+**Decisión de diseño que el responsable puede revisar.** Las preguntas se
+vinculan a objetivos dentro de cada ronda: el contrato pide vincularlas al
+definir el marco, pero el marco vive en el Plan de Acción validado, que no se
+edita.
+
+**Comprobación.** `tests/evaluation-report.test.ts` con datos sintéticos,
+incluidas las salidas en Word y PDF. No comprobado en la web por falta de Plan
+de Acción validado. Suite: 3067 pruebas, 2 omitidas.
+
+---
+
 ## 2026-11-29 · Fase 4: vista Evaluación
 
 **Cambio.** La vista Evaluación sustituye al marcador. Sin Plan de Acción

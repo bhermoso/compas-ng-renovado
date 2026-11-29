@@ -4379,6 +4379,7 @@ export default function App() {
               validatedPlans={(workspace.validatedActionPlans ?? []).filter((p) => p.municipalityId === workspace.municipality.identity.id && p.status === "validated")}
               worksheets={workspace.indicatorWorksheets}
               rounds={workspace.evaluationRounds}
+              agendaActuations={workspace.agendaActuations}
               onRoundsChange={handleEvaluationRoundsChange}
             />
           </WorkspaceDisclosure>

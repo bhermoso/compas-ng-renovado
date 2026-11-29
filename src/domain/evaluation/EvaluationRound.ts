@@ -53,6 +53,27 @@ export interface ObjectiveReading {
   cannotSay: string;
 }
 
+/** Respuesta a una pregunta del marco de evaluación del Plan (§4). */
+export interface EvaluationQuestionAnswer {
+  /** Texto literal de la pregunta en el marco del Plan validado. */
+  question: string;
+  /** Objetivos cuyos indicadores responden a la pregunta. */
+  objectiveCodes: string[];
+  /** Se contesta siempre, aunque sea para decir que no hay datos suficientes. */
+  answer: string;
+}
+
+/**
+ * Conclusión o recomendación para el ciclo siguiente (§6). La redacta el equipo
+ * técnico y entra en el menú sin elegir: solo las elegidas van al informe.
+ */
+export interface EvaluationProposal {
+  id: string;
+  kind: "conclusion" | "recommendation";
+  text: string;
+  choice?: { decision: "chosen" | "discarded"; by: string; at: string };
+}
+
 export interface EvaluationRound {
   id: string;
   municipalityId: string;
@@ -69,6 +90,8 @@ export interface EvaluationRound {
   validatedAt?: string;
   assessments: IndicatorAssessment[];
   objectiveReadings: ObjectiveReading[];
+  questionAnswers?: EvaluationQuestionAnswer[];
+  proposals?: EvaluationProposal[];
   createdAt: string;
   updatedAt: string;
 }

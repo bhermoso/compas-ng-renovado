@@ -1,12 +1,15 @@
 import { useState } from "react";
 import type { PlanDocument } from "../../domain/action-plan-catalog/PlanDocument";
 import type { IndicatorWorksheet, MeasuredValue } from "../../domain/action-plan-catalog/IndicatorWorksheet";
+import type { AgendaActuation } from "../../domain/agenda/AgendaActuation";
+import { DocumentModelViewer } from "./PSLCArtifactViewer";
+import { downloadInitialLocalHealthPlan } from "../../application/health-plan/downloadInitialLocalHealthPlan";
 import {
   EVALUATION_MOMENT_LABELS, INDICATOR_EVALUATION_STATUS_LABELS,
-  type EvaluationMoment, type EvaluationRound, type IndicatorAssessment, type IndicatorEvaluationStatus, type ObjectiveReading,
+  type EvaluationMoment, type EvaluationProposal, type EvaluationQuestionAnswer, type EvaluationRound, type IndicatorAssessment, type IndicatorEvaluationStatus, type ObjectiveReading,
 } from "../../domain/evaluation";
 import {
-  NOT_EVALUABLE_REASON_LABELS, allowedStatuses, compareIndicator, createEvaluationRound, editRound, planEvaluationIndicators,
+  NOT_EVALUABLE_REASON_LABELS, allowedStatuses, buildEvaluationReport, chooseProposal, compareIndicator, createEvaluationRound, editRound, planEvaluationIndicators,
   planForRound, reviseRound, roundProblems, validateRound, type SeriesComparison,
 } from "../../application/evaluation";
 
@@ -22,6 +25,7 @@ interface Props {
   validatedPlans: readonly PlanDocument[];
   worksheets?: readonly IndicatorWorksheet[];
   rounds?: readonly EvaluationRound[];
+  agendaActuations?: readonly AgendaActuation[];
   onRoundsChange: (rounds: EvaluationRound[]) => void;
 }
 
@@ -44,11 +48,14 @@ function SeriesTable({ comparisons, unit }: { comparisons: readonly SeriesCompar
  * equipo técnico declara la comparabilidad, elige el estado y escribe la lectura
  * de cada objetivo. No evalúa actuaciones ni atribuye el cambio.
  */
-export function EvaluationPanel({ municipalityId, municipalityName, validatedPlans, worksheets = [], rounds = [], onRoundsChange }: Props) {
+export function EvaluationPanel({ municipalityId, municipalityName, validatedPlans, worksheets = [], rounds = [], agendaActuations = [], onRoundsChange }: Props) {
   const own = rounds.filter(r => r.municipalityId === municipalityId);
   const [activeId, setActiveId] = useState<string | undefined>(own.at(-1)?.id);
   const [form, setForm] = useState({ moment: "intermediate" as EvaluationMoment, label: "", cutoffDate: "", responsible: "" });
-  const [validator, setValidator] = useState("");
+  const [person, setPerson] = useState("");
+  const [proposal, setProposal] = useState<{ kind: EvaluationProposal["kind"]; text: string }>({ kind: "conclusion", text: "" });
+  const [showReport, setShowReport] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const [message, setMessage] = useState("");
   const active = own.find(r => r.id === activeId);
   const plan = active ? planForRound(active, validatedPlans) : validatedPlans.at(-1);
@@ -64,6 +71,15 @@ export function EvaluationPanel({ municipalityId, municipalityName, validatedPla
   };
   const setAssessment = (key: string, patch: Partial<IndicatorAssessment>) =>
     edit(d => ({ ...d, assessments: d.assessments.map(a => a.worksheetKey === key ? { ...a, ...patch } : a) }));
+  const setAnswer = (question: string, patch: Partial<EvaluationQuestionAnswer>) => edit(d => {
+    const prev = d.questionAnswers?.find(a => a.question === question) ?? { question, objectiveCodes: [], answer: "" };
+    return { ...d, questionAnswers: [...(d.questionAnswers ?? []).filter(a => a.question !== question), { ...prev, ...patch }] };
+  });
+  const decide = (id: string, decision: "chosen" | "discarded") => {
+    if (!active) return;
+    const result = chooseProposal(active, id, decision, person, new Date().toISOString());
+    if (result.ok) { save(result.round); setMessage(""); } else setMessage(result.message);
+  };
   const setReading = (objectiveCode: string, patch: Partial<ObjectiveReading>) => edit(d => {
     const prev = d.objectiveReadings.find(r => r.objectiveCode === objectiveCode) ?? { objectiveCode, dataShows: "", interpretation: "", cannotSay: "" };
     return { ...d, objectiveReadings: [...d.objectiveReadings.filter(r => r.objectiveCode !== objectiveCode), { ...prev, ...patch }] };
@@ -78,7 +94,9 @@ export function EvaluationPanel({ municipalityId, municipalityName, validatedPla
   }
 
   const locked = active?.status === "validated";
-  const problems = active ? roundProblems(active, comparisons) : [];
+  const questions = plan?.evaluationFramework?.evaluationQuestions ?? [];
+  const problems = active ? roundProblems(active, comparisons, questions) : [];
+  const report = active && plan ? buildEvaluationReport({ round: active, plan, municipalityName, worksheets, agendaActuations }) : undefined;
   const objectives = [...new Map(indicators.map(i => [i.link.objectiveCode, i.link.objectiveTitle])).entries()];
 
   return <section className="workspace-panel evaluation-panel">
@@ -172,14 +190,66 @@ export function EvaluationPanel({ municipalityId, municipalityName, validatedPla
         </article>;
       })}
 
+      <section className="evaluation-panel__questions">
+        <h4>Preguntas de evaluación</h4>
+        {questions.length === 0
+          ? <p className="panel-note">El marco de evaluación del Plan validado no tiene preguntas. Se definen en el Plan de Acción, «Marco de evaluación».</p>
+          : questions.map(q => {
+            const a = active.questionAnswers?.find(x => x.question === q);
+            return <fieldset key={q}>
+              <legend>{q}</legend>
+              <div className="evaluation-panel__objectives">{objectives.map(([code]) => <label key={code} className="evaluation-panel__check">
+                <input type="checkbox" disabled={locked} checked={a?.objectiveCodes.includes(code) ?? false} onChange={e => setAnswer(q, {
+                  objectiveCodes: e.target.checked ? [...(a?.objectiveCodes ?? []), code] : (a?.objectiveCodes ?? []).filter(c => c !== code) })} />{code}</label>)}</div>
+              <label>Respuesta (si no hay datos suficientes, se dice)
+                <textarea disabled={locked} rows={3} value={a?.answer ?? ""} onChange={e => setAnswer(q, { answer: e.target.value })} /></label>
+            </fieldset>;
+          })}
+      </section>
+
+      <section className="evaluation-panel__proposals">
+        <h4>Conclusiones y recomendaciones para el ciclo siguiente</h4>
+        <p className="panel-note">El equipo técnico las redacta y después elige o descarta cada una. Solo las elegidas entran en el informe;
+          las descartadas se conservan aquí. Las decisiones son del Grupo Motor.</p>
+        <label>Persona del equipo técnico que elige o valida<input value={person} onChange={e => setPerson(e.target.value)} /></label>
+        {(active.proposals ?? []).length > 0 && <ul className="evaluation-panel__menu">{(active.proposals ?? []).map(p => <li key={p.id}>
+          <strong>{p.kind === "conclusion" ? "Conclusión" : "Recomendación"}.</strong> {p.text}
+          {p.choice
+            ? <span className="panel-note"> · {p.choice.decision === "chosen" ? "Elegida" : "Descartada"} por {p.choice.by} el {esDate(p.choice.at)}</span>
+            : !locked && <> <button type="button" onClick={() => decide(p.id, "chosen")}>Elegir</button>
+              <button type="button" onClick={() => decide(p.id, "discarded")}>Descartar</button>
+              <button type="button" onClick={() => edit(d => ({ ...d, proposals: (d.proposals ?? []).filter(x => x.id !== p.id) }))}>Quitar</button></>}
+        </li>)}</ul>}
+        {!locked && <div className="evaluation-panel__form">
+          <label>Tipo<select value={proposal.kind} onChange={e => setProposal({ ...proposal, kind: e.target.value as EvaluationProposal["kind"] })}>
+            <option value="conclusion">Conclusión</option><option value="recommendation">Recomendación</option></select></label>
+          <label>Texto<textarea rows={2} value={proposal.text} onChange={e => setProposal({ ...proposal, text: e.target.value })} /></label>
+          <button type="button" disabled={!proposal.text.trim()} onClick={() => {
+            edit(d => ({ ...d, proposals: [...(d.proposals ?? []), { id: crypto.randomUUID(), kind: proposal.kind, text: proposal.text.trim() }] }));
+            setProposal({ ...proposal, text: "" });
+          }}>Añadir al menú</button>
+        </div>}
+      </section>
+
+      {report && <section className="evaluation-panel__report">
+        <h4>Informe de Evaluación</h4>
+        <p className="panel-note">Pantalla, Word y PDF son el mismo documento. {active.status === "validated" ? "" : "Mientras no se valide, se rotula como borrador."}</p>
+        <button type="button" onClick={() => setShowReport(v => !v)}>{showReport ? "Ocultar el informe" : "Ver el informe"}</button>
+        {(["docx", "pdf"] as const).map(format => <button key={format} type="button" disabled={downloading} onClick={() => {
+          setDownloading(true);
+          void downloadInitialLocalHealthPlan(report, format).catch(() => setMessage("No se pudo descargar el informe; vuelve a intentarlo.")).finally(() => setDownloading(false));
+        }}>Descargar {format === "docx" ? "Word" : "PDF"}</button>)}
+        {showReport && <DocumentModelViewer model={report} label="Informe de Evaluación" />}
+      </section>}
+
       {!locked && <div className="evaluation-panel__validate">
         <h4>Validación</h4>
         {problems.length > 0
           ? <><p>Antes de validar falta:</p><ul>{problems.map((p, k) => <li key={k}>{p.message}</li>)}</ul></>
           : <p>No falta nada. La validación la hace una persona y queda registrada con su nombre y la fecha.</p>}
-        <label>Quién valida<input value={validator} onChange={e => setValidator(e.target.value)} /></label>
-        <button type="button" disabled={problems.length > 0 || !validator.trim()} onClick={() => {
-          const result = validateRound(active, comparisons, validator, new Date().toISOString());
+        {!person.trim() && <p className="panel-note">Escribe arriba quién valida.</p>}
+        <button type="button" disabled={problems.length > 0 || !person.trim()} onClick={() => {
+          const result = validateRound(active, comparisons, person, new Date().toISOString(), questions);
           if (result.ok) { save(result.round); setMessage(""); } else setMessage(result.message);
         }}>Validar la evaluación</button>
       </div>}
