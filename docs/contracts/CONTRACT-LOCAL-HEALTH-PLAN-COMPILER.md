@@ -16,7 +16,7 @@ COMPÁS produce tres representaciones del futuro Plan Local de Salud. Solo la te
 
 | Representación | Para qué | Implementación | Estado |
 |---|---|---|---|
-| Esbozo | Ver la forma que va tomando el Plan mientras se trabaja | `LocalHealthPlanOutline` (pestaña «Plan Local de Salud», «Estructura y contenido del Plan») | Implementado; ver §6 |
+| Esbozo | Ver la forma que va tomando el Plan mientras se trabaja; su apartado 3 lista las prioridades del Grupo Motor | `LocalHealthPlanOutline` (pestaña «Plan Local de Salud», «Estructura y contenido del Plan») | Implementado |
 | Borrador | Documento de trabajo completo para revisión del grupo, en pantalla, Word y PDF | `compileInitialLocalHealthPlan` y `downloadInitialLocalHealthPlan` | Implementado |
 | Documento institucional | Plan aprobado, congelado y versionado | `LocalHealthPlanDocument` | Tipo definido según la versión anterior; sin compilador |
 
@@ -80,8 +80,6 @@ El tipo `LocalHealthPlanDocument` conserva los apartados de la versión anterior
 
 | Dónde | Desajuste | Corrección prevista |
 |---|---|---|
-| Esbozo, apartado «3. Prioridades para la planificación» | Muestra las temáticas de la consulta ciudadana, no la decisión del Grupo Motor | Leer la decisión del Grupo Motor, como el borrador |
-| Borrador, apartado 5 | Habla de «fichas de actuación» y concuerda mal el número («1 fichas») | Redactar como actuaciones de la agenda |
 | `LocalHealthPlanDocument` | Apartados de la versión anterior | Redefinir antes de implementar el compilador (§4) |
 | Respaldo al Perfil generado | Si no hay revisión externa, el borrador puede leer `validatedPSL` y `compiledProfiles` | Retirar en la fase 5, con el generador |
 
@@ -108,3 +106,4 @@ El tipo `LocalHealthPlanDocument` conserva los apartados de la versión anterior
 | 2026-11-28 | 1 rev. | Prioridades del Grupo Motor en el borrador; nota v3 en la cabecera |
 | 2026-11-29 | 2.0 | Reescritura conforme al contrato metodológico v3.1.0: tres representaciones, entradas vigentes, desajustes conocidos |
 | 2026-11-29 | 2.0 | Aprobado por el responsable |
+| 2026-11-29 | 2.0 | Corregidos dos desajustes del §6: prioridades del esbozo y redacción de las actuaciones en el borrador |

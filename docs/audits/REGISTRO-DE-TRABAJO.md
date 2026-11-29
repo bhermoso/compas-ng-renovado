@@ -22,6 +22,21 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-11-29 · Fase 3: prioridades del esbozo y actuaciones del borrador
+
+**Hechos observados.** El esbozo del Plan («Estructura y contenido del Plan»)
+titulaba «Prioridades para la planificación» las temáticas de la consulta
+ciudadana; el borrador decía «1 fichas de actuación vinculadas» aunque las
+actuaciones ya proceden de la agenda.
+
+**Cambio.** El esbozo lista las prioridades del Grupo Motor
+(`groupMotorPriorityTitles`): recomendaciones del Perfil adoptadas y
+prioridades propias con su origen; dice si no hay decisión y si está
+desfasada. El borrador habla de actuaciones de la agenda y concuerda el número.
+Los dos desajustes salen del §6 del contrato del compilador.
+
+---
+
 ## 2026-11-29 · Fase 3: contratos del Plan Local de Salud reescritos (2.0, aprobados)
 
 **Cambio.** `CONTRACT-LOCAL-HEALTH-PLAN-DOCUMENT` y

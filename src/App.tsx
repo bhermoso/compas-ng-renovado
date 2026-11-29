@@ -17,6 +17,7 @@ import type { ProfileResult } from "./domain/health-profile/ExternalHealthProfil
 import { EMPTY_PROFILE_LIBRARY, isExternalProfileLibrary } from "./application/health-profile/externalProfiles";
 import type { ExternalProfileLibrary } from "./domain/health-profile/ExternalHealthProfile";
 import { InitialLocalHealthPlanPanel } from "./ui/components/InitialLocalHealthPlanPanel";
+import { groupMotorPriorityTitles } from "./application/health-plan/compileInitialLocalHealthPlan";
 import { DeleteWorkspaceDialog } from "./ui/components/DeleteWorkspaceDialog";
 import { CompasCover, HomePortada, WorkspaceDisclosure } from "./ui/components/HomePortada";
 import { ExpedienteArchive } from "./ui/components/ExpedienteArchive";
@@ -4330,9 +4331,8 @@ export default function App() {
             healthReportTitle={workspace.healthReport?.title}
             pslStatus={runtime.psl.status}
             pslCompiled={!!workspace.externalProfileLibrary?.activeId || (workspace.compiledProfiles?.length ?? 0) > 0}
-            selectedPriorities={THEMATIC_TOPICS
-              .filter((topic) => workspace.thematicPrioritisation?.selectedTopicIds.includes(topic.id))
-              .map((topic) => topic.label)}
+            selectedPriorities={groupMotorPriorityTitles(workspace, groupMotorPlanContext.lectura)}
+            prioritiesStale={groupMotorPlanContext.isStale}
             drafts={workspace.planPreparationDrafts ?? []}
             agendaActuations={workspace.agendaActuations ?? []}
           />

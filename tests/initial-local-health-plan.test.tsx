@@ -198,9 +198,10 @@ describe("Compilación inicial del Plan Local de Salud", () => {
   const text = JSON.stringify(result.document);
   expect(text).toContain("intervenciones comunitarias");
   expect(text).not.toMatch(/OBJETIVO ANTIGUO|SIN VALIDAR|OTRO MUNICIPIO/);
-  expect(text).toContain("1 fichas de actuación vinculadas");
+  expect(text).toContain("1 actuación de la agenda vinculada a indicadores y 1 actividad, hito o producto verificable");
+  expect(text).not.toContain("fichas de actuación vinculadas");
   expect(text).toContain("Programa intergeneracional");
-  expect(text).not.toContain("Pendiente de incorporar y validar las fichas");
+  expect(text).not.toContain("Pendiente de registrar en la agenda");
   expect(text).toContain("BORRADOR");
   expect(JSON.stringify(ws)).toBe(before);
   ws.validatedActionPlans![1].paragraphs[0].text = "CAMBIO POSTERIOR";
@@ -353,5 +354,25 @@ describe('Plan Local de Salud con perfil externo',()=>{
    expect(JSON.stringify(result.document)).toContain('Perfil externo: '+profile.id);
    expect(JSON.stringify(result.document)).not.toContain('Vuelve a compilar el Perfil');
   }
+ });
+});
+
+describe("Prioridades del Grupo Motor en forma de lista", () => {
+ it("distingue recomendaciones adoptadas y prioridades propias, y no inventa si no hay decisión", async () => {
+  const { groupMotorPriorityTitles } = await import("../src/application/health-plan/compileInitialLocalHealthPlan");
+  const ws = workspace();
+  delete ws.deliberativePrioritySelection;
+  expect(groupMotorPriorityTitles(ws)).toBeUndefined();
+  ws.deliberativePrioritySelection = {
+   id: "d", municipalityId: ws.municipality.identity.id, sourceLecturaId: "l", sourcePSLId: "p", sourcePSLVersion: "v",
+   candidateScenarioIds: ["e"], selectedScenarioIds: ["e"],
+   ownPriorities: [{ id: "o", title: "Bienestar emocional", origin: "group-motor-deliberation", citizenTopicIds: [], catalogModuleIds: [], rationale: "r" }],
+   citizenTopicIds: [], deliberationRationale: "", citizenInfluenceStatement: "", decidedBy: "Grupo Motor", decidedByRole: "group-motor", decidedAt: "2026-10-28T12:00:00.000Z", requiresHumanValidation: true,
+  };
+  const lectura = { escenarios: [{ id: "e", tema: "Envejecimiento saludable" }] } as unknown as import("../src/domain/strategic-scenario").LecturaEstrategicaLocal;
+  expect(groupMotorPriorityTitles(ws, lectura)).toEqual([
+   "Envejecimiento saludable (recomendación del Perfil)",
+   "Bienestar emocional (prioridad propia · Deliberación del Grupo Motor)",
+  ]);
  });
 });
