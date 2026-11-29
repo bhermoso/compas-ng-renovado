@@ -22,6 +22,20 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-11-29 · Fase 4 certificada; aviso visible en Evaluación
+
+**Decisión del responsable (29/11/2026).** Certifica la fase 4.
+
+**Hecho observado.** En la web, la vista Evaluación de Atarfe solo mostraba el
+título plegado «Evaluación del Plan»: parecía vacía. Dentro estaba el aviso de
+que hace falta un Plan de Acción validado; ninguno de los cuatro expedientes lo
+tiene.
+
+**Cambio.** Sin Plan de Acción validado, la vista se abre sola para que el aviso
+se vea sin desplegarla.
+
+---
+
 ## 2026-11-29 · Marco de evaluación: comprobación en la web y líneas de consulta
 
 **Hechos observados en la web (Atarfe, tras #269).** «Plan resultante» muestra

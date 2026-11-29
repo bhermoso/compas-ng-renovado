@@ -1537,6 +1537,8 @@ export default function App() {
     return buildProcessPresentation(workspace, { ibseCsvText, surveyYear });
   }, [workspace]);
 
+  /** Sin Plan de Acción validado, la vista Evaluación se abre para que el aviso se vea sin desplegarla. */
+  const evaluationValidatedPlans = (workspace.validatedActionPlans ?? []).filter((p) => p.municipalityId === workspace.municipality.identity.id && p.status === "validated");
   const handleEvaluationRoundsChange = useCallback((next: EvaluationRound[]) => {
     setWorkspace((prev) => ({ ...prev, evaluationRounds: next, updatedAt: new Date().toISOString() }));
   }, [setWorkspace]);
@@ -4371,12 +4373,12 @@ export default function App() {
 
         {/* ── ⑨ Evaluación — espacio canónico (pendiente de implementación) */}
         {view === "evaluacion" && (
-          <WorkspaceDisclosure title="Evaluación del Plan">
+          <WorkspaceDisclosure title="Evaluación del Plan" open={evaluationValidatedPlans.length === 0 ? true : undefined}>
             <EvaluationPanel
               key={municipality.id}
               municipalityId={workspace.municipality.identity.id}
               municipalityName={municipality.name}
-              validatedPlans={(workspace.validatedActionPlans ?? []).filter((p) => p.municipalityId === workspace.municipality.identity.id && p.status === "validated")}
+              validatedPlans={evaluationValidatedPlans}
               worksheets={workspace.indicatorWorksheets}
               rounds={workspace.evaluationRounds}
               agendaActuations={workspace.agendaActuations}
