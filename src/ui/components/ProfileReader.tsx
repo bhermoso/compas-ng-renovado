@@ -3,6 +3,7 @@ import type { ProfileStructure, ProfileSection } from "../../application/health-
 import { DATA_PAGE_HEADINGS } from "../../application/health-profile/profileStructure";
 
 import { ProfileText } from "./ProfileText";
+import { omitProposals } from "../../application/health-profile/profileChoices";
 
 /** Marca las citas [1], [3, tabla 31033] sin alterar el texto. */
 function withCitations(text: string): ReactNode {
@@ -104,15 +105,18 @@ export function ProfileOriginalPdf({ pdf }: { pdf: OriginalPdf }) {
  * Lector del Perfil: índice navegable y texto con su estructura reconocida.
  * El texto es el del perfil guardado; la estructura solo cambia la presentación.
  */
-export function ProfileReader({ structure, pdf, title, statusLabel, discarded, onExport, printable = false }: {
+export function ProfileReader({ structure: stored, pdf, title, statusLabel, discarded, omitted, onExport, printable = false }: {
   structure: ProfileStructure;
   pdf?: OriginalPdf;
   title: string;
   statusLabel?: string;
   discarded?: ReadonlySet<string>;
+  /** Propuestas que la versión institucional omite (revisión validada). */
+  omitted?: ReadonlySet<string>;
   onExport?: () => void;
   printable?: boolean;
 }) {
+  const structure = useMemo(() => omitted?.size ? omitProposals(stored, omitted) : stored, [stored, omitted]);
   const [mode, setMode] = useState<"text" | "pdf">("text");
   const [query, setQuery] = useState("");
   const sections = useMemo(() => structure.sections.filter((s) => s.id !== "inicio" || s.paragraphs.length), [structure]);

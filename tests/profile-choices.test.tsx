@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
-  choicesByTarget, discardedProposals, isProfileChoices, pendingProposals, profileProposals, recordProfileChoices,
+  choiceHistoryOf, choicesByTarget, discardedPresentation, discardedProposals, isProfileChoiceHistory, isProfileChoices, omitProposalParagraphs, omitProposals, withoutOmitted, pendingProposals, profileProposals, recordProfileChoices,
 } from "../src/application/health-profile/profileChoices";
 import { appendExternalProfile, EMPTY_PROFILE_LIBRARY, isExternalProfileLibrary, prepareImportedProfileRevision } from "../src/application/health-profile/externalProfiles";
 import { DISCARDED_LABEL, externalProfileDocument } from "../src/application/health-profile/externalProfileDocument";
@@ -11,6 +11,7 @@ import type { ExternalHealthProfile } from "../src/domain/health-profile/Externa
 import { ExternalProfileDashboard } from "../src/ui/components/ExternalProfileDashboard";
 import { ProfileChoiceMenu } from "../src/ui/components/ProfileChoiceMenu";
 import { ProfileResultsDashboard } from "../src/ui/components/ProfileResultsDashboard";
+import { ProfileReader } from "../src/ui/components/ProfileReader";
 import { selectExternalProfile } from "../src/application/health-profile/selectExternalProfile";
 import type { MunicipalityWorkspace } from "../src/domain/workspace";
 import { externalProfileFixture } from "./helpers/externalProfileFixture";
@@ -146,5 +147,86 @@ describe("Menú de elección del Perfil cargado (Art. 16 ter; custodia §7)", ()
     const html = renderToStaticMarkup(createElement(ExternalProfileDashboard, { municipalityId: p.municipalityId, municipalityName: "Municipio de pruebas", library: { profiles: [p], attachments: [], activeId: p.id }, authorName: "Pruebas", onSave: async () => {} }));
     expect(html).toContain("Elección del equipo técnico");
     expect(html).toContain("Conclusiones y recomendaciones pendientes de seleccionar");
+  });
+});
+
+describe("Elección reversible (Art. 16 ter.4 bis; custodia §7, v3.2.0)", () => {
+  const LATER = "2026-11-25T10:00:00.000Z";
+
+  it("en borrador, una decisión se cambia o se deja sin resolver, y todo queda en el historial", () => {
+    let p = recordProfileChoices(profile(), [{ target: "R2", decision: "discarded", reason: "Fuera del ciclo" }], "A", AT);
+    p = recordProfileChoices(p, [{ target: "R2", decision: "chosen" }], "B", LATER);
+    expect(choicesByTarget(p).get("R2")?.decision).toBe("chosen");
+    p = recordProfileChoices(p, [{ target: "R2", decision: "pending" }], "B", LATER);
+    expect(pendingProposals(p)).toContain("R2");
+    expect(choiceHistoryOf(p, "R2").map(e => `${e.decision}:${e.by}`)).toEqual(["discarded:A", "chosen:B", "undone:B"]);
+    expect(choiceHistoryOf(p, "R2")[0].reason).toBe("Fuera del ciclo");
+    expect(isProfileChoiceHistory(p.choiceHistory)).toBe(true);
+    expect(isProfileChoiceHistory([{ target: "R2", decision: "borrada", by: "A", at: AT }])).toBe(false);
+  });
+
+  it("dejar sin resolver lo que no tenía decisión no añade nada al historial", () => {
+    const p = recordProfileChoices(profile(), [{ target: "C1", decision: "pending" }], "A", AT);
+    expect(p.choiceHistory).toEqual([]);
+  });
+
+  it("en borrador se rotula lo descartado; validada la revisión, la versión institucional lo omite", () => {
+    const draft = recordProfileChoices(profile(), [{ target: "C2", decision: "discarded" }, { target: "R2", decision: "discarded" }, { target: "C1", decision: "chosen" }, { target: "R1", decision: "chosen" }], "A", AT);
+    expect([...discardedPresentation(draft).labelled]).toEqual(["C2", "R2"]);
+    const validated: ExternalHealthProfile = { ...draft, status: "validated", validatedBy: "A", validatedAt: AT };
+    const { labelled, omitted } = discardedPresentation(validated);
+    expect(labelled.size).toBe(0);
+    expect([...omitted]).toEqual(["C2", "R2"]);
+    const paragraphs = externalProfileDocument(validated, "Municipio de pruebas").sections.flatMap(s => s.paragraphs);
+    expect(paragraphs.some(x => x.includes("La renta media es inferior"))).toBe(false);
+    expect(paragraphs.some(x => x.includes("La renta por persona queda por debajo"))).toBe(false);
+    expect(paragraphs.some(x => x.includes("Abordar la brecha de renta"))).toBe(false);
+    expect(paragraphs).toContain("C1. La población envejece más deprisa que la provincia.");
+    expect(paragraphs.some(x => x.includes(DISCARDED_LABEL))).toBe(false);
+    // El texto guardado conserva todas las propuestas.
+    expect(validated.text).toContain("C2. La renta media es inferior a la provincial.");
+    const structure = parseProfileStructure(validated.text);
+    const reader = renderToStaticMarkup(createElement(ProfileReader, { structure, title: "Perfil", omitted }));
+    expect(reader).not.toContain("La renta media es inferior");
+    expect(reader).toContain("La población envejece más deprisa");
+    const dashboard = renderToStaticMarkup(createElement(ProfileResultsDashboard, { profile: validated, municipalityName: "Municipio de pruebas", structure, omitted }));
+    expect(dashboard).not.toContain("La renta media es inferior");
+    expect(dashboard).not.toContain("Abordar la brecha de renta");
+  });
+
+  it("las remisiones pierden las propuestas omitidas y los párrafos se omiten por bloques", () => {
+    const omitted = new Set(["R2", "R3"]);
+    expect(withoutOmitted("R1, R2 y R3", omitted)).toBe("R1");
+    expect(withoutOmitted("R1, R4 y R2", omitted)).toBe("R1 y R4");
+    expect(withoutOmitted("R2", omitted)).toBeUndefined();
+    expect(withoutOmitted("R1 y R4", omitted)).toBe("R1 y R4");
+    expect(omitProposalParagraphs(["Intro", "R1. Uno", "texto 1", "R2. Dos", "texto 2", "R4. Cuatro"], omitted)).toEqual(["Intro", "R1. Uno", "texto 1", "R4. Cuatro"]);
+    expect(omitProposalParagraphs(["R3. Tres", "texto 3", "7. Frontera de decisión", "Lo que decide el Grupo Motor."], omitted)).toEqual(["7. Frontera de decisión", "Lo que decide el Grupo Motor."]);
+    const s = omitProposals(parseProfileStructure(TEXT), new Set(["C2"]));
+    expect(s.conclusions.map(c => c.id)).toEqual(["C1"]);
+  });
+
+  it("una revisión nueva presenta de nuevo lo descartado, sin elegir, con la decisión anterior a la vista", () => {
+    const before: ExternalHealthProfile = { ...recordProfileChoices(profile(), [{ target: "R2", decision: "discarded", reason: "Fuera del ciclo" }, { target: "C1", decision: "chosen" }, { target: "C2", decision: "chosen" }, { target: "R1", decision: "chosen" }], "A", AT), status: "validated", validatedBy: "A", validatedAt: AT };
+    const next = prepareImportedProfileRevision({ ...before, id: "rev-2", status: "review" }, before);
+    expect(next.choices).toBeUndefined();
+    expect(next.choiceHistory).toBeUndefined();
+    expect(pendingProposals(next)).toEqual(["C1", "C2", "R1", "R2"]);
+    const html = renderToStaticMarkup(createElement(ProfileChoiceMenu, { profile: next, previous: before, authorName: "B", busy: false, onSave: () => {} }));
+    expect(html).toContain("En la revisión anterior: descartada por A");
+    expect(html).toContain("Fuera del ciclo");
+    expect(html).toContain("Sin resolver");
+    const chosenAgain = recordProfileChoices(next, [{ target: "R2", decision: "chosen" }], "B", LATER);
+    expect(choicesByTarget(chosenAgain).get("R2")?.decision).toBe("chosen");
+  });
+
+  it("el menú muestra el historial de una propuesta cuando hay más de una decisión", () => {
+    let p = recordProfileChoices(profile(), [{ target: "R2", decision: "discarded" }], "A", AT);
+    p = recordProfileChoices(p, [{ target: "R2", decision: "chosen" }], "B", LATER);
+    const html = renderToStaticMarkup(createElement(ProfileChoiceMenu, { profile: p, authorName: "B", busy: false, onSave: () => {} }));
+    expect(html).toContain("Historial de esta propuesta (2)");
+    const lib = appendExternalProfile(EMPTY_PROFILE_LIBRARY, p, [], p.municipalityId);
+    expect(isExternalProfileLibrary(lib, p.municipalityId)).toBe(true);
+    expect(isExternalProfileLibrary({ ...lib, profiles: [{ ...p, choiceHistory: [{ target: "R2", decision: "borrada", by: "A", at: AT }] }] } as never, p.municipalityId)).toBe(false);
   });
 });

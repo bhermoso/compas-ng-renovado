@@ -22,6 +22,26 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-11-29 · Elección del Perfil reversible (metodológico v3.2.0)
+
+**Decisión del responsable (29/11/2026).** «Toda decisión debe ser reversible»: una conclusión o una recomendación descartada debe poder elegirse en una revisión posterior. De las tres vías propuestas elige esta: el texto entregado conserva todas las propuestas, y la versión institucional validada omite las descartadas.
+
+**Hechos observados antes del cambio.** En borrador, una decisión podía cambiarse, pero solo quedaba la última, y una vez tomada no había forma de devolver la propuesta a «sin resolver». El §7.3 del contrato de custodia mandaba que la versión institucional fuera una revisión del equipo redactor con solo las elegidas. Por eso lo descartado desaparecía del texto de las revisiones siguientes y su menú ya no lo ofrecía.
+
+**Cambios.**
+
+- **Contratos.** Metodológico v3.2.0: Art. 16 ter.4, 4 bis nuevo (reversibilidad) e I-LHPM-16. Custodia v1.2: §7.2, 7.3 y 7.6. CLAUDE.md.
+- **Menú.** Tiene una tercera opción, «Sin resolver». Cada decisión queda en un historial de la revisión (`choiceHistory`, con autoría y fecha; «undone» cuando se deshace), visible por propuesta cuando hay más de una. En una revisión nueva, cada propuesta muestra la decisión que se tomó en la revisión de la que procede. La revisión nueva no hereda elecciones ni historial.
+- **Representación.** En borrador, lo descartado se rotula, como antes. Validada la revisión, la pantalla, el resumen, la impresión, el texto completo imprimible y el Word omiten las conclusiones y recomendaciones descartadas y las remisiones a ellas («Lleva a», «Deriva de»). El texto guardado no cambia.
+
+**Límite.** La prosa de la lectura de conjunto, las remisiones dentro del cuerpo de una conclusión y la tabla de trazabilidad del anexo se reproducen literalmente, aunque nombren una propuesta omitida.
+
+**Hecho observado con expediente real (Firestore, solo lectura).** Atarfe es la única revisión validada con descartes: C6 (desempleo), C7 (renta) y C11 (representatividad del Monitor), los tres descartados el 24/11/2026. Al publicarse este cambio, su versión institucional dejará de mostrarlas rotuladas y las omitirá. Alfacar (0 de 24) y Zagra (0 de 21) no tienen ninguna decisión.
+
+**Comprobaciones.** `tsc -b` y lint sin errores; suite: 3082 pruebas tras fusionar la fase 5a. Sin comprobar en la web hasta la fusión.
+
+---
+
 ## 2026-11-29 · Fase 5: retirada de módulos sin uso
 
 **Decisión del responsable (29/11/2026).** Aprueba el plan de limpieza de la

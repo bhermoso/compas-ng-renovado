@@ -68,6 +68,12 @@ export interface ExternalHealthProfile {
   */
  choices?: ProfileChoice[];
  /**
+  * Historial de las decisiones de esta revisión, en orden: cada elección,
+  * descarte o vuelta a «sin resolver» (Art. 16 ter.4 bis). Una revisión nueva
+  * empieza sin historial.
+  */
+ choiceHistory?: ProfileChoiceEvent[];
+ /**
   * Historial de cambios que COMPÁS aplicó al generar esta revisión y las anteriores
   * (CONTRACT-PROFILE-UPDATER §2.2). No forma parte del texto del Perfil.
   */
@@ -81,6 +87,15 @@ export interface ProfileChoice {
  by: string;
  at: string;
  /** Motivo del descarte, si se da. */
+ reason?: string;
+}
+
+/** Una decisión del historial; «undone» devuelve la propuesta a «sin resolver». */
+export interface ProfileChoiceEvent {
+ target: string;
+ decision: 'chosen' | 'discarded' | 'undone';
+ by: string;
+ at: string;
  reason?: string;
 }
 
