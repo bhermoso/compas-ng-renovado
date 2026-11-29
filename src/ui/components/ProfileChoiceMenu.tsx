@@ -1,16 +1,21 @@
 import { useMemo, useState } from "react";
 import type { ExternalHealthProfile, ProfileChoice } from "../../domain/health-profile/ExternalHealthProfile";
-import { choicesByTarget, profileProposals, recordProfileChoices, type ChoiceInput, type ProfileProposal } from "../../application/health-profile/profileChoices";
+import { choiceHistoryOf, choicesByTarget, profileProposals, recordProfileChoices, type ChoiceInput, type ProfileProposal } from "../../application/health-profile/profileChoices";
 
 interface ProfileChoiceMenuProps {
   profile: ExternalHealthProfile;
+  /** Revisión de la que procede esta, para mostrar la decisión que se tomó allí. */
+  previous?: ExternalHealthProfile;
   /** Nombre con el que se registran las decisiones. */
   authorName: string;
   busy: boolean;
   onSave: (next: ExternalHealthProfile) => Promise<void> | void;
 }
 
-type Draft = Record<string, { decision?: ProfileChoice["decision"]; reason: string }>;
+type Decision = ProfileChoice["decision"] | "pending";
+type Draft = Record<string, { decision?: Decision; reason: string }>;
+
+const eventLabel = { chosen: "Elegida", discarded: "Descartada", undone: "Sin resolver" } as const;
 
 const date = (iso: string) => new Date(iso).toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric" });
 
@@ -18,16 +23,20 @@ const date = (iso: string) => new Date(iso).toLocaleDateString("es-ES", { day: "
  * Menú de elección (Art. 16 ter; CONTRACT-PROFILE-PRODUCTION-AND-CUSTODY §7).
  * Las decisiones se preparan aquí y se guardan juntas en Firebase.
  */
-export function ProfileChoiceMenu({ profile, authorName, busy, onSave }: ProfileChoiceMenuProps) {
+export function ProfileChoiceMenu({ profile, previous, authorName, busy, onSave }: ProfileChoiceMenuProps) {
   const proposals = useMemo(() => profileProposals(profile), [profile]);
   const recorded = useMemo(() => choicesByTarget(profile), [profile]);
+  const earlier = useMemo(() => previous ? choicesByTarget(previous) : new Map<string, ProfileChoice>(), [previous]);
   const [draft, setDraft] = useState<Draft>({});
   const [error, setError] = useState("");
   const locked = profile.status === "validated" || !!profile.archivedAt;
 
-  const current = (id: string) => draft[id]?.decision ?? recorded.get(id)?.decision;
+  const current = (id: string): ProfileChoice["decision"] | undefined => {
+    const d = draft[id]?.decision;
+    return d === "pending" ? undefined : d ?? recorded.get(id)?.decision;
+  };
   const changes: ChoiceInput[] = Object.entries(draft)
-    .filter(([id, d]) => d.decision && (d.decision !== recorded.get(id)?.decision || (d.decision === "discarded" && d.reason.trim() !== (recorded.get(id)?.reason ?? ""))))
+    .filter(([id, d]) => d.decision && (d.decision === "pending" ? recorded.has(id) : d.decision !== recorded.get(id)?.decision || (d.decision === "discarded" && d.reason.trim() !== (recorded.get(id)?.reason ?? ""))))
     .map(([target, d]) => ({ target, decision: d.decision!, reason: d.reason }));
   const resolved = proposals.filter(p => current(p.id)).length;
 
@@ -38,7 +47,7 @@ export function ProfileChoiceMenu({ profile, authorName, busy, onSave }: Profile
     </section>;
   }
 
-  function set(id: string, decision: ProfileChoice["decision"]) {
+  function set(id: string, decision: Decision) {
     setDraft(d => ({ ...d, [id]: { decision, reason: d[id]?.reason ?? recorded.get(id)?.reason ?? "" } }));
   }
   function setReason(id: string, reason: string) {
@@ -57,6 +66,8 @@ export function ProfileChoiceMenu({ profile, authorName, busy, onSave }: Profile
   const item = (p: ProfileProposal) => {
     const decision = current(p.id);
     const saved = recorded.get(p.id);
+    const before = earlier.get(p.id);
+    const history = choiceHistoryOf(profile, p.id);
     const reason = draft[p.id]?.reason ?? saved?.reason ?? "";
     return <li key={p.id} className={`ep-choice__item${decision ? ` ep-choice__item--${decision}` : ""}`}>
       <div className="ep-choice__text">
@@ -67,9 +78,12 @@ export function ProfileChoiceMenu({ profile, authorName, busy, onSave }: Profile
         <legend className="ep-sr-only">Decisión sobre {p.id}</legend>
         <label><input type="radio" name={`choice-${p.id}`} checked={decision === "chosen"} onChange={() => set(p.id, "chosen")} /> Elegir</label>
         <label><input type="radio" name={`choice-${p.id}`} checked={decision === "discarded"} onChange={() => set(p.id, "discarded")} /> Descartar</label>
+        <label><input type="radio" name={`choice-${p.id}`} checked={!decision} onChange={() => set(p.id, "pending")} /> Sin resolver</label>
         {decision === "discarded" && <label className="ep-choice__reason">Motivo del descarte · opcional<input value={reason} onChange={e => setReason(p.id, e.target.value)} /></label>}
       </fieldset>
       {saved && <small className="ep-choice__record">{saved.decision === "chosen" ? "Elegida" : "Descartada"} por {saved.by} · {date(saved.at)}{saved.reason ? ` · ${saved.reason}` : ""}</small>}
+      {before && <small className="ep-choice__record ep-choice__record--previous">En la revisión anterior: {before.decision === "chosen" ? "elegida" : "descartada"} por {before.by} · {date(before.at)}{before.reason ? ` · ${before.reason}` : ""}</small>}
+      {history.length > 1 && <details className="ep-choice__history"><summary>Historial de esta propuesta ({history.length})</summary><ol>{history.map((e, i) => <li key={i}>{eventLabel[e.decision]} · {e.by} · {date(e.at)}{e.reason ? ` · ${e.reason}` : ""}</li>)}</ol></details>}
     </li>;
   };
 
@@ -79,9 +93,9 @@ export function ProfileChoiceMenu({ profile, authorName, busy, onSave }: Profile
     <div className="ep-section-heading"><div>
       <p className="ep-eyebrow">ELECCIÓN DEL EQUIPO TÉCNICO</p>
       <h2>Conclusiones y recomendaciones de esta revisión</h2>
-      <p>Elige o descarta cada propuesta. Ninguna nace elegida. Descartar no borra texto del original: la propuesta queda rotulada como descartada hasta que el equipo redactor entregue una revisión con las elegidas. Elegir no es priorizar; la priorización corresponde al Grupo Motor.</p>
+      <p>Elige o descarta cada propuesta. Ninguna nace elegida. Descartar no borra texto: mientras la revisión está en borrador, la propuesta se rotula como descartada; validada, la versión institucional la omite. Toda decisión se puede deshacer: en borrador, cámbiala o déjala sin resolver; validada la revisión, «Crear una nueva revisión» vuelve a presentar todas las propuestas. Elegir no es priorizar; la priorización corresponde al Grupo Motor.</p>
     </div></div>
-    <p className="ep-review-status" role="status">{resolved} de {proposals.length} resueltas{locked ? (profile.status === "validated" ? " · revisión validada, elección cerrada" : " · revisión archivada") : ""}</p>
+    <p className="ep-review-status" role="status">{resolved} de {proposals.length} resueltas{locked ? (profile.status === "validated" ? " · revisión validada, elección cerrada; para cambiarla, crea una nueva revisión" : " · revisión archivada") : ""}</p>
     {error && <p className="ep-error" role="alert">{error}</p>}
     {conclusions.length > 0 && <><h3>Conclusiones</h3><ol className="ep-choice__list">{conclusions.map(item)}</ol></>}
     {recommendations.length > 0 && <><h3>Recomendaciones</h3><ol className="ep-choice__list">{recommendations.map(item)}</ol></>}

@@ -9,6 +9,7 @@ import {
   headlineResults,
   type DashboardTopic,
 } from "../../application/health-profile/profileDashboard";
+import { omitProposalParagraphs, omitProposals } from "../../application/health-profile/profileChoices";
 
 const sourceLine = (r: ProfileResult) => [r.source, r.page].filter(Boolean).join(", ");
 const sourceUrl = (r: ProfileResult) => (r.page.match(/https?:\/\/[^\s;,<>]+/i) ?? r.source.match(/https?:\/\/[^\s;,<>]+/i))?.[0];
@@ -78,10 +79,12 @@ const RECO_HINT: Record<string, string> = {
 };
 
 /** Vista «Resultados» del perfil externo: lectura, conclusiones, datos y recomendaciones. */
-export function ProfileResultsDashboard({ profile, municipalityName, onAddResults, structure, onOpenReader, pdfUrl, pdfName, discarded }: {
+export function ProfileResultsDashboard({ profile, municipalityName, onAddResults, structure: stored, onOpenReader, pdfUrl, pdfName, discarded, omitted }: {
   profile: ExternalHealthProfile;
-  /** Propuestas descartadas por el equipo técnico: se rotulan, no se ocultan. */
+  /** Propuestas descartadas en una revisión en borrador: se rotulan. */
   discarded?: ReadonlySet<string>;
+  /** Propuestas que la versión institucional omite (revisión validada). */
+  omitted?: ReadonlySet<string>;
   municipalityName: string;
   onAddResults?: () => void;
   /** Estructura reconocida en el texto del perfil: suple lo que el paquete no trae. */
@@ -92,15 +95,17 @@ export function ProfileResultsDashboard({ profile, municipalityName, onAddResult
   pdfUrl?: string;
   pdfName?: string;
 }) {
+  const structure = stored && omitted?.size ? omitProposals(stored, omitted) : stored;
+  const isOmitted = (text: string, id?: string) => !!omitted?.size && omitted.has(id ?? /^([CR]\d+)\./.exec(text.trim())?.[1] ?? "");
   const topics = groupResultsByTopic(profile.results);
   const [topicFilter, setTopicFilter] = useState("Todos");
   const visibleTopics = topicFilter === "Todos" ? topics : topics.filter((t) => t.topic === topicFilter);
   const headlines = headlineResults(profile.results);
   const findings = profile.findings.filter(Boolean).length
-    ? profile.findings.filter(Boolean)
+    ? profile.findings.filter(Boolean).filter((f) => !isOmitted(f))
     : (structure?.conclusions ?? []).map((c) => `${c.id}. ${c.title}`);
   const areas = profile.areas.length
-    ? profile.areas
+    ? profile.areas.filter((a) => !isOmitted(a.title, a.id))
     : (structure?.recommendations ?? []).map((r) => ({
         id: r.id,
         title: `${r.id}. ${r.text}`,
@@ -254,8 +259,8 @@ export function ProfileResultsDashboard({ profile, municipalityName, onAddResult
       {profile.text.trim().length > 0 && (
         <section className="epd-full-document pdp-print-only" aria-label="Documento íntegro incorporado al perfil">
           <header><p className="ep-eyebrow">DOCUMENTO FUENTE · TRANSCRIPCIÓN DISPONIBLE</p><h2>Texto completo del perfil incorporado</h2>
-          <p>Se reproduce el texto guardado en esta revisión. Los archivos originales adjuntos se conservan independientemente.</p></header>
-          {profile.text.split(/\n\s*\n/).filter(Boolean).map((p,i)=><p key={i}>{p}</p>)}
+          <p>Se reproduce el texto guardado en esta revisión{omitted?.size ? ", sin las propuestas que el equipo técnico descartó" : ""}. Los archivos originales adjuntos se conservan independientemente.</p></header>
+          {omitProposalParagraphs(profile.text.split(/\n\s*\n/).filter(Boolean), omitted ?? new Set()).map((p,i)=><p key={i}>{p}</p>)}
         </section>
       )}
       {profile.limitations.filter(Boolean).length > 0 && (

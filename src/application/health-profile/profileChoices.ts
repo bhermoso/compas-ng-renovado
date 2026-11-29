@@ -6,10 +6,12 @@
  * una revisión. Ninguna nace elegida. El equipo técnico elige o descarta cada
  * una, con autoría y fecha; el descarte admite un motivo. La revisión no puede
  * validarse mientras quede alguna sin resolver. Elegir no suprime texto del
- * original ni es priorizar.
+ * original ni es priorizar. Toda elección es reversible (Art. 16 ter.4 bis): en
+ * borrador se cambia o se deja sin resolver, con historial; validada, en una
+ * revisión nueva, que muestra la decisión anterior.
  */
-import type { ExternalHealthProfile, ProfileChoice } from "../../domain/health-profile/ExternalHealthProfile";
-import { parseProfileStructure } from "./profileStructure";
+import type { ExternalHealthProfile, ProfileChoice, ProfileChoiceEvent } from "../../domain/health-profile/ExternalHealthProfile";
+import { parseProfileStructure, type ProfileStructure } from "./profileStructure";
 
 export interface ProfileProposal {
   id: string;
@@ -75,9 +77,64 @@ export function chosenProposals(profile: ProposalSource & Pick<ExternalHealthPro
   return new Set([...choicesByTarget(profile).values()].filter(c => c.decision === "chosen").map(c => c.target));
 }
 
+/**
+ * Lo descartado según el estado de la revisión: en borrador se rotula; validada,
+ * la versión institucional lo omite (CONTRACT-PROFILE-PRODUCTION-AND-CUSTODY §7.3).
+ */
+export function discardedPresentation(profile: ProposalSource & Pick<ExternalHealthProfile, "choices" | "status">): { labelled: Set<string>; omitted: Set<string> } {
+  const discarded = discardedProposals(profile);
+  return profile.status === "validated" ? { labelled: new Set(), omitted: discarded } : { labelled: discarded, omitted: new Set() };
+}
+
+/** Remisión («R1, R3 y R5») sin las propuestas omitidas; undefined si no queda ninguna. */
+export function withoutOmitted(reference: string | undefined, omitted: ReadonlySet<string>): string | undefined {
+  if (!reference || !omitted.size) return reference;
+  const ids = reference.match(/[CR]\d+/g) ?? [];
+  const kept = ids.filter(id => !omitted.has(id));
+  if (kept.length === ids.length) return reference;
+  if (!kept.length) return undefined;
+  return kept.length === 1 ? kept[0] : `${kept.slice(0, -1).join(", ")} y ${kept[kept.length - 1]}`;
+}
+
+/**
+ * Estructura de la versión institucional: sin las conclusiones y recomendaciones
+ * omitidas ni las remisiones a ellas. El texto guardado no cambia.
+ */
+export function omitProposals(structure: ProfileStructure, omitted: ReadonlySet<string>): ProfileStructure {
+  if (!omitted.size) return structure;
+  return {
+    ...structure,
+    conclusions: structure.conclusions.filter(c => !omitted.has(c.id)).map(c => ({ ...c, leadsTo: withoutOmitted(c.leadsTo, omitted) })),
+    recommendations: structure.recommendations.filter(r => !omitted.has(r.id)).map(r => ({ ...r, derivesFrom: withoutOmitted(r.derivesFrom, omitted) })),
+  };
+}
+
+/**
+ * Párrafos sin los de las propuestas omitidas: desde el que empieza por su
+ * identificador hasta el siguiente que empieza por otro o hasta el siguiente
+ * encabezado numerado («7. Frontera de decisión»).
+ */
+export function omitProposalParagraphs(paragraphs: string[], omitted: ReadonlySet<string>): string[] {
+  if (!omitted.size) return paragraphs;
+  let skipping = false;
+  return paragraphs.filter(p => {
+    const text = p.trim();
+    const id = /^([CR]\d+)[.\s]/.exec(text)?.[1];
+    if (id) skipping = omitted.has(id);
+    else if (text.length < 120 && /^\d+(?:\.\d+)*\.?\s+\p{Lu}/u.test(text)) skipping = false;
+    return !skipping;
+  });
+}
+
+/** Decisiones sobre una propuesta, en orden. */
+export function choiceHistoryOf(profile: Pick<ExternalHealthProfile, "choiceHistory">, target: string): ProfileChoiceEvent[] {
+  return (profile.choiceHistory ?? []).filter(e => e.target === target);
+}
+
 export interface ChoiceInput {
   target: string;
-  decision: ProfileChoice["decision"];
+  /** «pending» deshace la decisión vigente y deja la propuesta sin resolver. */
+  decision: ProfileChoice["decision"] | "pending";
   reason?: string;
 }
 
@@ -93,11 +150,32 @@ export function recordProfileChoices(profile: ExternalHealthProfile, decisions: 
   const unknown = decisions.filter(d => !ids.has(d.target)).map(d => d.target);
   if (unknown.length) throw new Error(`Estas propuestas no figuran en la revisión: ${unknown.join(", ")}.`);
   const next = new Map((profile.choices ?? []).map(c => [c.target, c]));
+  const history = [...(profile.choiceHistory ?? [])];
+  const author = by.trim();
   for (const d of decisions) {
+    if (d.decision === "pending") {
+      if (!next.has(d.target)) continue;
+      next.delete(d.target);
+      history.push({ target: d.target, decision: "undone", by: author, at });
+      continue;
+    }
     const reason = d.decision === "discarded" ? d.reason?.trim() : undefined;
-    next.set(d.target, { target: d.target, decision: d.decision, by: by.trim(), at, ...(reason ? { reason } : {}) });
+    const choice: ProfileChoice = { target: d.target, decision: d.decision, by: author, at, ...(reason ? { reason } : {}) };
+    next.set(d.target, choice);
+    history.push(choice);
   }
-  return { ...profile, choices: [...next.values()] };
+  return { ...profile, choices: [...next.values()], choiceHistory: history };
+}
+
+/** Forma válida del historial guardado. */
+export function isProfileChoiceHistory(value: unknown): value is ProfileChoiceEvent[] {
+  return Array.isArray(value) && value.every(e =>
+    typeof e === "object" && e !== null &&
+    typeof (e as ProfileChoiceEvent).target === "string" && /^[CR]\d+$/.test((e as ProfileChoiceEvent).target) &&
+    ["chosen", "discarded", "undone"].includes((e as ProfileChoiceEvent).decision) &&
+    typeof (e as ProfileChoiceEvent).by === "string" && !!(e as ProfileChoiceEvent).by.trim() &&
+    typeof (e as ProfileChoiceEvent).at === "string" && Number.isFinite(Date.parse((e as ProfileChoiceEvent).at)) &&
+    ((e as ProfileChoiceEvent).reason === undefined || typeof (e as ProfileChoiceEvent).reason === "string"));
 }
 
 /** Forma válida de las elecciones guardadas. */

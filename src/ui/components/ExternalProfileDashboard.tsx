@@ -6,7 +6,7 @@ import { createRoot } from 'react-dom/client';
 import { parseProfileStructure, prefillFromStructure } from '../../application/health-profile/profileStructure';
 import { ProfileOriginalPdf, ProfileReader } from './ProfileReader';
 import { ProfileChoiceMenu } from './ProfileChoiceMenu';
-import { discardedProposals, pendingProposals, profileProposals } from '../../application/health-profile/profileChoices';
+import { discardedPresentation, pendingProposals, profileProposals } from '../../application/health-profile/profileChoices';
 import type { ExternalHealthProfile, ExternalProfileLibrary, ProfileAttachment, ProfileResult } from '../../domain/health-profile/ExternalHealthProfile';
 import type { LocalHealthProfileArtifact } from '../../domain/health-profile-artifact';
 import { appendExternalProfile, archiveExternalProfileVersion, deleteExternalProfileVersion, importProfileFile, prepareImportedProfileRevision, profileAttachmentBlob } from '../../application/health-profile/externalProfiles';
@@ -116,7 +116,8 @@ export function ExternalProfileDashboard({compact=false,municipalityId,municipal
  const proposalCount=selected ? profileProposals(selected).length : 0;
  const pendingChoices=selected ? pendingProposals(selected) : [];
  const activePending=active?.status==='review' ? (selected===active ? pendingChoices : pendingProposals(active)) : [];
- const discarded=selected ? discardedProposals(selected) : new Set<string>();
+ const {labelled:discarded,omitted}=selected ? discardedPresentation(selected) : {labelled:new Set<string>(),omitted:new Set<string>()};
+ const previousRevision=selected?.revisionOf ? library.profiles.find(p=>p.id===selected.revisionOf) : undefined;
  const [readerAnchor,setReaderAnchor]=useState<string>();
  useEffect(()=>{
   if(tab!=='document'||!readerAnchor)return;
@@ -188,7 +189,7 @@ export function ExternalProfileDashboard({compact=false,municipalityId,municipal
 
  function edit() {
   if(!selected)return;
-  setDraft({...structuredClone(selected),id:crypto.randomUUID(),revisionOf:selected.id,createdAt:new Date().toISOString(),status:'review',validatedBy:undefined,validatedAt:undefined,archivedAt:undefined,archivedBy:undefined,choices:undefined});
+  setDraft({...structuredClone(selected),id:crypto.randomUUID(),revisionOf:selected.id,createdAt:new Date().toISOString(),status:'review',validatedBy:undefined,validatedAt:undefined,archivedAt:undefined,archivedBy:undefined,choices:undefined,choiceHistory:undefined});
   setNewFiles([]);setResultDraft(undefined);setError('');setMessage('Estás preparando una nueva revisión. La versión anterior y sus originales se conservan.');
  }
  async function archiveVersion(profile:ExternalHealthProfile){
@@ -249,7 +250,7 @@ export function ExternalProfileDashboard({compact=false,municipalityId,municipal
     selected.status === 'validated' ? 'Validada técnicamente' : 'En revisión técnica',
    ].join(' · ');
    flushSync(() => root.render(
-    <ProfileReader structure={structure} title={selected.title} statusLabel={statusLabel} discarded={discarded} printable />
+    <ProfileReader structure={structure} title={selected.title} statusLabel={statusLabel} discarded={discarded} omitted={omitted} printable />
    ));
    if (!printCompleteProfile(documentBody, selected.title)) {
     setError('No se pudo abrir la impresión del Perfil.');
@@ -382,14 +383,14 @@ export function ExternalProfileDashboard({compact=false,municipalityId,municipal
       <button type="button" className="ep-primary" disabled={busy} onClick={exportProfilePdf}>↓ {structure ? 'Exportar Perfil a PDF' : 'Exportar resultados disponibles · PDF'}</button>
       {pdf && fileUrls[pdf.id] ? <a className="ep-original-download" href={fileUrls[pdf.id]} download={pdf.name}>↓ Descargar PDF original{custody?.distinctOriginal && custody.attachmentVersions.length ? ` (versión ${custody.attachmentVersions.join(", ")})` : ""} · {pdf.name}</a> : <span className="ep-help">PDF original no adjunto a esta versión.</span>}
     </div>
-    <div ref={fullProfileRef}><ProfileResultsDashboard profile={selected} municipalityName={municipalityName} structure={structure} discarded={discarded} onOpenReader={anchor=>{setReaderAnchor(anchor);setTab('document');}}/></div></main>}
+    <div ref={fullProfileRef}><ProfileResultsDashboard profile={selected} municipalityName={municipalityName} structure={structure} discarded={discarded} omitted={omitted} onOpenReader={anchor=>{setReaderAnchor(anchor);setTab('document');}}/></div></main>}
    {tab==='document'&&<main className="ep-main ep-main--document"><section className="ep-document-view"><h2>{selected.title}</h2>
     {selected.revisionOf&&<p className="ep-help">El texto puede contener cambios de esta revisión. Los archivos adjuntos siguen siendo los originales aportados.</p>}
-    {structure ? <ProfileReader key={selected.id} structure={structure} title={selected.title} pdf={originalPdf} discarded={discarded} onExport={exportProfilePdf}/>
+    {structure ? <ProfileReader key={selected.id} structure={structure} title={selected.title} pdf={originalPdf} discarded={discarded} omitted={omitted} onExport={exportProfilePdf}/>
      : originalPdf ? <ProfileOriginalPdf pdf={originalPdf}/>
      : <p>No hay texto extraíble. Consulta el archivo original o incorpora una transcripción.</p>}
    </section></main>}
-   {tab==='choice'&&<main className="ep-main ep-main--choice"><ProfileChoiceMenu key={selected.id} profile={selected} authorName={authorName} busy={busy} onSave={next=>commit({...library,profiles:library.profiles.map(p=>p.id===next.id?next:p)},'Elección registrada en Firebase.')}/></main>}
+   {tab==='choice'&&<main className="ep-main ep-main--choice"><ProfileChoiceMenu key={selected.id} profile={selected} previous={previousRevision} authorName={authorName} busy={busy} onSave={next=>commit({...library,profiles:library.profiles.map(p=>p.id===next.id?next:p)},'Elección registrada en Firebase.')}/></main>}
    {tab==='updater'&&onRunProfileUpdates&&<main className="ep-main ep-main--statistics"><ProfileUpdaterPanel municipalities={updaterMunicipalities??[]} currentId={municipalityId} onRun={onRunProfileUpdates}/></main>}
    {tab==='versions'&&<main className="ep-main ep-main--management">
     <section className="ep-management-upload"><div><p className="ep-eyebrow">ADMINISTRACIÓN DOCUMENTAL</p><h2>Gestionar el perfil de {municipalityName}</h2><p>Para incorporar una revisión, selecciona conjuntamente su PDF original y su paquete JSON de resultados. Se conservará la versión anterior y la nueva quedará en revisión, sin validación automática.</p></div><button type="button" className="ep-primary" disabled={busy} onClick={()=>fileInput.current?.click()}>↑ Incorporar nueva revisión</button></section>
