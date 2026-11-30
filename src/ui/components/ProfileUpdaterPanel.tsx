@@ -27,6 +27,7 @@ export interface ProfileUpdateOutcome {
 }
 
 interface Props {
+  initialKinds?: ProfileUpdateKind[];
   municipalities: Array<{ id: string; name: string }>;
   currentId: string;
   onRun: (ids: string[], kinds: ProfileUpdateKind[], apply: boolean, onProgress: (message: string) => void, textPackage?: ProfileTextPackage, expectedBaselines?: Record<string,string>) => Promise<ProfileUpdateOutcome[]>;
@@ -39,14 +40,14 @@ const slug = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
 function downloadPackage(o: ProfileUpdateOutcome) {
   if (!o.profile) return;
   const p = o.profile;
-  const pkg = { schema: 'compas-profile-package/v1', municipalityId: p.municipalityId, title: p.title, period: p.period, author: p.author, summary: p.summary, text: p.text, results: p.results, findings: p.findings, limitations: p.limitations, areas: p.areas };
+  const pkg = { schema: 'compas-profile-package/v1', municipalityId: p.municipalityId, title: p.title, period: p.period, author: p.author, summary: p.summary, text: p.text, results: p.results, findings: p.findings, limitations: p.limitations, areas: p.areas, bindings:p.bindings, conditions:p.conditions, reviewFlags:p.reviewFlags, revisionLog:p.revisionLog };
   const url = URL.createObjectURL(new Blob([JSON.stringify(pkg, null, 2)], { type: 'application/json' }));
   const a = document.createElement('a'); a.href = url; a.download = `${slug(o.name)}-${slug(p.title)}.json`; a.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function ProfileUpdaterPanel({ municipalities, currentId, onRun }: Props) {
-  const [kinds, setKinds] = useState<ProfileUpdateKind[]>(DEFAULT_KINDS);
+export function ProfileUpdaterPanel({ municipalities, currentId, onRun, initialKinds }: Props) {
+  const [kinds, setKinds] = useState<ProfileUpdateKind[]>(initialKinds ?? DEFAULT_KINDS);
   const [pkg, setPkg] = useState<ProfileTextPackage>();
   const [pkgName, setPkgName] = useState('');
   const [pkgError, setPkgError] = useState('');
