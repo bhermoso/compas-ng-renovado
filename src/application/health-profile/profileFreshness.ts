@@ -42,3 +42,9 @@ export function inspectProfileFreshness(library: ExternalProfileLibrary, snapsho
     pendingRevisions: base ? library.profiles.filter(p => p.revisionOf === base.id && p.status === "review" && !p.archivedAt).length : 0,
     flags: [...flags], checks };
 }
+
+/** Compare a stored historical revision without activating or editing it. */
+export function inspectStoredRevision(library: ExternalProfileLibrary, id: string, snapshots?: TerritorialStatisticsSnapshot[]): ProfileFreshness {
+  const profiles = library.profiles.map(p => p.id === id ? { ...p, archivedAt: undefined } : p);
+  return inspectProfileFreshness({ ...library, profiles, activeId: id }, snapshots);
+}
