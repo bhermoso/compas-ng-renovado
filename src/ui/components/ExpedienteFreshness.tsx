@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ExternalProfileLibrary } from "../../domain/health-profile/ExternalHealthProfile";
 import type { TerritorialStatisticsSnapshot } from "../../domain/territorial-statistics/TerritorialStatistics";
 import { latestSnapshot, retrieveTerritorialStatistics } from "../../application/territorial-statistics";
+import { PROFILE_UPDATE_LABEL } from "../../application/health-profile/profileUpdater";
 import { inspectProfileFreshness } from "../../application/health-profile/profileFreshness";
 import "./ExpedienteFreshness.css";
 
@@ -29,6 +30,7 @@ interface Props { municipalityId: string; municipalityName: string; ineCode?: st
 export function ExpedienteFreshness({municipalityId,municipalityName,ineCode,library,snapshots}: Props) {
   const saved = latestSnapshot(snapshots);
   const code = ineCode ?? saved?.ineCode;
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const [run,setRun] = useState(0);
   const [live,setLive] = useState<Live>({state:"checking",detail:"Consultando fuentes oficiales…"});
   useEffect(() => {
@@ -55,10 +57,17 @@ export function ExpedienteFreshness({municipalityId,municipalityName,ineCode,lib
   const statsLabel = {checking:"Comprobando",incomplete:"Consulta incompleta",changed:"Novedades estadísticas",same:"Sin diferencias"}[live.state];
   const profileLabel = !active?"Sin Perfil":needs?"Revisar":unknown?"Comprobación parcial":"Sin diferencias";
   const formatLabel = editorial?.state==="changes"?"Revisar campos":"Fuente común (equivalencia no certificada)";
-  return <details className="exp-freshness"><summary aria-label={`Vigencia del expediente: Estadística: ${statsLabel}; Perfil: ${profileLabel}; Formatos: ${formatLabel}`} title="Vigencia del expediente · abrir detalle"><span className="exp-freshness__signal" data-state={live.state} title={`Estadística: ${statsLabel}`}><i aria-hidden="true"/><span>Datos</span></span><span className="exp-freshness__signal" data-state={needs?"changed":unknown?"incomplete":"same"} title={`Perfil: ${profileLabel}`}><i aria-hidden="true"/><span>Perfil</span></span><span className="exp-freshness__signal" data-state={editorial?.state==="changes"?"changed":"incomplete"} title={`Formatos: ${formatLabel}`}><i aria-hidden="true"/><span>Formatos</span></span><span aria-hidden="true" className="exp-freshness__chevron">⌄</span></summary>
-    <div className="exp-freshness__body"><p>{live.detail} {live.at && "Consulta: "+new Date(live.at).toLocaleString("es-ES")}</p><button type="button" disabled={live.state==="checking"} onClick={()=>setRun(n=>n+1)}>Comprobar ahora</button>
-    <p>Descarga guardada: {saved?.retrievedAt.slice(0,10) ?? "ninguna"}. Perfil: {active?.title ?? "ninguno"} · {active?.status==="validated"?"validado":active?"en revisión":"sin validar"}.</p>
-    <ul>{profile.checks.map(c=><li key={c.kind}>{c.kind}: {c.state==="changes"?"diferencias":c.state==="unchanged"?"sin diferencias":"no comprobable"}</li>)}</ul>
-    <p>La lectura navegable y el PDF generado utilizan la misma estructura de la revisión seleccionada; el Perfil en datos usa sus resultados. Se cotejan campos editoriales, no cada cifra ni el PDF impreso. Originales externos: custodia separada. La consulta no modifica el expediente.</p></div>
-  </details>;
+  return <div className="exp-freshness"><button type="button" className="exp-freshness__trigger" aria-haspopup="dialog" aria-label={`Vigencia del expediente: Estadística: ${statsLabel}; Perfil: ${profileLabel}; Formatos: ${formatLabel}`} title="Vigencia del expediente · abrir detalle" onClick={()=>dialogRef.current?.showModal()}><span className="exp-freshness__signal" data-state={live.state} title={`Estadística: ${statsLabel}`}><i aria-hidden="true"/><span>Datos</span></span><span className="exp-freshness__signal" data-state={needs?"changed":unknown?"incomplete":"same"} title={`Perfil: ${profileLabel}`}><i aria-hidden="true"/><span>Perfil</span></span><span className="exp-freshness__signal" data-state={editorial?.state==="changes"?"changed":"incomplete"} title={`Formatos: ${formatLabel}`}><i aria-hidden="true"/><span>Formatos</span></span><span aria-hidden="true" className="exp-freshness__chevron">⌄</span></button>
+    <dialog ref={dialogRef} className="exp-freshness__dialog" aria-labelledby="exp-freshness-title" onClick={e=>{if(e.target===e.currentTarget) e.currentTarget.close();}}>
+      <section className="exp-freshness__body"><header><h2 id="exp-freshness-title">Vigencia · {municipalityName}</h2><button type="button" aria-label="Cerrar detalle de vigencia" onClick={()=>dialogRef.current?.close()}>Cerrar ×</button></header>
+      <h3>Estadística territorial · {statsLabel}</h3><p>{live.detail} {live.at && "Consulta: "+new Date(live.at).toLocaleString("es-ES")}</p><button type="button" disabled={live.state==="checking"} onClick={()=>setRun(n=>n+1)}>Comprobar ahora</button>
+      <p>Descarga guardada: {saved?.retrievedAt.slice(0,10) ?? "ninguna"}.</p>
+      <h3>Perfil · {profileLabel}</h3><p>{active?.title ?? "Sin Perfil"} · {active?.status==="validated"?"validado":active?"en revisión":"sin validar"}.</p>
+      <ul>{profile.checks.map(c=><li key={c.kind}><strong>{PROFILE_UPDATE_LABEL[c.kind]}</strong>: {c.state==="changes"?"diferencias":c.state==="unchanged"?"sin diferencias":"no comprobable"}{c.state!=="unchanged" && c.details.length>0 && <ul>{c.details.map((d,i)=><li key={i}>{d}</li>)}</ul>}</li>)}</ul>
+      {profile.flags.length>0 && <><h4>Marcas para revisión</h4><ul>{profile.flags.map(f=><li key={f}>{f}</li>)}</ul></>}
+      {needs && <p>Consulta la vista previa en Perfil de Salud Local → Actualizador de perfiles antes de crear una revisión. No se modifica el Perfil vigente.</p>}
+      <h3>Formatos · {formatLabel}</h3><p>Lectura navegable y PDF generado: estructura de texto común; Perfil en datos: resultados de la revisión. No se ha cotejado cada cifra ni el PDF impreso. Originales externos: custodia separada.</p>
+      </section>
+    </dialog>
+  </div>;
 }
