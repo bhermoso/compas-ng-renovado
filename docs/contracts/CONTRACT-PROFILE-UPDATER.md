@@ -111,6 +111,10 @@ expediente de forma reproducible.
    cuando el cambio la usa. La corrección del punto 3 reescribe en ese sentido las
    notas anteriores que nombraban el PDF por número de revisión.
 
+## 9. Control de vigencia (consulta)
+
+El control de vigencia compara por separado las transformaciones disponibles con la revisión vigente y la última descarga guardada, sin guardar ni crear revisiones. Muestra la procedencia de la lectura (expediente abierto en memoria o expediente compartido), fecha de descarga, incidencias, estado de validación, revisiones derivadas pendientes, vínculos, condiciones y marcas. Distingue diferencias detectadas, ausencia de diferencias y comprobaciones no disponibles. No certifica conformidad integral con el contrato metodológico, actualidad de las fuentes oficiales ni validez de conclusiones no enlazadas. No sustituye la revisión técnica.
+
 ## Registro de revisiones
 
 | Fecha | Versión | Cambio | Responsable |
