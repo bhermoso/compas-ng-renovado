@@ -53,7 +53,7 @@ describe("PA-RELAS-02 — catálogo temático del Plan de Acción", () => {
     expect(HEALTHY_AGING_MODULE.generalObjectives.flatMap((goal) => goal.specificObjectives)).toHaveLength(18);
     expect(ADDICTIONS_MODULE.generalObjectives.flatMap((goal) => goal.specificObjectives)).toHaveLength(12);
     expect(new Set([HEALTHY_AGING_MODULE, ADDICTIONS_MODULE].flatMap(getCatalogElementIds)).size).toBe(77);
-    expect(new Set(ACTION_PLAN_CATALOG.flatMap(getCatalogElementIds)).size).toBe(77 + 42);
+    expect(new Set(ACTION_PLAN_CATALOG.flatMap(getCatalogElementIds)).size).toBe(77 + 40);
   });
 
   it("propone solo módulos vinculados expresamente mediante identificadores estables", () => {

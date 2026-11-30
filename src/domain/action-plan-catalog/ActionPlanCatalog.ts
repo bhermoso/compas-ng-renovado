@@ -1,6 +1,7 @@
 import type { DeliberativePrioritySelection } from "../deliberative-prioritisation";
 import type { LecturaEstrategicaLocal } from "../strategic-scenario";
-import { supportDocumentIdsCitedIn } from "../strategy/SupportDocuments";
+import { getSupportDocument, supportDocumentIdsCitedIn } from "../strategy/SupportDocuments";
+import { repertoireEntry, type RepertoireEntry, type RepertoireEntryKind } from "../strategy/StrategicRepertoire";
 
 export type CatalogDecisionStatus = "pending" | "accepted" | "adapted" | "rejected";
 
@@ -16,6 +17,10 @@ export interface CatalogElementProvenance {
   documents?: readonly string[];
   /** Documento del que el catálogo toma el elemento, si no es la fuente de fondo (p. ej. un Plan Local). */
   via?: string;
+  /** Entrada del repertorio estratégico que el elemento reproduce literalmente (§14). */
+  repertoire?: string;
+  /** Nivel del texto en su fuente cuando el Plan lo coloca en otro nivel (§14.5). */
+  originLevel?: string;
 }
 
 export interface CatalogIndicatorTemplate {
@@ -217,14 +222,20 @@ const ADDICTIONS_BASE: ActionPlanCatalogModule = {
 };
 
 
-const BEM_IBSE = "Monitor municipal de bienestar socioemocional (IBSE, Bericat 2014), escala común 0–100";
-const BEM_EAS = "Encuesta Andaluza de Salud (referencia no local) o estudio municipal con el mismo instrumento";
+// ── Bienestar emocional y salud mental · versión 1.0, redacción literal ──────
+// Decisiones del responsable de 30/11/2026 (CONTRACT-ACTION-PLAN-CATALOG §14): cada
+// objetivo e indicador reproduce literalmente una entrada del repertorio estratégico
+// (src/domain/strategy/StrategicRepertoire.ts), con su referencia exacta. El municipio
+// y la población destinataria se declaran aparte, sin tocar la redacción.
+
+const BEM_IBSE = "Encuesta Andaluza de Salud (referencia andaluza) o encuesta municipal con el mismo instrumento (IBSE, Bericat 2014, escala común 0–100)";
+const BEM_EAS = "Encuesta Andaluza de Salud (referencia no local) o encuesta municipal con el mismo instrumento";
+const BEM_SOLEDADES = "Sistema de seguimiento del Marco Estratégico Estatal de las Soledades (referencia estatal) o encuesta municipal con la misma pregunta";
 const BEM_EDU = "Registro del Plan con los centros educativos";
-const BEM_FAMILY = "Evaluación pre/post de competencias familiares";
 const BEM_ASSETS = "Localiza Salud y registro de activos del Plan";
 const BEM_LINK = "Registro de orientación y derivación del Plan";
-const BEM_TRAINING = "Registro formativo del Plan";
-const BEM_ATTITUDES = "Cuestionario pre/post de actitudes";
+const BEM_COORDINATION = "Memoria técnica y registros de coordinación del Plan";
+const BEM_SUPPORT = "Cuestionarios de satisfacción del programa de apoyo mutuo";
 
 const IBSE_POPULATION_INDICATOR = {
   operationalDefinition:
@@ -237,98 +248,113 @@ const IBSE_POPULATION_INDICATOR = {
   limitation: "Con muestra voluntaria no estima la media de la población. Solo es comparable con mediciones que usen el mismo procedimiento; no con encuestas de otro modo de administración sin declararlo.",
 } as const;
 
-const BEM_EMOTIONAL_WELLBEING_BASE: ActionPlanCatalogModule = {
+const REPERTOIRE_LEVEL: Readonly<Record<RepertoireEntryKind, string>> = {
+  "objetivo-estrategico": "objetivo estratégico",
+  "objetivo-general": "objetivo general",
+  "objetivo-especifico": "objetivo específico",
+  "objetivo-programa": "objetivo de programa",
+  "linea-accion": "línea de acción",
+  indicador: "indicador",
+};
+type PlanLevel = "estrategico" | "general" | "especifico" | "indicador";
+const SAME_LEVEL: Readonly<Record<PlanLevel, RepertoireEntryKind>> = {
+  estrategico: "objetivo-estrategico", general: "objetivo-general", especifico: "objetivo-especifico", indicador: "indicador",
+};
+
+function repertoireText(id: string): RepertoireEntry {
+  const entry = repertoireEntry(id);
+  if (!entry) throw new Error(`Entrada del repertorio estratégico inexistente: ${id}`);
+  return entry;
+}
+
+/** Procedencia literal de un elemento: documento, referencia exacta y nivel en su fuente cuando cambia (§14.5). */
+function literalProvenance(id: string, level: PlanLevel, note?: string): CatalogElementProvenance {
+  const entry = repertoireText(id);
+  const document = getSupportDocument(entry.document)?.shortName ?? entry.document;
+  const origin = entry.kind === SAME_LEVEL[level] ? "" : ` En su fuente es ${REPERTOIRE_LEVEL[entry.kind]}.`;
+  return {
+    kind: "literal",
+    source: `${document}, ${entry.reference}.${origin}${note ? ` ${note}` : ""}`,
+    documents: [entry.document],
+    repertoire: entry.id,
+    ...(entry.kind === SAME_LEVEL[level] ? {} : { originLevel: REPERTOIRE_LEVEL[entry.kind] }),
+  };
+}
+
+const BEM_STRATEGIC = "sns-salud-mental:2.1";
+
+/** Objetivo específico literal con su indicador literal. `code` del objetivo e indicador; `displayCode` posicional. */
+function bemOe(
+  code: string, displayCode: string, objectiveId: string,
+  indicatorCode: string, indicatorDisplayCode: string, indicatorId: string,
+  source: string, unit: "%" | "Nº" | "Puntos", direction: "ascending" | "descending",
+  overrides: Partial<Omit<CatalogIndicatorTemplate, "code" | "title" | "unit" | "suggestedSource" | "direction">> = {},
+  notes: { objective?: string; indicator?: string } = {}
+): CatalogSpecificObjectiveTemplate {
+  return {
+    code, displayCode, title: repertoireText(objectiveId).text,
+    provenance: literalProvenance(objectiveId, "especifico", notes.objective),
+    indicator: {
+      ...indicator(indicatorCode, repertoireText(indicatorId).text, source, unit, direction, overrides),
+      displayCode: indicatorDisplayCode,
+      provenance: literalProvenance(indicatorId, "indicador", notes.indicator),
+    },
+  };
+}
+
+function bemOg(code: string, displayCode: string, objectiveId: string, ...specificObjectives: CatalogSpecificObjectiveTemplate[]): CatalogGeneralObjectiveTemplate {
+  return { code, displayCode, title: repertoireText(objectiveId).text, provenance: literalProvenance(objectiveId, "general"), specificObjectives };
+}
+
+const MUNICIPAL_SURVEY = "Si la fuente no publica el dato por municipio, se mide con una encuesta municipal con el mismo instrumento (§14.6).";
+
+export const EMOTIONAL_WELLBEING_MODULE: ActionPlanCatalogModule = {
   id: "bem-2027-2030",
-  version: "0.2",
+  version: "1.0",
   title: "Bienestar emocional y salud mental",
-  strategicObjective: "Mejorar el bienestar emocional de la población y prevenir los problemas de salud mental, fortaleciendo los factores que lo protegen —vínculos, competencias personales, participación, entornos y activos comunitarios— y reduciendo las diferencias de bienestar entre grupos de población.",
-  sourceLabel: "Propuesta COMPÁS a partir del I Plan Estratégico de Salud Mental y Adicciones de Andalucía 2026–2029 (líneas 1, 2 y 5), la Estrategia de Promoción de una Vida Saludable en Andalucía (objetivos 1.4, 1.6 y 1.7) y la Estrategia de Salud Mental del SNS 2022–2026 (líneas 2, 3 y 8). Cada objetivo e indicador declara su procedencia (literal, adaptada o propia)",
-  sourceDate: "2026-11-10",
+  strategicObjective: repertoireText(BEM_STRATEGIC).text,
+  strategicObjectiveProvenance: literalProvenance(BEM_STRATEGIC, "estrategico"),
+  sourceLabel: "Repertorio estratégico de COMPÁS · redacción literal del I Plan Estratégico de Salud Mental y Adicciones de Andalucía 2026–2029, la Estrategia de Promoción de una Vida Saludable en Andalucía, la Estrategia de Salud Comunitaria de Andalucía 2026–2030, la Estrategia de Salud Mental del SNS 2022–2026 y el Marco Estratégico Estatal de las Soledades 2026–2030. Cada objetivo e indicador cita su referencia exacta",
+  sourceDate: "2026-11-30",
   cautions: [
-    "Línea en construcción (versión 0.2): propuesta para revisión técnica y deliberación del Grupo Motor; no es un módulo validado.",
-    "La línea se orienta a la promoción del bienestar emocional y a la prevención desde el ámbito local. La atención clínica es competencia del Sistema Sanitario Público de Andalucía; el Plan local coordina y no la sustituye.",
-    "Los indicadores de bienestar de población solo son comparables entre mediciones con el mismo instrumento, escala y procedimiento de recogida.",
+    "Versión 1.0: cada objetivo e indicador reproduce literalmente su fuente (CONTRACT-ACTION-PLAN-CATALOG §14). El municipio y la población destinataria se declaran en el Plan, sin cambiar la redacción.",
+    "La línea se orienta a la promoción del bienestar emocional y a la prevención desde el ámbito local. Incluye objetivos que comprometen a los servicios sanitarios; la atención clínica es competencia del Sistema Sanitario Público de Andalucía y el Plan local coordina, no la sustituye.",
+    "Cuando la fuente no publica un indicador por municipio, se prevé una encuesta municipal con el mismo instrumento. Las fichas de medida (instrumento, población, momento, cálculo y quién recoge el dato) están pendientes de completar.",
     ...sharedCautions,
   ],
   generalObjectives: [
-    og("BEM-OG1", "Mejorar el bienestar socioemocional de la población y reducir sus desigualdades",
-      oe("BEM-OE1.1", "Aumentar el bienestar socioemocional de la población del municipio.", indicator("BEM-I1.1", "Puntuación media del IBSE (0–100) en el monitor municipal.", BEM_IBSE, "Puntos", "ascending", IBSE_POPULATION_INDICATOR)),
-      oe("BEM-OE1.2", "Reducir las diferencias de bienestar socioemocional entre mujeres y hombres y entre grupos de edad.", indicator("BEM-I1.2", "Diferencia, en puntos, entre la media del IBSE de mujeres y hombres y entre el grupo de edad con media más alta y el de media más baja.", BEM_IBSE, "Puntos", "descending", { ...IBSE_POPULATION_INDICATOR, operationalDefinition: "Valor absoluto de la diferencia entre medias IBSE (0–100) de mujeres y hombres, y entre el grupo de edad de media más alta y el de media más baja, con los mismos grupos en cada medición.", calculationMethod: "|media mujeres − media hombres|; |media del grupo de edad más alta − media del grupo más baja|. Se informan por separado." })),
-      oe("BEM-OE1.3", "Aumentar la proporción de población que se siente tranquila y relajada.", indicator("BEM-I1.3", "% de participantes en el monitor que se sintieron tranquilos/as y relajados/as buena parte del tiempo o casi siempre durante la última semana.", BEM_IBSE, "%", "ascending", { ...IBSE_POPULATION_INDICATOR, operationalDefinition: "Respuestas 3 («buena parte del tiempo») o 4 («todo o casi todo el tiempo») a la pregunta «tranquilo/a y relajado/a» del IBSE.", calculationMethod: "(nº de registros válidos con respuesta 3 o 4 / nº de registros válidos) × 100." }))),
-    og("BEM-OG2", "Fortalecer los vínculos y prevenir la soledad no deseada",
-      oe("BEM-OE2.1", "Reducir la proporción de población que se siente sola con frecuencia.", indicator("BEM-I2.1", "% de participantes en el monitor que se sintieron solos/as buena parte del tiempo o casi siempre durante la última semana.", BEM_IBSE, "%", "descending", { ...IBSE_POPULATION_INDICATOR, operationalDefinition: "Respuestas 3 o 4 a la pregunta «solo/a» del IBSE.", calculationMethod: "(nº de registros válidos con respuesta 3 o 4 / nº de registros válidos) × 100." })),
-      oe("BEM-OE2.2", "Mejorar el apoyo social percibido de las personas con apoyo bajo.", indicator("BEM-I2.2", "% de población adulta que percibe como bajo su apoyo social y afectivo (Duke-UNC-11).", BEM_EAS, "%", "descending"))),
-    og("BEM-OG3", "Desarrollar competencias para el bienestar emocional a lo largo de la vida",
-      oe("BEM-OE3.1", "Desarrollar las competencias socioemocionales de la infancia y la adolescencia en los centros educativos.", indicator("BEM-I3.1", "% de centros educativos del municipio que desarrollan un programa de educación emocional con fundamento técnico documentado.", BEM_EDU)),
-      oe("BEM-OE3.2", "Mejorar las competencias de las familias para cuidar el bienestar emocional de hijas e hijos.", indicator("BEM-I3.2", "% de participantes que mejoran sus competencias entre la evaluación inicial y la final.", BEM_FAMILY)),
-      oe("BEM-OE3.3", "Reducir el tiempo de pantallas que desplaza la relación con familiares y amistades en la infancia y la adolescencia.", indicator("BEM-I3.3", "% de población de 8 a 15 años que usa más de dos horas al día aparatos electrónicos.", BEM_EAS, "%", "descending"))),
-    og("BEM-OG4", "Reforzar los entornos y los activos comunitarios que sostienen el bienestar emocional",
-      oe("BEM-OE4.1", "Aumentar los activos para la salud validados que se relacionan con el bienestar emocional.", indicator("BEM-I4.1", "Nº de activos para la salud del municipio validados en Localiza Salud con la temática «Bienestar emocional».", BEM_ASSETS, "Nº")),
-      oe("BEM-OE4.2", "Aumentar la recomendación de activos comunitarios desde los servicios sanitarios, sociales y educativos.", indicator("BEM-I4.2", "Nº de recomendaciones de activos comunitarios registradas por los servicios participantes.", BEM_LINK, "Nº")),
-      oe("BEM-OE4.3", "Ampliar la oferta comunitaria para los grupos de población que el Perfil identifica sin recursos registrados.", indicator("BEM-I4.3", "Nº de activos validados dirigidos a los grupos de población sin recursos registrados en el Perfil de Salud Local.", BEM_ASSETS, "Nº"))),
-    og("BEM-OG5", "Mejorar la detección temprana del malestar emocional y la continuidad entre comunidad y servicios",
-      oe("BEM-OE5.1", "Aumentar la capacidad de los agentes comunitarios para reconocer el malestar emocional y orientar hacia el recurso adecuado.", indicator("BEM-I5.1", "% de agentes comunitarios formados que aplican el procedimiento de orientación acordado durante el periodo evaluado.", BEM_TRAINING)),
-      oe("BEM-OE5.2", "Aumentar el acceso a las intervenciones grupales de atención primaria de las personas orientadas desde la comunidad.", indicator("BEM-I5.2", "% de personas orientadas desde la comunidad a las intervenciones grupales de atención primaria de las que consta su incorporación al grupo.", BEM_LINK))),
-    og("BEM-OG6", "Prevenir la conducta suicida desde la comunidad",
-      oe("BEM-OE6.1", "Aumentar el número de personas de la comunidad capacitadas para identificar señales de riesgo y orientar.", indicator("BEM-I6.1", "Nº de personas capacitadas como agentes comunitarios de prevención de la conducta suicida.", BEM_TRAINING, "Nº")),
-      oe("BEM-OE6.2", "Aumentar la difusión de los recursos de ayuda ante la conducta suicida en los espacios comunitarios.", indicator("BEM-I6.2", "% de espacios y equipamientos comunitarios del Plan que muestran información de la línea 024 y de los recursos locales de ayuda.", BEM_ASSETS))),
-    og("BEM-OG7", "Reducir el estigma y favorecer la participación de las personas con problemas de salud mental",
-      oe("BEM-OE7.1", "Reducir las actitudes estigmatizantes hacia los problemas de salud mental en las personas participantes en acciones de sensibilización.", indicator("BEM-I7.1", "% de participantes que reducen sus actitudes estigmatizantes entre la evaluación inicial y la final.", BEM_ATTITUDES)),
-      oe("BEM-OE7.2", "Aumentar la participación de personas con experiencia propia en salud mental en las iniciativas comunitarias del Plan.", indicator("BEM-I7.2", "% de iniciativas comunitarias del Plan en cuyo diseño o desarrollo participan personas con experiencia propia en salud mental.", BEM_LINK))),
+    bemOg("BEM-OG1", "BEM-OG1", "epvsa:OE1.4",
+      bemOe("BEM-OE1.1", "BEM-OE1.1", "pesma-a:OE01", "BEM-I1.1", "BEM-I1.1", "pesma-a:OE1.I2", BEM_IBSE, "Puntos", "ascending", IBSE_POPULATION_INDICATOR)),
+    bemOg("BEM-L-OG2", "BEM-OG2", "sns-salud-mental:2.2.4",
+      bemOe("BEM-L-OE2.1", "BEM-OE2.1", "marco-soledades:2.2", "BEM-L-I2.1", "BEM-I2.1", "marco-soledades:I-soledad-general", BEM_SOLEDADES, "%", "descending", {}, { indicator: MUNICIPAL_SURVEY }),
+      bemOe("BEM-OE2.2", "BEM-OE2.2", "marco-soledades:2.3", "BEM-I2.2", "BEM-I2.2", "epvsa:I1.4.5.a", BEM_EAS, "%", "descending", {}, { indicator: `Indicador de la EPVSA para su objetivo 1.4 (Duke-UNC-11). ${MUNICIPAL_SURVEY}` }),
+      bemOe("BEM-L-OE2.3", "BEM-OE2.3", "marco-soledades:3.1", "BEM-L-I2.3", "BEM-I2.3", "marco-soledades:I-soledad-65", BEM_SOLEDADES, "%", "descending", {}, { indicator: MUNICIPAL_SURVEY })),
+    bemOg("BEM-L-OG3", "BEM-OG3", "sns-salud-mental:2.2",
+      bemOe("BEM-L-OE3.1", "BEM-OE3.1", "sns-salud-mental:2.2.6", "BEM-L-I3.1", "BEM-I3.1", "pesma-a:P.01.02.I4", BEM_EDU, "Nº", "ascending", {}, { indicator: "Indicador del programa P.01.02 del PESMA-A, de promoción del bienestar emocional en el ámbito escolar." }),
+      bemOe("BEM-L-OE3.2", "BEM-OE3.2", "pesma-a:P.01.02.O2", "BEM-L-I3.2", "BEM-I3.2", "pesma-a:P.01.02.I1", BEM_EDU, "%", "ascending"),
+      bemOe("BEM-OE3.3", "BEM-OE3.3", "epvsa:OE1.6", "BEM-I3.3", "BEM-I3.3", "epvsa:I1.6.3.a", BEM_EAS, "%", "descending", {}, { indicator: MUNICIPAL_SURVEY }),
+      bemOe("BEM-L-OE3.4", "BEM-OE3.4", "pesma-a:P.01.02.O6", "BEM-L-I3.4", "BEM-I3.4", "pesma-a:P.01.02.I3", BEM_EDU, "Nº", "ascending")),
+    bemOg("BEM-L-OG4", "BEM-OG4", "epvsa:OE1.7",
+      bemOe("BEM-L-OE4.1", "BEM-OE4.1", "esca:LA2.1.2", "BEM-L-I4.1", "BEM-I4.1", "epvsa-indicadores:P04.I2", BEM_ASSETS, "Nº", "ascending", {}, { indicator: "Cotejado con la versión pública; pendiente de cotejo con su PDF." }),
+      bemOe("BEM-L-OE4.2", "BEM-OE4.2", "esca:LA2.2.3", "BEM-L-I4.2", "BEM-I4.2", "epvsa:I1.7.1.a", BEM_LINK, "Nº", "ascending", {}, { indicator: "La EPVSA declara que el SSPA aún no dispone de herramienta para contarlas." })),
+    bemOg("BEM-L-OG5", "BEM-OG5", "pesma-a:OE05",
+      bemOe("BEM-L-OE5.1", "BEM-OE5.1", "pesma-a:P.05.02.O1", "BEM-L-I5.1", "BEM-I5.1", "pesma-a:P.05.02.I1", BEM_COORDINATION, "Nº", "ascending", { operationalDefinition: "Existencia de espacios de colaboración y coordinación entre salud mental, adicciones y atención primaria en el municipio. La fuente lo formula como SÍ/NO; se registra así." })),
+    bemOg("BEM-L-OG6", "BEM-OG6", "pesma-a:OE04",
+      bemOe("BEM-L-OE6.1", "BEM-OE6.1", "pesma-a:P.04.01.OE6", "BEM-L-I6.1", "BEM-I6.1", "pesma-a:P.04.01.I-alfabetizacion", BEM_COORDINATION, "Nº", "ascending"),
+      bemOe("BEM-L-OE6.2", "BEM-OE6.2", "pesma-a:P.04.01.OE7", "BEM-L-I6.2", "BEM-I6.2", "pesma-a:P.04.01.I-deteccion", BEM_LINK, "%", "ascending"),
+      bemOe("BEM-L-OE6.3", "BEM-OE6.3", "pesma-a:P.04.01.OE8", "BEM-L-I6.3", "BEM-I6.3", "pesma-a:P.04.01.I-coordinacion", BEM_COORDINATION, "Nº", "ascending")),
+    bemOg("BEM-L-OG7", "BEM-OG7", "pesma-a:OE10",
+      bemOe("BEM-L-OE7.1", "BEM-OE7.1", "pesma-a:P.10.01.O", "BEM-L-I7.1", "BEM-I7.1", "pesma-a:P.10.01.I2", BEM_COORDINATION, "Nº", "ascending"),
+      bemOe("BEM-L-OE7.2", "BEM-OE7.2", "pesma-a:P.10.05.O1", "BEM-L-I7.2", "BEM-I7.2", "pesma-a:P.10.05.I2", BEM_SUPPORT, "Puntos", "ascending")),
   ],
 };
 
-// Procedencia de cada elemento de la línea, contrastada con los textos fuente el 10/11/2026.
-// PESMA-A: I Plan Estratégico de Salud Mental y Adicciones de Andalucía 2026–2029.
-// EPVSA: Estrategia de Promoción de una Vida Saludable en Andalucía (líneas e indicadores, 02/04/2024).
-// SNS: Estrategia de Salud Mental del Sistema Nacional de Salud 2022–2026.
-const lit = (source: string): CatalogElementProvenance => ({ kind: "literal", source });
+/** Versión anterior de la línea (0.2, 10/11/2026): redacción adaptada o propia, sustituida el 30/11/2026. */
+export const EMOTIONAL_WELLBEING_PREVIOUS_VERSION = "0.2";
+
+// Procedencia de las líneas de envejecimiento y adicciones (redacción adaptada o propia).
 const ada = (source: string): CatalogElementProvenance => ({ kind: "adaptado", source });
 const pro = (source: string): CatalogElementProvenance => ({ kind: "propio", source });
-export const BEM_PROVENANCE: Readonly<Record<string, CatalogElementProvenance>> = {
-  "bem-2027-2030": ada("PESMA-A, OE01 «Aumentar el bienestar emocional de la población andaluza»; SNS, objetivos 2.1 y 2.2. La enumeración de factores protectores es de COMPÁS."),
-  "BEM-OG1": ada("PESMA-A, OE01; EPVSA, OE 1.4 «Incrementar la percepción de calidad de vida y de bienestar emocional». La reducción de desigualdades es añadido de COMPÁS."),
-  "BEM-OE1.1": ada("PESMA-A, OE01; EPVSA, OE 1.4."),
-  "BEM-I1.1": ada("PESMA-A, OE1, indicador 2: «Índice de Bienestar Emocional (IBSE). Población > 16 años» (Encuesta Andaluza de Salud, 2023); COMPÁS lo mide en el monitor municipal. La EPVSA mide el OE 1.4 con SF-12, Kidscreen y felicidad declarada."),
-  "BEM-OE1.2": pro("Reducir las diferencias de bienestar entre mujeres y hombres y entre grupos de edad; sin objetivo equivalente en las estrategias de referencia. Procede cuando el Perfil de Salud Local del municipio muestra esas diferencias."),
-  "BEM-I1.2": pro("Monitor municipal de bienestar socioemocional (IBSE)."),
-  "BEM-OE1.3": pro("A partir del factor Control (energía y tranquilidad) del IBSE. Procede cuando el monitor municipal lo sitúa entre los factores más bajos."),
-  "BEM-I1.3": pro("Pregunta «tranquilo/a y relajado/a» del IBSE."),
-  "BEM-OG2": ada("EPVSA, indicador 1.4.5 (apoyo social y afectivo); SNS, objetivo 2.2.4 («capital social»). La EPVSA no nombra la soledad no deseada."),
-  "BEM-OE2.1": pro("A partir de la pregunta «solo/a» del IBSE; concreta en la soledad el OG2 (EPVSA, indicador 1.4.5; SNS, objetivo 2.2.4)."),
-  "BEM-I2.1": pro("Pregunta «solo/a» del IBSE."),
-  "BEM-OE2.2": ada("EPVSA, OE 1.4, indicador de impacto 1.4.5: «Disminución del porcentaje de población adulta que considera bajo su apoyo social y afectivo»."),
-  "BEM-I2.2": lit("EPVSA, indicador 1.4.5: «Porcentaje de población adulta que percibe como bajo su apoyo social y afectivo» (Encuesta Andaluza de Salud, Duke-UNC-11)."),
-  "BEM-OG3": ada("PESMA-A, programa P.01.02 de promoción del bienestar emocional en los ámbitos familiar y escolar; SNS, objetivo 2.2.6 (programas en centros escolares)."),
-  "BEM-OE3.1": ada("PESMA-A, programa P.01.02 (educación emocional; programa GEA en centros)."),
-  "BEM-I3.1": ada("PESMA-A, P.01.02, indicador «Número de centros escolares en los que se implanta el Programa de Gestión Emocional para Adolescentes (GEA)»; COMPÁS lo expresa como porcentaje y lo abre a cualquier programa con fundamento técnico."),
-  "BEM-OE3.2": ada("PESMA-A, programas P.01.02 (colaboración de las familias) y P.02.01 (grupos de familias)."),
-  "BEM-I3.2": pro("Evaluación antes y después; sin indicador equivalente en las fuentes."),
-  "BEM-OE3.3": ada("EPVSA, OE 1.6: «Disminuir el tiempo dedicado al uso de aparatos electrónicos, en detrimento del tiempo dedicado a familiares y amistades»; COMPÁS lo limita a la infancia y la adolescencia, como su indicador."),
-  "BEM-I3.3": lit("EPVSA, indicador 1.6.3: «Porcentaje de población infantil de entre 8-15 años que usa más de dos horas al día aparatos electrónicos» (Encuesta Andaluza de Salud)."),
-  "BEM-OG4": ada("EPVSA, OE 1.7 y programa P04 de identificación y dinamización de activos para la salud; PESMA-A, P.09.02 («activos de la comunidad»)."),
-  "BEM-OE4.1": ada("EPVSA, programa P04."),
-  "BEM-I4.1": ada("EPVSA, P04: «Número acumulativo de activos registrados y validados en el mapa de activos para la salud de Andalucía»; COMPÁS lo limita a la temática de bienestar emocional."),
-  "BEM-OE4.2": ada("EPVSA, OE 1.7: «Incrementar las recomendaciones a la ciudadanía sobre activos comunitarios que facilitan una vida saludable»."),
-  "BEM-I4.2": ada("EPVSA, indicador 1.7.1 (recomendaciones desde el SSPA); COMPÁS lo extiende a servicios sociales y educativos. La EPVSA declara que el SSPA aún no dispone de herramienta para contarlas."),
-  "BEM-OE4.3": pro("Procede cuando el Perfil de Salud Local identifica grupos de población sin recursos registrados."),
-  "BEM-I4.3": pro("Registro de activos del Plan."),
-  "BEM-OG5": ada("PESMA-A, OE02 «Mejorar la detección y atención precoz de las personas con problemas de adicciones y/o salud mental» y OE05 (coordinación entre salud mental, adicciones y atención primaria); SNS, objetivo 2.2.5."),
-  "BEM-OE5.1": pro("Inspirado en PESMA-A, OE02 y programa P.02.CT02 (formación del personal técnico de juventud)."),
-  "BEM-I5.1": pro("Registro formativo del Plan."),
-  "BEM-OE5.2": pro("PESMA-A, OE05 (coordinación entre salud mental, adicciones y atención primaria), aplicado a las intervenciones grupales de atención primaria disponibles en el municipio."),
-  "BEM-I5.2": pro("Registro de orientación del Plan."),
-  "BEM-OG6": ada("PESMA-A, OE04 «Disminuir las conductas suicidas y su impacto social»; SNS, línea 3."),
-  "BEM-OE6.1": ada("SNS, objetivo 3.1.2 «Detectar precozmente y prevenir el riesgo suicida»; PESMA-A, P.04.01 (fomentar la formación sobre la conducta suicida)."),
-  "BEM-I6.1": pro("Registro formativo del Plan."),
-  "BEM-OE6.2": ada("SNS, objetivos 3.1.1 (sensibilizar e informar a la población) y 3.2.6 (red de atención telefónica)."),
-  "BEM-I6.2": pro("Recursos de ayuda locales y línea 024; sin indicador equivalente en las fuentes."),
-  "BEM-OG7": ada("SNS, objetivo 8.2 «Incorporar a las personas con experiencia propia en problemas de salud mental como agentes activos de salud»; PESMA-A, línea 5 (P.09.02, estigma; «personas expertas por experiencia»)."),
-  "BEM-OE7.1": ada("PESMA-A, P.09.02; SNS, objetivos contra el estigma."),
-  "BEM-I7.1": pro("Cuestionario de actitudes antes y después; sin indicador equivalente en las fuentes."),
-  "BEM-OE7.2": ada("SNS, objetivo 8.2.1 «Establecer mecanismos de participación efectiva en el diseño, planificación y evaluación de los servicios»."),
-  "BEM-I7.2": pro("Registro de iniciativas del Plan."),
-};
 
 function withProvenance(
   module: ActionPlanCatalogModule,
@@ -354,27 +380,6 @@ function withProvenance(
   };
 }
 
-export const EMOTIONAL_WELLBEING_MODULE: ActionPlanCatalogModule = withProvenance(BEM_EMOTIONAL_WELLBEING_BASE, BEM_PROVENANCE);
-
-/**
- * Procedencia territorial de Atarfe (decisión del responsable, 28/11/2026): el
- * catálogo común lleva redacción y procedencia genéricas; los hallazgos de Atarfe
- * que motivaron estos objetivos se conservan solo en su expediente. Los textos de
- * objetivos e indicadores son los del catálogo común, por lo que el borrador de
- * Atarfe sigue siendo compatible.
- */
-const BEM_ATARFE_PROVENANCE: Readonly<Record<string, CatalogElementProvenance>> = {
-  ...BEM_PROVENANCE,
-  "BEM-OE1.2": pro("Hallazgos del Perfil de Salud Local de Atarfe (C3 y C4); sin objetivo equivalente en las estrategias de referencia."),
-  "BEM-OE1.3": pro("Hallazgo del Monitor de Atarfe 2026: Control (energía y tranquilidad) es el factor más bajo."),
-  "BEM-OE2.1": pro("Hallazgo del Perfil de Salud Local de Atarfe (C5)."),
-  "BEM-OE4.3": pro("Hallazgo del Perfil de Salud Local de Atarfe (C7)."),
-  "BEM-OE5.2": pro("Intervenciones grupales de atención primaria existentes en Atarfe (GRAFA, GRUSE); PESMA-A, OE05."),
-};
-export const ATARFE_EMOTIONAL_WELLBEING_MODULE: ActionPlanCatalogModule = withProvenance({
-  ...BEM_EMOTIONAL_WELLBEING_BASE,
-  sourceLabel: "Propuesta COMPÁS a partir del I Plan Estratégico de Salud Mental y Adicciones de Andalucía 2026–2029 (líneas 1, 2 y 5), la Estrategia de Promoción de una Vida Saludable en Andalucía (objetivos 1.4, 1.6 y 1.7), la Estrategia de Salud Mental del SNS 2022–2026 (líneas 2, 3 y 8) y el Monitor de bienestar socioemocional de Atarfe 2026. Cada objetivo e indicador declara su procedencia (literal, adaptada o propia)",
-}, BEM_ATARFE_PROVENANCE);
 
 // ── Procedencia de las líneas de envejecimiento saludable y de adicciones ─────
 // Ambas son líneas estructurales del catálogo de COMPÁS, comunes a todos los

@@ -15,6 +15,7 @@
 
 export type RepertoireEntryKind =
   | "objetivo-estrategico"
+  | "objetivo-general"
   | "objetivo-especifico"
   | "objetivo-programa"
   | "linea-accion"
@@ -86,6 +87,8 @@ export const STRATEGIC_REPERTOIRE: readonly RepertoireEntry[] = Object.freeze([
   e("esca:LA2.2.3", "esca", "Línea 2, línea de acción 2.2.3", "linea-accion", "Realizar la recomendación de activos para la salud por parte de todos los profesionales de APyC"),
 
   // ── Estrategia de Salud Mental del SNS 2022–2026 ──────────────────────────
+  e("sns-salud-mental:2.1", "sns-salud-mental", "Línea 2, objetivo general 2.1", "objetivo-general", "Promover la salud mental de la comunidad y de grupos específicos"),
+  e("sns-salud-mental:2.2", "sns-salud-mental", "Línea 2, objetivo general 2.2", "objetivo-general", "Prevenir la aparición de problemas de salud mental, trastornos por uso de sustancias y adicciones en la comunidad"),
   e("sns-salud-mental:2.2.4", "sns-salud-mental", "Línea 2, objetivo 2.2.4", "objetivo-especifico", "Potenciar el desarrollo de lo que se ha denominado “capital social”, apoyando aquellas actividades que supongan un aumento de la participación ciudadana, fomentando los grupos de apoyo mutuo, movimientos en primera persona, así como todo tipo de iniciativas comunitarias para la prevención de la soledad, la mejora en la gestión de las situaciones vitales estresantes, así como el fomento de la resiliencia"),
   e("sns-salud-mental:2.2.5a", "sns-salud-mental", "Línea 2, objetivo 2.2.5 (el primero con ese número)", "objetivo-especifico", "Establecer y evaluar intervenciones colaborativas entre servicios sociales, atención primaria y salud mental para prevenir problemas de salud mental, incidiendo especialmente en población de mayor vulnerabilidad (exclusión social, violencia de género, antecedentes de problemas de salud mental en la familia, personas cuidadoras, personas con problemas crónicos de salud, discapacidad, etc.)"),
   e("sns-salud-mental:2.2.6", "sns-salud-mental", "Línea 2, objetivo 2.2.6", "objetivo-especifico", "Incluir programas específicos de prevención y sensibilización en los centros escolares, incorporándolos en los programas educativos, siempre con una perspectiva transversal, y utilizando materiales, recursos y experiencias en primera persona"),

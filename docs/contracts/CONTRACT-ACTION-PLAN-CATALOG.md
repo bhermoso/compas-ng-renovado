@@ -334,6 +334,38 @@ Estado al 30/11/2026: repertorio inicial para la línea de bienestar emocional y
 salud mental. Fuentes: PESMA-A, EPVSA, ESCA, Estrategia de Salud Mental del SNS,
 Marco Estratégico Estatal de las Soledades y Plan de Acción para la Prevención del
 Suicidio. Se incorporan además los PDF del Plan de Acción de Salud Mental
-2025–2027, la ENA 2017–2024 y su evaluación. El catálogo todavía no usa el
-repertorio.
+2025–2027, la ENA 2017–2024 y su evaluación.
+
+### 14.1 Bienestar emocional y salud mental, versión 1.0 (30/11/2026)
+
+La línea pasa a la redacción literal. Cada elemento lleva en su procedencia la
+entrada del repertorio (`repertoire`) y, si el Plan la coloca en otro nivel que su
+fuente, el nivel de origen (`originLevel`). Estructura: objetivo estratégico de la
+línea, Estrategia SNS 2.1; siete objetivos generales (EPVSA OE 1.4; Estrategia SNS
+2.2.4; Estrategia SNS 2.2; EPVSA OE 1.7; PESMA-A OE05, OE04 y OE10) y dieciséis
+objetivos específicos, cada uno con un indicador literal. Cuando la fuente da el
+indicador de otro objetivo de la misma materia, el emparejamiento consta en la
+procedencia del indicador.
+
+Quedan fuera de la línea, por no tener equivalente literal (§14.2), los objetivos
+0.2 de desigualdades de bienestar, tranquilidad, soledad medida con la pregunta del
+IBSE, competencias familiares, oferta para grupos sin recursos, formación de agentes
+comunitarios, acceso a intervenciones grupales, difusión de la línea 024 y actitudes
+estigmatizantes medidas antes y después. Entradas del repertorio sin indicador
+literal tampoco entran como objetivo específico: el catálogo exige un indicador por
+objetivo.
+
+Códigos: los elementos que conservan su significado mantienen el código (BEM-OG1,
+BEM-OE1.1 e BEM-I1.1, IBSE; BEM-OE2.2 e BEM-I2.2, apoyo social; BEM-OE3.3 e
+BEM-I3.3, pantallas), de modo que las fichas y valores medidos guardados siguen
+asociados. Los demás llevan códigos nuevos (`BEM-L-…`) para no heredar fichas ni
+valores de otro significado; la notación visible es posicional (`displayCode`).
+
+Expedientes (§14.8): un borrador 0.2 pasa a 1.0 con el botón «Pasar a la redacción
+literal y conservar la versión anterior», que enumera antes lo que se rechaza. Solo
+se conserva la decisión de un elemento cuyo código y texto de partida siguen en la
+1.0; el resto se rechaza y queda pendiente. El borrador anterior se archiva íntegro
+en el historial; el marco de evaluación y las necesidades no abordadas se mantienen.
+La variante de Atarfe (procedencia territorial de los objetivos propios) desaparece
+con esos objetivos.
 

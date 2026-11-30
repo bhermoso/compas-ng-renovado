@@ -329,7 +329,7 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
    const sourceGeneral = general.title;
    const visibleGeneral = canReview ? consolidatedText(general.code, sourceGeneral) : territorialText(general.code, sourceGeneral);
    return <details className="pcm-general" key={general.code}>
-    <summary>{(fourBlocks ? general.thematicBlockName : undefined) ?? `${general.code} · ${visibleGeneral}`}</summary>
+    <summary>{(fourBlocks ? general.thematicBlockName : undefined) ?? `${general.displayCode ?? general.code} · ${visibleGeneral}`}</summary>
     {draft?.decisions[general.code]?.status === "pending" && <p className="panel-note">Bloque pendiente de revisión.</p>}
     <p><strong>Objetivo general · {actionPlanElementCode(module,general.code)}:</strong> <ProposalText text={visibleGeneral}/></p>
     <ElementProvenance p={general.provenance}/>

@@ -1,5 +1,5 @@
-import { ATARFE_EMOTIONAL_WELLBEING_MODULE, EMOTIONAL_WELLBEING_MODULE, HEALTHY_AGING_MODULE, type ActionPlanCatalogModule } from "./ActionPlanCatalog";
-import { AGING_FOUR_BLOCKS_BASE, type PlanPreparationDraft } from "./PlanPreparationDraft";
+import { EMOTIONAL_WELLBEING_MODULE, EMOTIONAL_WELLBEING_PREVIOUS_VERSION, HEALTHY_AGING_MODULE, type ActionPlanCatalogModule } from "./ActionPlanCatalog";
+import { AGING_FOUR_BLOCKS_BASE, cleanActionPlanProposalText, type PlanPreparationDraft } from "./PlanPreparationDraft";
 
 export const ZAGRA_ACTION_PLAN_VERSION = "zagra-cuatro-bloques-2026-10-28";
 
@@ -60,7 +60,6 @@ export const ZAGRA_AGING_PROPOSAL: ActionPlanCatalogModule = {
 };
 
 export function municipalActionPlanModule(municipalityId: string, original: ActionPlanCatalogModule): ActionPlanCatalogModule {
-  if (original.id === EMOTIONAL_WELLBEING_MODULE.id) return municipalityId === "atarfe" ? ATARFE_EMOTIONAL_WELLBEING_MODULE : original;
   if (original.id !== HEALTHY_AGING_MODULE.id) return original;
   if (municipalityId === "zagra") return ZAGRA_AGING_PROPOSAL;
   return COMMON_AGING_FOUR_BLOCKS;
@@ -135,6 +134,53 @@ export function regroupCommonActionPlanDraft(previous: PlanPreparationDraft, upd
   };
 }
 
+/** Texto de cada elemento de una versión del módulo, por código. */
+function catalogTexts(module: ActionPlanCatalogModule): Map<string, string> {
+  const texts = new Map<string, string>([[module.id, module.strategicObjective]]);
+  for (const general of module.generalObjectives) {
+    texts.set(general.code, general.title);
+    for (const specific of general.specificObjectives) {
+      texts.set(specific.code, specific.title);
+      texts.set(specific.indicator.code, specific.indicator.title);
+    }
+  }
+  return texts;
+}
+
+/**
+ * Paso de la línea de bienestar emocional 0.2 a la redacción literal 1.0
+ * (CONTRACT-ACTION-PLAN-CATALOG §14.8): se rechaza lo guardado que deja de
+ * corresponder al catálogo. Solo se conserva la decisión de un elemento cuyo
+ * código y texto de partida siguen en la versión nueva; el resto queda pendiente.
+ * El borrador anterior se archiva íntegro, con su marco de evaluación y sus
+ * necesidades no abordadas, que se mantienen.
+ */
+export function migrateEmotionalWellbeingDraftToLiteral(previous: PlanPreparationDraft, updatedAt: string): PlanPreparationDraft {
+  if (previous.moduleId !== EMOTIONAL_WELLBEING_MODULE.id) return previous;
+  if (previous.version === EMOTIONAL_WELLBEING_MODULE.version) return previous;
+  if (previous.version !== EMOTIONAL_WELLBEING_PREVIOUS_VERSION) throw new Error("Versión de borrador desconocida. Se conserva sin modificar.");
+  const texts = catalogTexts(EMOTIONAL_WELLBEING_MODULE);
+  const decisions = Object.fromEntries(Object.entries(previous.decisions).filter(([code, decision]) => {
+    const text = texts.get(code);
+    return text !== undefined && cleanActionPlanProposalText(decision.sourceText) === cleanActionPlanProposalText(text);
+  }));
+  return {
+    ...previous,
+    version: EMOTIONAL_WELLBEING_MODULE.version,
+    updatedAt,
+    decisions,
+    migration: {replacedAt: updatedAt, replacementVersion: EMOTIONAL_WELLBEING_MODULE.version,
+      draft: JSON.parse(JSON.stringify(previous)) as PlanPreparationDraft},
+  };
+}
+
+/** Elementos del borrador que la migración a la redacción literal rechaza (código y texto guardado). */
+export function emotionalWellbeingRejectedElements(previous: PlanPreparationDraft): {code: string; text: string}[] {
+  const kept = migrateEmotionalWellbeingDraftToLiteral(previous, previous.updatedAt).decisions;
+  return Object.entries(previous.decisions).filter(([code]) => !(code in kept))
+    .map(([code, decision]) => ({code, text: decision.text ?? decision.sourceText}));
+}
+
 export function prepareMunicipalActionPlanDraft(municipalityId: string, module: ActionPlanCatalogModule, draft: PlanPreparationDraft | undefined, date = new Date().toISOString()): PlanPreparationDraft | undefined {
   if (!draft) return undefined;
   if (draft.municipalityId !== municipalityId || draft.moduleId !== module.id || !draft.decisions) {
@@ -148,6 +194,9 @@ export function prepareMunicipalActionPlanDraft(municipalityId: string, module: 
     if (municipalityId !== "zagra" && module.version === COMMON_AGING_FOUR_BLOCKS_VERSION) {
       return regroupCommonActionPlanDraft(draft, date);
     }
+  }
+  if (module.id === EMOTIONAL_WELLBEING_MODULE.id && module.version === EMOTIONAL_WELLBEING_MODULE.version && draft.version === EMOTIONAL_WELLBEING_PREVIOUS_VERSION) {
+    return migrateEmotionalWellbeingDraftToLiteral(draft, date);
   }
   throw new Error("La versión del borrador requiere revisión de compatibilidad. Se conserva sin modificar.");
 }

@@ -1,79 +1,106 @@
 import { describe, expect, it } from "vitest";
 import { ACTION_PLAN_CATALOG, EMOTIONAL_WELLBEING_MODULE } from "../src/domain/action-plan-catalog/ActionPlanCatalog";
-import { municipalActionPlanModule } from "../src/domain/action-plan-catalog/MunicipalActionPlanModule";
+import { emotionalWellbeingRejectedElements, municipalActionPlanModule, prepareMunicipalActionPlanDraft } from "../src/domain/action-plan-catalog/MunicipalActionPlanModule";
+import type { PlanPreparationDraft } from "../src/domain/action-plan-catalog/PlanPreparationDraft";
+import { repertoireEntry } from "../src/domain/strategy/StrategicRepertoire";
 
 const m = EMOTIONAL_WELLBEING_MODULE;
 const specific = m.generalObjectives.flatMap((g) => g.specificObjectives);
 
-describe("Línea «Bienestar emocional y salud mental» (versión 0.2)", () => {
+describe("Línea «Bienestar emocional y salud mental» (versión 1.0, redacción literal)", () => {
   it("forma parte del catálogo con identificador estable", () => {
     expect(ACTION_PLAN_CATALOG.map((x) => x.id)).toContain("bem-2027-2030");
-    expect(m.version).toBe("0.2");
+    expect(m.version).toBe("1.0");
   });
 
-  it("tiene 7 objetivos generales, 17 específicos y un indicador por cada uno, con códigos únicos", () => {
+  it("tiene 7 objetivos generales, 16 específicos y un indicador por cada uno, con códigos únicos", () => {
     expect(m.generalObjectives).toHaveLength(7);
-    expect(specific).toHaveLength(17);
+    expect(specific).toHaveLength(16);
     const codes = [...m.generalObjectives.map((g) => g.code), ...specific.map((o) => o.code), ...specific.map((o) => o.indicator.code)];
     expect(new Set(codes).size).toBe(codes.length);
     expect(codes.every((c) => c.startsWith("BEM-"))).toBe(true);
+    // Notación visible posicional, sin el prefijo de los códigos nuevos.
+    expect(m.generalObjectives.map((g) => g.displayCode)).toEqual(["BEM-OG1", "BEM-OG2", "BEM-OG3", "BEM-OG4", "BEM-OG5", "BEM-OG6", "BEM-OG7"]);
+    expect(specific.every((o) => /^BEM-OE\d\.\d$/.test(o.displayCode ?? "") && /^BEM-I\d\.\d$/.test(o.indicator.displayCode ?? ""))).toBe(true);
   });
 
-  it("es una propuesta en construcción y no fija actuaciones", () => {
-    expect(m.cautions[0]).toMatch(/en construcción/);
+  it("no reutiliza un código de la versión 0.2 con otro significado: solo conservan código el IBSE, el apoyo social y las pantallas", () => {
+    const kept = [...m.generalObjectives.map((g) => g.code), ...specific.flatMap((o) => [o.code, o.indicator.code])].filter((c) => !c.startsWith("BEM-L-"));
+    expect(kept.sort()).toEqual(["BEM-I1.1", "BEM-I2.2", "BEM-I3.3", "BEM-OE1.1", "BEM-OE2.2", "BEM-OE3.3", "BEM-OG1"].sort());
+  });
+
+  it("no fija actuaciones", () => {
+    expect(m.cautions[0]).toMatch(/literalmente/);
     expect(JSON.stringify(m)).not.toMatch(/responsable:|presupuesto de/i);
   });
 
-  it("los indicadores del IBSE declaran escala común y límites de comparación", () => {
+  it("el indicador del IBSE declara escala común y límites de comparación", () => {
     const ibse = specific.map((o) => o.indicator).filter((i) => i.suggestedSource.includes("IBSE"));
-    expect(ibse.length).toBeGreaterThanOrEqual(4);
-    for (const i of ibse) {
-      expect(i.operationalDefinition).not.toMatch(/^Pendiente/);
-      expect(i.limitation).toMatch(/mismo procedimiento/);
-    }
+    expect(ibse.map((i) => i.code)).toEqual(["BEM-I1.1"]);
+    expect(ibse[0].operationalDefinition).not.toMatch(/^Pendiente/);
+    expect(ibse[0].limitation).toMatch(/mismo procedimiento/);
   });
 
-  it("el catálogo común no lleva hallazgos de ningún territorio (decisión del responsable, 28/11/2026)", () => {
-    for (const id of ["loja", "zagra", "alfacar", "municipio-nuevo-2027"]) {
+  it("el catálogo es común: ningún territorio tiene una variante ni aparece en los textos", () => {
+    for (const id of ["atarfe", "loja", "zagra", "alfacar", "municipio-nuevo-2027"]) {
       expect(municipalActionPlanModule(id, m)).toBe(m);
     }
     const text = JSON.stringify(m);
     for (const term of ["Atarfe", "GRAFA", "GRUSE"]) expect(text).not.toContain(term);
   });
 
-  it("Atarfe conserva su procedencia territorial con los mismos textos del catálogo", () => {
-    const atarfe = municipalActionPlanModule("atarfe", m);
-    expect(atarfe).not.toBe(m);
-    expect(atarfe.version).toBe(m.version);
-    const titles = (mod: typeof m) => mod.generalObjectives.flatMap((g) => [g.code, g.title, ...g.specificObjectives.flatMap((o) => [o.code, o.title, o.indicator.code, o.indicator.title])]);
-    expect(titles(atarfe)).toEqual(titles(m));
-    const prov = (code: string) => atarfe.generalObjectives.flatMap((g) => g.specificObjectives).find((o) => o.code === code)?.provenance?.source;
-    expect(prov("BEM-OE1.2")).toContain("Perfil de Salud Local de Atarfe (C3 y C4)");
-    expect(prov("BEM-OE5.2")).toContain("GRAFA, GRUSE");
-    expect(atarfe.sourceLabel).toContain("Monitor de bienestar socioemocional de Atarfe 2026");
-  });
-
-  it("cada objetivo e indicador declara su procedencia, con fuente y tipo", () => {
-    expect(m.strategicObjectiveProvenance?.source).toBeTruthy();
-    const elements = [
-      ...m.generalObjectives.map((g) => g.provenance),
-      ...specific.map((o) => o.provenance),
-      ...specific.map((o) => o.indicator.provenance),
+  it("cada objetivo e indicador reproduce literalmente su entrada del repertorio estratégico (§14)", () => {
+    const pairs: [string, { provenance?: { kind: string; repertoire?: string; documents?: readonly string[] } }][] = [
+      [m.strategicObjective, { provenance: m.strategicObjectiveProvenance }],
+      ...m.generalObjectives.map((g) => [g.title, g] as [string, typeof g]),
+      ...specific.map((o) => [o.title, o] as [string, typeof o]),
+      ...specific.map((o) => [o.indicator.title, o.indicator] as [string, typeof o.indicator]),
     ];
-    expect(elements).toHaveLength(7 + 17 + 17);
-    for (const p of elements) {
-      expect(["literal", "adaptado", "propio"]).toContain(p?.kind);
-      expect(p?.source.length).toBeGreaterThan(10);
+    expect(pairs).toHaveLength(1 + 7 + 16 + 16);
+    for (const [text, element] of pairs) {
+      expect(element.provenance?.kind).toBe("literal");
+      const entry = repertoireEntry(element.provenance?.repertoire ?? "");
+      expect(entry?.text).toBe(text);
+      expect(element.provenance?.documents).toEqual([entry?.document]);
     }
-    // Solo dos elementos reproducen textos oficiales (EPVSA: indicadores 1.4.5 y 1.6.3).
-    expect(elements.filter((p) => p?.kind === "literal")).toHaveLength(2);
-    expect(m.sourceLabel).toMatch(/líneas 2, 3 y 8/);
   });
 
-  it("los indicadores literales conservan la redacción de la EPVSA", () => {
-    const byCode = new Map(specific.map((o) => [o.indicator.code, o.indicator.title]));
-    expect(byCode.get("BEM-I2.2")).toMatch(/población adulta que percibe como bajo su apoyo social y afectivo/);
-    expect(byCode.get("BEM-I3.3")).toMatch(/8 a 15 años que usa más de dos horas al día aparatos electrónicos\.$/);
+  it("anota el nivel de origen cuando el Plan coloca el texto en otro nivel (§14.5)", () => {
+    expect(m.strategicObjectiveProvenance?.originLevel).toBe("objetivo general");
+    expect(m.generalObjectives[0].provenance?.originLevel).toBe("objetivo estratégico");
+    expect(m.generalObjectives[0].provenance?.source).toMatch(/En su fuente es objetivo estratégico\./);
+    expect(specific.find((o) => o.code === "BEM-L-OE2.1")?.provenance?.originLevel).toBeUndefined();
+  });
+});
+
+describe("Paso de un borrador 0.2 a la redacción literal (§14.8)", () => {
+  const old = (version: string): PlanPreparationDraft => ({
+    municipalityId: "atarfe", moduleId: m.id, version, updatedAt: "2026-11-28T10:00:00.000Z",
+    decisions: {
+      "BEM-OE1.1": { status: "included", sourceText: "Aumentar el bienestar socioemocional de la población del municipio." },
+      "BEM-I1.1": { status: "modified", sourceText: "Puntuación media del IBSE (0–100) en el monitor municipal.", text: "Media del IBSE en Atarfe" },
+      "BEM-OE1.2": { status: "included", sourceText: "Reducir las diferencias de bienestar socioemocional entre mujeres y hombres y entre grupos de edad." },
+      "BEM-I2.2": { status: "included", sourceText: "Porcentaje de población adulta que percibe como bajo su apoyo social y afectivo" },
+    },
+    evaluationFramework: { questions: ["¿Mejora el bienestar?"] } as unknown as PlanPreparationDraft["evaluationFramework"],
+  });
+
+  it("rechaza lo que deja de corresponder, conserva lo que coincide en código y texto y archiva el borrador anterior", () => {
+    const previous = old("0.2");
+    const next = prepareMunicipalActionPlanDraft("atarfe", m, previous, "2026-11-30T12:00:00.000Z")!;
+    expect(next.version).toBe("1.0");
+    expect(Object.keys(next.decisions)).toEqual(["BEM-I2.2"]);
+    expect(next.migration?.draft).toEqual(previous);
+    expect(next.migration?.replacementVersion).toBe("1.0");
+    expect(next.evaluationFramework).toEqual(previous.evaluationFramework);
+    expect(emotionalWellbeingRejectedElements(previous).map((r) => r.code)).toEqual(["BEM-OE1.1", "BEM-I1.1", "BEM-OE1.2"]);
+    expect(emotionalWellbeingRejectedElements(previous)[1].text).toBe("Media del IBSE en Atarfe");
+  });
+
+  it("no toca un borrador ya literal y no migra versiones desconocidas", () => {
+    const current = { ...old("1.0"), decisions: {} };
+    expect(prepareMunicipalActionPlanDraft("atarfe", m, current)).toBe(current);
+    expect(() => prepareMunicipalActionPlanDraft("atarfe", m, old("0.1"))).toThrow(/compatibilidad/);
   });
 });
 

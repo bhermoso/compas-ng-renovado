@@ -22,6 +22,49 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-11-30 · Bienestar emocional en redacción literal (catálogo 1.0)
+
+**Encargo del responsable (30/11/2026).** «Sigue y después fusiona»: pasar el
+catálogo de Bienestar emocional al repertorio estratégico (paso pendiente de la
+entrada anterior) y fusionar la PR del repertorio.
+
+**Cambios.**
+- La línea pasa a la versión 1.0: 1 objetivo estratégico, 7 generales, 16
+  específicos y 16 indicadores, todos literales y con su entrada del repertorio.
+  Detalle de la estructura, lo que queda fuera y el criterio de códigos en
+  CONTRACT-ACTION-PLAN-CATALOG §14.1.
+- Repertorio: dos entradas nuevas, objetivos generales 2.1 y 2.2 de la Estrategia
+  SNS, comprobadas contra su PDF por la prueba de literalidad.
+- Migración de borradores 0.2 con rechazo de lo que deja de corresponder, previa
+  enumeración y confirmación; archivo del borrador anterior.
+- Desaparece la variante de Atarfe del módulo.
+- La cabecera de cada objetivo general muestra la notación visible.
+
+**Hechos observados.** `tsc -b` y lint sin errores; suite: 3089 pruebas. La
+pantalla de la línea se ha comprobado renderizando el panel con el catálogo
+nuevo (sin expediente). No comprobado con el borrador real de Atarfe: según el
+código, al abrir su Plan de Acción verá el aviso de versión y el botón de paso,
+con la lista de lo que se rechaza; sus decisiones 0.2 no coinciden en texto con
+la 1.0, de modo que, previsiblemente, se rechazan todas (inferencia, no
+comprobada con Firestore).
+
+**Decisiones abiertas (del responsable).**
+- La edición territorial («Modificar») sigue disponible sobre los textos
+  literales. §14.1 dice que el municipio y la población se declaran aparte, sin
+  tocar la redacción: decidir si se retira «Modificar» o se mantiene como
+  adaptación declarada.
+- Emparejamientos de objetivo e indicador de fuentes distintas (p. ej. IBSE del
+  PESMA-A bajo el objetivo 1.4 de la EPVSA; apoyo social de la EPVSA bajo el
+  objetivo 2.3 del Marco de las Soledades): constan en la procedencia; revisar.
+- Objetivo 7.1 (PESMA-A, P.10.01) se refiere al estigma en adicciones; el
+  repertorio no tiene un objetivo literal con indicador sobre estigma en salud
+  mental.
+
+**Pendiente.** PDF de indicadores de la EPVSA; fichas de medida; Adicciones y
+Envejecimiento; aplicar el paso en Atarfe y Zagra.
+
+---
+
 ## 2026-11-30 · Cotejo del Plan de Acción; redacción literal y repertorio estratégico
 
 **Hechos observados (cotejo, 30/11/2026).**
