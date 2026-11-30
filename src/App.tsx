@@ -1,4 +1,5 @@
 import { readLocalizaAssets } from "./application/localiza-assets";
+import { inspectProfileFreshness } from "./application/health-profile/profileFreshness";
 import { buildProfileUpdate, type ProfileUpdateKind } from "./application/health-profile/profileUpdater";
 import { compareProfileUpdate, profileUpdateBaseline, canApplyProfilePreview } from "./application/health-profile/profileUpdateDelta";
 import type { ProfileTextPackage } from "./application/health-profile/profileTextOperations";
@@ -1613,6 +1614,10 @@ export default function App() {
           const ws = id === currentId ? workspace : reviewed?.workspace;
           if (!ws) { out.push({ id, name, changes: [], blocked: "No hay expediente compartido en Firebase." }); continue; }
           const library = ws.externalProfileLibrary ?? { profiles: [], attachments: [] };
+          if (!kinds.length && !apply) {
+            out.push({ id, name, changes: [], freshness: inspectProfileFreshness(library, ws.territorialStatistics), freshnessSource: id === currentId ? "Expediente abierto (memoria del navegador)" : "Expediente compartido (Firebase)" });
+            continue;
+          }
           const r = buildProfileUpdate({ library, snapshots: ws.territorialStatistics, kinds, textPackage, author: remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || "", now: new Date(), newId: () => crypto.randomUUID() });
           if (!r.profile) { out.push({ id, name, changes: r.changes, blocked: r.blocked }); continue; }
           const baseline = r.base ? profileUpdateBaseline(r.base,ws.territorialStatistics) : undefined;
