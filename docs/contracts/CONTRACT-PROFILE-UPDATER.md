@@ -115,6 +115,12 @@ expediente de forma reproducible.
 
 El control de vigencia compara por separado las transformaciones disponibles con la revisión vigente y la última descarga guardada, sin guardar ni crear revisiones. Muestra la procedencia de la lectura (expediente abierto en memoria o expediente compartido), fecha de descarga, incidencias, estado de validación, revisiones derivadas pendientes, vínculos, condiciones y marcas. Distingue diferencias detectadas, ausencia de diferencias y comprobaciones no disponibles. No certifica conformidad integral con el contrato metodológico, actualidad de las fuentes oficiales ni validez de conclusiones no enlazadas. No sustituye la revisión técnica.
 
+## 10. Vigencia del expediente y representaciones
+
+Al abrir o recargar un expediente municipal se consulta la estadística territorial INE/IECA sin persistir resultados (sin malla geográfica en esta comprobación). Se compara con la descarga conservada, se declara la cobertura incompleta y se distingue una novedad de una ausencia de diferencias. La caché en memoria dura quince minutos; se permite consulta manual. No se guarda ninguna descarga ni se crea ninguna revisión por esta vía.
+
+El indicador del expediente distingue vigencia estadística, diferencias del Perfil respecto a la descarga guardada y coherencia de campos editoriales. En Gestión y versiones se comprueba también cada revisión conservada, sin activarla. El lector y la impresión generada desde el lector comparten la estructura de texto seleccionada; la presentación en datos usa los resultados de esa revisión. Esto acredita la ruta de proyección, no equivalencia integral de cifras o del PDF impreso. Los originales externos se custodian separadamente y nunca se sobrescriben. La comprobación no sustituye la validación técnica.
+
 ## Registro de revisiones
 
 | Fecha | Versión | Cambio | Responsable |
