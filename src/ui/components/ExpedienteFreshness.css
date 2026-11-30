@@ -1,1 +1,13 @@
-.exp-freshness{margin:0 0 .8rem;border:1px solid #a5b7b4;border-radius:12px;padding:.6rem .9rem;background:var(--surface,#fff);color:var(--text,#243d3b)}.exp-freshness summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:.65rem;font-size:.82rem}.exp-freshness__title{font-weight:700}.exp-freshness summary span[data-state]{border:1px solid currentColor;border-radius:999px;padding:.25rem .6rem}.exp-freshness [data-state=same]{color:#28734e}.exp-freshness [data-state=changed]{color:#986000}.exp-freshness [data-state=incomplete]{color:#64748b}.exp-freshness [data-state=checking]{color:#205fa2}.exp-freshness__body{font-size:.88rem;padding:.6rem 0}.exp-freshness__body p{margin:.5rem 0}
+.app-nav__municipality-row .exp-freshness{position:relative;display:inline-flex;flex:0 0 auto;align-items:center;margin:0 .15rem;padding:0;border:0;background:none;color:inherit;min-width:0}
+.exp-freshness>summary{display:inline-flex;align-items:center;gap:.55rem;cursor:pointer;list-style:none;white-space:nowrap;font-size:.72rem;line-height:1.2;padding:.25rem .35rem;border-radius:4px}
+.exp-freshness>summary::-webkit-details-marker{display:none}
+.exp-freshness>summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.exp-freshness__signal{display:inline-flex;gap:.25rem;align-items:center;font-weight:500}
+.exp-freshness__signal i{width:.55rem;height:.55rem;border-radius:50%;display:inline-block;background:currentColor;flex-shrink:0}
+.exp-freshness [data-state=same]{color:#28734e}.exp-freshness [data-state=changed]{color:#986000}.exp-freshness [data-state=incomplete]{color:#64748b}.exp-freshness [data-state=checking]{color:#205fa2}
+.exp-freshness__chevron{font-size:.85rem;opacity:.7}
+.exp-freshness[open] .exp-freshness__chevron{transform:rotate(180deg)}
+.exp-freshness__body{position:absolute;z-index:1000;top:calc(100% + .35rem);right:0;width:min(26rem,calc(100vw - 2rem));max-height:60vh;overflow:auto;background:#fff;color:#243d3b;border:1px solid #a5b7b4;border-radius:8px;box-shadow:0 6px 20px #0002;padding:.8rem;font-size:.8rem;white-space:normal;text-align:left}
+.exp-freshness__body p{margin:.35rem 0}
+.exp-freshness__body ul{padding-left:1.15rem;margin:.45rem 0}
+@media(max-width:720px){.exp-freshness>summary{gap:.35rem;font-size:.68rem;padding:.2rem}.exp-freshness__body{position:fixed;top:4.5rem;right:1rem}}
