@@ -405,6 +405,7 @@ export default function App() {
       ? requested as AppView
       : "inicio";
   });
+  const [profileMaintenanceRequest,setProfileMaintenanceRequest] = useState<{municipalityId:string;kinds:ProfileUpdateKind[];nonce:number}>();
   const [agendaFocusId, setAgendaFocusId] = useState<string | undefined>(undefined);
   const [planTab, setPlanTab] = useState<PlanSection | null>(null);
   const [profileArchiveRequest, setProfileArchiveRequest] = useState<{ municipalityId: string; profileId?: string }>();
@@ -421,7 +422,7 @@ export default function App() {
   }
   function setView(next: AppView) {
     if (next === view || !canLeavePreparation()) return;
-    if (next !== "psl") setProfileArchiveRequest(undefined);
+    if (next !== "psl") {setProfileArchiveRequest(undefined);setProfileMaintenanceRequest(undefined);}
     setViewState(next);
   }
   const remoteClient = useMemo(() => createBrowserRelasClient(), []);
@@ -3592,7 +3593,7 @@ export default function App() {
               </>
             )}
             </>}
-            {municipalityChosen && workspace.municipality.identity.id === municipality.id && <ExpedienteFreshness key={municipality.id} municipalityId={municipality.id} municipalityName={municipality.name} ineCode={municipality.territorialType && municipality.territorialType !== "municipio" ? undefined : municipality.ineCode} library={workspace.externalProfileLibrary ?? EMPTY_PROFILE_LIBRARY} snapshots={workspace.territorialStatistics}/>}
+            {municipalityChosen && workspace.municipality.identity.id === municipality.id && <ExpedienteFreshness key={municipality.id} municipalityId={municipality.id} municipalityName={municipality.name} ineCode={municipality.territorialType && municipality.territorialType !== "municipio" ? undefined : municipality.ineCode} library={workspace.externalProfileLibrary ?? EMPTY_PROFILE_LIBRARY} snapshots={workspace.territorialStatistics} onOpenStatistics={()=>setView("repositorio")} onOpenUpdater={kinds=>{if(!canLeavePreparation())return;setProfileArchiveRequest(undefined);setProfileMaintenanceRequest({municipalityId:municipality.id,kinds,nonce:Date.now()});setViewState("psl");}}/>}
             <button
               type="button"
               className="app-nav__municipality-btn"
@@ -4195,6 +4196,7 @@ export default function App() {
                 municipalityName={municipality.name}
                 library={workspace.externalProfileLibrary ?? EMPTY_PROFILE_LIBRARY}
                 snapshots={workspace.territorialStatistics}
+                maintenanceRequest={profileMaintenanceRequest?.municipalityId===municipality.id?profileMaintenanceRequest:undefined}
                 archiveRequest={profileArchiveRequest?.municipalityId === municipality.id ? profileArchiveRequest : undefined}
                 authorName={remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || ""}
                 legacyProfiles={workspace.compiledProfiles}
