@@ -97,6 +97,15 @@ describe("Paso de un borrador 0.2 a la redacción literal (§14.8)", () => {
     expect(emotionalWellbeingRejectedElements(previous)[1].text).toBe("Media del IBSE en Atarfe");
   });
 
+  it("no conserva una redacción territorial modificada aunque coincida su texto de partida", () => {
+    const previous = old("0.2");
+    const indicator = specific.find(o => o.indicator.code === "BEM-I2.2")!.indicator;
+    previous.decisions[indicator.code] = {status: "modified", sourceText: indicator.title, text: "Texto territorial"};
+    const next = prepareMunicipalActionPlanDraft("atarfe", m, previous)!;
+    expect(next.decisions[indicator.code]).toBeUndefined();
+    expect(next.migration?.draft).toEqual(previous);
+  });
+
   it("no toca un borrador ya literal y no migra versiones desconocidas", () => {
     const current = { ...old("1.0"), decisions: {} };
     expect(prepareMunicipalActionPlanDraft("atarfe", m, current)).toBe(current);
