@@ -4,6 +4,7 @@
  * «en revisión». La revisión vigente de cada expediente no cambia hasta validarla.
  */
 import { useState } from 'react';
+import type { readProfileMonitor } from '../../infrastructure/relas/ProfileMonitorRemote';
 import type { ProfileFreshness } from '../../application/health-profile/profileFreshness';
 import type { ProfileUpdateDelta } from '../../application/health-profile/profileUpdateDelta';
 import type { ExternalHealthProfile } from '../../domain/health-profile/ExternalHealthProfile';
@@ -24,6 +25,7 @@ export interface ProfileUpdateOutcome {
   saved?: boolean;
   freshness?: ProfileFreshness;
   freshnessSource?: string;
+  monitor?: Awaited<ReturnType<typeof readProfileMonitor>>;
 }
 
 interface Props {
@@ -91,11 +93,11 @@ export function ProfileUpdaterPanel({ municipalities, currentId, onRun, initialK
         <p>Compara todos los expedientes con las transformaciones del Actualizador y la última descarga guardada. No consulta nuevas publicaciones oficiales, no certifica el cumplimiento íntegro del contrato ni comprueba razonamientos sin vínculos declarados. No guarda ni crea revisiones.</p>
         <button type="button" className="ep-primary" disabled={busy || !municipalities.length} onClick={() => void checkFreshness()}>Comprobar todos los perfiles</button>
         {freshness && <><p className="ep-help">Comprobación realizada: {checkedAt}. Resultados de esa lectura, no seguimiento continuo.</p>
-          <div className="tsp-scroll"><table className="tsp-table"><thead><tr><th>Expediente y revisión</th><th>Descarga guardada</th><th>Comprobaciones</th><th>Revisión técnica</th></tr></thead><tbody>
+          <div className="tsp-scroll"><table className="tsp-table"><thead><tr><th>Expediente y revisión</th><th>Descarga guardada</th><th>Comprobaciones</th><th>Revisión técnica</th><th>Vigilancia programada</th></tr></thead><tbody>
           {freshness.map(o => <tr key={o.id}><td><strong>{o.name}</strong><p>{o.freshness?.title ?? o.blocked ?? 'Sin Perfil vigente'}</p><small>{o.freshnessSource}</small></td>
             <td>{o.freshness ? <>{o.freshness.snapshotAt?.slice(0,10) ?? 'Sin descarga'}<p>{o.freshness.snapshotFailures} incidencias de descarga</p><small>Vigencia en fuentes oficiales no comprobada</small></> : 'No comprobado'}</td>
             <td>{o.freshness ? <ul>{o.freshness.checks.map(c => <li key={c.kind}><strong>{PROFILE_UPDATE_LABEL[c.kind]}</strong>: {c.state === 'changes' ? 'Cambios o incidencias detectados' : c.state === 'unchanged' ? 'Sin diferencias detectadas' : 'No comprobable'}{c.details.length > 0 && <details><summary>Detalle</summary><ul>{c.details.map((v,i) => <li key={i}>{v}</li>)}</ul></details>}</li>)}</ul> : 'No comprobado'}</td>
-            <td>{o.freshness ? <><p>{o.freshness.status === 'validated' ? 'Validado' : o.freshness.status === 'review' ? 'En revisión' : 'Sin perfil'} {o.freshness.validatedAt?.slice(0,10)}</p><p>{o.freshness.pendingRevisions} revisiones derivadas pendientes</p><p>{o.freshness.bindings} vínculos · {o.freshness.conditions} condiciones</p>{o.freshness.flags.length > 0 && <ul>{o.freshness.flags.map(f => <li key={f}>{f}</li>)}</ul>}<small>Las conclusiones no enlazadas requieren lectura técnica.</small></> : 'No comprobado'}</td></tr>)}
+            <td>{o.freshness ? <><p>{o.freshness.status === 'validated' ? 'Validado' : o.freshness.status === 'review' ? 'En revisión' : 'Sin perfil'} {o.freshness.validatedAt?.slice(0,10)}</p><p>{o.freshness.pendingRevisions} revisiones derivadas pendientes</p><p>{o.freshness.bindings} vínculos · {o.freshness.conditions} condiciones</p>{o.freshness.flags.length > 0 && <ul>{o.freshness.flags.map(f => <li key={f}>{f}</li>)}</ul>}<small>Las conclusiones no enlazadas requieren lectura técnica.</small></> : 'No comprobado'}</td><td>{o.monitor?.report?<><p>{o.monitor.status==='current'?'Revisión compartida actual':'Informe anterior o caducado'} · {o.monitor.report.checkedAt.slice(0,10)}</p><p>{o.monitor.report.state==='review'?'Revisar':o.monitor.report.state==='no-profile'?'Sin Perfil':'Cobertura parcial'}</p>{o.monitor.report.reviewIssues.length>0&&<ul>{o.monitor.report.reviewIssues.map(v=><li key={v}>{v}</li>)}</ul>}{o.monitor.report.evidenceChanged&&<p>Cambio de evidencias detectado.</p>}</>:o.monitor?.status==='absent'?'Sin informe programado':'No comprobable'}</td></tr>)}
           </tbody></table></div></>}
       </section>
       <fieldset className="pu-fieldset"><legend>Cambios</legend>
