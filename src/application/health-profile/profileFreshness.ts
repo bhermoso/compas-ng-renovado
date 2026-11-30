@@ -48,3 +48,32 @@ export function inspectStoredRevision(library: ExternalProfileLibrary, id: strin
   const profiles = library.profiles.map(p => p.id === id ? { ...p, archivedAt: undefined } : p);
   return inspectProfileFreshness({ ...library, profiles, activeId: id }, snapshots);
 }
+
+// La consulta ligera no sustituye a una descarga completa: nunca se usa para guardar.
+export function diagnoseProfileMaintenance(library: ExternalProfileLibrary, snapshots: TerritorialStatisticsSnapshot[] | undefined, fresh?: TerritorialStatisticsSnapshot, consultation: "checking"|"incomplete"|"changed"|"same" = "incomplete") {
+  const saved = latestSnapshot(snapshots);
+  const stored = inspectProfileFreshness(library, snapshots);
+  const comparable = fresh && fresh.municipalityId === library.profiles.find(p=>p.id===library.activeId)?.municipalityId && (!saved || fresh.retrievedAt >= saved.retrievedAt) ? fresh : undefined;
+  const provisional = comparable ? inspectProfileFreshness(library, [comparable]) : undefined;
+  const recommended = stored.checks.filter(c=>c.state==="changes").map(c=>c.kind);
+  const provisionalChanges = provisional?.checks.filter(c=>c.state==="changes").map(c=>c.kind) ?? [];
+  const flags = [...new Set([...stored.flags,...(provisional?.flags ?? [])])];
+  const mustDownload = consultation==="changed" || !saved;
+  const needsExternalReview = flags.length>0 || (mustDownload && !!stored.title);
+  const state = !stored.title ? "no-profile" : recommended.length || provisionalChanges.length || flags.length || mustDownload && consultation==="changed" ? "review" : consultation==="checking" ? "checking" : consultation!=="same" || !provisional || stored.checks.some(c=>c.state==="unavailable") || provisional.checks.some(c=>c.state==="unavailable") ? "partial" : "checked";
+  return {stored,provisional,recommended,provisionalChanges,flags,mustDownload,needsExternalReview,state,consultation};
+}
+export type ProfileMaintenanceDiagnosis = ReturnType<typeof diagnoseProfileMaintenance>;
+export function makeExternalUpdateBrief(library: ExternalProfileLibrary, snapshots: TerritorialStatisticsSnapshot[] | undefined, fresh: TerritorialStatisticsSnapshot | undefined, diagnosis: ProfileMaintenanceDiagnosis, now: string) {
+  const base = library.profiles.find(p=>p.id===library.activeId && !p.archivedAt);
+  if (!base) return undefined;
+  const prompt = [
+    "Actúa como equipo redactor externo del Perfil de Salud Local. Revisa solo contenidos afectados; no inventes datos ni reescribas lo que no cambia.",
+    "Antes de redactar, lee el expediente compartido vigente en Firebase y sus originales, registra su revisión y el corte documental. La exportación local no acredita esa lectura. Contrasta todas las fuentes, la regla N+1 y la cobertura de vínculos y condiciones; la consulta ligera INE/IECA no incluye malla y no sustituye una descarga completa.",
+    "Aplica CONTRACT-LOCAL-HEALTH-PROFILE-METHODOLOGY, CONTRACT-PROFILE-PRODUCTION-AND-CUSTODY, CONTRACT-PROFILE-UPDATER y la guía de escritura vigentes en el repositorio bhermoso/compas-ng-renovado. No redactes hasta tenerlos y verificar el título exacto de partida.",
+    "Separa cambios reglados del Actualizador de cambios de razonamiento. Revisa conclusiones, lectura de conjunto, recomendaciones y fundamentos afectados; conserva literalmente el resto. Declara evidencia, ausencias, cifras enlazadas y condiciones verificables. No modifiques decisiones del Grupo Motor.",
+    "Devuelve un JSON compas-profile-text-package/v1 con schema, createdAt, author, note y entries: [{municipalityId,baseTitle,operations}]. Operaciones admitidas: replace-section (heading,paragraphs), upsert-conclusion (id,text), set-fundamento (recommendation,conclusions), replace-paragraph (startsWith,text), add-references (references), set-links (bindings,conditions completos). Consulta los tipos TextOperation y el parser en src/application/health-profile/profileTextOperations.ts. No inventes operaciones. Si faltan evidencias, declara el bloqueo.",
+    "Importar en Actualizador, comprobar vista previa, crear revisión separada y someterla a elección y validación técnica. No sustituir originales."
+  ].join("\n\n");
+  return {schema:"compas-profile-maintenance-brief/v1",createdAt:now,municipalityId:base.municipalityId,baseTitle:base.title,baseId:base.id,profile:base,originals:library.attachments.filter(a=>base.attachmentIds.includes(a.id)).map(a=>({id:a.id,name:a.name,mimeType:a.mimeType})),saved:latestSnapshot(snapshots),consultation:fresh,diagnosis,prompt,contracts:["https://github.com/bhermoso/compas-ng-renovado/blob/master/docs/contracts/CONTRACT-LOCAL-HEALTH-PROFILE-METHODOLOGY.md","https://github.com/bhermoso/compas-ng-renovado/blob/master/docs/contracts/CONTRACT-PROFILE-PRODUCTION-AND-CUSTODY.md","https://github.com/bhermoso/compas-ng-renovado/blob/master/docs/contracts/CONTRACT-PROFILE-UPDATER.md"],limitations:["Exportación de la memoria del expediente; verificar contra Firebase antes de redactar.","No incorpora bytes de originales ni otras evidencias no estadísticas; el equipo redactor debe obtenerlos del expediente compartido.","No certifica conformidad metodológica integral ni equivalencia de formatos."]};
+}

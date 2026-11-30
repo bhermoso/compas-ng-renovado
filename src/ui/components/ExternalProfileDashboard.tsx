@@ -28,6 +28,7 @@ interface Props {
  library: ExternalProfileLibrary;
  snapshots?: TerritorialStatisticsSnapshot[];
  archiveRequest?: { profileId?: string };
+ maintenanceRequest?: {kinds:ProfileUpdateKind[];nonce:number};
  legacyProfiles?: LocalHealthProfileArtifact[];
  legacyText?: string;
  authorName: string;
@@ -49,9 +50,10 @@ function emptyProfile(municipalityId: string): ExternalHealthProfile {
  return {schema:'compas-external-profile/v1',id:crypto.randomUUID(),municipalityId,title:'',period:'',author:'',createdAt:new Date().toISOString(),
   status:'review',summary:'',text:'',results:[],findings:[],limitations:[],areas:[],attachmentIds:[]};
 }
-export function ExternalProfileDashboard({compact=false,municipalityId,municipalityName,library,snapshots,archiveRequest,legacyProfiles=[],legacyText,authorName,onSave,onDirtyChange,incomingTerritorialRevision,onIncomingTerritorialRevisionConsumed,updaterMunicipalities,onRunProfileUpdates}: Props) {
+export function ExternalProfileDashboard({compact=false,municipalityId,municipalityName,library,snapshots,archiveRequest,maintenanceRequest,legacyProfiles=[],legacyText,authorName,onSave,onDirtyChange,incomingTerritorialRevision,onIncomingTerritorialRevisionConsumed,updaterMunicipalities,onRunProfileUpdates}: Props) {
  const [selectedId,setSelectedId]=useState(archiveRequest?.profileId ?? library.activeId);
- const [tab,setTab]=useState<'results'|'document'|'choice'|'versions'|'updater'|null>(archiveRequest ? 'versions' : compact ? null : 'results');
+ const [tab,setTab]=useState<'results'|'document'|'choice'|'versions'|'updater'|null>(maintenanceRequest ? 'updater' : archiveRequest ? 'versions' : compact ? null : 'results');
+ useEffect(()=>{if(maintenanceRequest)setTab('updater');},[maintenanceRequest]);
  const [draft,setDraft]=useState<ExternalHealthProfile>();
  const [newFiles,setNewFiles]=useState<ProfileAttachment[]>([]);
  const [busy,setBusy]=useState(false); const [message,setMessage]=useState(''); const [error,setError]=useState('');
@@ -395,7 +397,7 @@ export function ExternalProfileDashboard({compact=false,municipalityId,municipal
      : <p>No hay texto extraíble. Consulta el archivo original o incorpora una transcripción.</p>}
    </section></main>}
    {tab==='choice'&&<main className="ep-main ep-main--choice"><ProfileChoiceMenu key={selected.id} profile={selected} previous={previousRevision} authorName={authorName} busy={busy} onSave={next=>commit({...library,profiles:library.profiles.map(p=>p.id===next.id?next:p)},'Elección registrada en Firebase.')}/></main>}
-   {tab==='updater'&&onRunProfileUpdates&&<main className="ep-main ep-main--statistics"><ProfileUpdaterPanel municipalities={updaterMunicipalities??[]} currentId={municipalityId} onRun={onRunProfileUpdates}/></main>}
+   {tab==='updater'&&onRunProfileUpdates&&<main className="ep-main ep-main--statistics"><ProfileUpdaterPanel key={maintenanceRequest?.nonce} initialKinds={maintenanceRequest?.kinds} municipalities={updaterMunicipalities??[]} currentId={municipalityId} onRun={onRunProfileUpdates}/></main>}
    {tab==='versions'&&<main className="ep-main ep-main--management">
     <section className="ep-management-upload"><div><p className="ep-eyebrow">ADMINISTRACIÓN DOCUMENTAL</p><h2>Gestionar el perfil de {municipalityName}</h2><p>Para incorporar una revisión, selecciona conjuntamente su PDF original y su paquete JSON de resultados. Se conservará la versión anterior y la nueva quedará en revisión, sin validación automática.</p></div><button type="button" className="ep-primary" disabled={busy} onClick={()=>fileInput.current?.click()}>↑ Incorporar nueva revisión</button></section>
     <div className="ep-management-grid"><aside className="ep-document-card"><p className="ep-eyebrow">DOCUMENTO DE REFERENCIA</p>

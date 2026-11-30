@@ -1,7 +1,7 @@
 # CONTRACT-PROFILE-UPDATER
 
 > Actualizador de perfiles: aplicar un cambio declarado a cualquier expediente
-> Versión 1.3.0 — 2026-11-24
+> Versión 1.4.0 — 2026-11-30
 > Estado: VIGENTE
 >
 > Implementación: `src/application/health-profile/profileUpdater.ts`,
@@ -121,10 +121,17 @@ Al abrir o recargar un expediente municipal se consulta la estadística territor
 
 El indicador del expediente distingue vigencia estadística, diferencias del Perfil respecto a la descarga guardada y coherencia de campos editoriales. En Gestión y versiones se comprueba también cada revisión conservada, sin activarla. El lector y la impresión generada desde el lector comparten la estructura de texto seleccionada; la presentación en datos usa los resultados de esa revisión. Esto acredita la ruta de proyección, no equivalencia integral de cifras o del PDF impreso. Los originales externos se custodian separadamente y nunca se sobrescriben. La comprobación no sustituye la validación técnica.
 
+## 11. Circuito integrado de mantenimiento
+
+Se distingue la comparación con la descarga conservada de la evaluación provisional con la consulta oficial ligera. La segunda no se guarda ni se aplica como descarga completa. Las novedades requieren comprobar y conservar la descarga completa en Diagnóstico; las operaciones sugeridas se refieren exclusivamente a la descarga conservada. Una comprobación incompleta no equivale a vigencia acreditada. El indicador abre el detalle y el Actualizador con las operaciones detectadas; sigue siendo obligatoria la vista previa y la confirmación. Las marcas y las conclusiones no cubiertas por vínculos requieren criterio técnico.
+
+El diagnóstico exportable incluye la revisión exacta, estadística conservada y consulta provisional, marcas, operaciones, referencia a originales y prompt para autoría externa. No acredita la lectura de Firebase ni incluye los archivos originales: antes de redactar se exige verificar el expediente compartido y los contratos vigentes. El retorno usa el paquete de texto de §7. No se autoriza activación ni validación automática, ni modificación de decisiones de fases posteriores. La monitorización fuera del navegador y el cotejo de las salidas completas quedan pendientes.
+
 ## Registro de revisiones
 
 | Fecha | Versión | Cambio | Responsable |
 |---|---|---|---|
+| 2026-11-30 | 1.4.0 | §9–11: control de vigencia y circuito integrado, diagnóstico provisional y encargo externo | COMPÁS |
 | 2026-11-24 | 1.3.0 | §2.2: el registro de cambios sale del texto del Perfil y pasa al historial de la revisión (`revisionLog`); las notas anteriores se trasladan en la siguiente revisión. Decisión del responsable del 2026-11-24, a propuesta de COMPÁS, tras la lectura completa de los cuatro Perfiles vigentes | COMPÁS |
 | 2026-11-18 | 1.2.1 | §8.4 la nota de limitaciones nombra los archivos adjuntos. Origen: las correcciones 0.9.1, 0.8.1, 0.6.1 y 0.4.1 decían que el PDF adjunto correspondía a 0.9.0, 0.8.0, 0.6.0 y 0.4.0, que no tienen PDF propio | COMPÁS NG |
 | 2026-11-18 | 1.2.0 | §8 campos del paquete derivados del texto y revisión de corrección. Origen: las revisiones de Atarfe, Loja y Zagra del 18/11/2026 conservaban el resumen, las conclusiones y las recomendaciones de la revisión anterior | COMPÁS NG |
