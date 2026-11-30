@@ -12,6 +12,7 @@ import type { ProcessMilestone } from "./domain/process/ProcessMilestone";
 import { isTerritorialStatisticsSnapshot } from "./application/territorial-statistics/snapshots";
 import { parseDeclaredDate, withDocumentDate } from "./application/document-files/documentDate";
 import type { TerritorialStatisticsSnapshot } from "./domain/territorial-statistics/TerritorialStatistics";
+import { ExpedienteFreshness } from "./ui/components/ExpedienteFreshness";
 import { ExternalProfileDashboard } from "./ui/components/ExternalProfileDashboard";
 import { TerritorialStatisticsPanel } from "./ui/components/TerritorialStatisticsPanel";
 import type { ProfileResult } from "./domain/health-profile/ExternalHealthProfile";
@@ -3634,6 +3635,7 @@ export default function App() {
       )}
 
       <main className={`app-shell${view === "inicio" ? " app-shell--home" : " app-shell--workspace"}`}>
+        {municipalityChosen && workspace.municipality.identity.id === municipality.id && <ExpedienteFreshness key={municipality.id} municipalityId={municipality.id} municipalityName={municipality.name} ineCode={municipality.territorialType && municipality.territorialType !== "municipio" ? undefined : municipality.ineCode} library={workspace.externalProfileLibrary ?? EMPTY_PROFILE_LIBRARY} snapshots={workspace.territorialStatistics}/>}
         {/* Selector de municipio (se muestra sobre cualquier vista) */}
         {showMunicipalitySelector && (
           <section className="municipality-selector">
@@ -4192,6 +4194,7 @@ export default function App() {
                 municipalityId={workspace.municipality.identity.id}
                 municipalityName={municipality.name}
                 library={workspace.externalProfileLibrary ?? EMPTY_PROFILE_LIBRARY}
+                snapshots={workspace.territorialStatistics}
                 archiveRequest={profileArchiveRequest?.municipalityId === municipality.id ? profileArchiveRequest : undefined}
                 authorName={remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || ""}
                 legacyProfiles={workspace.compiledProfiles}
