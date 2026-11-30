@@ -22,6 +22,40 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-11-30 · Cotejo del Plan de Acción; redacción literal y repertorio estratégico
+
+**Hechos observados (cotejo, 30/11/2026).**
+- Ningún objetivo del catálogo reproduce su fuente: de 72, 59 son «adaptados» (redacción de COMPÁS a partir de una estrategia) y 13 «propios». De 47 indicadores, 2 son literales.
+- Envejecimiento está reescrito dos veces: la plantilla de cuatro bloques reescribe 10 de sus 18 objetivos específicos, y sus 4 objetivos generales no declaran procedencia.
+- Hay citas equivocadas: el estigma se atribuye al programa P.09.02 del PESMA-A, que es un centro de día.
+- Dos fuentes de fondo están caducadas: Plan de mayores 2020–2023 y ENA 2017–2024.
+- Solo 10 indicadores nombran un instrumento.
+
+Cotejo completo en el documento «Cotejo del Plan de Acción: objetivos, procedencia e instrumentos de medida» (claude.ai).
+
+**Decisiones del responsable (30/11/2026).** Están en CONTRACT-ACTION-PLAN-CATALOG §14:
+- objetivos literales, y fuera lo que no tenga equivalente literal;
+- repertorio con documentos vigentes y caducados, más los marcos nuevos;
+- entran los objetivos dirigidos al sistema sanitario;
+- se admiten cambios de nivel;
+- indicador literal con encuesta municipal cuando no haya dato;
+- los cuatro bloques de Envejecimiento son una propuesta de COMPÁS que se llena desde el repertorio;
+- se rechaza en los expedientes lo que deje de corresponder.
+
+**Cambios.**
+- Repertorio estratégico inicial (`StrategicRepertoire.ts`, 46 entradas para Bienestar emocional).
+- Texto extraído de los cinco PDF que conserva COMPÁS.
+- Prueba de literalidad: las 41 entradas cotejadas con PDF aparecen tal cual; 5 quedan «web» hasta incorporar sus PDF.
+- El catálogo todavía no usa el repertorio.
+
+**Pendiente.**
+- Incorporar los PDF de los marcos nuevos: Marco Estatal de Soledades, Plan de Acción para la Prevención del Suicidio, Plan de Acción de Salud Mental, Estrategia SNS, ENA e indicadores de la EPVSA.
+- Completar las fichas de medida.
+- Pasar el catálogo de Bienestar emocional al repertorio; después, Adicciones y Envejecimiento.
+- Rechazar lo afectado en Atarfe y Zagra.
+
+---
+
 ## 2026-11-29 · Marco de evaluación visible en cada línea
 
 **Hecho observado.** En Atarfe, el responsable no encontraba el marco de evaluación de la línea adoptada (Bienestar emocional y salud mental). El bloque era el último de la línea, cerrado y situado después de los siete objetivos generales: unos 1.100 píxeles por debajo del título aun con los objetivos plegados. Además, el campo «Responsable de evaluación» compartía fila con el rótulo «Nota sobre línea base».
