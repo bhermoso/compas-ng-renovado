@@ -7,12 +7,13 @@ import type { TerritorialStatisticsSnapshot } from "../src/domain/territorial-st
 
 type Fields=Record<string,{stringValue?:string;integerValue?:string}>;
 type Doc={name:string;fields?:Fields};
+type Reply=Doc&{documents?:Doc[];nextPageToken?:string};
 const root="https://firestore.googleapis.com/v1/projects/compas-98dd7/databases/(default)/documents";
 const token=process.env.COMPAS_MONITOR_TOKEN;
 const field=(d:Doc,k:string)=>d.fields?.[k]?.stringValue;
 const integer=(d:Doc,k:string)=>Number(d.fields?.[k]?.integerValue);
 const segment=(v:string)=>encodeURIComponent(v);
-async function request(path:string,init?:RequestInit):Promise<any>{
+async function request(path:string,init?:RequestInit):Promise<Reply|null>{
  const res=await fetch(root+path,{...init,headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},signal:AbortSignal.timeout(60000)});
  if(res.status===404&&!init)return null;
  if(!res.ok)throw new Error("Firestore HTTP "+res.status);
