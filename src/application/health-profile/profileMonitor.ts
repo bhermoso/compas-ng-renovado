@@ -15,7 +15,7 @@ export function compareMonitorSources(saved: TerritorialStatisticsSnapshot|undef
  if(fresh.failures.length||!fresh.observations.length||saved.catalogVersion!==fresh.catalogVersion||[...before].some(([k,v])=>v!==null&&after.get(k)!==v))return "incomplete";
  return "same";
 }
-export function monitorWorkspace(ws:MunicipalityWorkspace, workspaceRevision:string, fresh:TerritorialStatisticsSnapshot|undefined, checkedAt:string, previous?:{evidenceFingerprint?:string;profileId?:string}, evidenceFingerprint?:string){
+export function monitorWorkspace(ws:MunicipalityWorkspace, workspaceRevision:string, fresh:TerritorialStatisticsSnapshot|undefined, checkedAt:string, previous?:{evidenceFingerprint?:string;profileId?:string;evidenceChanged?:boolean}, evidenceFingerprint?:string){
  const library=ws.externalProfileLibrary??{profiles:[],attachments:[]};
  const p=library.profiles.find(p=>p.id===library.activeId&&!p.archivedAt);
  const saved=latestSnapshot(ws.territorialStatistics);
@@ -34,11 +34,22 @@ export function monitorWorkspace(ws:MunicipalityWorkspace, workspaceRevision:str
    if(p.attachmentIds.some(id=>!library.attachments.some(a=>a.id===id)))reviewIssues.push("Referencias a originales ausentes.");
    if(findUnpublishedValueConflicts(p.text).length)reviewIssues.push("Posible contradicción sobre valores no publicados.");
    if(!ws.healthReport)reviewIssues.push("No consta Informe de Salud.");
-   if(!ws.thematicPrioritisationStudy&&!ws.thematicPrioritisation&&!["ibseStudy","dukeStudy","predimedStudy","sf12Study","suenoStudy","cageStudy","auditcStudy","ipaqStudy","ghq12Study","phq9Study","psqiStudy","fagerstromStudy","sbqStudy"].some(k=>Boolean(ws[k as keyof MunicipalityWorkspace])))reviewIssues.push("N+1: comprobar estudios, activos o participación; cobertura automática parcial.");
+   if(!ws.repository?.documents.some(doc=>doc.kind==="localiza-salud"&&doc.status!=="archived"&&doc.status!=="rejected")&&!ws.thematicPrioritisationStudy&&!ws.thematicPrioritisation&&!["ibseStudy","dukeStudy","predimedStudy","sf12Study","suenoStudy","cageStudy","auditcStudy","ipaqStudy","ghq12Study","phq9Study","psqiStudy","fagerstromStudy","sbqStudy"].some(k=>Boolean(ws[k as keyof MunicipalityWorkspace])))reviewIssues.push("N+1: comprobar estudios, activos o participación; cobertura automática parcial.");
  }
- const evidenceChanged=!!(previous?.evidenceFingerprint&&evidenceFingerprint&&previous.evidenceFingerprint!==evidenceFingerprint);
+ const evidenceChanged=!!(previous?.evidenceFingerprint&&evidenceFingerprint&&(previous.evidenceFingerprint!==evidenceFingerprint||(previous.profileId===p?.id&&previous.evidenceChanged)));
  // Un cambio documental es una señal, no prueba que el contenido no esté incorporado.
  const state=!p?"no-profile":d.state==="review"||reviewIssues.length||evidenceChanged?"review":"partial";
  return {schema:"compas-profile-monitor/v1",checkedAt,workspaceRevision,profileId:p?.id??"",profileStatus:p?.status??"none",state,sourceState,sourceFailures:fresh?.failures.length??0,savedAt:saved?.retrievedAt??"",consultedAt:fresh?.retrievedAt??"",recommended:d.recommended,provisionalChanges:d.provisionalChanges,reviewFlagCount:d.flags.length,reviewIssues,evidenceChanged,evidenceFingerprint:evidenceFingerprint??"",pendingRevisions:d.stored.pendingRevisions,coverage:"INE/IECA sin malla; estructura y custodia parciales; no certifica razonamiento, fuentes no estructuradas ni salidas impresas."};
 }
 export type ProfileMonitorReport=ReturnType<typeof monitorWorkspace>;
+
+/** El cliente no confunde un informe mal formado con una comprobación válida. */
+export function parseMonitorReport(raw:unknown):ProfileMonitorReport|undefined {
+ if(typeof raw!=="string")return undefined;
+ try{
+  const r=JSON.parse(raw) as ProfileMonitorReport;
+  const strings=(v:unknown):v is string[]=>Array.isArray(v)&&v.every(x=>typeof x==="string");
+  if(!r||r.schema!=="compas-profile-monitor/v1"||!Number.isFinite(Date.parse(r.checkedAt))||typeof r.workspaceRevision!=="string"||!r.workspaceRevision||typeof r.profileId!=="string"||!["review","validated","none"].includes(r.profileStatus)||!["review","partial","no-profile"].includes(r.state)||!["same","changed","incomplete"].includes(r.sourceState)||!strings(r.reviewIssues)||!strings(r.recommended)||!strings(r.provisionalChanges)||typeof r.evidenceChanged!=="boolean"||typeof r.evidenceFingerprint!=="string"||typeof r.coverage!=="string"||typeof r.savedAt!=="string"||typeof r.consultedAt!=="string"||![r.sourceFailures,r.reviewFlagCount,r.pendingRevisions].every(v=>Number.isInteger(v)&&v>=0))return undefined;
+  return r;
+ }catch{return undefined;}
+}
