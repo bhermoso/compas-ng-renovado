@@ -29,6 +29,18 @@ describe("Línea «Bienestar emocional y salud mental» (versión 1.0, redacció
     expect(kept.sort()).toEqual(["BEM-I1.1", "BEM-I2.2", "BEM-I3.3", "BEM-OE1.1", "BEM-OE2.2", "BEM-OE3.3", "BEM-OG1"].sort());
   });
 
+  it("presenta una referencia metodológica explícita para los 16 indicadores", () => {
+    for (const { indicator } of specific) {
+      expect(indicator.measureReference).toBeDefined();
+      expect(Object.values(indicator.measureReference!)).toEqual(expect.arrayContaining([expect.any(String)]));
+      expect(Object.values(indicator.measureReference!).every(value => value.trim().length > 0)).toBe(true);
+    }
+    const ref = (code: string) => specific.find(o => o.indicator.displayCode === code)!.indicator.measureReference!;
+    expect(ref("BEM-I5.1").measureUnit).toBe("SÍ/NO");
+    expect(ref("BEM-I6.1").measureUnit).toContain("dos componentes");
+    expect(ref("BEM-I7.2").measureUnit).toBe("Pendiente de instrumento");
+  });
+
   it("no fija actuaciones", () => {
     expect(m.cautions[0]).toMatch(/literalmente/);
     expect(JSON.stringify(m)).not.toMatch(/responsable:|presupuesto de/i);

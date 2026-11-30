@@ -354,7 +354,19 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
        <ElementProvenance p={indicator.provenance}/>
        <p className="panel-note">Indicador vigente del territorio. Su ficha técnica puede seguir desarrollándose sin alterar el texto fuente histórico.</p>
        {control(indicator.code, sourceIndicator, [module.id, general.code, specific.code])}
-       <dl><dt>Definición operacional de referencia</dt><dd>{indicator.operationalDefinition}</dd><dt>Método de referencia</dt><dd>{indicator.calculationMethod}</dd><dt>Fuente propuesta</dt><dd>{indicator.suggestedSource}</dd></dl>
+       {indicator.measureReference ? <section aria-label="Ficha técnica de referencia">
+        <h4>Ficha técnica de referencia · propuesta metodológica</h4>
+        <dl><dt>Correspondencia objetivo-indicador</dt><dd>{indicator.measureReference.correspondence}</dd>
+        <dt>Unidad de medida de referencia</dt><dd>{indicator.measureReference.measureUnit}</dd>
+        <dt>Instrumento o registro</dt><dd>{indicator.measureReference.instrument}</dd>
+        <dt>Población o unidad de observación</dt><dd>{indicator.measureReference.population}</dd>
+        <dt>Método de cálculo propuesto</dt><dd>{indicator.measureReference.calculation}</dd>
+        <dt>Momento de medición</dt><dd>{indicator.measureReference.timing}</dd>
+        <dt>Fuente propuesta</dt><dd>{indicator.suggestedSource}</dd>
+        <dt>Custodia propuesta del dato</dt><dd>{indicator.measureReference.suggestedCustodian}</dd>
+        <dt>Límites de interpretación</dt><dd>{indicator.measureReference.limitation}</dd></dl>
+        <p className="panel-note">Referencia común, pendiente de cierre técnico donde se indica. No sustituye los acuerdos ni los valores del expediente municipal.</p>
+       </section> : <dl><dt>Definición operacional de referencia</dt><dd>{indicator.operationalDefinition}</dd><dt>Método de referencia</dt><dd>{indicator.calculationMethod}</dd><dt>Fuente propuesta</dt><dd>{indicator.suggestedSource}</dd></dl>}
        {renderWorksheet(draftModule, draftGeneral, draftSpecific)}
       </details>
      </section>;
