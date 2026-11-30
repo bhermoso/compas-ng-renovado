@@ -88,11 +88,12 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
   </section>;
  }
  const fourBlocks = module.generalObjectives.length === 4 && module.generalObjectives.every(general => Boolean(general.thematicBlockName));
+ const literal = module.strategicObjectiveProvenance?.kind === "literal";
  const consultation = adoption === "consultation";
  const directTerritorialEdit = (canEditProposal && !canReview) || consultation;
  const emphasized = (text: string) => cleanActionPlanProposalText([proposalStrategicText, ...Object.values(proposalObjectiveTexts), ...proposalBlocks.map(b => b.text)].find(candidate => plainProposalText(candidate) === cleanActionPlanProposalText(text)) ?? text);
- const territorialText = (id: string, text: string) => draft?.decisions[id]?.status === "modified" ? cleanActionPlanProposalText(draft.decisions[id].text ?? text) : emphasized(text);
- const consolidatedText = (id: string, text: string) => consolidatedTextFor(text, draft?.decisions[id], reviewIsCurrent ? review?.decisions[id] : undefined);
+ const territorialText = (id: string, text: string) => literal ? text : draft?.decisions[id]?.status === "modified" ? cleanActionPlanProposalText(draft.decisions[id].text ?? text) : emphasized(text);
+ const consolidatedText = (id: string, text: string) => literal ? text : consolidatedTextFor(text, draft?.decisions[id], reviewIsCurrent ? review?.decisions[id] : undefined);
  const sourceTextById = new Map<string, string>([[module.id, cleanActionPlanProposalText(module.strategicObjective)]]);
  for (const general of module.generalObjectives) {
   sourceTextById.set(general.code, cleanActionPlanProposalText(general.title));
@@ -133,6 +134,7 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
  }
 
  function updateDraftDecision(id: string, source: string, status: PlanPreparationDecision["status"], textOverride?: string, ancestors: string[] = []) {
+  if (literal && status === "modified") return;
   const decisions = {...draft?.decisions};
   const cleanSource = cleanActionPlanProposalText(source);
   if (status === "included" || status === "modified") {
@@ -161,7 +163,7 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
  }
 
  function updateReview(id: string, source: string, patch: Partial<PlanPreparationReviewDecision>) {
-  if (!canReview || !onReviewChange) return;
+  if (literal || !canReview || !onReviewChange) return;
   const proposal = proposedTextFor(draft?.decisions[id], source);
   const previous = reviewIsCurrent ? review?.decisions[id] : undefined;
   const next: PlanPreparationReviewDecision = {
@@ -182,7 +184,7 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
  }
 
  function reviewControl(id: string, source: string) {
-  if (!canReview) return null;
+  if (literal || !canReview) return null;
   const proposal = draft?.decisions[id];
   const hasTerritorialProposal = proposal?.status === "modified";
   const reviewed = reviewIsCurrent ? review?.decisions[id] : undefined;
@@ -226,10 +228,10 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
   // Preserve authored text exactly except for legacy campaign labels that are no longer part of the plan.
   const textareaText = cleanObsoleteActionPlanProgramLabels(decision?.text ?? cleanActionPlanProposalText(source));
   return <div className="pcm-decision">
-   {alwaysShowEditor && <p className="panel-note"><strong>Propuesta inicial de objetivo general:</strong> {cleanSource}</p>}
-   <label><span>{statusLabel}</span><select disabled={!canEditProposal} aria-label={statusAriaLabel} value={decision?.status ?? "pending"} onChange={e => updateDraftDecision(id, source, e.target.value as PlanPreparationDecision["status"], undefined, ancestors)}><option value="pending">{directTerritorialEdit ? "Sin incorporar" : "Pendiente"}</option><option value="included">Incluir</option><option value="excluded">Excluir</option><option value="modified">Modificar</option></select></label>
-   {(decision?.status === "modified" || alwaysShowEditor) && canEditProposal && <label>{textLabel}<textarea aria-label={textLabel} value={textareaText} rows={3} onChange={e => updateDraftDecision(id, source, "modified", e.target.value, ancestors)}/>{alwaysShowEditor && textareaText !== cleanSource && <span className="pcm-save-row"><button type="button" onClick={() => updateDraftDecision(id, source, "modified", cleanSource, ancestors)} aria-label={`Usar propuesta inicial · ${actionPlanElementCode(module,id)}`}>Usar propuesta inicial</button></span>}{!textareaText.trim() && <p role="alert">Completa la redacción.</p>}<span className="panel-note">{alwaysShowEditor && decision?.status !== "modified" ? "Propuesta inicial del objetivo general. Si la editas, tu redacción pasa a ser la vigente y se guarda en el expediente al escribir." : directTerritorialEdit ? "La nueva redacción pasa a ser el texto vigente de este territorio y se guarda en su expediente al escribir." : "La redacción queda registrada en el expediente al escribir."}</span></label>}
-   {decision?.status === "modified" && !canEditProposal && <p className="panel-note"><strong>Redacción territorial:</strong> {proposedTextFor(decision, source)}</p>}
+   {!literal && alwaysShowEditor && <p className="panel-note"><strong>Propuesta inicial de objetivo general:</strong> {cleanSource}</p>}
+   <label><span>{statusLabel}</span><select disabled={!canEditProposal} aria-label={statusAriaLabel} value={literal && decision?.status === "modified" ? "pending" : decision?.status ?? "pending"} onChange={e => updateDraftDecision(id, source, e.target.value as PlanPreparationDecision["status"], undefined, ancestors)}><option value="pending">{directTerritorialEdit ? "Sin incorporar" : "Pendiente"}</option><option value="included">Incluir</option><option value="excluded">Excluir</option>{!literal && <option value="modified">Modificar</option>}</select></label>
+   {!literal && (decision?.status === "modified" || alwaysShowEditor) && canEditProposal && <label>{textLabel}<textarea aria-label={textLabel} value={textareaText} rows={3} onChange={e => updateDraftDecision(id, source, "modified", e.target.value, ancestors)}/>{alwaysShowEditor && textareaText !== cleanSource && <span className="pcm-save-row"><button type="button" onClick={() => updateDraftDecision(id, source, "modified", cleanSource, ancestors)} aria-label={`Usar propuesta inicial · ${actionPlanElementCode(module,id)}`}>Usar propuesta inicial</button></span>}{!textareaText.trim() && <p role="alert">Completa la redacción.</p>}<span className="panel-note">{alwaysShowEditor && decision?.status !== "modified" ? "Propuesta inicial del objetivo general. Si la editas, tu redacción pasa a ser la vigente y se guarda en el expediente al escribir." : directTerritorialEdit ? "La nueva redacción pasa a ser el texto vigente de este territorio y se guarda en su expediente al escribir." : "La redacción queda registrada en el expediente al escribir."}</span></label>}
+   {!literal && decision?.status === "modified" && !canEditProposal && <p className="panel-note"><strong>Redacción territorial:</strong> {proposedTextFor(decision, source)}</p>}
    {excluded && <p className="panel-note">Fuera del Plan porque un elemento superior está excluido. Se conservan la elección individual, la ficha y las actuaciones.</p>}
    {stale && <p role="status">La referencia de partida ha cambiado. Se conserva la redacción territorial anterior para que pueda revisarse.</p>}
    {reviewControl(id, source)}
@@ -242,7 +244,7 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
   const select = (id: string, source: string) => {
    // Preserve explicit municipal adaptations when including a complete module.
    const existing = decisions[id];
-   if (status === "included" && existing?.status === "modified") return;
+   if (!literal && status === "included" && existing?.status === "modified") return;
    decisions[id] = planDecisionWithStatus(existing, cleanActionPlanProposalText(source), status);
   };
   select(module.id, module.strategicObjective);
@@ -287,7 +289,7 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
   {!consultation && <details className="pcm-guidance-fold"><summary>Cómo revisar y editar</summary>
   <aside className="pcm-guidance" aria-label="Cómo revisar la propuesta">
    <p><strong>{directTerritorialEdit ? "Edición directa del territorio" : canReview ? "Edición y revisión administrativa" : "Cómo revisar el Plan"}</strong></p>
-   {directTerritorialEdit ? <><p>Selecciona, excluye o modifica objetivos e indicadores. Cuando modificas una redacción, <strong>ese texto pasa a ser el vigente para este territorio</strong>; no queda pendiente de una revisión administrativa posterior.</p><p>La eventual aprobación del Grupo Motor es una fase distinta y posterior.</p></> : canReview ? <><p>Puedes modificar directamente cualquier objetivo o indicador y guardar la nueva redacción como texto consolidado.</p><p>La consolidación administrativa <strong>no constituye aprobación del Grupo Motor</strong>.</p></> : <><p>Selecciona y modifica los elementos del Plan.</p><p>Estas elecciones <strong>no constituyen aprobación del Grupo Motor</strong>.</p></>}
+   {literal ? <><p>Incluye o excluye objetivos e indicadores sin alterar su redacción literal. Las fichas de medida se desarrollan aparte.</p><p>Estas elecciones no constituyen aprobación del Grupo Motor.</p></> : directTerritorialEdit ? <><p>Selecciona, excluye o modifica objetivos e indicadores. Cuando modificas una redacción, <strong>ese texto pasa a ser el vigente para este territorio</strong>; no queda pendiente de una revisión administrativa posterior.</p><p>La eventual aprobación del Grupo Motor es una fase distinta y posterior.</p></> : canReview ? <><p>Puedes modificar directamente cualquier objetivo o indicador y guardar la nueva redacción como texto consolidado.</p><p>La consolidación administrativa <strong>no constituye aprobación del Grupo Motor</strong>.</p></> : <><p>Selecciona y modifica los elementos del Plan.</p><p>Estas elecciones <strong>no constituyen aprobación del Grupo Motor</strong>.</p></>}
   </aside>
   </details>}
   <section className="pcm-strategic" aria-label="Objetivo estratégico vigente">
@@ -298,7 +300,7 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
   {canEditProposal && <div className="pcm-bulk-actions" role="group" aria-label={`Incorporación de propuestas de ${module.title}`}>
    <button type="button" onClick={() => applyModuleSelection("included")}>{directTerritorialEdit ? "Incluir la línea completa en el Plan" : "Incorporar módulo completo al borrador"}</button>
    <button type="button" onClick={() => applyModuleSelection("excluded")}>{directTerritorialEdit ? "Excluir la línea del Plan" : "Excluir módulo del borrador"}</button>
-   <p className="panel-note">Las decisiones se guardan en el expediente de {municipalityName ?? municipalityId}. Al incluir la línea completa se respetan las redacciones modificadas. El catálogo es común a todos los expedientes: no trae datos de seguimiento ni acuerdos de ningún territorio, y no aprueba el Plan.</p>
+   <p className="panel-note">Las decisiones se guardan en el expediente de {municipalityName ?? municipalityId}. {literal ? "La redacción literal se mantiene." : "Al incluir la línea completa se respetan las redacciones modificadas."} El catálogo es común a todos los expedientes: no trae datos de seguimiento ni acuerdos de ningún territorio, y no aprueba el Plan.</p>
   </div>}
   {control(module.id, module.strategicObjective, [])}
   {/* El marco va antes de los objetivos para que se vea al abrir la línea; abierto mientras falte algo (29/11/2026). */}
