@@ -168,3 +168,11 @@ test('lápidas de ámbitos eliminados: solo administración general las escribe 
  await assertFails(getDoc(doc(db('other'),tomb)));
  await assertSucceeds(deleteDoc(doc(db('owner'),tomb)));
 });
+
+ test('monitor: lectura por ámbito, ningún cliente puede escribir el informe',async()=>{
+  const path='relas_scopes/'+scope+'/profile_monitor/current';
+  await env.withSecurityRulesDisabled(ctx=>setDoc(doc(ctx.firestore(),path),{report:'{}'}));
+  await owner();
+  for(const uid of ['coord','reader','owner']){await assertSucceeds(getDoc(doc(db(uid),path)));await assertFails(setDoc(doc(db(uid),path),{report:'false'}));await assertFails(deleteDoc(doc(db(uid),path)));}
+  for(const d of [env.unauthenticatedContext().firestore(),db('other'),db('unknown')])await assertFails(getDoc(doc(d,path)));
+ });
