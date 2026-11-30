@@ -162,7 +162,7 @@ export function migrateEmotionalWellbeingDraftToLiteral(previous: PlanPreparatio
   const texts = catalogTexts(EMOTIONAL_WELLBEING_MODULE);
   const decisions = Object.fromEntries(Object.entries(previous.decisions).filter(([code, decision]) => {
     const text = texts.get(code);
-    return text !== undefined && cleanActionPlanProposalText(decision.sourceText) === cleanActionPlanProposalText(text);
+    return decision.status !== "modified" && text !== undefined && cleanActionPlanProposalText(decision.sourceText) === cleanActionPlanProposalText(text);
   }));
   return {
     ...previous,
