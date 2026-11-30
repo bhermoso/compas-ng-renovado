@@ -331,6 +331,9 @@ del PDF que conserva COMPÁS, comprobado por `tests/strategic-repertoire.test.ts
 «web» (versión pública, pendiente de cotejo con su PDF).
 
 Estado al 30/11/2026: repertorio inicial para la línea de bienestar emocional y
-salud mental (PESMA-A, EPVSA, ESCA y Estrategia de Salud Mental del SNS). El
-catálogo todavía no lo usa.
+salud mental. Fuentes: PESMA-A, EPVSA, ESCA, Estrategia de Salud Mental del SNS,
+Marco Estratégico Estatal de las Soledades y Plan de Acción para la Prevención del
+Suicidio. Se incorporan además los PDF del Plan de Acción de Salud Mental
+2025–2027, la ENA 2017–2024 y su evaluación. El catálogo todavía no usa el
+repertorio.
 

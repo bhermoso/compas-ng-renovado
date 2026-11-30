@@ -89,7 +89,35 @@ export const SUPPORT_DOCUMENTS: readonly SupportDocument[] = Object.freeze([
     title: "Estrategia de Salud Mental del Sistema Nacional de Salud 2022–2026",
     issuer: "Ministerio de Sanidad",
     period: "2022–2026",
-    location: { kind: "url", url: "https://www.sanidad.gob.es/bibliotecaPub/repositorio/libros/29236_estrategia_de_salud_mental_del_Sistema_Nacional_de_Salud_2022-2026.pdf" },
+    location: { kind: "compas", path: "docs/source-material/strategic-frameworks/Estrategia de Salud Mental del SNS 2022-2026.pdf" },
+    note: "Original descargado el 30/11/2026 de sanidad.gob.es (areas/calidadAsistencial/estrategias/saludMental/docs/Ministerio_Sanidad_Estrategia_Salud_Mental_SNS_2022_2026.pdf).",
+  },
+  {
+    id: "plan-salud-mental-2025-2027",
+    shortName: "Plan de Acción de Salud Mental",
+    title: "Plan de Acción de Salud Mental 2025–2027",
+    issuer: "Comisionado de Salud Mental, Ministerio de Sanidad",
+    period: "2025–2027 · aprobado por el Consejo Interterritorial el 04/04/2025",
+    location: { kind: "compas", path: "docs/source-material/strategic-frameworks/Plan de Accion de Salud Mental 2025-2027.pdf" },
+    note: "Original descargado el 30/11/2026 de sanidad.gob.es (areas/calidadAsistencial/estrategias/saludMental/docs/Plan_accion_salud_mental_2025_27.pdf).",
+  },
+  {
+    id: "plan-suicidio-2025-2027",
+    shortName: "Plan de Prevención del Suicidio",
+    title: "Plan de Acción para la Prevención del Suicidio 2025–2027",
+    issuer: "Comisionado de Salud Mental, Ministerio de Sanidad",
+    period: "2025–2027 · aprobado por el Consejo Interterritorial el 14/02/2025",
+    location: { kind: "compas", path: "docs/source-material/strategic-frameworks/Plan de Accion para la Prevencion del Suicidio 2025-2027.pdf" },
+    note: "Original descargado el 30/11/2026 de sanidad.gob.es (areas/calidadAsistencial/estrategias/saludMental/docs/Plan_de_accion_para_la_prevencion_del_suicidio_2025_2027.pdf).",
+  },
+  {
+    id: "marco-soledades",
+    shortName: "Marco de Soledades",
+    title: "Marco Estratégico Estatal de las Soledades 2026–2030",
+    issuer: "Ministerio de Derechos Sociales, Consumo y Agenda 2030",
+    period: "2026–2030 · aprobado por el Consejo de Ministros el 24/02/2026",
+    location: { kind: "compas", path: "docs/source-material/strategic-frameworks/Marco Estrategico Estatal de las Soledades 2026-2030.pdf" },
+    note: "Original descargado el 30/11/2026 de dsca.gob.es (sites/default/files/derechos-sociales/Marco_Estrategico_Soledades.pdf).",
   },
   {
     id: "ena-2017-2024",
@@ -97,8 +125,17 @@ export const SUPPORT_DOCUMENTS: readonly SupportDocument[] = Object.freeze([
     title: "Estrategia Nacional sobre Adicciones 2017–2024",
     issuer: "Delegación del Gobierno para el Plan Nacional sobre Drogas, Ministerio de Sanidad",
     period: "2017–2024 (vigencia cumplida)",
-    location: { kind: "url", url: "https://cendocps.carm.es/documentacion/2018_Estrategia_Nacional_Adicciones_2017-2024.pdf" },
-    note: "No se ha comprobado si existe una estrategia nacional posterior.",
+    location: { kind: "compas", path: "docs/source-material/strategic-frameworks/Estrategia Nacional sobre Adicciones 2017-2024.pdf" },
+    note: "Original descargado el 30/11/2026 de pnsd.sanidad.gob.es (pnsd/estrategiaNacional/docs/180209_ESTRATEGIA_N.ADICCIONES_2017-2024__aprobada_CM.pdf). La Estrategia 2027–2034 está en elaboración.",
+  },
+  {
+    id: "ena-2017-2024-evaluacion",
+    shortName: "Evaluación de la ENA",
+    title: "Evaluación de la Estrategia Nacional sobre Adicciones 2017–2024",
+    issuer: "Delegación del Gobierno para el Plan Nacional sobre Drogas, Ministerio de Sanidad",
+    period: "2026",
+    location: { kind: "compas", path: "docs/source-material/strategic-frameworks/Evaluacion de la Estrategia Nacional sobre Adicciones 2017-2024.pdf" },
+    note: "Original descargado el 30/11/2026 de pnsd.sanidad.gob.es (pnsd/estrategiaNacional/docs/2026_Evaluacion_estrategia_nacional_adicciones_2017-2024.pdf).",
   },
 ]);
 
@@ -120,5 +157,8 @@ export function supportDocumentIdsCitedIn(source: string): string[] {
   cite("mayores", /Plan de mayores/);
   cite("sns-salud-mental", /\bSNS\b/);
   cite("ena-2017-2024", /\bENA\b/);
+  cite("marco-soledades", /Marco (Estratégico )?Estatal de (las )?Soledades/);
+  cite("plan-suicidio-2025-2027", /Prevención del Suicidio 2025/);
+  cite("plan-salud-mental-2025-2027", /Plan de Acción de Salud Mental 2025/);
   return ids;
 }

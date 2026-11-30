@@ -43,13 +43,14 @@ Cotejo completo en el documento «Cotejo del Plan de Acción: objetivos, procede
 - se rechaza en los expedientes lo que deje de corresponder.
 
 **Cambios.**
-- Repertorio estratégico inicial (`StrategicRepertoire.ts`, 46 entradas para Bienestar emocional).
+- Seis PDF nuevos en el repositorio estratégico, descargados el 30/11/2026 de las sedes oficiales con el navegador del responsable y con su permiso: Estrategia de Salud Mental del SNS, Plan de Acción de Salud Mental 2025–2027, Plan de Acción para la Prevención del Suicidio 2025–2027, ENA 2017–2024 y su evaluación, y Marco Estratégico Estatal de las Soledades. Los indicadores de la EPVSA quedan pendientes, porque la sede de la Junta no se abrió.
+- Repertorio estratégico inicial (`StrategicRepertoire.ts`, 59 entradas para Bienestar emocional).
 - Texto extraído de los cinco PDF que conserva COMPÁS.
-- Prueba de literalidad: las 41 entradas cotejadas con PDF aparecen tal cual; 5 quedan «web» hasta incorporar sus PDF.
+- Prueba de literalidad: las 58 entradas cotejadas con PDF aparecen tal cual. Queda una «web» (indicador de P04 de la EPVSA).
 - El catálogo todavía no usa el repertorio.
 
 **Pendiente.**
-- Incorporar los PDF de los marcos nuevos: Marco Estatal de Soledades, Plan de Acción para la Prevención del Suicidio, Plan de Acción de Salud Mental, Estrategia SNS, ENA e indicadores de la EPVSA.
+- Incorporar el PDF de los indicadores de la EPVSA.
 - Completar las fichas de medida.
 - Pasar el catálogo de Bienestar emocional al repertorio; después, Adicciones y Envejecimiento.
 - Rechazar lo afectado en Atarfe y Zagra.

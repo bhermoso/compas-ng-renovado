@@ -12,6 +12,17 @@ reproducen literalmente su fuente (prueba `tests/strategic-repertoire.test.ts`).
 | `esca.txt` | `Estrategia de Salud Comunitaria de Andalucia 2026-2030-ESCA.pdf` |
 | `esa-2030.txt` | `Estrategia de Salud de Andalucia 2030-ESA.pdf` |
 | `mayores.txt` | `Plan de mayores 2020-23.pdf` |
+| `sns-salud-mental.txt` | `Estrategia de Salud Mental del SNS 2022-2026.pdf` |
+| `plan-salud-mental-2025-2027.txt` | `Plan de Accion de Salud Mental 2025-2027.pdf` |
+| `plan-suicidio-2025-2027.txt` | `Plan de Accion para la Prevencion del Suicidio 2025-2027.pdf` |
+| `marco-soledades.txt` | `Marco Estrategico Estatal de las Soledades 2026-2030.pdf` |
+| `ena-2017-2024.txt` | `Estrategia Nacional sobre Adicciones 2017-2024.pdf` |
+| `ena-2017-2024-evaluacion.txt` | `Evaluacion de la Estrategia Nacional sobre Adicciones 2017-2024.pdf` |
+
+Los seis últimos se descargaron el 30/11/2026 de las sedes oficiales (sanidad.gob.es,
+pnsd.sanidad.gob.es y dsca.gob.es); la dirección de cada uno consta en
+`SUPPORT_DOCUMENTS`. Los indicadores de la EPVSA siguen pendientes: la sede de la
+Junta de Andalucía no se pudo abrir desde el navegador del panel.
 
 La extracción no es una edición del documento: conserva los saltos de línea y los
 cortes de palabra del PDF, que la prueba normaliza. En `mayores.txt` las cifras de

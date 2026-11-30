@@ -113,7 +113,7 @@ describe("Procedencia del catálogo y documentación de apoyo", () => {
         if (p?.kind !== "propio") expect((p?.documents ?? []).length).toBeGreaterThan(0);
       }
     }
-    expect(SUPPORT_DOCUMENTS.filter((d) => d.location.kind === "compas").map((d) => d.id).sort()).toEqual(["epvsa", "esa-2030", "esca", "mayores", "pesma-a"]);
+    expect(SUPPORT_DOCUMENTS.filter((d) => d.location.kind === "compas").map((d) => d.id).sort()).toEqual(["ena-2017-2024", "ena-2017-2024-evaluacion", "epvsa", "esa-2030", "esca", "marco-soledades", "mayores", "pesma-a", "plan-salud-mental-2025-2027", "plan-suicidio-2025-2027", "sns-salud-mental"]);
   });
 });
 
