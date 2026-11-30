@@ -3592,6 +3592,7 @@ export default function App() {
               </>
             )}
             </>}
+            {municipalityChosen && workspace.municipality.identity.id === municipality.id && <ExpedienteFreshness key={municipality.id} municipalityId={municipality.id} municipalityName={municipality.name} ineCode={municipality.territorialType && municipality.territorialType !== "municipio" ? undefined : municipality.ineCode} library={workspace.externalProfileLibrary ?? EMPTY_PROFILE_LIBRARY} snapshots={workspace.territorialStatistics}/>}
             <button
               type="button"
               className="app-nav__municipality-btn"
@@ -3635,7 +3636,6 @@ export default function App() {
       )}
 
       <main className={`app-shell${view === "inicio" ? " app-shell--home" : " app-shell--workspace"}`}>
-        {municipalityChosen && workspace.municipality.identity.id === municipality.id && <ExpedienteFreshness key={municipality.id} municipalityId={municipality.id} municipalityName={municipality.name} ineCode={municipality.territorialType && municipality.territorialType !== "municipio" ? undefined : municipality.ineCode} library={workspace.externalProfileLibrary ?? EMPTY_PROFILE_LIBRARY} snapshots={workspace.territorialStatistics}/>}
         {/* Selector de municipio (se muestra sobre cualquier vista) */}
         {showMunicipalitySelector && (
           <section className="municipality-selector">
