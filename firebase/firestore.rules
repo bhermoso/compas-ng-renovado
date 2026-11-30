@@ -122,7 +122,7 @@ service cloud.firestore {
    allow update: if false;
   }
   match /relas_scopes/{scope}/profile_monitor/current {
-   allow get: if member(scope);
+   allow get: if member(scope) && !exists(/databases/$(database)/documents/compas_deleted_scopes/$(scope));
    allow list, write: if false;
   }
   match /relas_scopes/{scope}/workspace/current {
