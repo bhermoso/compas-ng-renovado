@@ -8,6 +8,6 @@ export async function readProfileMonitor(client:RelasClient,scope:string):Promis
   if(!r.exists())return {status:"absent"};
   const report=parseMonitorReport(r.data().report);
   if(!report)return {status:"unavailable"};
-  return {report,status:m.exists()&&m.data().snapshotId===report.workspaceRevision&&Date.now()-Date.parse(report.checkedAt)<48*60*60*1000?"current":"stale"};
+  return {report,status:m.exists()&&m.data().snapshotId===report.workspaceRevision&&Date.now()>=Date.parse(report.checkedAt)&&Date.now()-Date.parse(report.checkedAt)<48*60*60*1000?"current":"stale"};
  }catch{return {status:"unavailable"};}
 }
