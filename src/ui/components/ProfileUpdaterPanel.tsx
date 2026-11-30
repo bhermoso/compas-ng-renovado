@@ -4,6 +4,7 @@
  * «en revisión». La revisión vigente de cada expediente no cambia hasta validarla.
  */
 import { useState } from 'react';
+import type { ProfileFreshness } from '../../application/health-profile/profileFreshness';
 import type { ProfileUpdateDelta } from '../../application/health-profile/profileUpdateDelta';
 import type { ExternalHealthProfile } from '../../domain/health-profile/ExternalHealthProfile';
 import { PROFILE_UPDATE_LABEL, type ProfileUpdateKind } from '../../application/health-profile/profileUpdater';
@@ -21,6 +22,8 @@ export interface ProfileUpdateOutcome {
   /** Snapshot exacto de la revisión de partida, para rechazar cambios entre vista previa y guardado. */
   baseline?: string;
   saved?: boolean;
+  freshness?: ProfileFreshness;
+  freshnessSource?: string;
 }
 
 interface Props {
@@ -53,6 +56,16 @@ export function ProfileUpdaterPanel({ municipalities, currentId, onRun }: Props)
   const [error, setError] = useState('');
   const [preview, setPreview] = useState<ProfileUpdateOutcome[]>();
   const [applied, setApplied] = useState(false);
+  const [freshness, setFreshness] = useState<ProfileUpdateOutcome[]>();
+  const [checkedAt, setCheckedAt] = useState('');
+  async function checkFreshness() {
+    setBusy(true); setError(''); setFreshness(undefined);
+    try {
+      const out = await onRun(municipalities.map(m => m.id), [], false, setProgress);
+      setFreshness(out); setCheckedAt(new Date().toLocaleString('es-ES'));
+    } catch (e) { setError(e instanceof Error ? e.message : String(e)); }
+    finally { setBusy(false); }
+  }
 
   const toggle = <T,>(list: T[], x: T) => (list.includes(x) ? list.filter(y => y !== x) : [...list, x]);
   async function run(apply: boolean) {
@@ -72,6 +85,18 @@ export function ProfileUpdaterPanel({ municipalities, currentId, onRun }: Props)
       <p className="ep-eyebrow">Actualizador de perfiles</p>
       <h2 id="pu-title">Aplicar cambios a los Perfiles de los expedientes</h2>
       <p>Cada cambio se aplica sobre el Perfil vigente de cada expediente y produce una revisión nueva, en revisión. La revisión de referencia permanece vigente hasta que selecciones explícitamente otra en «Gestión y versiones». Según los cambios elegidos, el Actualizador puede modificar el texto, el resumen, las conclusiones y las recomendaciones estructuradas de una revisión nueva; nunca reescribe los archivos originales adjuntos. Examina las diferencias de la vista previa antes de crearla.</p>
+      <section className="tsp-block" aria-label="Control de vigencia de perfiles">
+        <h3>Control de vigencia de perfiles</h3>
+        <p>Compara todos los expedientes con las transformaciones del Actualizador y la última descarga guardada. No consulta nuevas publicaciones oficiales, no certifica el cumplimiento íntegro del contrato ni comprueba razonamientos sin vínculos declarados. No guarda ni crea revisiones.</p>
+        <button type="button" className="ep-primary" disabled={busy || !municipalities.length} onClick={() => void checkFreshness()}>Comprobar todos los perfiles</button>
+        {freshness && <><p className="ep-help">Comprobación realizada: {checkedAt}. Resultados de esa lectura, no seguimiento continuo.</p>
+          <div className="tsp-scroll"><table className="tsp-table"><thead><tr><th>Expediente y revisión</th><th>Descarga guardada</th><th>Comprobaciones</th><th>Revisión técnica</th></tr></thead><tbody>
+          {freshness.map(o => <tr key={o.id}><td><strong>{o.name}</strong><p>{o.freshness?.title ?? o.blocked ?? 'Sin Perfil vigente'}</p><small>{o.freshnessSource}</small></td>
+            <td>{o.freshness ? <>{o.freshness.snapshotAt?.slice(0,10) ?? 'Sin descarga'}<p>{o.freshness.snapshotFailures} incidencias de descarga</p><small>Vigencia en fuentes oficiales no comprobada</small></> : 'No comprobado'}</td>
+            <td>{o.freshness ? <ul>{o.freshness.checks.map(c => <li key={c.kind}><strong>{PROFILE_UPDATE_LABEL[c.kind]}</strong>: {c.state === 'changes' ? 'Cambios o incidencias detectados' : c.state === 'unchanged' ? 'Sin diferencias detectadas' : 'No comprobable'}{c.details.length > 0 && <details><summary>Detalle</summary><ul>{c.details.map((v,i) => <li key={i}>{v}</li>)}</ul></details>}</li>)}</ul> : 'No comprobado'}</td>
+            <td>{o.freshness ? <><p>{o.freshness.status === 'validated' ? 'Validado' : o.freshness.status === 'review' ? 'En revisión' : 'Sin perfil'} {o.freshness.validatedAt?.slice(0,10)}</p><p>{o.freshness.pendingRevisions} revisiones derivadas pendientes</p><p>{o.freshness.bindings} vínculos · {o.freshness.conditions} condiciones</p>{o.freshness.flags.length > 0 && <ul>{o.freshness.flags.map(f => <li key={f}>{f}</li>)}</ul>}<small>Las conclusiones no enlazadas requieren lectura técnica.</small></> : 'No comprobado'}</td></tr>)}
+          </tbody></table></div></>}
+      </section>
       <fieldset className="pu-fieldset"><legend>Cambios</legend>
         {KINDS.map(k => <label key={k}><input type="checkbox" checked={kinds.includes(k)} disabled={busy} onChange={() => { setKinds(toggle(kinds, k)); setPreview(undefined); }}/> {PROFILE_UPDATE_LABEL[k]}</label>)}
       </fieldset>

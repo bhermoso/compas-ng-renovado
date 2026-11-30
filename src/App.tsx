@@ -1,4 +1,5 @@
 import { readLocalizaAssets } from "./application/localiza-assets";
+import { inspectProfileFreshness } from "./application/health-profile/profileFreshness";
 import { buildProfileUpdate, type ProfileUpdateKind } from "./application/health-profile/profileUpdater";
 import { compareProfileUpdate, profileUpdateBaseline, canApplyProfilePreview } from "./application/health-profile/profileUpdateDelta";
 import type { ProfileTextPackage } from "./application/health-profile/profileTextOperations";
@@ -11,6 +12,7 @@ import type { ProcessMilestone } from "./domain/process/ProcessMilestone";
 import { isTerritorialStatisticsSnapshot } from "./application/territorial-statistics/snapshots";
 import { parseDeclaredDate, withDocumentDate } from "./application/document-files/documentDate";
 import type { TerritorialStatisticsSnapshot } from "./domain/territorial-statistics/TerritorialStatistics";
+import { ExpedienteFreshness } from "./ui/components/ExpedienteFreshness";
 import { ExternalProfileDashboard } from "./ui/components/ExternalProfileDashboard";
 import { TerritorialStatisticsPanel } from "./ui/components/TerritorialStatisticsPanel";
 import type { ProfileResult } from "./domain/health-profile/ExternalHealthProfile";
@@ -1613,6 +1615,10 @@ export default function App() {
           const ws = id === currentId ? workspace : reviewed?.workspace;
           if (!ws) { out.push({ id, name, changes: [], blocked: "No hay expediente compartido en Firebase." }); continue; }
           const library = ws.externalProfileLibrary ?? { profiles: [], attachments: [] };
+          if (!kinds.length && !apply) {
+            out.push({ id, name, changes: [], freshness: inspectProfileFreshness(library, ws.territorialStatistics), freshnessSource: id === currentId ? "Expediente abierto (memoria del navegador)" : "Expediente compartido (Firebase)" });
+            continue;
+          }
           const r = buildProfileUpdate({ library, snapshots: ws.territorialStatistics, kinds, textPackage, author: remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || "", now: new Date(), newId: () => crypto.randomUUID() });
           if (!r.profile) { out.push({ id, name, changes: r.changes, blocked: r.blocked }); continue; }
           const baseline = r.base ? profileUpdateBaseline(r.base,ws.territorialStatistics) : undefined;
@@ -3629,6 +3635,7 @@ export default function App() {
       )}
 
       <main className={`app-shell${view === "inicio" ? " app-shell--home" : " app-shell--workspace"}`}>
+        {municipalityChosen && workspace.municipality.identity.id === municipality.id && <ExpedienteFreshness key={municipality.id} municipalityId={municipality.id} municipalityName={municipality.name} ineCode={municipality.territorialType && municipality.territorialType !== "municipio" ? undefined : municipality.ineCode} library={workspace.externalProfileLibrary ?? EMPTY_PROFILE_LIBRARY} snapshots={workspace.territorialStatistics}/>}
         {/* Selector de municipio (se muestra sobre cualquier vista) */}
         {showMunicipalitySelector && (
           <section className="municipality-selector">
@@ -4187,6 +4194,7 @@ export default function App() {
                 municipalityId={workspace.municipality.identity.id}
                 municipalityName={municipality.name}
                 library={workspace.externalProfileLibrary ?? EMPTY_PROFILE_LIBRARY}
+                snapshots={workspace.territorialStatistics}
                 archiveRequest={profileArchiveRequest?.municipalityId === municipality.id ? profileArchiveRequest : undefined}
                 authorName={remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || ""}
                 legacyProfiles={workspace.compiledProfiles}
