@@ -1,7 +1,7 @@
 # CONTRACT-PROFILE-UPDATER
 
 > Actualizador de perfiles: aplicar un cambio declarado a cualquier expediente
-> Versión 1.4.0 — 2026-11-30
+> Versión 1.5.0 — 2026-11-30
 > Estado: VIGENTE
 >
 > Implementación: `src/application/health-profile/profileUpdater.ts`,
@@ -125,12 +125,17 @@ El indicador del expediente distingue vigencia estadística, diferencias del Per
 
 Se distingue la comparación con la descarga conservada de la evaluación provisional con la consulta oficial ligera. La segunda no se guarda ni se aplica como descarga completa. Las novedades requieren comprobar y conservar la descarga completa en Diagnóstico; las operaciones sugeridas se refieren exclusivamente a la descarga conservada. Una comprobación incompleta no equivale a vigencia acreditada. El indicador abre el detalle y el Actualizador con las operaciones detectadas; sigue siendo obligatoria la vista previa y la confirmación. Las marcas y las conclusiones no cubiertas por vínculos requieren criterio técnico.
 
-El diagnóstico exportable incluye la revisión exacta, estadística conservada y consulta provisional, marcas, operaciones, referencia a originales y prompt para autoría externa. No acredita la lectura de Firebase ni incluye los archivos originales: antes de redactar se exige verificar el expediente compartido y los contratos vigentes. El retorno usa el paquete de texto de §7. No se autoriza activación ni validación automática, ni modificación de decisiones de fases posteriores. La monitorización fuera del navegador y el cotejo de las salidas completas quedan pendientes.
+El diagnóstico exportable incluye la revisión exacta, estadística conservada y consulta provisional, marcas, operaciones, referencia a originales y prompt para autoría externa. No acredita la lectura de Firebase ni incluye los archivos originales: antes de redactar se exige verificar el expediente compartido y los contratos vigentes. El retorno usa el paquete de texto de §7. No se autoriza activación ni validación automática, ni modificación de decisiones de fases posteriores. El cotejo de las salidas completas queda pendiente.
+
+## 12. Vigilancia programada (activación controlada)
+
+El monitor de servidor lee el manifiesto compartido y comprueba fuentes oficiales, cambios documentales entre lecturas, estructura reconocible y custodia parcial. Guarda un informe derivado y compacto en Firebase, separado del expediente; no crea ni modifica revisiones. El indicador y el control colectivo distinguen informes actuales, anteriores o ausentes. Ningún informe equivale a conformidad integral. La primera lectura establece una referencia documental; la ausencia de diferencias no acredita que las evidencias estén integradas. La tarea queda deshabilitada hasta aprovisionar la identidad de servicio y autorizar su ejecución según `docs/guides/MONITOR-PERFILES.md`.
 
 ## Registro de revisiones
 
 | Fecha | Versión | Cambio | Responsable |
 |---|---|---|---|
+| 2026-11-30 | 1.5.0 | §12: vigilancia programada, informe separado y activación controlada | COMPÁS |
 | 2026-11-30 | 1.4.0 | §9–11: control de vigencia y circuito integrado, diagnóstico provisional y encargo externo | COMPÁS |
 | 2026-11-24 | 1.3.0 | §2.2: el registro de cambios sale del texto del Perfil y pasa al historial de la revisión (`revisionLog`); las notas anteriores se trasladan en la siguiente revisión. Decisión del responsable del 2026-11-24, a propuesta de COMPÁS, tras la lectura completa de los cuatro Perfiles vigentes | COMPÁS |
 | 2026-11-18 | 1.2.1 | §8.4 la nota de limitaciones nombra los archivos adjuntos. Origen: las correcciones 0.9.1, 0.8.1, 0.6.1 y 0.4.1 decían que el PDF adjunto correspondía a 0.9.0, 0.8.0, 0.6.0 y 0.4.0, que no tienen PDF propio | COMPÁS NG |
