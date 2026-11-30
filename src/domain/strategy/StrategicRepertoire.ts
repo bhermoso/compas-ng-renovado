@@ -1,0 +1,116 @@
+/**
+ * Repertorio estratégico de COMPÁS.
+ *
+ * Objetivos e indicadores de las estrategias y planes de referencia, con su texto
+ * literal y su referencia exacta. Es la base del catálogo del Plan de Acción: sus
+ * objetivos reproducen literalmente una entrada de este repertorio y no se
+ * reescriben (decisión del responsable del 30/11/2026; CONTRACT-ACTION-PLAN-CATALOG
+ * §14).
+ *
+ * `verified` dice con qué se ha cotejado el texto: «pdf», con el texto extraído del
+ * PDF que conserva COMPÁS (docs/source-material/strategic-frameworks/texto/); una
+ * prueba comprueba que cada entrada aparece tal cual. «web», con la versión pública
+ * del documento, pendiente de cotejo cuando su PDF se incorpore a COMPÁS.
+ */
+
+export type RepertoireEntryKind =
+  | "objetivo-estrategico"
+  | "objetivo-general"
+  | "objetivo-especifico"
+  | "objetivo-programa"
+  | "linea-accion"
+  | "indicador";
+
+export interface RepertoireEntry {
+  /** Identificador estable: documento y referencia. */
+  id: string;
+  /** Identificador del documento en SUPPORT_DOCUMENTS. */
+  document: string;
+  /** Referencia exacta en el documento (línea, objetivo, programa, indicador). */
+  reference: string;
+  kind: RepertoireEntryKind;
+  /** Texto literal, sin comillas ni punto final añadidos. */
+  text: string;
+  verified: "pdf" | "web";
+}
+
+const e = (id: string, document: string, reference: string, kind: RepertoireEntryKind, text: string, verified: "pdf" | "web" = "pdf"): RepertoireEntry =>
+  ({ id, document, reference, kind, text, verified });
+
+export const STRATEGIC_REPERTOIRE: readonly RepertoireEntry[] = Object.freeze([
+  // ── PESMA-A 2026–2029 ─────────────────────────────────────────────────────
+  e("pesma-a:OE01", "pesma-a", "Línea 1, OE01", "objetivo-estrategico", "Aumentar el bienestar emocional de la población andaluza"),
+  e("pesma-a:OE02", "pesma-a", "Línea 1, OE02", "objetivo-estrategico", "Mejorar la detección y atención precoz de las personas con problemas de adicciones y/o salud mental"),
+  e("pesma-a:OE04", "pesma-a", "Línea 1, OE04", "objetivo-estrategico", "Disminuir las conductas suicidas y su impacto social"),
+  e("pesma-a:OE05", "pesma-a", "Línea 2, OE05", "objetivo-estrategico", "Fomentar un modelo comunitario y mejorar la coordinación Salud Mental, Adicciones y Atención Primaria (proceso asistencial de ansiedad, depresión y somatizaciones)"),
+  e("pesma-a:OE10", "pesma-a", "Línea 5, OE10", "objetivo-estrategico", "Mejorar la inclusión social de las personas con problemas de salud mental y/o adicciones en colaboración con el tejido asociativo, mediante la reducción del estigma y la discriminación y fomentando la participación social"),
+  e("pesma-a:OE1.I1", "pesma-a", "OE1, indicador 1", "indicador", "Índice Bienestar Emocional de la población Infantil (KIDSCREEN). Población de 8 a 16 años"),
+  e("pesma-a:OE1.I2", "pesma-a", "OE1, indicador 2", "indicador", "Índice de Bienestar Emocional (IBSE). Población > 16 años"),
+  e("pesma-a:OE4.I1", "pesma-a", "OE4, indicador 1", "indicador", "Tasa de suicidios por 100.000 habitantes"),
+  e("pesma-a:OE10.I2", "pesma-a", "OE10, indicador 2", "indicador", "Porcentaje de personas andaluzas con una percepción negativa de las personas con problemas de adicciones"),
+  e("pesma-a:P.01.01.O", "pesma-a", "Programa P.01.01, objetivo", "objetivo-programa", "Planificar y coordinar todas las actuaciones que en materia de prevención de adicciones se desarrollen a nivel local"),
+  e("pesma-a:P.01.01.I1", "pesma-a", "Programa P.01.01, indicador 1", "indicador", "Porcentaje de municipios adheridos al Programa con respecto al total de municipios de Andalucía"),
+  e("pesma-a:P.01.01.I2", "pesma-a", "Programa P.01.01, indicador 2", "indicador", "Porcentaje de población beneficiaria de acciones preventivas en el marco del Programa con respecto al total de la población de Andalucía"),
+  e("pesma-a:P.01.02.O2", "pesma-a", "Programa P.01.02, objetivo 2", "objetivo-programa", "Potenciar entre el profesorado, equipos directivos, equipos de orientación e inspección educativa la formación específica en alfabetización e indicadores en bienestar emocional y en salud mental que contribuya a la detección temprana de casos y a crear un ambiente escolar positivo y seguro, con especial atención a la figura del coordinador del bienestar y protección de la infancia y la adolescencia en los centros docentes"),
+  e("pesma-a:P.01.02.O6", "pesma-a", "Programa P.01.02, objetivo 6", "objetivo-programa", "Difundir actuaciones para sensibilizar y prevenir sobre el abuso y el mal uso de las TIC en la infancia y adolescencia y las conductas adictivas con y sin sustancias"),
+  e("pesma-a:P.01.02.O8", "pesma-a", "Programa P.01.02, objetivo 8", "objetivo-programa", "Impulsar acciones dirigidas a fomentar y facilitar la colaboración de las familias en la vida del centro y desarrollar sentimiento de pertenencia"),
+  e("pesma-a:P.01.02.I1", "pesma-a", "Programa P.01.02, indicador 1", "indicador", "Aumento paulatino de la tasa de docentes con formación específica en bienestar emocional y protección de la infancia y adolescencia"),
+  e("pesma-a:P.01.02.I3", "pesma-a", "Programa P.01.02, indicador 3", "indicador", "Número de actuaciones difundidas para sensibilizar y prevenir sobre el abuso y el mal uso de las TIC en la infancia y adolescencia y las conductas adictivas, con y sin sustancias"),
+  e("pesma-a:P.01.02.I4", "pesma-a", "Programa P.01.02, indicador 4", "indicador", "Número de centros escolares en los que se implanta el Programa de Gestión Emocional para Adolescentes (GEA) y el Grupo de Bienestar Emocional en Adolescentes (GRUBEA)"),
+  e("pesma-a:P.01.02.I6", "pesma-a", "Programa P.01.02, indicador 6", "indicador", "Número del alumnado de 12 a 18 años que han mejorado su Bienestar Emocional en Centros Educativos tras participar en el programa GRUBEA (tras reevaluar la escala GAD7)"),
+  e("pesma-a:P.04.01.OE6", "pesma-a", "Programa P.04.01, objetivo específico 6", "objetivo-programa", "Sensibilizar a la población andaluza sobre la conducta suicida como un problema social, mejorando su alfabetización para contribuir a desafiar mitos, prejuicios y actitudes estigmatizantes asociadas al suicidio y a las personas que presentan conductas suicidas (sobrevivientes y supervivientes)"),
+  e("pesma-a:P.04.01.OE7", "pesma-a", "Programa P.04.01, objetivo específico 7", "objetivo-programa", "Identificar poblaciones vulnerables, de mayor fragilidad y riesgo de suicidio con el fin de mejorar su asistencia sanitaria, social y comunitaria a través de procedimientos de detección proactiva de riesgo y su coordinación con agentes implicados"),
+  e("pesma-a:P.04.01.OE8", "pesma-a", "Programa P.04.01, objetivo específico 8", "objetivo-programa", "Mejorar la coordinación entre agentes sociales e instituciones implicadas en la prevención del suicidio en Andalucía"),
+  e("pesma-a:P.04.01.I-alfabetizacion", "pesma-a", "Programa P.04.01, indicador «Alfabetización en suicidio»", "indicador", "Alfabetización en suicidio: N.º de campañas de sensibilización realizadas y % de población alcanzada con mensajes educativos sobre la conducta suicida"),
+  e("pesma-a:P.04.01.I-deteccion", "pesma-a", "Programa P.04.01, indicador «Detección de poblaciones vulnerables»", "indicador", "Detección de poblaciones vulnerables: Porcentaje de aumento en la identificación de personas en riesgo mediante cribado en entornos sanitarios y sociales"),
+  e("pesma-a:P.04.01.I-coordinacion", "pesma-a", "Programa P.04.01, indicador «Coordinación interinstitucional»", "indicador", "Coordinación interinstitucional: Número de acuerdos y protocolos firmados entre instituciones y agentes sociales implicados en la prevención del suicidio"),
+  e("pesma-a:P.05.02.O1", "pesma-a", "Programa P.05.02, objetivo 1", "objetivo-programa", "Mejorar el espacio de colaboración entre Atención Primaria, Salud Mental y Adicciones, para garantizar una atención sanitaria basada en la continuidad asistencial, en la mejor evidencia científica disponible y en los principios del paradigma de la recuperación y potenciación de las áreas sanas de la persona"),
+  e("pesma-a:P.05.02.I1", "pesma-a", "Programa P.05.02, indicador 1", "indicador", "Espacios de colaboración y coordinación entre SM, adicciones y AP (SÍ/NO)"),
+  e("pesma-a:P.10.01.O", "pesma-a", "Programa P.10.01, objetivo", "objetivo-programa", "Encontrar soluciones y alternativas que contribuyan a la reducción del estigma y la discriminación social que sufren las personas con problemas de adicciones contando para ello con el tejido asociativo local, mediante la creación de espacios en los que se comparta el conocimiento, las experiencias vividas e inquietudes de las personas participantes"),
+  e("pesma-a:P.10.01.I2", "pesma-a", "Programa P.10.01, indicador 2", "indicador", "Número de propuestas resultantes en cada comunidad de aprendizaje"),
+  e("pesma-a:P.10.05.O1", "pesma-a", "Programa P.10.05, objetivo 1", "objetivo-programa", "Mejorar el bienestar y la recuperación de las personas usuarias de los servicios de salud mental y adicciones mediante actividades de apoyo mutuo realizadas por personas expertas por experiencia"),
+  e("pesma-a:P.10.05.I2", "pesma-a", "Programa P.10.05, indicador 2", "indicador", "Resultados obtenidos en cuestionarios de satisfacción pasados a personas usuarias o receptoras de apoyo mutuo, agentes y profesionales en el primer trimestre de 2027 y el primer trimestre de 2029"),
+
+  // ── EPVSA (líneas e indicadores, 02/04/2024) ──────────────────────────────
+  e("epvsa:OE1.4", "epvsa", "LE 1, OE 1.4", "objetivo-estrategico", "Incrementar la percepción de calidad de vida y de bienestar emocional"),
+  e("epvsa:OE1.6", "epvsa", "LE 1, OE 1.6", "objetivo-estrategico", "Disminuir el tiempo dedicado al uso de aparatos electrónicos, en detrimento del tiempo dedicado a familiares y amistades"),
+  e("epvsa:OE1.7", "epvsa", "LE 1, OE 1.7", "objetivo-estrategico", "Incrementar las recomendaciones a la ciudadanía sobre activos comunitarios que facilitan una vida saludable"),
+  e("epvsa:I1.4.3.a", "epvsa", "Indicador 1.4.3.a", "indicador", "Media del índice de calidad de vida relacionada con la salud en población adulta en su componente mental"),
+  e("epvsa:I1.4.5.a", "epvsa", "Indicador 1.4.5.a", "indicador", "Porcentaje de población adulta que percibe como bajo su apoyo social y afectivo"),
+  e("epvsa:I1.6.3.a", "epvsa", "Indicador 1.6.3.a", "indicador", "Porcentaje de población infantil de entre 8-15 años que usa más de dos horas al día aparatos electrónicos"),
+  e("epvsa:I1.7.1.a", "epvsa", "Indicador 1.7.1.a", "indicador", "Número de recomendaciones a la ciudadanía sobre activos comunitarios para la salud desde el SSPA"),
+  e("epvsa-indicadores:P04.I2", "epvsa-indicadores", "Programa P04, indicador 2", "indicador", "Número acumulativo de activos registrados y validados en el mapa de activos para la salud de Andalucía", "web"),
+
+  // ── ESCA 2026–2030 ────────────────────────────────────────────────────────
+  e("esca:LA2.1.1", "esca", "Línea 2, línea de acción 2.1.1", "linea-accion", "Realizar un estudio de necesidades de salud comunitaria por UGC que incluya: información sobre las estructuras de participación comunitaria, grupos en situación de vulnerabilidad, actores y recursos con la participación de los agentes locales (en coordinación con los Planes Locales de Salud en aquellos municipios adheridos a RELAS)"),
+  e("esca:LA2.1.2", "esca", "Línea 2, línea de acción 2.1.2", "linea-accion", "Actualizar anualmente el mapa de activos para la salud de cada UGC"),
+  e("esca:LA2.2.3", "esca", "Línea 2, línea de acción 2.2.3", "linea-accion", "Realizar la recomendación de activos para la salud por parte de todos los profesionales de APyC"),
+
+  // ── Estrategia de Salud Mental del SNS 2022–2026 ──────────────────────────
+  e("sns-salud-mental:2.1", "sns-salud-mental", "Línea 2, objetivo general 2.1", "objetivo-general", "Promover la salud mental de la comunidad y de grupos específicos"),
+  e("sns-salud-mental:2.2", "sns-salud-mental", "Línea 2, objetivo general 2.2", "objetivo-general", "Prevenir la aparición de problemas de salud mental, trastornos por uso de sustancias y adicciones en la comunidad"),
+  e("sns-salud-mental:2.2.4", "sns-salud-mental", "Línea 2, objetivo 2.2.4", "objetivo-especifico", "Potenciar el desarrollo de lo que se ha denominado “capital social”, apoyando aquellas actividades que supongan un aumento de la participación ciudadana, fomentando los grupos de apoyo mutuo, movimientos en primera persona, así como todo tipo de iniciativas comunitarias para la prevención de la soledad, la mejora en la gestión de las situaciones vitales estresantes, así como el fomento de la resiliencia"),
+  e("sns-salud-mental:2.2.5a", "sns-salud-mental", "Línea 2, objetivo 2.2.5 (el primero con ese número)", "objetivo-especifico", "Establecer y evaluar intervenciones colaborativas entre servicios sociales, atención primaria y salud mental para prevenir problemas de salud mental, incidiendo especialmente en población de mayor vulnerabilidad (exclusión social, violencia de género, antecedentes de problemas de salud mental en la familia, personas cuidadoras, personas con problemas crónicos de salud, discapacidad, etc.)"),
+  e("sns-salud-mental:2.2.6", "sns-salud-mental", "Línea 2, objetivo 2.2.6", "objetivo-especifico", "Incluir programas específicos de prevención y sensibilización en los centros escolares, incorporándolos en los programas educativos, siempre con una perspectiva transversal, y utilizando materiales, recursos y experiencias en primera persona"),
+  e("sns-salud-mental:8.2.1", "sns-salud-mental", "Línea 8, objetivo 8.2.1", "objetivo-especifico", "Establecer mecanismos de participación efectiva en el diseño, planificación y evaluación de los servicios"),
+  // ── Marco Estratégico Estatal de las Soledades 2026–2030 ─────────────────
+  e("marco-soledades:2.1", "marco-soledades", "Eje 2, objetivo específico 2.1", "objetivo-especifico", "Promover entornos físicos, sociales y digitales inclusivos y accesibles que faciliten la participación, mejoren la interacción cotidiana y contribuyan a prevenir las soledades en todos los territorios"),
+  e("marco-soledades:2.2", "marco-soledades", "Eje 2, objetivo específico 2.2", "objetivo-especifico", "Potenciar la comunidad como espacio cotidiano de encuentro, relación y participación, generando oportunidades accesibles y diversas para formar parte de la vida social y fortalecer el sentido de pertenencia"),
+  e("marco-soledades:2.3", "marco-soledades", "Eje 2, objetivo específico 2.3", "objetivo-especifico", "Favorecer redes y estructuras comunitarias de apoyo mutuo (formales y convivenciales) que refuercen la solidaridad, la corresponsabilidad social y nuevas formas de convivencia, en complementariedad con los apoyos públicos y profesionales, con atención a que estas iniciativas no reproduzcan ni refuercen brechas de género"),
+  e("marco-soledades:3.1", "marco-soledades", "Eje 3, objetivo específico 3.1", "objetivo-especifico", "Impulsar sistemas y estrategias de detección temprana que permitan identificar situaciones emergentes o desencadenantes de soledad a lo largo del ciclo vital, activando apoyos de forma ágil y coordinada"),
+  e("marco-soledades:3.2", "marco-soledades", "Eje 3, objetivo específico 3.2", "objetivo-especifico", "Reforzar los modelos de acompañamiento relacional y afectivo en situaciones de soledad emergente o mantenida en el tiempo, promoviendo vínculos significativos, la recuperación de sentido y pertenencia y atendiendo a las distintas trayectorias a lo largo del ciclo vital"),
+  e("marco-soledades:3.3", "marco-soledades", "Eje 3, objetivo específico 3.3", "objetivo-especifico", "Desarrollar servicios profesionales de proximidad, accesibles y adaptados al territorio, que apoyen la vida cotidiana, faciliten la permanencia en el entorno habitual y reduzcan el riesgo de desconexión social mediante apoyos continuos, personalizados y de base comunitaria"),
+  e("marco-soledades:4.2", "marco-soledades", "Eje 4, objetivo específico 4.2", "objetivo-especifico", "Transformar la percepción social de las soledades en el debate público, promoviendo una narrativa desestigmatizante que visibilice su diversidad e impulse la corresponsabilidad social y una cultura de cuidado, incorporando enfoques intergeneracionales y de género que reconozcan el impacto de las desigualdades estructurales"),
+  e("marco-soledades:I-soledad-general", "marco-soledades", "Sistema de seguimiento, indicador «Sentimiento de soledad de la población española en general»", "indicador", "Porcentaje de personas que dicen sentirse “Siempre” o “Casi siempre” solas. Tomando como referencia a la población española en general"),
+  e("marco-soledades:I-soledad-65", "marco-soledades", "Sistema de seguimiento, indicador «Sentimiento de soledad de la población española de 65 y más años»", "indicador", "Porcentaje de personas que dicen sentirse “Siempre” o “Casi siempre” solas. Tomando como referencia a la población española de 65 y más años"),
+
+  // ── Plan de Acción para la Prevención del Suicidio 2025–2027 ─────────────
+  e("plan-suicidio-2025-2027:O4", "plan-suicidio-2025-2027", "Objetivos del Plan, objetivo 4", "objetivo-estrategico", "Reducir el estigma asociado a la conducta suicida"),
+  e("plan-suicidio-2025-2027:O6", "plan-suicidio-2025-2027", "Objetivos del Plan, objetivo 6", "objetivo-estrategico", "Fortalecer el liderazgo y la participación multisectorial"),
+  e("plan-suicidio-2025-2027:O9", "plan-suicidio-2025-2027", "Objetivos del Plan, objetivo 9", "objetivo-estrategico", "Promover los factores ambientales, comunitarios y el apoyo social para prevenir el suicidio"),
+  e("plan-suicidio-2025-2027:O11", "plan-suicidio-2025-2027", "Objetivos del Plan, objetivo 11", "objetivo-estrategico", "Proporcionar apoyo adecuado a los familiares y allegados de personas afectadas por suicidio"),
+]);
+
+export function repertoireEntry(id: string): RepertoireEntry | undefined {
+  return STRATEGIC_REPERTOIRE.find((entry) => entry.id === id);
+}

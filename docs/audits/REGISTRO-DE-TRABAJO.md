@@ -22,6 +22,84 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-11-30 · Bienestar emocional en redacción literal (catálogo 1.0)
+
+**Encargo del responsable (30/11/2026).** «Sigue y después fusiona»: pasar el
+catálogo de Bienestar emocional al repertorio estratégico (paso pendiente de la
+entrada anterior) y fusionar la PR del repertorio.
+
+**Cambios.**
+- La línea pasa a la versión 1.0: 1 objetivo estratégico, 7 generales, 16
+  específicos y 16 indicadores, todos literales y con su entrada del repertorio.
+  Detalle de la estructura, lo que queda fuera y el criterio de códigos en
+  CONTRACT-ACTION-PLAN-CATALOG §14.1.
+- Repertorio: dos entradas nuevas, objetivos generales 2.1 y 2.2 de la Estrategia
+  SNS, comprobadas contra su PDF por la prueba de literalidad.
+- Migración de borradores 0.2 con rechazo de lo que deja de corresponder, previa
+  enumeración y confirmación; archivo del borrador anterior.
+- Desaparece la variante de Atarfe del módulo.
+- La cabecera de cada objetivo general muestra la notación visible.
+
+**Hechos observados.** `tsc -b` y lint sin errores; suite: 3089 pruebas. La
+pantalla de la línea se ha comprobado renderizando el panel con el catálogo
+nuevo (sin expediente). No comprobado con el borrador real de Atarfe: según el
+código, al abrir su Plan de Acción verá el aviso de versión y el botón de paso,
+con la lista de lo que se rechaza; sus decisiones 0.2 no coinciden en texto con
+la 1.0, de modo que, previsiblemente, se rechazan todas (inferencia, no
+comprobada con Firestore).
+
+**Decisiones abiertas (del responsable).**
+- La edición territorial («Modificar») sigue disponible sobre los textos
+  literales. §14.1 dice que el municipio y la población se declaran aparte, sin
+  tocar la redacción: decidir si se retira «Modificar» o se mantiene como
+  adaptación declarada.
+- Emparejamientos de objetivo e indicador de fuentes distintas (p. ej. IBSE del
+  PESMA-A bajo el objetivo 1.4 de la EPVSA; apoyo social de la EPVSA bajo el
+  objetivo 2.3 del Marco de las Soledades): constan en la procedencia; revisar.
+- Objetivo 7.1 (PESMA-A, P.10.01) se refiere al estigma en adicciones; el
+  repertorio no tiene un objetivo literal con indicador sobre estigma en salud
+  mental.
+
+**Pendiente.** PDF de indicadores de la EPVSA; fichas de medida; Adicciones y
+Envejecimiento; aplicar el paso en Atarfe y Zagra.
+
+---
+
+## 2026-11-30 · Cotejo del Plan de Acción; redacción literal y repertorio estratégico
+
+**Hechos observados (cotejo, 30/11/2026).**
+- Ningún objetivo del catálogo reproduce su fuente: de 72, 59 son «adaptados» (redacción de COMPÁS a partir de una estrategia) y 13 «propios». De 47 indicadores, 2 son literales.
+- Envejecimiento está reescrito dos veces: la plantilla de cuatro bloques reescribe 10 de sus 18 objetivos específicos, y sus 4 objetivos generales no declaran procedencia.
+- Hay citas equivocadas: el estigma se atribuye al programa P.09.02 del PESMA-A, que es un centro de día.
+- Dos fuentes de fondo están caducadas: Plan de mayores 2020–2023 y ENA 2017–2024.
+- Solo 10 indicadores nombran un instrumento.
+
+Cotejo completo en el documento «Cotejo del Plan de Acción: objetivos, procedencia e instrumentos de medida» (claude.ai).
+
+**Decisiones del responsable (30/11/2026).** Están en CONTRACT-ACTION-PLAN-CATALOG §14:
+- objetivos literales, y fuera lo que no tenga equivalente literal;
+- repertorio con documentos vigentes y caducados, más los marcos nuevos;
+- entran los objetivos dirigidos al sistema sanitario;
+- se admiten cambios de nivel;
+- indicador literal con encuesta municipal cuando no haya dato;
+- los cuatro bloques de Envejecimiento son una propuesta de COMPÁS que se llena desde el repertorio;
+- se rechaza en los expedientes lo que deje de corresponder.
+
+**Cambios.**
+- Seis PDF nuevos en el repositorio estratégico, descargados el 30/11/2026 de las sedes oficiales con el navegador del responsable y con su permiso: Estrategia de Salud Mental del SNS, Plan de Acción de Salud Mental 2025–2027, Plan de Acción para la Prevención del Suicidio 2025–2027, ENA 2017–2024 y su evaluación, y Marco Estratégico Estatal de las Soledades. Los indicadores de la EPVSA quedan pendientes, porque la sede de la Junta no se abrió.
+- Repertorio estratégico inicial (`StrategicRepertoire.ts`, 59 entradas para Bienestar emocional).
+- Texto extraído de los cinco PDF que conserva COMPÁS.
+- Prueba de literalidad: las 58 entradas cotejadas con PDF aparecen tal cual. Queda una «web» (indicador de P04 de la EPVSA).
+- El catálogo todavía no usa el repertorio.
+
+**Pendiente.**
+- Incorporar el PDF de los indicadores de la EPVSA.
+- Completar las fichas de medida.
+- Pasar el catálogo de Bienestar emocional al repertorio; después, Adicciones y Envejecimiento.
+- Rechazar lo afectado en Atarfe y Zagra.
+
+---
+
 ## 2026-11-29 · Marco de evaluación visible en cada línea
 
 **Hecho observado.** En Atarfe, el responsable no encontraba el marco de evaluación de la línea adoptada (Bienestar emocional y salud mental). El bloque era el último de la línea, cerrado y situado después de los siete objetivos generales: unos 1.100 píxeles por debajo del título aun con los objetivos plegados. Además, el campo «Responsable de evaluación» compartía fila con el rótulo «Nota sobre línea base».

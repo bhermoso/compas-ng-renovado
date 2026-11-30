@@ -4,6 +4,12 @@ import esa from '../../../docs/source-material/strategic-frameworks/Estrategia d
 import plizdFv from '../../../docs/source-material/territorial-documentation/PLIZD_FUENTE_VAQUEROS_2024.pdf?url';
 import mayores from '../../../docs/source-material/strategic-frameworks/Plan de mayores 2020-23.pdf?url';
 import pesmaa from '../../../docs/source-material/strategic-frameworks/PESMAA 2026-2029.pdf?url';
+import snsSaludMental from '../../../docs/source-material/strategic-frameworks/Estrategia de Salud Mental del SNS 2022-2026.pdf?url';
+import planSuicidio from '../../../docs/source-material/strategic-frameworks/Plan de Accion para la Prevencion del Suicidio 2025-2027.pdf?url';
+import planSaludMental from '../../../docs/source-material/strategic-frameworks/Plan de Accion de Salud Mental 2025-2027.pdf?url';
+import ena from '../../../docs/source-material/strategic-frameworks/Estrategia Nacional sobre Adicciones 2017-2024.pdf?url';
+import enaEvaluacion from '../../../docs/source-material/strategic-frameworks/Evaluacion de la Estrategia Nacional sobre Adicciones 2017-2024.pdf?url';
+import marcoSoledades from '../../../docs/source-material/strategic-frameworks/Marco Estrategico Estatal de las Soledades 2026-2030.pdf?url';
 
 // Resolve the original paths too: existing municipal workspaces retain them.
 export const bundledDocuments: Record<string, string> = {
@@ -12,6 +18,12 @@ export const bundledDocuments: Record<string, string> = {
   'docs/source-material/strategic-frameworks/Estrategia de Salud de Andalucia 2030-ESA.pdf': esa,
   'docs/source-material/strategic-frameworks/Plan de mayores 2020-23.pdf': mayores,
   'docs/source-material/strategic-frameworks/PESMAA 2026-2029.pdf': pesmaa,
+  'docs/source-material/strategic-frameworks/Estrategia de Salud Mental del SNS 2022-2026.pdf': snsSaludMental,
+  'docs/source-material/strategic-frameworks/Plan de Accion para la Prevencion del Suicidio 2025-2027.pdf': planSuicidio,
+  'docs/source-material/strategic-frameworks/Plan de Accion de Salud Mental 2025-2027.pdf': planSaludMental,
+  'docs/source-material/strategic-frameworks/Estrategia Nacional sobre Adicciones 2017-2024.pdf': ena,
+  'docs/source-material/strategic-frameworks/Evaluacion de la Estrategia Nacional sobre Adicciones 2017-2024.pdf': enaEvaluacion,
+  'docs/source-material/strategic-frameworks/Marco Estrategico Estatal de las Soledades 2026-2030.pdf': marcoSoledades,
   'docs/source-material/territorial-documentation/PLIZD_FUENTE_VAQUEROS_2024.pdf': plizdFv,
 };
 

@@ -293,3 +293,79 @@ prevalece sobre las menciones anteriores a ese expediente.
 2. El Plan de Acción no se valida mientras alguna línea no tenga completas las cuatro piezas. COMPÁS dice en cada línea si su marco está completo, incompleto (y qué le falta) o sin definir, y junto al botón de validar enumera las líneas pendientes y dónde se completan («Líneas e indicadores», «Marco de evaluación de la línea»).
 3. Al validar, el marco de todas las líneas se reúne en la versión validada sin descartar ninguno, y queda fijado en ella. La evaluación lee el de la versión validada; para cambiarlo hay que validar una versión nueva.
 4. Las versiones validadas antes de esta fecha sin marco se conservan; la vista Evaluación lo dice y explica cómo obtener una versión con marco.
+
+## 14. Redacción literal y repertorio estratégico — decisiones del responsable de 2026-11-30
+
+El cotejo del 30/11/2026 mostró que ningún objetivo del catálogo reproducía su
+fuente: «adaptado» significaba redacción de COMPÁS a partir de una estrategia.
+El responsable decide:
+
+1. **Literal.** Todo objetivo del catálogo reproduce literalmente un objetivo, un
+   objetivo de programa o una línea de acción de un repertorio estratégico, con su
+   referencia exacta. Desaparecen «adaptado» y «propio». El municipio y la población
+   destinataria se declaran aparte, sin tocar la redacción.
+2. **Sin equivalente, fuera.** Lo que no tiene equivalente literal no entra en el
+   catálogo, aunque responda a una conclusión del Perfil.
+3. **Repertorio.** Se usan los documentos vigentes y también los caducados, y se
+   incorporan a COMPÁS los marcos nuevos. Cada documento se guarda en PDF cuando es
+   posible; su texto extraído permite comprobar la literalidad.
+4. **Sistema sanitario.** Entran objetivos que comprometen a los servicios
+   sanitarios: forman parte de los Planes Locales de Salud, y la ESCA se relaciona
+   directamente con la RELAS, los diagnósticos territoriales y la recomendación de
+   activos.
+5. **Nivel.** Un objetivo puede ocupar en el Plan un nivel distinto del que tiene
+   en su fuente; el nivel de origen queda anotado.
+6. **Indicadores.** Se usa el indicador literal de la fuente aunque no se publique
+   por municipio; en ese caso se prevé una encuesta municipal con el mismo
+   instrumento. Cada indicador lleva su ficha de medida: instrumento (nombre,
+   autoría, validación en España, punto de corte), fuente, población, momento,
+   cálculo y quién recoge el dato.
+7. **Envejecimiento.** Los cuatro bloques son una propuesta estructural de COMPÁS;
+   sus objetivos e indicadores se buscan en el repertorio.
+8. **Expedientes.** Lo guardado en los expedientes que deje de corresponder al
+   catálogo nuevo se rechaza.
+
+El repertorio está en `src/domain/strategy/StrategicRepertoire.ts`. Cada entrada
+guarda el texto literal, la referencia y con qué se cotejó: «pdf» (texto extraído
+del PDF que conserva COMPÁS, comprobado por `tests/strategic-repertoire.test.ts`) o
+«web» (versión pública, pendiente de cotejo con su PDF).
+
+Estado al 30/11/2026: repertorio inicial para la línea de bienestar emocional y
+salud mental. Fuentes: PESMA-A, EPVSA, ESCA, Estrategia de Salud Mental del SNS,
+Marco Estratégico Estatal de las Soledades y Plan de Acción para la Prevención del
+Suicidio. Se incorporan además los PDF del Plan de Acción de Salud Mental
+2025–2027, la ENA 2017–2024 y su evaluación.
+
+### 14.1 Bienestar emocional y salud mental, versión 1.0 (30/11/2026)
+
+La línea pasa a la redacción literal. Cada elemento lleva en su procedencia la
+entrada del repertorio (`repertoire`) y, si el Plan la coloca en otro nivel que su
+fuente, el nivel de origen (`originLevel`). Estructura: objetivo estratégico de la
+línea, Estrategia SNS 2.1; siete objetivos generales (EPVSA OE 1.4; Estrategia SNS
+2.2.4; Estrategia SNS 2.2; EPVSA OE 1.7; PESMA-A OE05, OE04 y OE10) y dieciséis
+objetivos específicos, cada uno con un indicador literal. Cuando la fuente da el
+indicador de otro objetivo de la misma materia, el emparejamiento consta en la
+procedencia del indicador.
+
+Quedan fuera de la línea, por no tener equivalente literal (§14.2), los objetivos
+0.2 de desigualdades de bienestar, tranquilidad, soledad medida con la pregunta del
+IBSE, competencias familiares, oferta para grupos sin recursos, formación de agentes
+comunitarios, acceso a intervenciones grupales, difusión de la línea 024 y actitudes
+estigmatizantes medidas antes y después. Entradas del repertorio sin indicador
+literal tampoco entran como objetivo específico: el catálogo exige un indicador por
+objetivo.
+
+Códigos: los elementos que conservan su significado mantienen el código (BEM-OG1,
+BEM-OE1.1 e BEM-I1.1, IBSE; BEM-OE2.2 e BEM-I2.2, apoyo social; BEM-OE3.3 e
+BEM-I3.3, pantallas), de modo que las fichas y valores medidos guardados siguen
+asociados. Los demás llevan códigos nuevos (`BEM-L-…`) para no heredar fichas ni
+valores de otro significado; la notación visible es posicional (`displayCode`).
+
+Expedientes (§14.8): un borrador 0.2 pasa a 1.0 con el botón «Pasar a la redacción
+literal y conservar la versión anterior», que enumera antes lo que se rechaza. Solo
+se conserva la decisión de un elemento cuyo código y texto de partida siguen en la
+1.0; el resto se rechaza y queda pendiente. El borrador anterior se archiva íntegro
+en el historial; el marco de evaluación y las necesidades no abordadas se mantienen.
+La variante de Atarfe (procedencia territorial de los objetivos propios) desaparece
+con esos objetivos.
+
