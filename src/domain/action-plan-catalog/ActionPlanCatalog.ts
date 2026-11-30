@@ -23,7 +23,20 @@ export interface CatalogElementProvenance {
   originLevel?: string;
 }
 
+/** Referencia metodológica propuesta; no constituye acuerdo municipal ni protocolo oficial validado. */
+export interface IndicatorMeasureReference {
+  correspondence: "directa" | "parcial" | "insuficiente";
+  measureUnit: string;
+  instrument: string;
+  population: string;
+  calculation: string;
+  timing: string;
+  suggestedCustodian: string;
+  limitation: string;
+}
+
 export interface CatalogIndicatorTemplate {
+  measureReference?: IndicatorMeasureReference;
   code: string;
   /** Visible notation; code remains the persistent identifier. */
   displayCode?: string;
@@ -283,6 +296,27 @@ function literalProvenance(id: string, level: PlanLevel, note?: string): Catalog
 
 const BEM_STRATEGIC = "sns-salud-mental:2.1";
 
+// Cotejo metodológico preliminar: mantener las unidades persistidas hasta revisar
+// los consumidores de medidas binarias y compuestas. No inventar valores locales.
+const BEM_MEASURE_REFERENCES: Readonly<Record<string, IndicatorMeasureReference>> = {
+  "BEM-I1.1": {"correspondence":"directa","measureUnit":"Puntos (0–100)","instrument":"IBSE, Bericat (2014); comprobar equivalencia del cuestionario municipal con la EAS y su validación.","population":"Población >16 años según PESMA-A; conservar aparte series municipales de menores y de 16 o más.","calculation":"Media de puntuaciones válidas según el método IBSE existente; no mezclar escalas ni universos.","timing":"Primer corte comparable y cortes sucesivos acordados.","suggestedCustodian":"Equipo custodio del monitor o encuesta.","limitation":"La muestra voluntaria no estima por sí sola la media poblacional; comprobar límite de edad."},
+  "BEM-I2.1": {"correspondence":"parcial","measureUnit":"%","instrument":"Pregunta del sistema de seguimiento de las Soledades; verificar texto completo, opciones y universo.","population":"Población general elegible según la encuesta de referencia.","calculation":"100 × respuestas siempre o casi siempre / respuestas válidas.","timing":"Cortes comparables acordados.","suggestedCustodian":"Equipo de encuesta municipal.","limitation":"Mide soledad percibida, no directamente oportunidades de participación."},
+  "BEM-I2.2": {"correspondence":"parcial","measureUnit":"%","instrument":"Duke-UNC-11; verificar versión, validación española y punto de corte exacto de la EAS.","population":"Población de 16 años o más según EPVSA.","calculation":"100 × personas clasificadas con apoyo bajo / personas con puntuación válida; no aplicar umbral sin cotejo.","timing":"Cortes comparables acordados.","suggestedCustodian":"Equipo de encuesta municipal.","limitation":"Apoyo percibido no equivale a número o funcionamiento de redes comunitarias."},
+  "BEM-I2.3": {"correspondence":"insuficiente","measureUnit":"%","instrument":"Pregunta del sistema de seguimiento de las Soledades; verificar cuestionario original.","population":"Personas de 65 años o más.","calculation":"100 × respuestas siempre o casi siempre / respuestas válidas en ese grupo.","timing":"Cortes comparables acordados.","suggestedCustodian":"Equipo de encuesta municipal.","limitation":"No mide detección temprana ni cubre todo el ciclo vital."},
+  "BEM-I3.1": {"correspondence":"parcial","measureUnit":"Nº","instrument":"Registro de implantación de GEA y GRUBEA, con identificador de centro.","population":"Centros escolares del ámbito acordado.","calculation":"Contar centros únicos que cumplen el criterio de implantación; confirmar si la fuente exige ambos programas.","timing":"Corte por curso escolar.","suggestedCustodian":"Centros educativos y coordinación de los programas.","limitation":"No mide la totalidad de programas preventivos ni sus resultados."},
+  "BEM-I3.2": {"correspondence":"directa","measureUnit":"%","instrument":"Registro de docentes y acreditaciones de formación; confirmar criterio oficial.","population":"Docentes del ámbito y periodo acordados.","calculation":"100 × docentes únicos con formación específica acreditada / docentes elegibles; comparar cortes.","timing":"Corte por curso escolar.","suggestedCustodian":"Administración educativa y centros.","limitation":"La tasa no mide competencias adquiridas ni detección efectiva."},
+  "BEM-I3.3": {"correspondence":"parcial","measureUnit":"%","instrument":"Pregunta EAS sobre uso de aparatos electrónicos; cotejar periodo de referencia y modo de respuesta.","population":"Población de 8 a 15 años.","calculation":"100 × respuestas válidas de uso superior a dos horas diarias / respuestas válidas del grupo.","timing":"Cortes comparables acordados.","suggestedCustodian":"Equipo de encuesta municipal.","limitation":"No mide directamente el tiempo compartido con familiares y amistades."},
+  "BEM-I3.4": {"correspondence":"directa","measureUnit":"Nº","instrument":"Registro de actuaciones difundidas y justificantes de difusión.","population":"Actuaciones elegibles de sensibilización y prevención en el ámbito local.","calculation":"Recuento de actuaciones únicas difundidas durante el periodo; no contar publicaciones duplicadas como actuaciones nuevas.","timing":"Corte anual propuesto.","suggestedCustodian":"Centros y entidades que realizan la difusión.","limitation":"Mide actividad difundida, no reducción de abuso o conductas adictivas."},
+  "BEM-I4.1": {"correspondence":"parcial","measureUnit":"Nº","instrument":"Localiza Salud: registro con identificador y estado de validación; pendiente PDF P04.","population":"Activos del ámbito territorial acordado.","calculation":"Recuento acumulativo de activos únicos registrados y validados; confirmar tratamiento de bajas y cambios de estado en la fuente.","timing":"Corte anual propuesto.","suggestedCustodian":"Equipo custodio del mapa de activos.","limitation":"El volumen acumulado no acredita actualización anual ni vigencia de todos los activos."},
+  "BEM-I4.2": {"correspondence":"directa","measureUnit":"Nº","instrument":"Registro de recomendaciones del SSPA; confirmar disponibilidad y cobertura.","population":"Recomendaciones emitidas por profesionales del SSPA en el ámbito acordado.","calculation":"Recuento de recomendaciones documentadas; diferenciar recomendaciones de personas únicas.","timing":"Corte anual propuesto.","suggestedCustodian":"Servicios sanitarios custodios del registro.","limitation":"Sin registro disponible, dato no calculable; no sustituir por encuesta ni por número de activos."},
+  "BEM-I5.1": {"correspondence":"directa","measureUnit":"SÍ/NO","instrument":"Actas o documentación verificable de espacios de coordinación.","population":"Espacio de colaboración entre salud mental, adicciones y atención primaria del ámbito local.","calculation":"Sí si existe evidencia de un espacio conforme al criterio acordado; no si se verifica su inexistencia; sin evidencia suficiente, no calculable.","timing":"Corte anual propuesto.","suggestedCustodian":"Servicios participantes en la coordinación.","limitation":"La existencia no acredita calidad ni continuidad asistencial."},
+  "BEM-I6.1": {"correspondence":"parcial","measureUnit":"Nº y % (dos componentes)","instrument":"Registro de campañas y estimación documentada de alcance.","population":"Campañas elegibles y población de referencia territorial.","calculation":"Separar número de campañas únicas y 100 × personas únicas alcanzadas / población de referencia; sin alcance deduplicado, porcentaje no calculable.","timing":"Corte anual propuesto.","suggestedCustodian":"Entidades responsables de campañas y registros de alcance.","limitation":"No sumar ambos componentes; alcance no equivale a alfabetización ni cambio de actitudes."},
+  "BEM-I6.2": {"correspondence":"directa","measureUnit":"% de variación","instrument":"Registro agregado de cribado e identificación en servicios sanitarios y sociales.","population":"Personas únicas identificadas en riesgo según criterio de cribado acordado.","calculation":"Propuesta: 100 × (identificadas en corte actual − identificadas en corte base) / identificadas en corte base; confirmar definición oficial; base cero, no calculable.","timing":"Periodos equivalentes acordados.","suggestedCustodian":"Servicios sanitarios y sociales custodios de datos agregados.","limitation":"Depende de cobertura de cribado; no interpreta el aumento como aumento del riesgo poblacional."},
+  "BEM-I6.3": {"correspondence":"directa","measureUnit":"Nº","instrument":"Registro de acuerdos y protocolos firmados.","population":"Acuerdos y protocolos de prevención del suicidio en el ámbito acordado.","calculation":"Recuento de instrumentos únicos firmados en el periodo; evitar duplicar versiones o copias.","timing":"Corte anual propuesto.","suggestedCustodian":"Instituciones firmantes y coordinación local.","limitation":"No mide por sí solo implementación efectiva."},
+  "BEM-I7.1": {"correspondence":"insuficiente","measureUnit":"Nº por comunidad","instrument":"Actas y registro de propuestas de comunidades de aprendizaje.","population":"Comunidades de aprendizaje sobre estigma en adicciones.","calculation":"Recuento de propuestas únicas resultantes por comunidad; conservar identificación de la comunidad.","timing":"Corte por ciclo de trabajo acordado.","suggestedCustodian":"Entidades y comunidades participantes.","limitation":"No mide reducción del estigma ni estigma en salud mental en general."},
+  "BEM-I7.2": {"correspondence":"insuficiente","measureUnit":"Pendiente de instrumento","instrument":"Cuestionarios de satisfacción de apoyo mutuo; versión, autoría, validación y escala no identificadas.","population":"Personas receptoras, agentes y profesionales, por separado.","calculation":"No fijar puntuación agregada hasta identificar instrumento y reglas de cálculo; informar grupos por separado.","timing":"Primer trimestre de 2027 y primer trimestre de 2029 según fuente.","suggestedCustodian":"Equipo custodio del programa de apoyo mutuo.","limitation":"Satisfacción no equivale a bienestar ni recuperación; no asumir escala de puntos."},
+};
+
 /** Objetivo específico literal con su indicador literal. `code` del objetivo e indicador; `displayCode` posicional. */
 function bemOe(
   code: string, displayCode: string, objectiveId: string,
@@ -297,6 +331,7 @@ function bemOe(
     indicator: {
       ...indicator(indicatorCode, repertoireText(indicatorId).text, source, unit, direction, overrides),
       displayCode: indicatorDisplayCode,
+      measureReference: BEM_MEASURE_REFERENCES[indicatorDisplayCode],
       provenance: literalProvenance(indicatorId, "indicador", notes.indicator),
     },
   };
@@ -319,7 +354,7 @@ export const EMOTIONAL_WELLBEING_MODULE: ActionPlanCatalogModule = {
   cautions: [
     "Versión 1.0: cada objetivo e indicador reproduce literalmente su fuente (CONTRACT-ACTION-PLAN-CATALOG §14). El municipio y la población destinataria se declaran en el Plan, sin cambiar la redacción.",
     "La línea se orienta a la promoción del bienestar emocional y a la prevención desde el ámbito local. Incluye objetivos que comprometen a los servicios sanitarios; la atención clínica es competencia del Sistema Sanitario Público de Andalucía y el Plan local coordina, no la sustituye.",
-    "Cuando la fuente no publica un indicador por municipio, se prevé una encuesta municipal con el mismo instrumento. Las fichas de medida (instrumento, población, momento, cálculo y quién recoge el dato) están pendientes de completar.",
+    "Las fichas incluyen una referencia metodológica propuesta; los instrumentos, criterios pendientes y acuerdos municipales deben verificarse antes de medir. Las encuestas sirven para indicadores de encuesta; los registros administrativos requieren su fuente correspondiente.",
     ...sharedCautions,
   ],
   generalObjectives: [
