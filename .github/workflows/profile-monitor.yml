@@ -10,26 +10,42 @@ concurrency:
   cancel-in-progress: false
 jobs:
   monitor:
-    if: vars.COMPAS_PROFILE_MONITOR_ENABLED == 'true'
+    if: github.ref == 'refs/heads/master' && vars.COMPAS_PROFILE_MONITOR_ENABLED == 'true'
+    permissions:
+      contents: read
+      id-token: write
     runs-on: ubuntu-latest
     environment: profile-monitor
     timeout-minutes: 45
     steps:
+      - name: Validar configuración de federación
+        env:
+          WIF_PROVIDER: ${{ vars.COMPAS_MONITOR_WIF_PROVIDER }}
+          MONITOR_ACCOUNT: ${{ vars.COMPAS_MONITOR_SERVICE_ACCOUNT }}
+        run: |
+          if [[ -z "$WIF_PROVIDER" || "$MONITOR_ACCOUNT" != 'compas-profile-monitor@compas-98dd7.iam.gserviceaccount.com' ]]; then
+            echo 'Configuración de federación del monitor incompleta o incorrecta.' >&2
+            exit 1
+          fi
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npx vite build --config vite.monitor.config.ts
-      - uses: google-github-actions/auth@v2
+      - id: auth
+        uses: google-github-actions/auth@v3
         with:
-          credentials_json: ${{ secrets.FIREBASE_PROFILE_MONITOR_SERVICE_ACCOUNT }}
-      - uses: google-github-actions/setup-gcloud@v2
+          project_id: compas-98dd7
+          workload_identity_provider: ${{ vars.COMPAS_MONITOR_WIF_PROVIDER }}
+          service_account: ${{ vars.COMPAS_MONITOR_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/datastore
+          create_credentials_file: false
       - name: Comprobar expedientes y guardar solo resultados en Firebase
-        shell: bash
-        run: |
-          set +x
-          token="$(gcloud auth print-access-token --quiet)"
-          echo "::add-mask::$token"
-          COMPAS_MONITOR_TOKEN="$token" node dist-monitor/monitor-profiles.js
+        env:
+          COMPAS_MONITOR_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: node dist-monitor/monitor-profiles.js
