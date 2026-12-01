@@ -215,9 +215,15 @@ export function buildProfileUpdate(input: ProfileUpdateInput): ProfileUpdateResu
     const added = merged.changes.filter(c => c.kind === "añadido").length, updated = merged.changes.filter(c => c.kind === "actualizado").length;
     changes.push(`Indicadores: ${added} añadidos y ${updated} actualizados desde la descarga del ${snapshot.retrievedAt.slice(0, 10)}.`);
     for (const issue of merged.changes.filter(c => c.issue === "ambiguo")) {
-      indicatorIssues.push(`Revisar «${issue.title}» (${issue.scale}). Hay varias filas compatibles en el Perfil.`);
+      const candidates = issue.candidates?.map(candidate =>
+        `«${candidate.title}» [${candidate.id}], ${candidate.value} ${candidate.unit}, ${candidate.period}, ${candidate.source} ${candidate.page}`.trim()
+      ).join(" | ");
+      indicatorIssues.push(`Revisar «${issue.title}» (${issue.scale}). Filas compatibles: ${candidates}.`);
     }
     changes.push(...indicatorIssues);
+    if (indicatorIssues.length) {
+      return { base, changes, blocked: "Hay correspondencias de indicadores pendientes. Resuélvelas antes de crear la revisión." };
+    }
   }
   if (kinds.includes("rotulos")) {
     let retopic = 0;
