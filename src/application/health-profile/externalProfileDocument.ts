@@ -17,7 +17,7 @@ export function externalProfileDocument(profile: ExternalHealthProfile, municipa
  const kept = (p: string) => { const id = idOf(p); return !id || !omitted.has(id); };
  const body = (paragraphs: string[]) => omitProposalParagraphs(paragraphs, omitted).map(mark);
  const stored = profile.text ? parseProfileStructure(profile.text) : undefined;
- if (!stored?.summary.length && profile.summary) sections.push({title:'Lectura de conjunto',level:1,paragraphs:[profile.summary]});
+ if (!stored?.overallReading.length && !stored?.summary.length && profile.summary) sections.push({title:'Lectura de conjunto',level:1,paragraphs:[profile.summary]});
  if (!stored?.conclusions.length && profile.findings.some(Boolean)) sections.push({title:'Principales hallazgos',level:1,paragraphs:profile.findings.filter(Boolean).filter(kept).map(mark)});
  for (const result of profile.results) sections.push({title:result.title,level:2,paragraphs:[
   `${result.value} ${result.unit}`.trim(),
@@ -30,11 +30,13 @@ export function externalProfileDocument(profile: ExternalHealthProfile, municipa
   // El texto se maqueta por sus apartados reconocidos; si no hay estructura, en un único bloque.
   const structure = omitProposals(stored!, omitted);
   const titled = structure.sections.filter(s => s.title !== 'Inicio');
-  if (titled.length >= 2) {
+  if (titled.length >= 1) {
    sections.push({title:'Texto del perfil · esta revisión',level:1,paragraphs:structure.sections.find(s => s.title === 'Inicio')?.paragraphs ?? []});
+   const conclusionChapter = titled.find(s=>s.level===1&&/conclusiones/i.test(s.title));
+   const recommendationChapter = titled.find(s=>s.level===1&&/recomendaciones/i.test(s.title));
    for (const s of titled) {
-    const isConclusions = /conclusiones/i.test(s.title) && s.level===1 && /^\d+\./.test(s.title) && !!stored?.conclusions.length;
-    const isRecommendations = /recomendaciones/i.test(s.title) && s.level===1 && /^\d+\./.test(s.title) && !!stored?.recommendations.length;
+    const isConclusions = s===conclusionChapter && !!stored?.conclusions.length;
+    const isRecommendations = s===recommendationChapter && !!stored?.recommendations.length;
     const first = s.paragraphs.findIndex(p=>isConclusions?/^C\d+[.\s]/.test(p):/^R\d+\b/.test(p));
     const intro = first>0 ? s.paragraphs.slice(0,first) : [];
     const paragraphs = isConclusions ? [...intro,...structure.conclusions.flatMap(c=>[mark(c.id+'. '+c.title),...c.body,...(c.leadsTo?['Lleva a '+c.leadsTo]:[])])] : isRecommendations ? [...intro,...structure.recommendations.flatMap(r=>[mark(r.id+'. '+[r.type,r.text].filter(Boolean).join(' · ')),...(r.derivesFrom?['Deriva de '+r.derivesFrom]:[])])] : body(s.paragraphs);
