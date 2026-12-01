@@ -50,7 +50,7 @@ jobs:
             repository_id: process.env.GITHUB_REPOSITORY_ID,
             ref: 'refs/heads/master',
             workflow_ref: 'bhermoso/compas-ng-renovado/.github/workflows/profile-monitor.yml@refs/heads/master',
-            sub: 'repo:bhermoso/compas-ng-renovado:environment:profile-monitor',
+            environment: 'profile-monitor',
           };
           const mismatches = Object.keys(expected).filter(key => claims[key] !== expected[key]);
           if (mismatches.length) {
