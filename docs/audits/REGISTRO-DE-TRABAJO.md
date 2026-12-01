@@ -85,6 +85,18 @@ Estos ensayos no acreditan una importación con un retorno real de Atarfe.
 La búsqueda de copias tituladas localizó entregas anteriores y no recuperó
 las cuatro revisiones requeridas. No se guardó ni activó revisión.
 
+**Contenido exportado de Atarfe (01/12/2026).** Cotejo del DOCX y los dos
+JSON descargados del expediente real 0.10.0. Coinciden los 397 títulos,
+valores con unidad y referencias de fuente del Word con el JSON de trabajo,
+y los 620 comparadores con el formato y redondeo de presentación.
+Los dos JSON coinciden en texto, resultados, conclusiones, recomendaciones,
+vínculos y condiciones. La copia privada declara vigente y validada la
+revisión, conserva 20 decisiones (17 elegidas y 3 descartadas) y enumera
+los dos originales 0.7.1. El Word contiene una vez cada propuesta elegida
+como entrada numerada y no contiene como entradas las descartadas.
+El cotejo integral con lector, Perfil en datos y PDF generado queda
+pendiente. Solo lectura, sin cambios en Firebase.
+
 **Continuidad y aceptación.** A: suite y despliegue coinciden con el SHA
 fusionado. B: informes reales visibles, identidad sin claves. C: distinguir
 novedades, fallos y cambios documentales en consulta y vista previa. D:
