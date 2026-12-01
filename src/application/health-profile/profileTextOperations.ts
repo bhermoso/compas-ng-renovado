@@ -194,6 +194,8 @@ export interface TextPackageEntry {
   municipalityId: string;
   /** Título de la revisión sobre la que se redactó. Si la vigente es otra, no se aplica. */
   baseTitle: string;
+  /** Identidad exacta de la revisión cuando procede del encargo externo. */
+  baseId?: string;
   operations: TextOperation[];
 }
 export interface ProfileTextPackage {
@@ -224,8 +226,12 @@ export const validConditions = (x: unknown): x is ProfileCondition[] => Array.is
 
 export function parseTextPackage(raw: unknown): ProfileTextPackage {
   if (!isObj(raw) || raw.schema !== "compas-profile-text-package/v1" || !Array.isArray(raw.entries)) throw new Error("El archivo no es un paquete de texto de Perfil (compas-profile-text-package/v1).");
+  if (typeof raw.createdAt !== 'string' || !Number.isFinite(Date.parse(raw.createdAt)) || typeof raw.author !== 'string' || !raw.author.trim() || typeof raw.note !== 'string') throw new Error('El paquete requiere fecha, autoría y nota.');
+  const municipalities = new Set<string>();
   for (const e of raw.entries) {
-    if (!isObj(e) || typeof e.municipalityId !== "string" || typeof e.baseTitle !== "string" || !Array.isArray(e.operations)) throw new Error("Una entrada del paquete no tiene municipio, revisión de partida u operaciones.");
+    if (!isObj(e) || typeof e.municipalityId !== "string" || typeof e.baseTitle !== "string" || (e.baseId !== undefined && (typeof e.baseId !== "string" || !e.baseId.trim())) || !Array.isArray(e.operations)) throw new Error("Una entrada del paquete no tiene municipio, revisión de partida u operaciones.");
+    if (municipalities.has(e.municipalityId)) throw new Error("Entrada municipal duplicada.");
+    municipalities.add(e.municipalityId);
     for (const o of e.operations) {
       if (!isObj(o)) throw new Error("Operación no válida.");
       const ok = (o.op === "replace-section" && typeof o.heading === "string" && strs(o.paragraphs)) ||
