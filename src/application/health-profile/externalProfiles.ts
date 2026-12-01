@@ -1,5 +1,6 @@
 import type { ExternalHealthProfile, ExternalProfileLibrary, ProfileAttachment, ProfileResult } from '../../domain/health-profile/ExternalHealthProfile';
 import { isProfileChoiceHistory, isProfileChoices } from './profileChoices';
+import { validBindings, validConditions } from './profileTextOperations';
 
 export const MAX_PROFILE_FILE_BYTES = 20 * 1024 * 1024;
 export const MAX_PROFILE_LIBRARY_BYTES = 40 * 1024 * 1024;
@@ -110,17 +111,28 @@ export function deleteExternalProfileVersion(
  return {...library,profiles,attachments:library.attachments.filter(a=>referenced.has(a.id)),activeId};
 }
 
+/** Paquete de trabajo: conserva todas las propuestas, no transfiere validación ni elecciones. */
+export function externalProfilePackage(p: ExternalHealthProfile) {
+ return {schema:'compas-profile-package/v1',municipalityId:p.municipalityId,title:p.title,period:p.period,author:p.author,summary:p.summary,text:p.text,results:p.results,findings:p.findings,limitations:p.limitations,areas:p.areas,bindings:p.bindings,conditions:p.conditions};
+}
+
+/** Copia documental para consulta privada; no es un paquete importable ni una publicación. */
+export function externalProfileCustodyCopy(p:ExternalHealthProfile,library:ExternalProfileLibrary){
+ return {schema:'compas-profile-custody-copy/v1',profile:p,originals:library.attachments.filter(a=>p.attachmentIds.includes(a.id)).map(({id,name,mimeType,size,sha256})=>({id,name,mimeType,size,sha256})),active:library.activeId===p.id,notice:'Copia de consulta privada. Incluye propuestas descartadas y autoría; los archivos originales se descargan por separado. No permite importar decisiones ni validaciones.'};
+}
+
 /** Strict data import; never takes authority/validation or executable HTML from a package. */
-export function readExternalProfilePackage(raw: string, municipalityId: string): Pick<ExternalHealthProfile, 'title'|'period'|'author'|'summary'|'text'|'results'|'findings'|'limitations'|'areas'> {
+export function readExternalProfilePackage(raw: string, municipalityId: string): Pick<ExternalHealthProfile, 'title'|'period'|'author'|'summary'|'text'|'results'|'findings'|'limitations'|'areas'|'bindings'|'conditions'> {
  const p: unknown = JSON.parse(raw);
  if (!object(p) || p.schema !== 'compas-profile-package/v1' || p.municipalityId !== municipalityId ||
   !textFields(p,['title','period','author','summary','text']) || !(p.title as string).trim() ||
+  (p.bindings!==undefined&&!validBindings(p.bindings)) || (p.conditions!==undefined&&!validConditions(p.conditions)) ||
   !strings(p.findings) || !strings(p.limitations) || !Array.isArray(p.results) || !p.results.every(isProfileResult) ||
   !Array.isArray(p.areas) || !p.areas.every(a => object(a) && textFields(a,['id','title','rationale']))) {
   throw new Error('El paquete del perfil no es compatible o pertenece a otro municipio.');
  }
  return {title:p.title as string,period:p.period as string,author:p.author as string,summary:p.summary as string,text:p.text as string,
-  results:p.results as ProfileResult[], findings:p.findings,limitations:p.limitations,areas:p.areas as ExternalHealthProfile['areas']};
+  results:p.results as ProfileResult[], findings:p.findings,limitations:p.limitations,areas:p.areas as ExternalHealthProfile['areas'],...(validBindings(p.bindings)?{bindings:p.bindings}:{}),...(validConditions(p.conditions)?{conditions:p.conditions}:{})};
 }
 
 export async function importProfileFile(file: File, municipalityId: string): Promise<{ attachment: ProfileAttachment; content: ReturnType<typeof readExternalProfilePackage>; notice?: string }> {
