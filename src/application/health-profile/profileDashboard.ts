@@ -47,7 +47,7 @@ export function groupResultsByTopic(results: ProfileResult[]): DashboardTopic[] 
     const scaleByUnit: Record<string, number> = {};
     for (const r of list) {
       if (r.chartValue === undefined) continue;
-      const max = Math.max(r.chartValue, r.comparison?.value ?? 0);
+      const max = Math.max(r.chartValue, 0, ...comparatorsOf(r).map(c => c.value));
       scaleByUnit[r.unit] = Math.max(scaleByUnit[r.unit] ?? 0, max);
     }
     return { topic, results: list, scaleByUnit };

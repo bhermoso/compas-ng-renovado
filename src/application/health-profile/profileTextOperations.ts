@@ -211,12 +211,12 @@ const isValueRef = (x: unknown): x is ProfileValueRef =>
   isObj(x) && typeof x.indicatorId === "string" && x.indicatorId.trim() !== "" &&
   typeof x.level === "string" && ["municipio", "seccion", "provincia", "andalucia", "espana"].includes(x.level) &&
   (x.territoryCode === undefined || (typeof x.territoryCode === "string" && x.territoryCode.trim() !== ""));
-const validBindings = (x: unknown) => Array.isArray(x) && x.every(b =>
+export const validBindings = (x: unknown): x is ProfileBinding[] => Array.isArray(x) && x.every(b =>
   isObj(b) && isReviewTarget(b.target) && isValueRef(b.ref) && (b.field === "value" || b.field === "period") &&
   typeof b.literal === "string" && b.literal.trim() !== "" &&
   (b.occurrence === undefined || (typeof b.occurrence === "number" && Number.isSafeInteger(b.occurrence) && b.occurrence > 0))
 );
-const validConditions = (x: unknown) => Array.isArray(x) && x.every(c =>
+export const validConditions = (x: unknown): x is ProfileCondition[] => Array.isArray(x) && x.every(c =>
   isObj(c) && isReviewTarget(c.target) && typeof c.statement === "string" && c.statement.trim() !== "" &&
   isValueRef(c.left) && typeof c.op === "string" && ["<", ">", "<=", ">="].includes(c.op) &&
   (isValueRef(c.right) || (isObj(c.right) && typeof c.right.value === "number" && Number.isFinite(c.right.value)))

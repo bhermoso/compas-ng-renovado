@@ -3,6 +3,7 @@ import { ProfileDataPages } from "./ProfileDataPages";
 import type { ProfileStructure } from "../../application/health-profile/profileStructure";
 import type { ExternalHealthProfile, ProfileResult } from "../../domain/health-profile/ExternalHealthProfile";
 import {
+  comparatorsOf,
   formatComparisonValue,
   groupRecommendations,
   groupResultsByTopic,
@@ -21,7 +22,7 @@ function Headline({ result }: { result: ProfileResult }) {
     <div className="epd-kpi">
       <span className="epd-kpi__value">{result.value}<small>{displayUnit(result.unit)}</small></span>
       <span className="epd-kpi__label">{result.title}</span>
-      <span className="epd-kpi__meta">{result.period}{result.comparison ? ` · ${result.comparison.label}: ${formatComparisonValue(result.comparison.value)}${displayUnit(result.unit)}` : ""}</span>
+      <span className="epd-kpi__meta">{result.period}{comparatorsOf(result).map(c => ` · ${c.label}: ${formatComparisonValue(c.value)}${displayUnit(result.unit)}`).join("")}</span>
     </div>
   );
 }
@@ -45,12 +46,11 @@ function ResultRow({ result, scale }: { result: ProfileResult; scale?: number })
             <p><strong>Procedencia:</strong> {sourceLine(result) || "No declarada"}{result.denominator && ` · Base: ${result.denominator}`}</p>
             {url && <p><a href={url} target="_blank" rel="noopener noreferrer">Consultar fuente oficial ↗</a></p>}
             {result.caution && <p><strong>Cautela:</strong> {result.caution}</p>}
+            {comparatorsOf(result).length>0 && <p>{comparatorsOf(result).map(c=>`${c.label}: ${formatComparisonValue(c.value)}${unit}`).join(" · ")}</p>}
             {hasBar && (
-              <div className="epd-row__bars" title={`${result.title}: ${result.value}${unit}${result.comparison ? ` · ${result.comparison.label}: ${formatComparisonValue(result.comparison.value)}${unit}` : ""}`}>
+              <div className="epd-row__bars" title={`${result.title}: ${result.value}${unit}${comparatorsOf(result).map(c => ` · ${c.label}: ${formatComparisonValue(c.value)}${unit}`).join("")}`}>
                 <div className="epd-bar"><span>{result.scale || "Municipio"}</span><div className="epd-bar__track"><i style={{ width: width(result.chartValue!) }} /></div></div>
-                {result.comparison && result.comparison.value >= 0 && (
-                  <div className="epd-bar epd-bar--ref"><span>{result.comparison.label} · {formatComparisonValue(result.comparison.value)}{unit}</span><div className="epd-bar__track"><i style={{ width: width(result.comparison.value) }} /></div></div>
-                )}
+                {comparatorsOf(result).filter(c=>c.value>=0).map((c,i)=><div key={i} className="epd-bar epd-bar--ref"><span>{c.label} · {formatComparisonValue(c.value)}{unit}</span><div className="epd-bar__track"><i style={{ width: width(c.value) }} /></div></div>)}
               </div>
             )}
           </div>
@@ -101,19 +101,18 @@ export function ProfileResultsDashboard({ profile, municipalityName, onAddResult
   const [topicFilter, setTopicFilter] = useState("Todos");
   const visibleTopics = topicFilter === "Todos" ? topics : topics.filter((t) => t.topic === topicFilter);
   const headlines = headlineResults(profile.results);
-  const findings = profile.findings.filter(Boolean).length
-    ? profile.findings.filter(Boolean).filter((f) => !isOmitted(f))
-    : (structure?.conclusions ?? []).map((c) => `${c.id}. ${c.title}`);
-  const areas = profile.areas.length
-    ? profile.areas.filter((a) => !isOmitted(a.title, a.id))
-    : (structure?.recommendations ?? []).map((r) => ({
+  const findings = stored?.conclusions.length
+    ? (structure?.conclusions ?? []).map((c) => `${c.id}. ${c.title}`)
+    : profile.findings.filter(Boolean).filter((f) => !isOmitted(f));
+  const areas = stored?.recommendations.length
+    ? (structure?.recommendations ?? []).map((r) => ({
         id: r.id,
         title: `${r.id}. ${r.text}`,
         rationale: [r.type, r.derivesFrom ? `Deriva de ${r.derivesFrom}` : ""].filter(Boolean).join(" · "),
-      }));
+      })) : profile.areas.filter((a) => !isOmitted(a.title, a.id));
   const recommendations = groupRecommendations(areas);
   const ownSummary = profile.summary.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
-  const summary = ownSummary.length ? ownSummary : structure?.summary ?? [];
+  const summary = structure?.summary.length ? structure.summary : ownSummary;
   const figures = headlines.length === 0 ? structure?.keyFigures ?? [] : [];
   const recoCounts = recommendations.filter((g) => g.type !== "Otras").map((g) => `${g.items.length} ${g.type}`);
   const metrics = [
@@ -235,7 +234,7 @@ export function ProfileResultsDashboard({ profile, municipalityName, onAddResult
         <section className="epd-recos">
           <p className="ep-eyebrow">Recomendaciones del perfil</p>
           <h2>Qué propone hacer a continuación</h2>
-          <p className="epd-recos__note">Propuestas para que el equipo técnico elija, corrija o descarte. La priorización corresponde al Grupo Motor y las actuaciones, al Plan de Acción.</p>
+          <p className="epd-recos__note">Propuestas para que el equipo técnico elija, corrija o descarte. La priorización corresponde al Grupo Motor y las actuaciones, a las agendas anuales de implantación.</p>
           <div className="epd-recos__groups">
             {recommendations.map((g) => (
               <div key={g.type} className={`epd-recos__group epd-recos__group--${g.type.toLowerCase()}`}>

@@ -1,3 +1,4 @@
+import { externalProfilePackage } from '../../application/health-profile/externalProfiles';
 /**
  * Actualizador de perfiles (CONTRACT-PROFILE-UPDATER): elige cambios y expedientes,
  * muestra la vista previa y, si se confirma, crea en cada expediente una revisión
@@ -42,7 +43,7 @@ const slug = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
 function downloadPackage(o: ProfileUpdateOutcome) {
   if (!o.profile) return;
   const p = o.profile;
-  const pkg = { schema: 'compas-profile-package/v1', municipalityId: p.municipalityId, title: p.title, period: p.period, author: p.author, summary: p.summary, text: p.text, results: p.results, findings: p.findings, limitations: p.limitations, areas: p.areas, bindings:p.bindings, conditions:p.conditions, reviewFlags:p.reviewFlags, revisionLog:p.revisionLog };
+  const pkg = { ...externalProfilePackage(p), reviewFlags:p.reviewFlags, revisionLog:p.revisionLog };
   const url = URL.createObjectURL(new Blob([JSON.stringify(pkg, null, 2)], { type: 'application/json' }));
   const a = document.createElement('a'); a.href = url; a.download = `${slug(o.name)}-${slug(p.title)}.json`; a.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);

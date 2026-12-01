@@ -3,7 +3,7 @@ import type { ProfileStructure, ProfileSection } from "../../application/health-
 import { DATA_PAGE_HEADINGS } from "../../application/health-profile/profileStructure";
 
 import { ProfileText } from "./ProfileText";
-import { omitProposals } from "../../application/health-profile/profileChoices";
+import { omitProposals, omitProposalParagraphs } from "../../application/health-profile/profileChoices";
 
 /** Marca las citas [1], [3, tabla 31033] sin alterar el texto. */
 function withCitations(text: string): ReactNode {
@@ -29,11 +29,12 @@ const PAGE_CONTINUATION = /(?:[·•–—-]\s*|\()\s*continuaci[oó]n\b/i;
 
 type ChapterIds = { conclusions?: string; recommendations?: string; references?: string };
 
-function SectionBody({ section, structure, chapters, discarded }: {
+function SectionBody({ section, structure, chapters, discarded, omitted }: {
   section: ProfileSection;
   structure: ProfileStructure;
   chapters: ChapterIds;
   discarded?: ReadonlySet<string>;
+  omitted?: ReadonlySet<string>;
 }) {
   if (section.id === chapters.conclusions && structure.conclusions.length > 0) {
     const firstConclusion = section.paragraphs.findIndex((p) => /^C\d+[.\s]/.test(p));
@@ -84,7 +85,7 @@ function SectionBody({ section, structure, chapters, discarded }: {
   if (section.id === chapters.references && structure.references.length > 0) {
     return <ol className="epr-references">{structure.references.map((r, i) => <li key={i}>{r}</li>)}</ol>;
   }
-  return <ProfileText paragraphs={section.paragraphs} renderText={withCitations} />;
+  return <ProfileText paragraphs={omitProposalParagraphs(section.paragraphs, omitted ?? new Set())} renderText={withCitations} />;
 }
 
 type OriginalPdf = { url: string; name: string; edition: string; differentRevision: boolean };
@@ -192,7 +193,7 @@ export function ProfileReader({ structure: stored, pdf, title, statusLabel, disc
         {preliminaries.map((section) => (
           <section key={section.id} id={`epr-sec-${section.id}`} className="epr-section epr-section--preliminary">
             {section.title !== "Inicio" && <h3>{section.title}</h3>}
-            <SectionBody section={section} structure={structure} chapters={chapters} discarded={discarded} />
+            <SectionBody section={section} structure={structure} chapters={chapters} discarded={discarded} omitted={omitted} />
           </section>
         ))}
       </details>
@@ -214,11 +215,11 @@ export function ProfileReader({ structure: stored, pdf, title, statusLabel, disc
               {openingSections.map((original) => (
                 <section key={original.id} className="epr-section epr-section--opening-source">
                   {original.title !== "Inicio" && <h3>{original.title}</h3>}
-                  <SectionBody section={original} structure={structure} chapters={chapters} discarded={discarded} />
+                  <SectionBody section={original} structure={structure} chapters={chapters} discarded={discarded} omitted={omitted} />
                 </section>
               ))}
             </>
-          ) : <SectionBody section={s} structure={structure} chapters={chapters} discarded={discarded} />}
+          ) : <SectionBody section={s} structure={structure} chapters={chapters} discarded={discarded} omitted={omitted} />}
         </section>
       );
     })}
