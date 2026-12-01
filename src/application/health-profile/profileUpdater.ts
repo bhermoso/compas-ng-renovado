@@ -193,6 +193,7 @@ export function buildProfileUpdate(input: ProfileUpdateInput): ProfileUpdateResu
   if (kinds.includes("paquete-texto")) {
     const entry = input.textPackage?.entries.find(e => e.municipalityId === base.municipalityId);
     if (!entry) return { base, changes: [], blocked: "El paquete de texto no trae operaciones para este expediente." };
+    if (entry.baseId !== undefined && entry.baseId !== base.id) return { base, changes: [], blocked: 'El identificador de la revisión de partida ya no coincide con la vigente.' };
     if (entry.baseTitle.trim() !== base.title.trim()) return { base, changes: [], blocked: `El paquete se redactó sobre «${entry.baseTitle}» y la revisión vigente es «${base.title}».` };
     const r = applyTextPackage({ text, bindings, conditions }, entry);
     if (r.problems.length) return { base, changes: r.changes, blocked: `El paquete no se puede aplicar: ${r.problems.join(" ")}` };
