@@ -12,6 +12,7 @@ import type { ProcessMilestone } from "./domain/process/ProcessMilestone";
 import { isTerritorialStatisticsSnapshot } from "./application/territorial-statistics/snapshots";
 import { parseDeclaredDate, withDocumentDate } from "./application/document-files/documentDate";
 import type { TerritorialStatisticsSnapshot } from "./domain/territorial-statistics/TerritorialStatistics";
+import { readProfileMonitor } from "./infrastructure/relas/ProfileMonitorRemote";
 import { ExpedienteFreshness } from "./ui/components/ExpedienteFreshness";
 import { ExternalProfileDashboard } from "./ui/components/ExternalProfileDashboard";
 import { TerritorialStatisticsPanel } from "./ui/components/TerritorialStatisticsPanel";
@@ -1617,7 +1618,7 @@ export default function App() {
           if (!ws) { out.push({ id, name, changes: [], blocked: "No hay expediente compartido en Firebase." }); continue; }
           const library = ws.externalProfileLibrary ?? { profiles: [], attachments: [] };
           if (!kinds.length && !apply) {
-            out.push({ id, name, changes: [], freshness: inspectProfileFreshness(library, ws.territorialStatistics), freshnessSource: id === currentId ? "Expediente abierto (memoria del navegador)" : "Expediente compartido (Firebase)" });
+            out.push({ id, name, changes: [], freshness: inspectProfileFreshness(library, ws.territorialStatistics), monitor: await readProfileMonitor(remoteClient,id), freshnessSource: id === currentId ? "Expediente abierto (memoria del navegador)" : "Expediente compartido (Firebase)" });
             continue;
           }
           const r = buildProfileUpdate({ library, snapshots: ws.territorialStatistics, kinds, textPackage, author: remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || "", now: new Date(), newId: () => crypto.randomUUID() });
@@ -3593,7 +3594,7 @@ export default function App() {
               </>
             )}
             </>}
-            {municipalityChosen && workspace.municipality.identity.id === municipality.id && <ExpedienteFreshness key={municipality.id} municipalityId={municipality.id} municipalityName={municipality.name} ineCode={municipality.territorialType && municipality.territorialType !== "municipio" ? undefined : municipality.ineCode} library={workspace.externalProfileLibrary ?? EMPTY_PROFILE_LIBRARY} snapshots={workspace.territorialStatistics} onOpenStatistics={()=>setView("repositorio")} onOpenUpdater={kinds=>{if(!canLeavePreparation())return;setProfileArchiveRequest(undefined);setProfileMaintenanceRequest({municipalityId:municipality.id,kinds,nonce:Date.now()});setViewState("psl");}}/>}
+            {municipalityChosen && workspace.municipality.identity.id === municipality.id && <ExpedienteFreshness key={municipality.id} municipalityId={municipality.id} municipalityName={municipality.name} ineCode={municipality.territorialType && municipality.territorialType !== "municipio" ? undefined : municipality.ineCode} library={workspace.externalProfileLibrary ?? EMPTY_PROFILE_LIBRARY} snapshots={workspace.territorialStatistics} onReadMonitor={()=>readProfileMonitor(remoteClient,municipality.id)} onOpenStatistics={()=>setView("repositorio")} onOpenUpdater={kinds=>{if(!canLeavePreparation())return;setProfileArchiveRequest(undefined);setProfileMaintenanceRequest({municipalityId:municipality.id,kinds,nonce:Date.now()});setViewState("psl");}}/>}
             <button
               type="button"
               className="app-nav__municipality-btn"

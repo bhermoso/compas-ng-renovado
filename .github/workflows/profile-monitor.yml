@@ -1,0 +1,35 @@
+name: Monitor privado de perfiles
+on:
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: profile-monitor-production
+  cancel-in-progress: false
+jobs:
+  monitor:
+    if: vars.COMPAS_PROFILE_MONITOR_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: profile-monitor
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx vite build --config vite.monitor.config.ts
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_PROFILE_MONITOR_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Comprobar expedientes y guardar solo resultados en Firebase
+        shell: bash
+        run: |
+          set +x
+          token="$(gcloud auth print-access-token --quiet)"
+          echo "::add-mask::$token"
+          COMPAS_MONITOR_TOKEN="$token" node dist-monitor/monitor-profiles.js

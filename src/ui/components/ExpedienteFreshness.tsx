@@ -4,6 +4,7 @@ import type { TerritorialStatisticsSnapshot } from "../../domain/territorial-sta
 import { latestSnapshot, retrieveTerritorialStatistics } from "../../application/territorial-statistics";
 import { PROFILE_UPDATE_LABEL } from "../../application/health-profile/profileUpdater";
 import { diagnoseProfileMaintenance, makeExternalUpdateBrief } from "../../application/health-profile/profileFreshness";
+import type { readProfileMonitor } from "../../infrastructure/relas/ProfileMonitorRemote";
 import "./ExpedienteFreshness.css";
 
 type Live = { state: "checking" | "incomplete" | "changed" | "same"; detail: string; at?: string; snapshot?: TerritorialStatisticsSnapshot };
@@ -26,11 +27,12 @@ async function fetchJson(url: string): Promise<unknown> {
   if (!response.ok) throw new Error("HTTP " + response.status);
   return response.json();
 }
-interface Props { municipalityId: string; municipalityName: string; ineCode?: string; library: ExternalProfileLibrary; snapshots?: TerritorialStatisticsSnapshot[]; onOpenUpdater?: (kinds: import("../../application/health-profile/profileUpdater").ProfileUpdateKind[]) => void; onOpenStatistics?: () => void; }
-export function ExpedienteFreshness({municipalityId,municipalityName,ineCode,library,snapshots,onOpenUpdater,onOpenStatistics}: Props) {
+interface Props { municipalityId: string; municipalityName: string; ineCode?: string; library: ExternalProfileLibrary; snapshots?: TerritorialStatisticsSnapshot[]; onOpenUpdater?: (kinds: import("../../application/health-profile/profileUpdater").ProfileUpdateKind[]) => void; onOpenStatistics?: () => void; onReadMonitor?: ()=>ReturnType<typeof readProfileMonitor>; }
+export function ExpedienteFreshness({municipalityId,municipalityName,ineCode,library,snapshots,onOpenUpdater,onOpenStatistics,onReadMonitor}: Props) {
   const saved = latestSnapshot(snapshots);
   const code = ineCode ?? saved?.ineCode;
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const [monitor,setMonitor] = useState<Awaited<ReturnType<typeof readProfileMonitor>>>();
   const [run,setRun] = useState(0);
   const [live,setLive] = useState<Live>({state:"checking",detail:"Consultando fuentes oficiales…"});
   useEffect(() => {
@@ -58,9 +60,10 @@ export function ExpedienteFreshness({municipalityId,municipalityName,ineCode,lib
   const statsLabel = {checking:"Comprobando",incomplete:"Consulta incompleta",changed:"Novedades estadísticas",same:"Sin diferencias"}[live.state];
   const profileLabel = !active?"Sin Perfil":needs?"Revisar":diagnosis.state==="checking"?"Comprobando":unknown?"Comprobación parcial":"Sin diferencias detectadas";
   const formatLabel = editorial?.state==="changes"?"Revisar campos":"Fuente común (equivalencia no certificada)";
-  return <div className="exp-freshness"><button type="button" className="exp-freshness__trigger" aria-haspopup="dialog" aria-label={`Vigencia del expediente: Estadística: ${statsLabel}; Perfil: ${profileLabel}; Formatos: ${formatLabel}`} title="Vigencia del expediente · abrir detalle" onClick={()=>dialogRef.current?.showModal()}><span className="exp-freshness__signal" data-state={live.state} title={`Estadística: ${statsLabel}`}><i aria-hidden="true"/><span>Datos</span></span><span className="exp-freshness__signal" data-state={needs?"changed":diagnosis.state==="checking"?"checking":unknown?"incomplete":"same"} title={`Perfil: ${profileLabel}`}><i aria-hidden="true"/><span>Perfil</span></span><span className="exp-freshness__signal" data-state={editorial?.state==="changes"?"changed":"incomplete"} title={`Formatos: ${formatLabel}`}><i aria-hidden="true"/><span>Formatos</span></span><span aria-hidden="true" className="exp-freshness__chevron">⌄</span></button>
+  return <div className="exp-freshness"><button type="button" className="exp-freshness__trigger" aria-haspopup="dialog" aria-label={`Vigencia del expediente: Estadística: ${statsLabel}; Perfil: ${profileLabel}; Formatos: ${formatLabel}`} title="Vigencia del expediente · abrir detalle" onClick={()=>{dialogRef.current?.showModal();if(onReadMonitor){setMonitor(undefined);void onReadMonitor().then(setMonitor);}}}><span className="exp-freshness__signal" data-state={live.state} title={`Estadística: ${statsLabel}`}><i aria-hidden="true"/><span>Datos</span></span><span className="exp-freshness__signal" data-state={needs?"changed":diagnosis.state==="checking"?"checking":unknown?"incomplete":"same"} title={`Perfil: ${profileLabel}`}><i aria-hidden="true"/><span>Perfil</span></span><span className="exp-freshness__signal" data-state={editorial?.state==="changes"?"changed":"incomplete"} title={`Formatos: ${formatLabel}`}><i aria-hidden="true"/><span>Formatos</span></span><span aria-hidden="true" className="exp-freshness__chevron">⌄</span></button>
     <dialog ref={dialogRef} className="exp-freshness__dialog" aria-labelledby="exp-freshness-title" onClick={e=>{if(e.target===e.currentTarget) e.currentTarget.close();}}>
       <section className="exp-freshness__body"><header><h2 id="exp-freshness-title">Vigencia · {municipalityName}</h2><button type="button" aria-label="Cerrar detalle de vigencia" onClick={()=>dialogRef.current?.close()}>Cerrar ×</button></header>
+      <h3>Vigilancia programada · Firebase</h3>{!monitor?<p>Sin lectura del monitor.</p>:!monitor.report?<p>{monitor.status==="absent"?"Aún no hay informe programado.":"Informe no accesible."}</p>:<><p>{monitor.status==="current"?"Informe de la revisión compartida actual":"Informe anterior o caducado"} · {new Date(monitor.report.checkedAt).toLocaleString("es-ES")} · {monitor.report.state==="review"?"Revisar":monitor.report.state==="no-profile"?"Sin Perfil":"Cobertura parcial"}</p><p>{monitor.report.sourceState==="changed"?"Novedades estadísticas":monitor.report.sourceState==="same"?"Sin diferencias estadísticas detectadas":"Consulta incompleta"} · {monitor.report.sourceFailures} incidencias.</p>{monitor.report.reviewIssues.length>0&&<ul>{monitor.report.reviewIssues.map(v=><li key={v}>{v}</li>)}</ul>}{monitor.report.evidenceChanged&&<p>Han cambiado fuentes o evidencias desde la anterior comprobación.</p>}<small>{monitor.report.coverage}</small></>}
       <h3>Estadística territorial · {statsLabel}</h3><p>{live.detail} {live.at && "Consulta: "+new Date(live.at).toLocaleString("es-ES")}</p><button type="button" disabled={live.state==="checking"} onClick={()=>setRun(n=>n+1)}>Comprobar ahora</button>
       <p>Descarga guardada: {saved?.retrievedAt.slice(0,10) ?? "ninguna"}.</p>
       <h3>Perfil · {profileLabel}</h3><p>Comparación con descarga conservada:</p><p>{active?.title ?? "Sin Perfil"} · {active?.status==="validated"?"validado":active?"en revisión":"sin validar"}.</p>
