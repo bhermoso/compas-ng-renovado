@@ -4191,6 +4191,7 @@ export default function App() {
                   : "Ningún Perfil incorporado. El Perfil se elabora fuera de COMPÁS y condiciona la priorización y el Plan de Acción."}</p>}
               />
               <ExternalProfileDashboard
+                auditWorkspace={workspace}
                 compact
                 key={workspace.municipality.identity.id}
                 municipalityId={workspace.municipality.identity.id}
