@@ -36,6 +36,28 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx vite build --config vite.monitor.config.ts
+      - name: Comprobar atributos del token federado
+        run: |
+          node --input-type=module <<'JS'
+          const url = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+          const response = await fetch(url, {
+            headers: { Authorization: 'Bearer ' + process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN },
+          });
+          if (!response.ok) throw new Error('GitHub OIDC HTTP ' + response.status);
+          const { value } = await response.json();
+          const claims = JSON.parse(Buffer.from(value.split('.')[1], 'base64url'));
+          const expected = {
+            repository_id: process.env.GITHUB_REPOSITORY_ID,
+            ref: 'refs/heads/master',
+            workflow_ref: 'bhermoso/compas-ng-renovado/.github/workflows/profile-monitor.yml@refs/heads/master',
+            sub: 'repo:bhermoso/compas-ng-renovado:environment:profile-monitor',
+          };
+          const mismatches = Object.keys(expected).filter(key => claims[key] !== expected[key]);
+          if (mismatches.length) {
+            console.error('Atributos OIDC inesperados: ' + mismatches.join(', '));
+            process.exitCode = 1;
+          }
+          JS
       - id: auth
         uses: google-github-actions/auth@v3
         with:
