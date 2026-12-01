@@ -37,6 +37,31 @@ detectó cuatro correspondencias ambiguas. No se guardó ni activó revisión.
 | Dos expectativas de pruebas desfasadas tras #283 y #284 | P1 | Suite completa en verde, manteniendo el rotulado y la validación del retorno. |
 | Monitor sin federación activa y fallo previo de publicación de reglas | P1 | Reglas de lectura comprobadas, acceso federado acotado y ejecución real visible en COMPÁS con manifiestos conservados. |
 
+**Verificación posterior (01/12/2026).** Las PR #285 a #289 se fusionaron.
+En #286 y #289 pasó Plan document validation; localmente, 3108 pruebas
+pasaron y 2 quedaron omitidas. El lint detectó tres errores preexistentes en
+`ExpedienteFreshness.tsx` y `ExternalProfileDashboard.tsx` (P2).
+Se publicó desde Firebase únicamente el bloque de lectura autenticada de
+`profile_monitor/current`: el workflow anterior de reglas falló al autenticar,
+antes del despliegue. La regla publicada coincide con la versión del repositorio.
+
+El entorno `profile-monitor` quedó restringido a `master`. La cuenta
+dedicada recibió `CompasProfileMonitor` limitado por condición IAM a
+Firestore `(default)`. La ejecución 46621106568 autenticó con WIF y registró
+8 expedientes comprobados, 0 omitidos y 0 incidencias. La lectura del informe
+desde la interfaz y el cotejo antes/después de los manifiestos siguen pendientes.
+
+Auditoría del Atarfe real: 26 comprobaciones, con 1 incidencia, 9 parciales y
+16 evaluaciones técnicas pendientes. I-LHPM-6 informa de 4 revisiones citadas
+que no figuran en la custodia y 0 archivos referenciados ausentes. Es una
+incidencia de custodia (P1 en D) y requiere contrastar el historial. No se
+alteró el Perfil vigente 0.10.0. El Plan de Acción de Atarfe figura sin
+versión validada y Evaluación aplica esa dependencia.
+Las vistas previas de Alfacar, Loja y Zagra leyeron perfiles vigentes y
+se bloquearon inicialmente por correspondencias ambiguas. #289 corrige
+las coincidencias identificables por medida y conserva el bloqueo de la
+educación superior de Loja mientras las dos filas sigan siendo compatibles.
+
 **Continuidad y aceptación.** A: suite y despliegue coinciden con el SHA
 fusionado. B: informes reales visibles, identidad sin claves. C: distinguir
 novedades, fallos y cambios documentales en consulta y vista previa. D:
