@@ -129,6 +129,15 @@ entradas. Esta prueba comprueba el contenido y la paginación del PDF
 local. Queda por verificar el guardado desde el diálogo nativo de la
 aplicación y el cotejo exhaustivo de cifras. Solo lectura en Firebase.
 
+**Cotejo ampliado en producción (01/12/2026).** Las 27 filas de las
+tablas de indicadores con columna municipal «Atarfe» y fuera de la
+matriz censal coinciden con la copia de custodia de 0.10.0 en título,
+periodo, valor y unidad, incluido el orden. La nueva descarga confirma
+397 resultados, 20 decisiones, dos originales y estado vigente y validado.
+Quedan abiertos el cotejo de las restantes tablas y comparadores en
+pantalla, el PDF guardado desde el diálogo nativo y la importación de un
+retorno real. Se consultó Firebase sin guardar cambios.
+
 **Continuidad y aceptación.** A: suite y despliegue coinciden con el SHA
 fusionado. B: informes reales visibles, identidad sin claves. C: distinguir
 novedades, fallos y cambios documentales en consulta y vista previa. D:
