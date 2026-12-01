@@ -130,7 +130,15 @@ export interface SectionMatrix {
 
 /** Matriz indicador × sección censal, en el orden del perfil; una fila por indicador. */
 export function sectionMatrix(results: ProfileResult[]): SectionMatrix {
-  const codeOf = (r: ProfileResult) => (r.scale ?? "").replace(/^secci[oó]n( censal)?\s*/i, "").trim();
+  const scaleCode = (r: ProfileResult) => (r.scale ?? "").replace(/^secci[oó]n( censal)?\s*/i, "").trim();
+  const fullCodes = [...new Set(results.map(scaleCode).filter(code => /^\d{10}$/.test(code)))];
+  const codeOf = (r: ProfileResult) => {
+    const code = scaleCode(r) || /\bsecci[oó]n(?: censal)?\s+(\d{10}|\d{5})\b/i.exec(r.title)?.[1];
+    if (!code) return "Sin código";
+    if (!/^\d{5}$/.test(code)) return code;
+    const matches = fullCodes.filter(full => full.endsWith(code));
+    return matches.length === 1 ? matches[0] : code;
+  };
   const sections: SectionMatrix["sections"] = [];
   const rows: SectionMatrix["rows"] = [];
   for (const r of results) {
