@@ -4,6 +4,7 @@ import type { ProfileStructure } from "../../application/health-profile/profileS
 import type { ExternalHealthProfile, ProfileResult } from "../../domain/health-profile/ExternalHealthProfile";
 import {
   comparatorsOf,
+  comparisonUnit,
   formatComparisonValue,
   groupRecommendations,
   groupResultsByTopic,
@@ -22,7 +23,7 @@ function Headline({ result }: { result: ProfileResult }) {
     <div className="epd-kpi">
       <span className="epd-kpi__value">{result.value}<small>{displayUnit(result.unit)}</small></span>
       <span className="epd-kpi__label">{result.title}</span>
-      <span className="epd-kpi__meta">{result.period}{comparatorsOf(result).map(c => ` · ${c.label}: ${formatComparisonValue(c.value)}${displayUnit(result.unit)}`).join("")}</span>
+      <span className="epd-kpi__meta">{result.period}{comparatorsOf(result).map(c => ` · ${c.label}: ${formatComparisonValue(c.value)}${displayUnit(comparisonUnit(result.unit, c.label))}`).join("")}</span>
     </div>
   );
 }
@@ -46,11 +47,11 @@ function ResultRow({ result, scale }: { result: ProfileResult; scale?: number })
             <p><strong>Procedencia:</strong> {sourceLine(result) || "No declarada"}{result.denominator && ` · Base: ${result.denominator}`}</p>
             {url && <p><a href={url} target="_blank" rel="noopener noreferrer">Consultar fuente oficial ↗</a></p>}
             {result.caution && <p><strong>Cautela:</strong> {result.caution}</p>}
-            {comparatorsOf(result).length>0 && <p>{comparatorsOf(result).map(c=>`${c.label}: ${formatComparisonValue(c.value)}${unit}`).join(" · ")}</p>}
+            {comparatorsOf(result).length>0 && <p>{comparatorsOf(result).map(c=>`${c.label}: ${formatComparisonValue(c.value)}${displayUnit(comparisonUnit(result.unit, c.label))}`).join(" · ")}</p>}
             {hasBar && (
-              <div className="epd-row__bars" title={`${result.title}: ${result.value}${unit}${comparatorsOf(result).map(c => ` · ${c.label}: ${formatComparisonValue(c.value)}${unit}`).join("")}`}>
+              <div className="epd-row__bars" title={`${result.title}: ${result.value}${unit}${comparatorsOf(result).map(c => ` · ${c.label}: ${formatComparisonValue(c.value)}${displayUnit(comparisonUnit(result.unit, c.label))}`).join("")}`}>
                 <div className="epd-bar"><span>{result.scale || "Municipio"}</span><div className="epd-bar__track"><i style={{ width: width(result.chartValue!) }} /></div></div>
-                {comparatorsOf(result).filter(c=>c.value>=0).map((c,i)=><div key={i} className="epd-bar epd-bar--ref"><span>{c.label} · {formatComparisonValue(c.value)}{unit}</span><div className="epd-bar__track"><i style={{ width: width(c.value) }} /></div></div>)}
+                {comparatorsOf(result).filter(c=>c.value>=0).map((c,i)=><div key={i} className="epd-bar epd-bar--ref"><span>{c.label} · {formatComparisonValue(c.value)}{displayUnit(comparisonUnit(result.unit, c.label))}</span><div className="epd-bar__track"><i style={{ width: width(c.value) }} /></div></div>)}
               </div>
             )}
           </div>
