@@ -64,6 +64,16 @@ GitHub Pages publicó `24cb5ef` (despliegue 426). En esa versión, la vista
 previa real propuso 0.11.0 para Atarfe y Alfacar y 0.7.0 para Zagra.
 Loja se bloqueó solo por educación superior. No se guardó ninguna revisión.
 
+**Cotejo de custodia de Atarfe (01/12/2026).** En «Gestión y versiones» del
+expediente real, 0.10.0 es el único registro conservado en la biblioteca.
+Las referencias son 0.8.0, 0.8.1, 0.8.2 y 0.9.0. El cotejo del 24/11
+documenta 0.8.2 y el registro de esa fecha confirma la creación de 0.9.0
+en Firebase. El PDF y JSON originales adjuntos se identifican como 0.7.1.
+La consola mostró copias históricas del expediente, cuya presencia no
+acredita por sí sola el contenido de cada revisión. Cotejo de contenido
+pendiente para los cuatro registros. Se conserva abierta I-LHPM-6.
+No se modificaron expedientes, validaciones ni originales.
+
 **Continuidad y aceptación.** A: suite y despliegue coinciden con el SHA
 fusionado. B: informes reales visibles, identidad sin claves. C: distinguir
 novedades, fallos y cambios documentales en consulta y vista previa. D:
