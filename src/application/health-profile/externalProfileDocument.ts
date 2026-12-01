@@ -1,7 +1,7 @@
 import type { ExternalHealthProfile } from '../../domain/health-profile/ExternalHealthProfile';
 import type { PSLCDocumentModel, PSLCDocumentSection } from '../psl-c-export/pslcDocumentModel';
 import { parseProfileStructure } from './profileStructure';
-import { comparatorsOf, formatComparisonValue } from './profileDashboard';
+import { comparatorsOf, comparisonUnit, formatComparisonValue } from './profileDashboard';
 import { discardedPresentation, omitProposalParagraphs, omitProposals } from './profileChoices';
 
 export const DISCARDED_LABEL = '[Descartada por el equipo técnico]';
@@ -23,7 +23,7 @@ export function externalProfileDocument(profile: ExternalHealthProfile, municipa
   `${result.value} ${result.unit}`.trim(),
   `Fuente: ${result.source}${result.page ? ` · ${result.page}` : ''}`,
   `Periodo: ${result.period || 'No indicado'} · Ámbito: ${result.scale || 'No indicado'}${result.denominator ? ` · Base: ${result.denominator}` : ''}`,
-  ...comparatorsOf(result).map(c => `Referencia ${c.label}: ${formatComparisonValue(c.value)} ${result.unit}`),
+  ...comparatorsOf(result).map(c => `Referencia ${c.label}: ${formatComparisonValue(c.value)} ${comparisonUnit(result.unit, c.label)}`),
   ...(result.caution ? [result.caution] : []),
  ]});
  if (profile.text) {
