@@ -48,8 +48,7 @@ antes del despliegue. La regla publicada coincide con la versión del repositori
 El entorno `profile-monitor` quedó restringido a `master`. La cuenta
 dedicada recibió `CompasProfileMonitor` limitado por condición IAM a
 Firestore `(default)`. La ejecución 46621106568 autenticó con WIF y registró
-8 expedientes comprobados, 0 omitidos y 0 incidencias. La lectura del informe
-desde la interfaz y el cotejo antes/después de los manifiestos siguen pendientes.
+8 expedientes comprobados, 0 omitidos y 0 incidencias. COMPÁS mostró en Atarfe el informe de la revisión compartida actual, con novedades estadísticas y cuatro hallazgos del propio expediente. El cotejo antes/después de todos los manifiestos sigue pendiente.
 
 Auditoría del Atarfe real: 26 comprobaciones, con 1 incidencia, 9 parciales y
 16 evaluaciones técnicas pendientes. I-LHPM-6 informa de 4 revisiones citadas
@@ -61,6 +60,9 @@ Las vistas previas de Alfacar, Loja y Zagra leyeron perfiles vigentes y
 se bloquearon inicialmente por correspondencias ambiguas. #289 corrige
 las coincidencias identificables por medida y conserva el bloqueo de la
 educación superior de Loja mientras las dos filas sigan siendo compatibles.
+GitHub Pages publicó `24cb5ef` (despliegue 426). En esa versión, la vista
+previa real propuso 0.11.0 para Atarfe y Alfacar y 0.7.0 para Zagra.
+Loja se bloqueó solo por educación superior. No se guardó ninguna revisión.
 
 **Continuidad y aceptación.** A: suite y despliegue coinciden con el SHA
 fusionado. B: informes reales visibles, identidad sin claves. C: distinguir
