@@ -74,6 +74,17 @@ acredita por sí sola el contenido de cada revisión. Cotejo de contenido
 pendiente para los cuatro registros. Se conserva abierta I-LHPM-6.
 No se modificaron expedientes, validaciones ni originales.
 
+**Formatos y retorno de Atarfe (01/12/2026).** En el expediente real,
+se completaron las descargas del Word de la 0.10.0, del JSON de trabajo,
+del JSON privado de custodia y del encargo externo sin originales.
+El visor identificó 397 resultados de la revisión vigente y el PDF original
+de la 0.7.1. Se comprobó la generación de los archivos, con su cotejo interno
+y el PDF generado aún pendientes. En `b6e9ab4` pasaron 30 pruebas específicas
+de formatos, custodia, encargo, retorno y protección de la vista previa.
+Estos ensayos no acreditan una importación con un retorno real de Atarfe.
+La búsqueda de copias tituladas localizó entregas anteriores y no recuperó
+las cuatro revisiones requeridas. No se guardó ni activó revisión.
+
 **Continuidad y aceptación.** A: suite y despliegue coinciden con el SHA
 fusionado. B: informes reales visibles, identidad sin claves. C: distinguir
 novedades, fallos y cambios documentales en consulta y vista previa. D:
