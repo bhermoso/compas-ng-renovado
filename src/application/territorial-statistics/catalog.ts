@@ -205,7 +205,7 @@ export const TERRITORIAL_INDICATORS: IndicatorFicha[] = [
     definition: "Población de referencia del Atlas para el año de la renta.",
     unit: "personas", provider: "INE", periodicity: "Anual", scales: ADRH_SCALES, comparators: [],
     publishesIntervals: false, cautions: ["Población de referencia del Atlas; puede diferir del Padrón y del Censo del mismo año."],
-    source: ine("adrh-demograficos", "Población. Dato base."), profileMatch: "^población( total)?$" },
+    source: ine("adrh-demograficos", "Población. Dato base."), profileMatch: "^población(?: total)? (?:\\(ADRH\\)|del Atlas(?: de Distribución de Renta de los Hogares)?)$" },
   { id: "adrh-edad-media", domain: "contexto-poblacion", title: "Edad media de la población",
     definition: "Edad media de la población residente.", unit: "años", provider: "INE", periodicity: "Anual",
     scales: ADRH_SCALES, comparators: ADRH_CMP, publishesIntervals: false, cautions: [],
@@ -256,7 +256,7 @@ export const TERRITORIAL_INDICATORS: IndicatorFicha[] = [
     definition: "Porcentaje de personas ocupadas sobre la población de 16 y más años.",
     unit: "%", provider: "INE", periodicity: "Anual", scales: CENSO_SCALES, comparators: ["provincia"],
     publishesIntervals: false, cautions: [CAUTION_DERIVADO, CAUTION_CENSO_AND],
-    source: ratio("censo-actividad", "16 y más años. Ocupado/a. Total. Total. Dato base.", "16 y más años. Total. Total. Total. Dato base."), profileMatch: "ocupad[oa]s" },
+    source: ratio("censo-actividad", "16 y más años. Ocupado/a. Total. Total. Dato base.", "16 y más años. Total. Total. Total. Dato base."), profileMatch: "^(?:población de 16 y más años ocupada|(?:porcentaje de |tasa de ocupación de )?personas ocupadas(?: \\(16 o más años\\))?)$" },
   // ── IECA · BADEA: empleo, pensiones, renta fiscal y hogares ───────────────
   { id: "ieca-tasa-desempleo-registrado", domain: "condiciones-vida", title: "Tasa municipal de desempleo registrado",
     definition: "Personas registradas como desempleadas por cada cien personas de 16 a 64 años, según el cálculo del IECA.",
