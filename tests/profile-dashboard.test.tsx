@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { comparatorsOf, geographicComparators, groupRecommendations, groupResultsByTopic, headlineResults, sectionMetrics, splitDataPageResults } from "../src/application/health-profile/profileDashboard";
+import { comparatorsOf, geographicComparators, groupRecommendations, groupResultsByTopic, headlineResults, sectionMatrix, sectionMetrics, splitDataPageResults } from "../src/application/health-profile/profileDashboard";
 import { isProfileResult } from "../src/application/health-profile/externalProfiles";
 import { parseProfileStructure } from "../src/application/health-profile/profileStructure";
 import { readFileSync } from "node:fs";
@@ -28,6 +28,17 @@ const profile: ExternalHealthProfile = {
 };
 
 describe("profileDashboard", () => {
+  it("coloca los resultados heredados bajo el código censal que figura en su título", () => {
+    const matrix = sectionMatrix([
+      r({ id: "legacy", title: "Renta, sección censal 01004", scale: "Sección censal", value: "9.290", unit: "euros" }),
+      r({ id: "modern", title: "Población", scale: "Sección censal 1802201004", value: "1.306" }),
+      r({ id: "unknown", title: "Renta sin sección identificada", scale: "Sección censal", value: "9.000" }),
+    ]);
+    expect(matrix.sections.map(section => section.label)).toEqual(["01004", "Sin código"]);
+    expect(matrix.rows[0].values).toEqual({ "1802201004": "9.290" });
+    expect(matrix.rows[2].values).toEqual({ "Sin código": "9.000" });
+  });
+
   it("agrupa por tema conservando el orden y con escala común por unidad", () => {
     const topics = groupResultsByTopic(results);
     expect(topics.map(t => t.topic)).toEqual(["Población", "Salud", "Voz de la comunidad"]);
