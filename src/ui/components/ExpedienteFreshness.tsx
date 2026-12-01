@@ -3,7 +3,7 @@ import type { ExternalProfileLibrary } from "../../domain/health-profile/Externa
 import type { TerritorialStatisticsSnapshot } from "../../domain/territorial-statistics/TerritorialStatistics";
 import { latestSnapshot, retrieveTerritorialStatistics } from "../../application/territorial-statistics";
 import { PROFILE_UPDATE_LABEL } from "../../application/health-profile/profileUpdater";
-import { diagnoseProfileMaintenance, makeExternalUpdateBrief } from "../../application/health-profile/profileFreshness";
+import { diagnoseProfileMaintenance } from "../../application/health-profile/profileFreshness";
 import type { readProfileMonitor } from "../../infrastructure/relas/ProfileMonitorRemote";
 import "./ExpedienteFreshness.css";
 
@@ -27,12 +27,27 @@ async function fetchJson(url: string): Promise<unknown> {
   if (!response.ok) throw new Error("HTTP " + response.status);
   return response.json();
 }
-interface Props { municipalityId: string; municipalityName: string; ineCode?: string; library: ExternalProfileLibrary; snapshots?: TerritorialStatisticsSnapshot[]; onOpenUpdater?: (kinds: import("../../application/health-profile/profileUpdater").ProfileUpdateKind[]) => void; onOpenStatistics?: () => void; onReadMonitor?: ()=>ReturnType<typeof readProfileMonitor>; }
-export function ExpedienteFreshness({municipalityId,municipalityName,ineCode,library,snapshots,onOpenUpdater,onOpenStatistics,onReadMonitor}: Props) {
+interface Props { onReadShared?: ()=>Promise<{workspace:import('../../domain/workspace').MunicipalityWorkspace;revision:{snapshotId:string}}|null>; municipalityId: string; municipalityName: string; ineCode?: string; library: ExternalProfileLibrary; snapshots?: TerritorialStatisticsSnapshot[]; onOpenUpdater?: (kinds: import("../../application/health-profile/profileUpdater").ProfileUpdateKind[]) => void; onOpenStatistics?: () => void; onReadMonitor?: ()=>ReturnType<typeof readProfileMonitor>; }
+export function ExpedienteFreshness({municipalityId,municipalityName,ineCode,library,snapshots,onOpenUpdater,onOpenStatistics,onReadMonitor,onReadShared}: Props) {
   const saved = latestSnapshot(snapshots);
   const code = ineCode ?? saved?.ineCode;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [monitor,setMonitor] = useState<Awaited<ReturnType<typeof readProfileMonitor>>>();
+  const [includeOriginals,setIncludeOriginals] = useState(false);
+  const [exporting,setExporting] = useState(false);
+  const [exportError,setExportError] = useState('');
+  async function exportBrief(){
+    if(!onReadShared||exporting)return;
+    setExporting(true);setExportError('');
+    try{
+      const shared=await onReadShared();
+      if(!shared)throw new Error('No hay expediente compartido accesible en Firebase.');
+      const {buildSharedExternalBrief}=await import('../../application/health-profile/profileExternalBrief');
+      const brief=await buildSharedExternalBrief(shared.workspace,shared.revision.snapshotId,municipalityId,live.snapshot,includeOriginals,new Date().toISOString());
+      const url=URL.createObjectURL(new Blob([JSON.stringify(brief,null,2)],{type:'application/json'}));
+      const a=document.createElement('a');a.href=url;a.download='actualizacion-externa-'+municipalityId+'.json';a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }catch(e){setExportError(e instanceof Error?e.message:String(e));}finally{setExporting(false);}
+  }
   const [run,setRun] = useState(0);
   const [live,setLive] = useState<Live>({state:"checking",detail:"Consultando fuentes oficiales…"});
   useEffect(() => {
@@ -73,8 +88,7 @@ export function ExpedienteFreshness({municipalityId,municipalityName,ineCode,lib
       {diagnosis.mustDownload && <p>Primero consulta y conserva una descarga completa en Diagnóstico territorial. La consulta ligera no se puede aplicar.</p>}
       {diagnosis.mustDownload && onOpenStatistics && <button type="button" onClick={()=>{dialogRef.current?.close();onOpenStatistics();}}>Abrir estadística territorial</button>}
       {active && onOpenUpdater && <button type="button" onClick={()=>{dialogRef.current?.close();onOpenUpdater(diagnosis.recommended);}}>Abrir Actualizador con cambios detectados</button>}
-      {active && <button type="button" onClick={()=>{const brief=makeExternalUpdateBrief(library,snapshots,live.snapshot,diagnosis,new Date().toISOString());if(!brief)return;const url=URL.createObjectURL(new Blob([JSON.stringify(brief,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download=`actualizacion-externa-${municipalityId}.json`;a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000);}}>Descargar diagnóstico y prompt externo</button>}
-      <p>La exportación requiere completar las fuentes desde Firebase antes de redactar. No se modifica el Perfil vigente.</p>
+      {active && onReadShared && <><p>Encargo privado: se lee el expediente compartido en Firebase. Incluye contratos, auditoría y plantilla de retorno; no se envía a ningún servicio externo.</p><label><input type="checkbox" checked={includeOriginals} disabled={exporting} onChange={e=>setIncludeOriginals(e.target.checked)}/> Incluir originales adjuntos al Perfil (pueden contener información personal)</label><button type="button" disabled={exporting} onClick={()=>void exportBrief()}>{exporting?'Leyendo expediente compartido…':'Descargar encargo externo y prompt'}</button>{exportError&&<p role="alert">{exportError}</p>}<p>Compartir solo con destinatarios autorizados. Los originales del Diagnóstico se obtienen por separado. No se modifica el Perfil vigente.</p></>}
       <h3>Formatos · {formatLabel}</h3><p>Lectura navegable y PDF generado: estructura de texto común; Perfil en datos: resultados de la revisión. No se ha cotejado cada cifra ni el PDF impreso. Originales externos: custodia separada.</p>
       </section>
     </dialog>
