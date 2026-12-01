@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { comparatorsOf, geographicComparators, groupRecommendations, groupResultsByTopic, headlineResults, sectionMatrix, sectionMetrics, splitDataPageResults } from "../src/application/health-profile/profileDashboard";
+import { comparisonUnit, comparatorsOf, geographicComparators, groupRecommendations, groupResultsByTopic, headlineResults, sectionMatrix, sectionMetrics, splitDataPageResults } from "../src/application/health-profile/profileDashboard";
 import { isProfileResult } from "../src/application/health-profile/externalProfiles";
 import { parseProfileStructure } from "../src/application/health-profile/profileStructure";
 import { readFileSync } from "node:fs";
@@ -28,6 +28,12 @@ const profile: ExternalHealthProfile = {
 };
 
 describe("profileDashboard", () => {
+  it("usa la población explícita del comparador solo en tasas con denominador por sexo", () => {
+    expect(comparisonUnit("casos por 10.000 mujeres", "Atarfe, hombres")).toBe("casos por 10.000 hombres");
+    expect(comparisonUnit("casos por 10.000 mujeres", "Provincia de Granada")).toBe("casos por 10.000 mujeres");
+    expect(comparisonUnit("%", "Atarfe, hombres")).toBe("%");
+  });
+
   it("coloca los resultados heredados bajo el código censal que figura en su título", () => {
     const matrix = sectionMatrix([
       r({ id: "legacy", title: "Renta, sección censal 01004", scale: "Sección censal", value: "9.290", unit: "euros" }),
