@@ -107,6 +107,18 @@ un iframe, por lo que pulsarlo no entregó un archivo descargable en la
 sesión. Queda pendiente comprobar el PDF guardado y completar el cotejo
 de las demás cifras en pantalla. No se modificó el expediente.
 
+**Vista imprimible de Atarfe (01/12/2026).** Se inspeccionó el documento
+que COMPÁS preparó para imprimir en producción tras accionar el control
+PDF: identifica 0.10.0, señala la validación técnica y presenta las nueve
+conclusiones elegidas. Con la copia privada real descargada de esa misma
+revisión se renderizó además el componente imprimible localmente: contiene
+una vez cada una de las 17 propuestas elegidas, ninguna de las tres
+descartadas como entrada, 34 tablas y 263 filas de cuerpo.
+El diálogo nativo de impresión queda fuera de la sesión de control y el
+ejecutable local disponible carece del binario Chromium. La comprobación
+alcanza el contenido previo a la impresión; la paginación y el PDF
+resultante siguen pendientes. Solo lectura en Firebase.
+
 **Continuidad y aceptación.** A: suite y despliegue coinciden con el SHA
 fusionado. B: informes reales visibles, identidad sin claves. C: distinguir
 novedades, fallos y cambios documentales en consulta y vista previa. D:
