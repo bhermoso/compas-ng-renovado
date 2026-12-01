@@ -119,6 +119,16 @@ ejecutable local disponible carece del binario Chromium. La comprobación
 alcanza el contenido previo a la impresión; la paginación y el PDF
 resultante siguen pendientes. Solo lectura en Firebase.
 
+**PDF de comprobación de Atarfe (01/12/2026).** Se generó un PDF local
+en Chromium a partir del componente imprimible y la copia real de
+custodia de 0.10.0. El archivo tiene 22 páginas A4 con texto en todas.
+El texto extraído conserva la identificación y la validación técnica,
+las 17 propuestas elegidas como entradas y las cifras 20.952, 38,8 y
+43,4 de la muestra. Las tres propuestas descartadas no figuran como
+entradas. Esta prueba comprueba el contenido y la paginación del PDF
+local. Queda por verificar el guardado desde el diálogo nativo de la
+aplicación y el cotejo exhaustivo de cifras. Solo lectura en Firebase.
+
 **Continuidad y aceptación.** A: suite y despliegue coinciden con el SHA
 fusionado. B: informes reales visibles, identidad sin claves. C: distinguir
 novedades, fallos y cambios documentales en consulta y vista previa. D:
