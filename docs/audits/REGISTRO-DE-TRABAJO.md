@@ -22,6 +22,32 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-01 · Consolidación del Perfil
+
+GitHub Pages sirve `c0e868c4` (despliegue 420). Las PR #283 y #284 están
+fusionadas. Con Atarfe real, COMPÁS muestra la revisión vigente 0.10.0,
+397 indicadores y 20 decisiones resueltas. La consulta oficial ligera
+mostró 28 valores nuevos o distintos y cero incidencias de consulta.
+La vista previa se ejecutó sobre la descarga conservada del 18/11 y
+detectó cuatro correspondencias ambiguas. No se guardó ni activó revisión.
+
+| Incidencia | Prioridad | Criterio de aceptación |
+|---|---|---|
+| Correspondencias territoriales en la vista previa | P1 | Identificar candidatos con su procedencia y bloquear la creación si persisten dudas. Repetir con Atarfe real. |
+| Dos expectativas de pruebas desfasadas tras #283 y #284 | P1 | Suite completa en verde, manteniendo el rotulado y la validación del retorno. |
+| Monitor sin federación activa y fallo previo de publicación de reglas | P1 | Reglas de lectura comprobadas, acceso federado acotado y ejecución real visible en COMPÁS con manifiestos conservados. |
+
+**Continuidad y aceptación.** A: suite y despliegue coinciden con el SHA
+fusionado. B: informes reales visibles, identidad sin claves. C: distinguir
+novedades, fallos y cambios documentales en consulta y vista previa. D:
+cotejar los 26 invariantes, formatos y circuito de revisión de Atarfe,
+conservando vigente, decisiones y originales. E: repetir en Alfacar, Loja y
+Zagra y distinguir los expedientes sin Perfil vigente. F: cotejar los enlaces
+desde evidencias hasta evaluación, preservando las decisiones del Grupo Motor.
+G: cerrar las incidencias bloqueantes y dejar documentado el mantenimiento.
+
+---
+
 ## 2026-11-30 · Bienestar emocional en redacción literal (catálogo 1.0)
 
 **Encargo del responsable (30/11/2026).** «Sigue y después fusiona»: pasar el

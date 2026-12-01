@@ -98,6 +98,7 @@ function comparableScope(result: ProfileResult, ineCode: string): { section?: st
   return undefined;
 }
 
+const summaryRow = (r: ProfileResult) => /\b(?:m[ií]nim[oa]|m[aá]xim[oa]|menor renta|mayor renta|brecha|rango|extremos?)\b/i.test(r.title);
 const territorialResultId = (indicatorId: string, section?: string) =>
   `ts-${indicatorId}${section ? `-${section}` : ""}`;
 
@@ -110,15 +111,23 @@ function profileMatches(ficha: IndicatorFicha, results: ProfileResult[], ineCode
     const canonicalId = territorialResultId(ficha.id, scope.section);
     const identified = result.id === canonicalId || result.id.startsWith(`${canonicalId}:`);
     // Las filas procedentes de otro indicador conocido no se vuelven a emparejar por título.
-    if (!identified && (result.id.startsWith("ts-") || !re.test(result.title))) return [];
+    if (!identified && (result.id.startsWith("ts-") || !re.test(result.title) || summaryRow(result))) return [];
     return [{ result, section: scope.section, identified }];
   });
 }
 
-function preferredProfileMatches(matches: ReturnType<typeof profileMatches>, section?: string) {
+function preferredProfileMatches(matches: ReturnType<typeof profileMatches>, section?: string, snapshot?: TerritorialStatisticsSnapshot, observation?: TerritorialObservation) {
   const scoped = matches.filter(match => match.section === section);
   const identified = scoped.filter(match => match.identified);
-  return identified.length ? identified : scoped;
+  if (identified.length) return identified;
+  if (!snapshot || !observation || scoped.length < 2) return scoped;
+  // El título no acredita la fuente. Solo una referencia explícita a la tabla
+  // descargada puede resolver una colisión; nunca se elige por valor o año.
+  const source = snapshot.sources.find(s => s.id === observation.sourceId);
+  if (!source || !/^\d+$/.test(source.table)) return scoped;
+  const locator = new RegExp("(?:tabla|consulta|[TB])\\s*" + source.table + "\\b", "i");
+  const explicit = scoped.filter(m => locator.test(m.result.page + " " + m.result.source));
+  return explicit.length === 1 ? explicit : scoped;
 }
 
 /** Estado de un valor descargado frente al resultado del Perfil en la misma escala. */
@@ -150,10 +159,10 @@ export function profileCoverage(snapshot: TerritorialStatisticsSnapshot, profile
     const sections = matches.flatMap(match => match.section ? [match.section] : []);
     const section = municipal.length ? undefined
       : sectionObservations.find(o => sections.includes(o.territoryCode))?.territoryCode ?? sections[0];
-    const candidates = section ? preferredProfileMatches(matches, section) : municipal;
-    const found = candidates.length === 1 ? candidates[0].result : undefined;
     const local = section ? sectionObservations.find(o => o.territoryCode === section)
       : municipalObservation(snapshot, ficha.id) ?? (municipal.length ? undefined : sectionObservations[0]);
+    const candidates = preferredProfileMatches(matches, section, snapshot, local);
+    const found = candidates.length === 1 ? candidates[0].result : undefined;
     const row: CoverageRow = { indicatorId: ficha.id, title: ficha.title, domain: ficha.domain, status: "sin-dato" };
     if (local) row.downloaded = { literal: local.level === "municipio" || section ? local.literal : "Por sección censal", period: local.period, territory: local.level === "seccion" ? `sección ${local.territoryCode}` : local.territoryName };
     if (found) row.inProfile = { title: found.title, value: found.value, unit: found.unit, period: found.period, scale: found.scale };
@@ -184,6 +193,7 @@ export interface RevisionChange {
   value: string;
   period: string;
   issue?: "ambiguo";
+  candidates?: Array<Pick<ProfileResult,"id"|"title"|"value"|"unit"|"period"|"scale"|"source"|"page">>;
   /** Valor del Perfil vigente que se sustituye o se conserva. */
   previous?: { title: string; value: string; period: string; reason: CoverageStatus };
 }
@@ -252,10 +262,10 @@ export function mergeTerritorialResults(snapshot: TerritorialStatisticsSnapshot,
     for (const o of obs) {
       const section = o.level === "seccion" ? o.territoryCode : undefined;
       const canonicalId = territorialResultId(ficha.id, section);
-      const candidates = preferredProfileMatches(matches, section);
+      const candidates = preferredProfileMatches(matches, section, snapshot, o);
       const scale = o.level === "municipio" ? "Municipio" : `Sección censal ${o.territoryCode}`;
       if (candidates.length > 1) {
-        changes.push({ kind: "por revisar", indicatorId: ficha.id, title: ficha.title, scale, value: o.literal, period: o.period, issue: "ambiguo" });
+        changes.push({ kind: "por revisar", indicatorId: ficha.id, title: ficha.title, scale, value: o.literal, period: o.period, issue: "ambiguo", candidates: candidates.map(({result:r})=>({id:r.id,title:r.title,value:r.value,unit:r.unit,period:r.period,scale:r.scale,source:r.source,page:r.page})) });
         continue;
       }
       const found = candidates[0]?.result;

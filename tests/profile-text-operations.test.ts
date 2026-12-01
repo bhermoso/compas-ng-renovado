@@ -87,7 +87,7 @@ describe("capa 3: paquete de texto", () => {
   ] };
   it("valida el formato", () => {
     expect(() => parseTextPackage({ schema: "otro" })).toThrow(/no es un paquete/);
-    expect(() => parseTextPackage({ schema: "compas-profile-text-package/v1", entries: [{ municipalityId: "a", baseTitle: "b", operations: [{ op: "upsert-conclusion", id: "C2", text: "C3. mal" }] }] })).toThrow(/Operación no válida/);
+    expect(() => parseTextPackage({ schema: "compas-profile-text-package/v1", createdAt: "2026-12-01", author: "Equipo", note: "", entries: [{ municipalityId: "a", baseTitle: "b", operations: [{ op: "upsert-conclusion", id: "C2", text: "C3. mal" }] }] })).toThrow(/Operación no válida/);
   });
   it("aplica las operaciones en su sitio", () => {
     const r = applyTextPackage({ text }, entry);
