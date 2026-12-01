@@ -162,6 +162,12 @@ export function comparatorsOf(result: ProfileResult): Comparator[] {
   return result.comparison ? [result.comparison] : [];
 }
 
+/** Conserva la unidad de la tasa y usa el denominador explícito del comparador. */
+export function comparisonUnit(unit: string, label: string): string {
+  const population = /(?:^|,\s*)(hombres|mujeres)$/i.exec(label.trim())?.[1]?.toLowerCase();
+  return population ? unit.replace(/(\bpor\s+[\d.]+\s+)(?:mujeres|hombres)$/i, (_, base: string) => base + population) : unit;
+}
+
 const GEO_ORDER = [/distrito/i, /provincia|granada/i, /andaluc/i, /espa[ñn]a/i];
 
 /**
