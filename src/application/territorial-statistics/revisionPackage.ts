@@ -98,7 +98,7 @@ function comparableScope(result: ProfileResult, ineCode: string): { section?: st
   return undefined;
 }
 
-const summaryRow = (r: ProfileResult) => /\b(?:m[ií]nim[oa]|m[aá]xim[oa]|menor renta|mayor renta|brecha|rango|extremos?)\b/i.test(r.title);
+const summaryRow = (r: ProfileResult) => /\b(?:m[ií]nim[oa]|m[aá]xim[oa]|menor renta|mayor renta|m[aá]s (?:baj[oa]|alt[oa]) del municipio|brecha|rango|extremos?)\b/i.test(r.title);
 const territorialResultId = (indicatorId: string, section?: string) =>
   `ts-${indicatorId}${section ? `-${section}` : ""}`;
 
@@ -111,7 +111,7 @@ function profileMatches(ficha: IndicatorFicha, results: ProfileResult[], ineCode
     const canonicalId = territorialResultId(ficha.id, scope.section);
     const identified = result.id === canonicalId || result.id.startsWith(`${canonicalId}:`);
     // Las filas procedentes de otro indicador conocido no se vuelven a emparejar por título.
-    if (!identified && (result.id.startsWith("ts-") || !re.test(result.title) || summaryRow(result))) return [];
+    if (!identified && (result.id.startsWith("ts-") || !re.test(result.title) || summaryRow(result) || (ficha.id === "censo-ocupados" && !/%/.test(`${result.unit} ${result.value}`)))) return [];
     return [{ result, section: scope.section, identified }];
   });
 }
