@@ -97,6 +97,16 @@ como entrada numerada y no contiene como entradas las descartadas.
 El cotejo integral con lector, Perfil en datos y PDF generado queda
 pendiente. Solo lectura, sin cambios en Firebase.
 
+**Lector y Perfil en datos de Atarfe (01/12/2026).** En producción,
+la 0.10.0 muestra las mismas 17 propuestas elegidas que el Word como
+entradas y omite las tres descartadas. En Perfil en datos se cotejaron
+con el JSON la población municipal (20.952 habitantes, 2025) y la edad
+media (38,8 años, 2024), con sus tres comparadores (43,4; 43; 44).
+El control «Exportar Perfil a PDF» abre la impresión de Chrome mediante
+un iframe, por lo que pulsarlo no entregó un archivo descargable en la
+sesión. Queda pendiente comprobar el PDF guardado y completar el cotejo
+de las demás cifras en pantalla. No se modificó el expediente.
+
 **Continuidad y aceptación.** A: suite y despliegue coinciden con el SHA
 fusionado. B: informes reales visibles, identidad sin claves. C: distinguir
 novedades, fallos y cambios documentales en consulta y vista previa. D:
