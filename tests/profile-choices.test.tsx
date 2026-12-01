@@ -113,7 +113,7 @@ describe("Menú de elección del Perfil cargado (Art. 16 ter; custodia §7)", ()
     const doc = externalProfileDocument(p, "Municipio de pruebas");
     const paragraphs = doc.sections.flatMap(s => s.paragraphs);
     expect(paragraphs).toContain(`${DISCARDED_LABEL} C2. La renta media es inferior a la provincial.`);
-    expect(paragraphs).toContain(`${DISCARDED_LABEL} R1. Conocer la soledad no deseada`);
+    expect(paragraphs).toContain(`${DISCARDED_LABEL} R1. Conocer · Conocer la soledad no deseada Estimar la soledad no deseada con el Gestor de Encuestas.`);
     expect(paragraphs).toContain("C1. La población envejece más deprisa que la provincia.");
   });
 
