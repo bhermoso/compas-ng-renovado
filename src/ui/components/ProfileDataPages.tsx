@@ -5,6 +5,7 @@ import type { ProfileDataPages as DataPages, ProfileStructure } from "../../appl
 import type { ProfileResult } from "../../domain/health-profile/ExternalHealthProfile";
 import {
   comparatorsOf,
+  comparisonUnit,
   formatComparisonValue,
   geographicComparators,
   groupResultsByTopic,
@@ -350,7 +351,7 @@ export function ProfileDataPages({ pages, results, municipalityName, title, peri
                   <div key={r.id} className="pdp-kpi">
                     <strong>{r.value}<small>{unitOf(r.unit)}</small></strong>
                     <span>{r.title}</span>
-                    <em>{r.period}{ref ? ` · ${ref.label}: ${formatComparisonValue(ref.value)}${unitOf(r.unit)}` : ""}</em>
+                    <em>{r.period}{ref ? ` · ${ref.label}: ${formatComparisonValue(ref.value)}${unitOf(comparisonUnit(r.unit, ref.label))}` : ""}</em>
                   </div>
                 );
               })}
