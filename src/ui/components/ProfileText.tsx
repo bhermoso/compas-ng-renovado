@@ -14,6 +14,6 @@ export function ProfileText({ paragraphs, className, renderText = text => text, 
     ? <p className={className} key={i}>{renderText(block.text)}</p>
     : <div className="profile-text-table" key={i}><table aria-label="Tabla del documento de origen">
       <thead><tr>{block.rows[0].map((cell,j)=><th scope="col" key={j} className={VALUE_CELL.test(cell.trim())?'profile-text-table__label-value':undefined}>{renderText(cell)}</th>)}</tr></thead>
-      <tbody>{block.rows.slice(1).map((row,k)=><tr key={k}>{row.map((cell,j)=><td key={j} data-label={j>0?block.rows[0][j]:undefined} className={VALUE_CELL.test(cell.trim())?(j>0?'profile-text-table__value':'profile-text-table__label-value'):undefined}>{renderText(cell)}</td>)}</tr>)}</tbody>
+      <tbody>{block.rows.slice(1).map((row,k)=><tr key={k}>{row.map((cell,j)=><td key={j} className={VALUE_CELL.test(cell.trim())?(j>0?'profile-text-table__value':'profile-text-table__label-value'):undefined}>{renderText(cell)}</td>)}</tr>)}</tbody>
     </table></div>)}</>;
 }
