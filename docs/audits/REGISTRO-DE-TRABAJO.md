@@ -22,6 +22,22 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-02 · Cotejo del PDF de Atarfe con la custodia
+
+En la aplicación publicada, «Gestión y versiones» exportó la custodia
+activa de Atarfe 0.10.0. Se comparó su texto con el PDF aportado de 26
+páginas Carta. La extracción de texto conservó la misma secuencia de
+cifras en las 190 filas tabulares comprobadas. La prueba compara cifras
+por fila y no acredita gráficas, unidades, columnas ni Word.
+
+| Incidencia | Prioridad | Criterio de aceptación |
+|---|---|---|
+| El PDF omite C6, C7 y C11 en la matriz de trazabilidad. En las páginas 22 y 23 se identifican 9 de las 12 filas presentes en la custodia. | P1 | Exportar de nuevo desde COMPÁS y comprobar las 12 filas completas, con evidencias, límites y recomendaciones, también en los saltos de página. |
+| Falta el paquete de retorno de texto de Atarfe. | P1 | Obtener el JSON `compas-profile-text-package/v1` para la base 0.10.0, validar la vista previa y guardar una revisión independiente manteniendo la vigente y sus decisiones. |
+
+La sesión fue de lectura del expediente, sin importación ni cambio de
+vigencia. No se comprobó el hash servido por Pages durante este cotejo.
+
 ## 2026-12-01 · Consolidación del Perfil
 
 GitHub Pages sirve `c0e868c4` (despliegue 420). Las PR #283 y #284 están
