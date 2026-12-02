@@ -22,6 +22,26 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-02 · Padul y Fuente Vaqueros
+
+Padul conserva en Firebase el PDF del Informe de Salud aportado y el
+recuento ciudadano clasificado como ciclo histórico. La priorización
+más reciente sigue pendiente de localizar.
+
+En Fuente Vaqueros se descargó y cotejó el DOCX de septiembre de 2026.
+Correcciones autorizadas para el primer borrador del Perfil:
+
+- Incidencia de cáncer: quinquenio 2016–2020, conforme al rótulo de la
+  tabla 4 y a la discusión. La metodología contiene la errata 2026/2020.
+- Saldo vegetativo de 2024: +1 según el recálculo sobre las cifras
+  declaradas en la introducción (45 nacimientos menos 44 defunciones).
+  Se elimina de esa lectura la alusión a un descenso del crecimiento
+  natural. El recálculo no constituye una comprobación independiente
+  de los dos recuentos de partida.
+
+Se conserva el informe original. La elaboración y carga del primer
+Perfil sigue pendiente. No se comprobó el hash servido por Pages.
+
 ## 2026-12-02 · Actualizador con expedientes compartidos
 
 El Actualizador aplicó las vistas previas de Alfacar y Zagra y confirmó
