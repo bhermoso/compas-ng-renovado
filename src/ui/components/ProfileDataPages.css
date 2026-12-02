@@ -406,3 +406,24 @@
 .pdp-page .profile-text-table th,.pdp-page .profile-text-table td{white-space:nowrap;overflow-wrap:normal}
 .pdp-page .profile-text-table thead th{white-space:normal}
 @media print{.pdp-page .profile-text-table table{font-size:7pt}.pdp-page .profile-text-table th,.pdp-page .profile-text-table td{padding:3px 6px}}
+
+/* Densidad de lectura en pantalla: valores y fuentes siguen en la misma tabla. */
+@media screen {
+  .pdp { gap: 12px; }
+  .pdp-page { padding-block: 14px; }
+  .pdp-page__head { margin-bottom: 10px; padding-bottom: 6px; }
+  .pdp-kpis { gap: 4px 16px; margin-block: 12px 4px; }
+  .pdp-kpis > .pdp-kpi { padding-block: 6px 4px; }
+  .pdp-health-summary { margin-block: 10px; }
+  .pdp-health-summary > div { padding-block: 6px; }
+  .pdp-domain-nav { margin-block: 8px; }
+  .pdp-domain-nav a { padding-block: 5px; gap: 2px; }
+  .pdp-table--line th, .pdp-table--line td { padding: 2px 6px; }
+  .pdp-table--line .pdp-chart-col { width: 82px; }
+  .pdp-table--line .pdp-strip { width: 80px; height: 12px; }
+  .pdp-domain-chart { margin-block: 10px; }
+  .pdp-domain-chart__item { padding-block: 7px; }
+  .pdp-domain-chart__title { margin-bottom: 5px; }
+  .pdp-domain-chart__measure { margin-block: 3px; }
+  .pdp-domain-chart__item details { margin-top: 6px; padding-top: 4px; }
+}
