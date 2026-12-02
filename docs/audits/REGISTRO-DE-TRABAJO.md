@@ -22,6 +22,32 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-02 · Cotejo del PDF y prueba de retorno de Atarfe
+
+En la aplicación publicada, «Gestión y versiones» exportó la custodia
+activa de Atarfe 0.10.0. En el PDF aportado, de 26 páginas Carta, la misma
+secuencia de cifras aparece en las 190 filas tabulares comprobadas. La
+matriz impresa contiene exactamente las nueve conclusiones elegidas.
+C6, C7 y C11 constan como descartadas en la custodia y la publicación
+institucional las omite conforme al contrato de producción, §7.3.
+Se retira la incidencia de exportación registrada de forma preliminar.
+El cotejo no acredita gráficas, unidades, columnas ni Word.
+
+El responsable confirmó que no se cursó ningún encargo externo. Se probó
+localmente el circuito con una copia del Perfil de Atarfe y archivos
+adjuntos sintéticos. Se generó el encargo con cuatro contratos, plantilla,
+prompt y 26 comprobaciones de auditoría. Se verificó la inclusión voluntaria
+de adjuntos sintéticos con comprobación de integridad. Se importó un
+retorno de prueba con una edición de párrafo, se generó la vista previa y
+se confirmó el bloqueo ante un cambio de base. La biblioteca local se
+serializó y reabrió con un borrador independiente 0.11.0, vinculado a 0.10.0.
+La revisión vigente, sus decisiones, resultados y referencias a originales
+se conservaron. Pasaron 34 pruebas en cuatro archivos.
+
+La prueba ejercitó las funciones de COMPÁS localmente. No hubo escritura
+en Firestore ni envío a terceros. Queda sin probar la persistencia remota
+de un retorno. No se comprobó el hash servido por Pages durante el cotejo.
+
 ## 2026-12-01 · Consolidación del Perfil
 
 GitHub Pages sirve `c0e868c4` (despliegue 420). Las PR #283 y #284 están
