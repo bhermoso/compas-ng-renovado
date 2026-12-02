@@ -57,6 +57,8 @@ export function ExternalProfileDashboard({auditWorkspace,compact=false,municipal
  const [tab,setTab]=useState<'results'|'document'|'choice'|'versions'|'updater'|null>(maintenanceRequest ? 'updater' : archiveRequest ? 'versions' : compact ? null : 'results');
  useEffect(()=>{if(maintenanceRequest)setTab('updater');},[maintenanceRequest]);
  const [draft,setDraft]=useState<ExternalHealthProfile>();
+ const draftText = draft?.text;
+ const draftStructure = useMemo(() => draftText ? parseProfileStructure(draftText) : undefined, [draftText]);
  const [newFiles,setNewFiles]=useState<ProfileAttachment[]>([]);
  const [busy,setBusy]=useState(false); const [message,setMessage]=useState(''); const [error,setError]=useState('');
  const [fileUrls,setFileUrls]=useState<Record<string,string>>({});
@@ -281,6 +283,8 @@ export function ExternalProfileDashboard({auditWorkspace,compact=false,municipal
   ['versions','Gestión y versiones', `${library.profiles.length} ${library.profiles.length===1?'versión':'versiones'} · ${selected.status==='validated'?'validada':'en revisión'}`],
   ...(onRunProfileUpdates ? [['updater','Actualizador de perfiles','Nuevas fuentes, en una revisión aparte'] as const] : []),
  ] as const) : [];
+ const draftFindingsField = draft && <label>Hallazgos principales · uno por línea<textarea rows={5} value={draft.findings.join('\n')} onChange={e=>patch({findings:e.target.value.split('\n')})}/></label>;
+ const draftAreasField = draft && <label>Áreas que el perfil propone para la deliberación · una por línea<textarea rows={3} value={draft.areas.map(a=>a.title).join('\n')} onChange={e=>patch({areas:lines(e.target.value).map(title=>draft.areas.find(a=>a.title===title)??{id:crypto.randomUUID(),title,rationale:''})})}/></label>;
  return <section className={compact ? "external-profile external-profile--compact" : "external-profile"} aria-label="Perfil de Salud Local">
   {!compact && !selected && <header className="ep-header"><div className="ep-header__body"><div><p className="ep-eyebrow">PERFIL DE SALUD LOCAL · {municipalityName}</p><h1>Incorporar un perfil</h1></div></div></header>}
   <input className="ep-sr-only" ref={fileInput} type="file" aria-label="Cargar perfil" multiple accept=".pdf,.docx,.txt,.md,.json" disabled={busy} onChange={e=>void loadFiles(e.currentTarget.files)} />
@@ -296,7 +300,7 @@ export function ExternalProfileDashboard({auditWorkspace,compact=false,municipal
    <label>Lectura de conjunto<textarea rows={4} value={draft.summary} onChange={e=>patch({summary:e.target.value})} placeholder="Síntesis aportada con el perfil; no se redacta automáticamente"/></label>
    <label>Texto del perfil<textarea className="ep-fulltext" rows={14} value={draft.text} onChange={e=>patch({text:e.target.value})}/></label>
    <p className="ep-help">Puedes editar el texto de esta revisión. Los archivos originales permanecen intactos; su PDF o DOCX no se reescribe al cambiar este texto.</p>
-   <div className="ep-fields ep-fields--two"><label>Hallazgos principales · uno por línea<textarea rows={5} value={draft.findings.join('\n')} onChange={e=>patch({findings:e.target.value.split('\n')})}/></label>
+   <div className="ep-fields ep-fields--two">{!draftStructure?.conclusions.length && draftFindingsField}
     <label>Limitaciones y cautelas · una por línea<textarea rows={5} value={draft.limitations.join('\n')} onChange={e=>patch({limitations:e.target.value.split('\n')})}/></label></div>
    <div className="ep-section-heading"><div><h3>Indicadores y gráficos</h3><p>Solo cifras del perfil, con su periodo, ámbito y fuente. Las preferencias ciudadanas no son prevalencias.</p></div>
     <button type="button" onClick={()=>setResultDraft({id:crypto.randomUUID(),title:'',value:'',unit:'',source:'',page:'',period:'',caution:'',topic:'',scale:'',denominator:'',temporalContext:'not-stated'})}>Añadir indicador</button></div>
@@ -308,15 +312,20 @@ export function ExternalProfileDashboard({auditWorkspace,compact=false,municipal
     <label>Referencia comparable · nombre<input value={resultDraft.comparison?.label??''} onChange={e=>setResultDraft({...resultDraft,comparison:{label:e.target.value,value:resultDraft.comparison?.value??Number.NaN}})}/></label>
     <label>Referencia comparable · valor<input type="number" step="any" value={Number.isFinite(resultDraft.comparison?.value)?resultDraft.comparison!.value:''} onChange={e=>setResultDraft({...resultDraft,comparison:e.target.value===''?undefined:{label:resultDraft.comparison?.label??'',value:Number(e.target.value)}})}/></label>
    </div><div className="ep-actions"><button type="button" onClick={()=>{if(!resultDraft.title.trim()||!resultDraft.value.trim()||!resultDraft.source.trim()){setError('Indica el nombre, el valor y la fuente del indicador.');return;}if(resultDraft.comparison&&(!resultDraft.comparison.label.trim()||!Number.isFinite(resultDraft.comparison.value))){setError('Completa el nombre y el valor de la referencia comparable, o retírala.');return;}patch({results:[...draft.results.filter(r=>r.id!==resultDraft.id),resultDraft]});setResultDraft(undefined);setError('');}}>Incorporar indicador</button><button type="button" onClick={()=>setResultDraft(undefined)}>Cancelar indicador</button></div></fieldset>}
-   <label>Áreas que el perfil propone para la deliberación · una por línea<textarea rows={3} value={draft.areas.map(a=>a.title).join('\n')} onChange={e=>patch({areas:lines(e.target.value).map(title=>draft.areas.find(a=>a.title===title)??{id:crypto.randomUUID(),title,rationale:''})})}/></label>
+   {!draftStructure?.recommendations.length && draftAreasField}
+   {(!!draftStructure?.conclusions.length || !!draftStructure?.recommendations.length) && <details>
+    <summary>Campos auxiliares del perfil</summary>
+    {!!draftStructure?.conclusions.length && draftFindingsField}
+    {!!draftStructure?.recommendations.length && draftAreasField}
+   </details>}
    <section className="ep-link-editor" aria-label="Vínculos entre indicadores y conclusiones">
     <h3>Trazabilidad de la revisión</h3>
     <p className="ep-help">Relaciona cada indicador únicamente con las conclusiones que lo citan o fundamentan expresamente. No se proponen vínculos automáticamente. Los cambios se guardan como una revisión nueva y no modifican el documento original.</p>
-    {parseProfileStructure(draft.text).conclusions.length===0
+    {!draftStructure?.conclusions.length
       ? <p className="ep-help">El texto de esta revisión no contiene conclusiones C1, C2… reconocibles. No es posible añadir vínculos hasta incorporarlas al documento.</p>
       : <div className="ep-link-editor__list">{draft.results.map(r=><fieldset key={r.id} className="ep-link-editor__item">
          <legend>{r.title} · {r.value} {r.unit}</legend>
-         <div className="ep-link-editor__options">{parseProfileStructure(draft.text).conclusions.map(c=><label key={c.id}>
+         <div className="ep-link-editor__options">{draftStructure.conclusions.map(c=><label key={c.id}>
            <input type="checkbox" checked={(r.supportsConclusions??[]).includes(c.id)}
              onChange={e=>patch({results:draft.results.map(item=>item.id!==r.id?item:{...item,supportsConclusions:e.target.checked?[...new Set([...(item.supportsConclusions??[]),c.id])]: (item.supportsConclusions??[]).filter(id=>id!==c.id)})})}/>
            <span><strong>{c.id}</strong> · {c.title}</span>
