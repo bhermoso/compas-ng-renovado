@@ -22,6 +22,62 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-02 · Custodia municipal e integridad del Perfil y la evaluación
+
+**Fase.** Contraste del expediente compartido y correcciones de integridad.
+Al iniciar, master y Pages coincidían en `b0406d9`. La PR #313 era la
+última. Se consultó COMPÁS publicado y el control colectivo de Firebase.
+
+| Municipio | Vigente y estado | Revisión o fuente pendiente |
+|---|---|---|
+| Atarfe | 0.10.0 validada | Excluida de escrituras. |
+| Alfacar | 0.10.0 en revisión | 0.11.0 derivada. La custodia cita 0.9.1 y 0.9.2, ausentes de la lista compartida. |
+| Zagra | 0.6.0 en revisión | 0.7.0 derivada. La custodia cita 0.4.0, 0.4.1, 0.4.2 y 0.5.0, ausentes de la lista compartida. La descarga registra dos incidencias. |
+| Loja | 0.7.1 en revisión | Una revisión derivada pendiente, 0.8.0 según el cotejo anterior. |
+| Fuente Vaqueros | 0.1.0 en revisión | Pendiente la base de las tasas de morbilidad BPS y el contraste de la fuente adicional del ciclo. |
+| Churriana de la Vega | 0.1.0 en revisión | Siete propuestas pendientes. Informe de Salud 2025 recuperado con original. Nota de cotejo archivada. |
+| Padul | Sin Perfil vigente | El informe y el material participativo histórico constan en la comprobación anterior. Sigue pendiente el resultado del ciclo actual. |
+| Láchar | Sin Perfil vigente | En espera por adhesión. |
+
+Se localizaron archivos de otras ediciones de Alfacar y Zagra. Las
+ediciones con nombre verificable revisadas eran anteriores a las que faltan.
+Todavía se requiere una copia que acredite la versión y sus metadatos de
+custodia. Las tres copias del envío sanitario 2026 de Fuente Vaqueros son
+idénticas. El DOCX atribuye las tasas a BPS y la tabla 3 las expresa por
+10.000 habitantes. Falta la población de referencia en los materiales
+consultados. Los recuentos de la tabla 2 no reproducen las tasas de asma
+y obesidad con el mismo denominador. Se conservan las tasas publicadas.
+La consulta de Padul anunciada para el II Plan acredita su lanzamiento.
+Queda por localizar el recuento fechado del ciclo actual.
+
+**Incidencias y próxima actuación.**
+
+| Prioridad | Incidencia | Estado y verificación |
+|---|---|---|
+| P0 | El Actualizador interpretaba como vacías las recomendaciones compactas de Churriana. | Se reconoce el fundamento explícito y se bloquea una pérdida de propuestas no explicada por el paquete de texto. Pruebas del formato compacto, de la pérdida y de la retirada explícita. Cotejo adicional con el paquete real de Churriana fuera del repositorio. |
+| P0 | Una evaluación con referencia ausente pasaba a usar el último Plan. | Se exige una única coincidencia en fecha y municipio. Se protege cualquier versión referenciada por una ronda y se impiden el informe y la validación si falta su Plan. La evidencia para el Perfil siguiente queda vacía en ese caso. Prueba sintética. |
+| P1 | Base BPS de Fuente Vaqueros y resultados actuales de Padul. | Pendientes de documentación primaria. No se declaran poblaciones implícitas ni se sustituye el ciclo actual por el histórico. |
+| P1 | Custodia anterior de Alfacar y Zagra. | Pendiente una copia con versión y procedencia verificables. Solo lectura. |
+| P1 | Impacto de una fuente nueva hasta la agenda y la evaluación. | Piloto pendiente con una recomendación elegida por el equipo técnico y una actuación ya existente. El itinerario se prueba primero en una copia de ensayo. |
+| P2 | Tres errores de lint anteriores a las correcciones. | Detectados en Vigencia y el panel del Perfil. Lint de archivos modificados comprobado por separado. |
+
+**Mantenimiento ordinario.** Se lee primero la revisión compartida y se
+compara con su informe programado. Una consulta oficial ligera indica
+novedades o cobertura parcial. Si hay una novedad que aplicar, se conserva
+la descarga completa y se prepara una revisión derivada en vista previa.
+Se cotejan las propuestas y los vínculos afectados, junto con los
+originales. El equipo técnico elige y valida. Una nueva revisión que
+pase a vigente obliga a revisar sus dependencias en la priorización y en
+el Plan. La evaluación conserva la referencia al Plan que examinó.
+El monitor que se observó en COMPÁS tenía un informe anterior a la
+incorporación de Churriana. El código de servidor escribe únicamente en
+`profile_monitor/current`; esta revisión no acredita el alcance efectivo
+de IAM ni una nueva ejecución.
+
+En esta ronda no se promovieron ni validaron revisiones municipales. Los
+cambios de código se someten a PR. La validación en CI y el commit servido
+por Pages se documentan al concluir el despliegue.
+
 ## 2026-12-02 · Cotejo de Loja 0.8.0 y base sanitaria de Fuente Vaqueros
 
 Se descargó la custodia de Loja 0.8.0 desde COMPÁS. Es un borrador

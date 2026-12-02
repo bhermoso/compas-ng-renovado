@@ -86,7 +86,7 @@ export function EvaluationPanel({ municipalityId, municipalityName, validatedPla
     return { ...d, objectiveReadings: [...d.objectiveReadings.filter(r => r.objectiveCode !== objectiveCode), { ...prev, ...patch }] };
   });
 
-  if (validatedPlans.length === 0) {
+  if (validatedPlans.length === 0 && own.length === 0) {
     return <section className="workspace-panel evaluation-panel">
       <p className="eyebrow">Evaluación del Plan · {municipalityName}</p>
       <h2>Evaluación del Plan Local de Salud</h2>
@@ -114,7 +114,7 @@ export function EvaluationPanel({ municipalityId, municipalityName, validatedPla
       </select>
     </label>}
 
-    <details className="evaluation-panel__new" open={own.length === 0}>
+    {validatedPlans.length > 0 && <details className="evaluation-panel__new" open={own.length === 0}>
       <summary>Nueva evaluación</summary>
       <div className="evaluation-panel__form">
         <label>Momento<select value={form.moment} onChange={e => setForm({ ...form, moment: e.target.value as EvaluationMoment })}>
@@ -131,15 +131,16 @@ export function EvaluationPanel({ municipalityId, municipalityName, validatedPla
       </div>
       <p className="panel-note">Evalúa la última versión validada del Plan de Acción, del {esDate(validatedPlans.at(-1)!.generatedAt)}.
         Solo entran las consolidaciones revisadas y cerradas hasta la fecha de corte.</p>
-    </details>
+    </details>}
 
     {active && <>
       <h3>{active.label}</h3>
       <p className="panel-note">{EVALUATION_MOMENT_LABELS[active.moment]} · Fecha de corte {esDate(active.cutoffDate)} · Responsable: {active.responsible}
         {" · "}Plan de Acción validado, versión del {esDate(active.planGeneratedAt)}
         {active.status === "validated" ? ` · Validada por ${active.validatedBy} el ${esDate(active.validatedAt ?? "")}` : " · Borrador"}</p>
-      {plan && plan.generatedAt !== active.planGeneratedAt && <p role="alert" className="phase-blocked-notice">
-        La versión del Plan que evaluaba esta ronda ya no está entre las validadas; se muestra la última.</p>}
+      {!plan && <p role="alert" className="phase-blocked-notice">
+        No se puede identificar la versión del Plan que evaluaba esta ronda. Recupera la versión original para consultar el informe, revisar la evaluación o validar.</p>}
+      {plan && <>
       {locked && <p className="panel-note">La evaluación está validada y no se modifica. Un cambio exige una revisión nueva.
         <button type="button" onClick={() => { const r = reviseRound(active, crypto.randomUUID(), new Date().toISOString()); save(r); setActiveId(r.id); }}>Crear una revisión</button></p>}
 
@@ -288,6 +289,7 @@ export function EvaluationPanel({ municipalityId, municipalityName, validatedPla
         }}>Validar la evaluación</button>
       </div>}
       {message && <p role="alert">{message}</p>}
+      </>}
     </>}
   </section>;
 }

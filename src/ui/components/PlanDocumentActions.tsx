@@ -1,19 +1,21 @@
 import type { AgendaActuation } from "../../domain/agenda/AgendaActuation";
+import type { EvaluationRound } from "../../domain/evaluation";
 import { useState } from "react";
 import type { DefinitiveActionPlanModuleProjection } from "../../domain/action-plan-catalog/DefinitiveActionPlanProjection";
-import { buildPlanDocument, canRemoveValidatedPlan, latestValidatedPlan, validatePlanDocument, type PlanDocument } from "../../domain/action-plan-catalog/PlanDocument";
+import { buildPlanDocument, canRemoveValidatedPlan, latestValidatedPlan, planHasEvaluation, validatePlanDocument, type PlanDocument } from "../../domain/action-plan-catalog/PlanDocument";
 import type { IndicatorWorksheet } from "../../domain/action-plan-catalog/IndicatorWorksheet";
 import type { ProfilePlanLinkDetail } from "../../application/action-plan/profilePlanLinks";
 import { evaluationFrameworkStatus } from "../../domain/action-plan-catalog/PlanPreparationDraft";
 
 /** Versions stored in the complete municipal expediente, not Firestore's immutable RELAS audit. */
-export function PlanDocumentActions({municipalityId,active,versions=[],worksheets=[],agendaActuations=[],profilePlanLinks,onValidate,onDeleteVersion}:{
+export function PlanDocumentActions({municipalityId,active,versions=[],worksheets=[],agendaActuations=[],profilePlanLinks,evaluationRounds=[],onValidate,onDeleteVersion}:{
  agendaActuations?:AgendaActuation[];
  municipalityId:string;
  active:DefinitiveActionPlanModuleProjection[];
  versions?:PlanDocument[];
  worksheets?:IndicatorWorksheet[];
  profilePlanLinks?:ProfilePlanLinkDetail[];
+ evaluationRounds?:readonly EvaluationRound[];
  onValidate?:(document:PlanDocument)=>boolean;
  onDeleteVersion?:(document:PlanDocument)=>Promise<boolean>;
 }){
@@ -42,7 +44,7 @@ export function PlanDocumentActions({municipalityId,active,versions=[],worksheet
  }
 
  async function remove(document:PlanDocument){
-  if(!onDeleteVersion||busy||!canRemoveValidatedPlan(versions,municipalityId,document))return;
+  if(!onDeleteVersion||busy||!canRemoveValidatedPlan(versions,municipalityId,document,evaluationRounds))return;
   if(!window.confirm(
    `¿Eliminar la versión validada del Plan de Acción de ${document.generatedAt}, validada por ${document.validatedBy ?? "autoría no indicada"}?\n\nEsta operación elimina esa copia antigua del expediente compartido. La última versión validada y el historial de auditoría RELAS no se modifican. No se puede deshacer.`
   ))return;
@@ -98,7 +100,9 @@ export function PlanDocumentActions({municipalityId,active,versions=[],worksheet
       <button type="button" disabled={busy} onClick={()=>download("docx",version)} aria-label={`Descargar Word de versión ${version.generatedAt}`}>Word</button>
       {version===latest
        ? <small>Protegida: versión más reciente</small>
-       : !canRemoveValidatedPlan(versions,municipalityId,version)
+       : planHasEvaluation(version,evaluationRounds)
+        ? <small>Protegida: versión referenciada por una evaluación</small>
+       : !canRemoveValidatedPlan(versions,municipalityId,version,evaluationRounds)
         ? <small>Versión duplicada o ambigua: requiere revisión</small>
        : onDeleteVersion
         ? <button type="button" disabled={busy} className="plan-document-versions__delete"

@@ -41,9 +41,11 @@ export function planEvaluationIndicators(
   });
 }
 
-/** La versión validada que evalúa una ronda; si ya no está, la última validada. */
-export function planForRound(round: Pick<EvaluationRound, "planGeneratedAt">, validated: readonly PlanDocument[]): PlanDocument | undefined {
-  return validated.find(p => p.generatedAt === round.planGeneratedAt) ?? validated.at(-1);
+/** La referencia fechada debe identificar una única versión validada del municipio. */
+export function planForRound(round: Pick<EvaluationRound, "municipalityId" | "planGeneratedAt">, validated: readonly PlanDocument[]): PlanDocument | undefined {
+  const matches = validated.filter(plan => plan.municipalityId === round.municipalityId &&
+    plan.status === "validated" && plan.generatedAt === round.planGeneratedAt);
+  return matches.length === 1 ? matches[0] : undefined;
 }
 
 /**

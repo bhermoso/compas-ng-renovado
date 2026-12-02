@@ -29,6 +29,8 @@ const isConclusion = (p: string, id?: string) => {
   return match !== undefined && (id === undefined || match === id);
 };
 const recommendationId = (p: string) => /^(R\d+)\.\s/.exec(p.trim())?.[1];
+const compactRecommendation = (paragraph: string) =>
+  /^(R[1-9]\d*)\.\s+(Conocer|Contrastar|Abordar)\.\s+(.+?)\s+Deriva de (C[1-9]\d*(?:(?:,\s*| y )C[1-9]\d*)*)\.$/.exec(paragraph.trim());
 const isFundamento = (p: string) => /^Fundamento:/.test(p.trim());
 
 /** Índices [inicio, fin) del cuerpo de una sección identificada por un rótulo único. */
@@ -173,7 +175,9 @@ export function dependentRecommendations(text: string, conclusionIds: string[]):
   for (const [index, paragraph] of paras.entries()) {
     const target = recommendationId(paragraph);
     if (!target) continue;
-    const cited = recommendationFundamentos(paras, index).flatMap(i => paras[i].trim().match(/\bC\d+\b/g) ?? []);
+    const compact = compactRecommendation(paragraph);
+    const cited = compact ? compact[4].match(/\bC\d+\b/g) ?? [] :
+      recommendationFundamentos(paras, index).flatMap(i => paras[i].trim().match(/\bC\d+\b/g) ?? []);
     const hit = [...new Set(cited.filter(id => conclusionIds.includes(id)))];
     if (hit.length) flags.push({ target, reason: `Se apoya en ${hit.join(", ")}, marcada para revisar.`, check: { kind: "recommendation", key: target } });
   }
@@ -278,6 +282,13 @@ export function applyTextPackage(base: Pick<ExternalHealthProfile, "text" | "bin
       const fundamentos = start >= 0 && start === paras.findLastIndex(matches)
         ? recommendationFundamentos(paras, start)
         : [];
+      const compact = start >= 0 && start === paras.findLastIndex(matches) ? compactRecommendation(paras[start]) : null;
+      if (compact && !fundamentos.length) {
+        const [, id, kind, body] = compact;
+        paras[start] = `${id}. ${kind}. ${body} Deriva de ${o.conclusions.join(", ")}.`;
+        changes.push(`Fundamento de ${id}: ${o.conclusions.join(", ")}.`);
+        continue;
+      }
       if (fundamentos.length !== 1) {
         problems.push(`No se encuentra un fundamento único en ${o.recommendation}.`);
         continue;
@@ -324,7 +335,7 @@ export interface DerivedProfileFields {
   areas?: ExternalHealthProfile["areas"];
 }
 
-export function deriveProfileFields(text: string, baseAreas: Array<{ id: string; title: string }> = []): DerivedProfileFields {
+export function deriveProfileFields(text: string, baseAreas: ExternalHealthProfile["areas"] = []): DerivedProfileFields {
   const paras = text.split("\n\n").map(p => p.trim());
   const findings = paras.filter(p => /^C\d+\.\s/.test(p));
   const r = sectionRange(paras, "Una lectura de conjunto");
@@ -333,7 +344,17 @@ export function deriveProfileFields(text: string, baseAreas: Array<{ id: string;
   const areas: ExternalHealthProfile["areas"] = [];
   paras.forEach((p, i) => {
     const m = /^(R\d+)\.\s+(.+)$/.exec(p);
-    if (!m || !paras[i + 2]?.startsWith("Fundamento:")) return;
+    if (!m) return;
+    const compact = compactRecommendation(p);
+    if (compact) {
+      const [, id, kind, body, conclusions] = compact;
+      const title = `${id}. ${kind}. ${body}`;
+      const rationale = `Deriva de ${conclusions}`;
+      const original = baseAreas.find(area => area.id === id && area.title === title && area.rationale === rationale);
+      areas.push(original ?? { id, title, rationale: `${kind} · ${rationale}` });
+      return;
+    }
+    if (!paras[i + 2]?.startsWith("Fundamento:")) return;
     const t = /^(Conocer|Contrastar|Abordar)\.\s+([\s\S]+)$/.exec(paras[i + 1] ?? "");
     if (!t) return;
     const fundamento = paras[i + 2].slice("Fundamento:".length).trim().replace(/\.$/, "");

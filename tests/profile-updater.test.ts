@@ -242,3 +242,31 @@ describe("notas de limitaciones y archivos adjuntos", () => {
     expect(r.profile!.limitations.at(-1)).toBe("Revisión 0.8.2 generada por el Actualizador de perfiles el 18/11/2026. Los archivos originales adjuntos (Atarfe_PSL_v0_7_1_2026-11-17.pdf) no contienen estos cambios.");
   });
 });
+
+describe("custodia de las propuestas al actualizar", () => {
+  const title = "R1. Contrastar. Revisar la participación.";
+  const areas = [{ id: "R1", title, rationale: "Deriva de C1" }];
+  const profile = {
+    ...base,
+    findings: ["C1. Una conclusión del equipo."],
+    areas,
+    text: text + "\n\n3. Recomendaciones propuestas\n\n" + title + " Deriva de C1.",
+  };
+  const update = (candidate: ExternalHealthProfile, kinds: Parameters<typeof buildProfileUpdate>[0]["kinds"]) =>
+    buildProfileUpdate({
+      library: { ...library, profiles: [candidate] }, snapshots: [snapshot], kinds,
+      now: new Date("2026-11-18T10:00:00Z"), author: "B", newId: () => "nueva",
+    });
+
+  it("mantiene la recomendación compacta y su fundamento en una revisión de datos", () => {
+    const result = update(profile, ["paginas-datos"]);
+    expect(result.blocked).toBeUndefined();
+    expect(result.profile?.areas).toEqual(areas);
+  });
+
+  it("bloquea la revisión si una recomendación existente queda sin reconocer", () => {
+    const result = update({ ...profile, text: profile.text.replace(" Deriva de C1.", "") }, ["campos-derivados"]);
+    expect(result.blocked).toContain("R1");
+    expect(result.profile).toBeUndefined();
+  });
+});

@@ -70,6 +70,9 @@ describe("Versiones documentales del Plan",()=>{
   expect(canRemoveValidatedPlan(documents,"loja",original)).toBe(true);
   expect(canRemoveValidatedPlan(documents,"loja",newer)).toBe(false);
   expect(canRemoveValidatedPlan(documents,"loja",other)).toBe(false);
+  const rounds = [{ municipalityId: "loja", planGeneratedAt: original.generatedAt }];
+  expect(canRemoveValidatedPlan(documents, "loja", original, rounds)).toBe(false);
+  expect(() => removeSupersededValidatedPlan(documents, "loja", original, rounds)).toThrow(/evaluación/);
   const remaining=removeSupersededValidatedPlan(documents,"loja",original);
   expect(remaining).toEqual([other,newer]);
   expect(documents).toHaveLength(3);

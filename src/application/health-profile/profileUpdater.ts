@@ -171,6 +171,10 @@ export function extractUpdaterNotes(text: string): { text: string; notes: string
   return notes.length ? { text: paras.filter(p => !UPDATER_NOTE.test(p.trim())).join("\n\n"), notes } : { text, notes };
 }
 
+function proposalParagraphIds(text: string): Set<string> {
+  return new Set(text.split("\n\n").flatMap(paragraph => /^[CR][1-9]\d*(?=\.\s)/.exec(paragraph.trim())?.[0] ?? []));
+}
+
 export function buildProfileUpdate(input: ProfileUpdateInput): ProfileUpdateResult {
   const { library, kinds } = input;
   const base = library.profiles.find(p => p.id === library.activeId);
@@ -183,6 +187,7 @@ export function buildProfileUpdate(input: ProfileUpdateInput): ProfileUpdateResu
   // Las notas que el actualizador dejaba en el texto pasan al historial de la revisión.
   const previousNotes = extractUpdaterNotes(base.text);
   let text = previousNotes.text;
+  const removedByTextPackage = new Set<string>();
   let results = base.results;
   let bindings: ProfileBinding[] | undefined = base.bindings;
   let conditions: ProfileCondition[] | undefined = base.conditions;
@@ -197,6 +202,10 @@ export function buildProfileUpdate(input: ProfileUpdateInput): ProfileUpdateResu
     if (entry.baseTitle.trim() !== base.title.trim()) return { base, changes: [], blocked: `El paquete se redactó sobre «${entry.baseTitle}» y la revisión vigente es «${base.title}».` };
     const r = applyTextPackage({ text, bindings, conditions }, entry);
     if (r.problems.length) return { base, changes: r.changes, blocked: `El paquete no se puede aplicar: ${r.problems.join(" ")}` };
+    const returnedProposals = proposalParagraphIds(r.text);
+    for (const id of proposalParagraphIds(text)) {
+      if (!returnedProposals.has(id)) removedByTextPackage.add(id);
+    }
     text = r.text; bindings = r.bindings; conditions = r.conditions;
     changes.push(`Paquete de texto (${input.textPackage!.createdAt.slice(0, 10)}): ${r.changes.join(" ")}`);
   }
@@ -270,6 +279,15 @@ export function buildProfileUpdate(input: ProfileUpdateInput): ProfileUpdateResu
       findings: d.findings ?? (original.findings === undefined ? base.findings : []),
       areas: d.areas ?? (original.areas === undefined ? base.areas : []),
     };
+    const proposalIds = (findings: string[], areas: ExternalHealthProfile["areas"]) => [
+      ...findings.flatMap(finding => /^C[1-9]\d*(?=\.\s)/.exec(finding)?.[0] ?? []),
+      ...areas.map(area => area.id),
+    ];
+    const available = new Set(proposalIds(next.findings, next.areas));
+    const missing = proposalIds(base.findings, base.areas).filter(id => !available.has(id) && !removedByTextPackage.has(id));
+    if (missing.length) {
+      return { base, changes, blocked: `El texto actualizado deja sin reconocer estas propuestas del Perfil: ${missing.join(", ")}. Revisa su redacción y su fundamento antes de guardar.` };
+    }
     const touched = [!same(next.summary, base.summary) ? "resumen (lectura de conjunto)" : "", !same(next.findings, base.findings) ? `conclusiones (${next.findings.length})` : "", !same(next.areas, base.areas) ? `recomendaciones (${next.areas.length})` : ""].filter(Boolean);
     if (touched.length) { derived = next; changes.push(`Campos del paquete derivados del texto: ${touched.join(", ")}.`); }
   }
