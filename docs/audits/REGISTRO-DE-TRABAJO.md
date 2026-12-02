@@ -48,6 +48,21 @@ La prueba ejercitó las funciones de COMPÁS localmente. No hubo escritura
 en Firestore ni envío a terceros. Queda sin probar la persistencia remota
 de un retorno. No se comprobó el hash servido por Pages durante el cotejo.
 
+**Word y gráficas (02/12/2026).** Se descargó el Word institucional de
+Atarfe 0.10.0 desde COMPÁS publicado y se cotejó su XML con la custodia.
+Coinciden los 397 indicadores (título, valor, unidad, fuente, periodo,
+ámbito y base declarada), las cifras y etiquetas de 620 referencias,
+376 cautelas y 190 filas de tablas textuales. La matriz conserva las
+nueve conclusiones elegidas. El Word representa las tablas como texto
+y carece de objetos gráficos. Se contrastaron ejemplos de gráficas
+publicadas con custodia, incluidos edad media, mediana de renta y
+ansiedad total con Granada. El contraste entre mujeres y hombres
+se conserva en el Word y en el texto al pie de las conclusiones,
+con los denominadores respectivos. El gráfico territorial consultado
+muestra el valor de mujeres y reserva las barras de comparación a
+ámbitos geográficos. El cotejo gráfico es muestral y no certifica
+equivalencia visual. La consulta fue de lectura.
+
 ## 2026-12-01 · Consolidación del Perfil
 
 GitHub Pages sirve `c0e868c4` (despliegue 420). Las PR #283 y #284 están
