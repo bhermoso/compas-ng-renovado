@@ -102,6 +102,8 @@ const summaryRow = (r: ProfileResult) => /\b(?:m[ií]nim[oa]|m[aá]xim[oa]|menor
 const territorialResultId = (indicatorId: string, section?: string) =>
   `ts-${indicatorId}${section ? `-${section}` : ""}`;
 
+const territorialCatalogIds = new Set(TERRITORIAL_INDICATORS.map(ficha => ficha.id));
+
 /** Resultados compatibles por indicador y ámbito. Un identificador territorial prima sobre el nombre. */
 function profileMatches(ficha: IndicatorFicha, results: ProfileResult[], ineCode: string) {
   const re = new RegExp(ficha.profileMatch, "i");
@@ -109,9 +111,11 @@ function profileMatches(ficha: IndicatorFicha, results: ProfileResult[], ineCode
     const scope = comparableScope(result, ineCode);
     if (!scope) return [];
     const canonicalId = territorialResultId(ficha.id, scope.section);
-    const identified = result.id === canonicalId || result.id.startsWith(`${canonicalId}:`);
-    // Las filas procedentes de otro indicador conocido no se vuelven a emparejar por título.
-    if (!identified && (result.id.startsWith("ts-") || !re.test(result.title) || summaryRow(result) || (ficha.id === "censo-ocupados" && !/%/.test(`${result.unit} ${result.value}`)))) return [];
+    const municipalCatalogId = !scope.section && territorialCatalogIds.has(result.id);
+    const identified = result.id === canonicalId || result.id.startsWith(`${canonicalId}:`) ||
+      (municipalCatalogId && result.id === ficha.id);
+    // Las filas con un identificador de catálogo no se vuelven a emparejar por título.
+    if (!identified && (municipalCatalogId || result.id.startsWith("ts-") || !re.test(result.title) || summaryRow(result) || (ficha.id === "censo-ocupados" && !/%/.test(`${result.unit} ${result.value}`)))) return [];
     return [{ result, section: scope.section, identified }];
   });
 }

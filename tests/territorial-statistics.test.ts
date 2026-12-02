@@ -286,6 +286,26 @@ describe("revisión del Perfil con los datos descargados", () => {
     expect(r.changes.find(c => c.scale === "Municipio")).toMatchObject({ kind: "por revisar", issue: "ambiguo" });
   });
 
+  it("distingue el desempleo total de los desgloses con identificadores de catálogo sin prefijo", async () => {
+    const s = await snapshotAlfacar();
+    const [total, women, men] = pick(
+      "ieca-tasa-desempleo-registrado", "ieca-tasa-desempleo-registrado-mujeres", "ieca-tasa-desempleo-registrado-hombres",
+    );
+    const profileRows = [total, women, men].map((ficha, i) => ({
+      ...base, id: ficha.id, title: ficha.title, value: ["16,0", "19,6", "12,2"][i],
+      unit: "%", period: "2025", scale: "Municipio",
+    }));
+    expect(profileCoverage(s, { results: profileRows }, [total])[0]).toMatchObject({
+      inProfile: { title: total.title, value: "16,0" },
+    });
+    expect(profileCoverage(s, { results: profileRows.slice(1) }, [total])[0].inProfile).toBeUndefined();
+    const observation = s.observations.find(row => row.level === "municipio")!;
+    const matching = { ...s, observations: [{ ...observation, indicatorId: total.id, period: "2025", value: 16, literal: "16,0" }] };
+    const merged = mergeTerritorialResults(matching, profileRows, [total]);
+    expect(merged.results).toEqual(profileRows);
+    expect(merged.changes).toContainEqual(expect.objectContaining({ indicatorId: total.id, kind: "conservado" }));
+  });
+
   it("coteja el nuevo periodo bajo secreto y conserva el valor publicado con su año", async () => {
     const s = await snapshotAlfacar();
     s.observations = s.observations.map(o => o.indicatorId === rentCatalog[0].id && o.level === "municipio"

@@ -22,6 +22,30 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-02 · Cotejo publicado de Churriana y correspondencia del desempleo
+
+Pages sirvió `df64459c`, fusión de la PR #314. En el expediente real de
+Churriana, Vigencia dejó de proponer borrar recomendaciones. Se descargó
+el JSON de la vista previa 0.2.0 de páginas y se cotejaron las cuatro
+conclusiones y las tres recomendaciones, iguales a las de 0.1.0.
+La evaluación con Plan ausente se comprobó con datos de ensayo. No se
+guardó la revisión de Churriana ni se tomó ninguna decisión del menú.
+
+**P1. Correspondencia de indicadores.** En el recorrido publicado,
+la vista previa conjunta se detenía en el desempleo registrado municipal
+(16,0 %). Los rótulos general, de mujeres (19,6 %) y de hombres (12,2 %)
+comparten consulta IECA 120971 y escala municipal. Los tres resultados
+ya traen su identificador del catálogo. La corrección reconoce esos
+identificadores aunque lleguen sin el prefijo interno y conserva los
+tres resultados. Un identificador de un desglose tampoco puede cubrir
+el total. Los títulos sin identificador siguen sujetos al cotejo
+habitual y los conflictos sin resolver siguen bloqueando el guardado.
+
+**Próxima actuación.** Verificar la vista previa conjunta con el
+expediente real tras el despliegue. Decidir qué indicadores adicionales
+mejoran la lectura antes de crear una revisión. El piloto de dependencias
+sigue pendiente de elección técnica y cotejo de fuentes.
+
 ## 2026-12-02 · Custodia municipal e integridad del Perfil y la evaluación
 
 **Fase.** Contraste del expediente compartido y correcciones de integridad.
