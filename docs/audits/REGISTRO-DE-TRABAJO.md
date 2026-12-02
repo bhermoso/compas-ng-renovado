@@ -22,6 +22,25 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-02 · Cotejo de Loja 0.8.0 y base sanitaria de Fuente Vaqueros
+
+Se descargó la custodia de Loja 0.8.0 desde COMPÁS. Es un borrador
+derivado de 0.7.1 y conserva el resumen, hallazgos, recomendaciones,
+vínculos, condiciones y adjuntos. De los resultados existentes, dos
+cambiaron solo de tema, ambos de nacionalidad extranjera por sección.
+Se cotejaron los cinco indicadores nuevos con la descarga de 697
+valores conservada el 21/11/2026. Coinciden ámbito, periodo y valor:
+29,5 % bajo el umbral (INE 31030), población ADRH 20.758 y edad media
+42,9 (INE 31033), ocupación 45,1 % (INE 66723) y desempleo registrado
+15,3 % (IECA 120971). No se retiraron resultados. Sigue vigente 0.7.1.
+
+Se volvió a leer el DOCX sanitario de Fuente Vaqueros. La metodología
+identifica registros BPS, pero no declara la población de referencia
+de las tasas de morbilidad de 2025. Esa base queda pendiente de aclaración
+documental. Se conservan las tasas literales del informe en el borrador.
+La sesión fue de lectura de los expedientes, sin promociones ni
+validaciones. No se verificó el hash de Pages.
+
 ## 2026-12-02 · Vigencia de Loja y cotejo sanitario de Fuente Vaqueros
 
 Por indicación del responsable, Loja 0.7.1 pasó a vigente en revisión
