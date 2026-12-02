@@ -18,16 +18,17 @@ describe("Tablas del documento: los valores se leen enteros", () => {
   });
   it("el rótulo y un periodo con palabras siguen siendo texto que puede pasar de línea", () => {
     expect(html).toContain("<td>Asma (casos por 10.000)</td>");
-    expect(html).toMatch(/data-label="Periodo">2022–julio 2026<\/td>/);
+    expect(html).toContain("<td>2022–julio 2026</td>");
   });
-  it("cada valor lleva el nombre de su columna para la lectura en pantalla estrecha", () => {
-    expect(html).toContain('data-label="Provincia de Granada" class="profile-text-table__value">1.448,67</td>');
+  it("cada indicador ocupa una fila y los encabezados aparecen una sola vez", () => {
+    expect(html.match(/<tbody>([\s\S]*?)<\/tbody>/)?.[1].match(/<tr>/g)).toHaveLength(3);
+    expect(html.match(/Provincia de Granada/g)).toHaveLength(1);
   });
   it("la hoja de estilos no permite partir valores ni rótulos letra a letra", () => {
     const css = readFileSync("src/ui/components/ProfileText.css", "utf8");
     expect(css).toMatch(/td\.profile-text-table__value[^{]*\{[^}]*white-space:nowrap/);
-    expect(css).toMatch(/container-type:inline-size/);
+    expect(css).toMatch(/\.profile-text-table\{[^}]*overflow-x:auto/);
     expect(css).toMatch(/\.profile-text-table th,\.profile-text-table td:first-child\{overflow-wrap:break-word/);
-    expect(css).toMatch(/@container \(max-width:600px\)\{[\s\S]*tr>td\[data-label\]::before\{content:attr\(data-label\)/);
+    expect(css).not.toContain("display:block;width:100%");
   });
 });
