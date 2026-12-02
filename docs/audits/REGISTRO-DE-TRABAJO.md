@@ -22,6 +22,33 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-02 · Vigencia de Loja y cotejo sanitario de Fuente Vaqueros
+
+Por indicación del responsable, Loja 0.7.1 pasó a vigente en revisión
+y Firebase confirmó la operación. El Actualizador leyó esa base y
+terminó sin el bloqueo de educación superior. Su vista previa, con
+la descarga conservada del 21/11, recompiló cuatro páginas y propuso
+cinco indicadores nuevos y dos actualizados. Se guardó la 0.8.0
+como borrador derivado. «Gestión y versiones» muestra las tres
+revisiones y mantiene vigente la 0.7.1.
+
+Para Fuente Vaqueros 0.1.0, se cotejaron con el informe los
+denominadores locales de los cribados: colon 83/372, mama
+68/426 (citación) y 63/68 (participación), y cuello uterino 45/147.
+Reproducen las tasas del paquete al redondear a dos decimales.
+Mama compara con Distrito Metropolitano y Andalucía. Colon y
+cuello uterino comparan con provincia y Andalucía. La población
+censal (4.744) no reproduce las tasas de obesidad y asma desde
+los recuentos de la tabla 2. Queda por documentar la base de las
+tasas BPS de la tabla 3 antes de la validación técnica.
+El Diagnóstico muestra cero activos comunitarios incorporados
+y Participación ciudadana no muestra temáticas incorporadas.
+
+La búsqueda por municipio en el Drive accesible no localizó
+copias de Perfil con las que reconstruir la custodia histórica de
+Alfacar o Zagra. Las revisiones citadas siguen pendientes de localizar.
+Atarfe queda fuera de esta intervención. No se verificó el hash de Pages.
+
 ## 2026-12-02 · Corrección de Loja y auditorías municipales
 
 Loja conserva la 0.7.0 como vigente. Se guardó la 0.7.1 en revisión,
