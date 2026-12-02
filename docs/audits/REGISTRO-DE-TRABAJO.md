@@ -22,6 +22,25 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-02 · Actualizador con expedientes compartidos
+
+El Actualizador aplicó las vistas previas de Alfacar y Zagra y confirmó
+en Firebase dos borradores independientes. La lectura posterior del
+control de vigencia mostró una revisión derivada pendiente en cada uno.
+
+| Expediente | Vigente | Resultado |
+|---|---|---|
+| Alfacar | 0.10.0 | Borrador 0.11.0 guardado. Se compilaron páginas desde la descarga del 18/11; tres indicadores añadidos, uno actualizado y quince reclasificados. |
+| Zagra | 0.6.0 | Borrador 0.7.0 guardado. Se compilaron páginas desde la descarga del 18/11, con cuatro indicadores añadidos y dos incidencias de descarga en la instantánea. |
+| Loja | 0.7.0 | P1 para la actualización de indicadores. La tabla INE 66721 figura en dos filas de educación superior de 2024 (21,1 % y 21,06 %). El redondeo es compatible. Falta cotejar la base y los vínculos de ambas filas. No se guardó una revisión. |
+| Atarfe | 0.10.0 validada | Excluida del guardado. |
+
+Churriana de la Vega, Fuente Vaqueros, Láchar y Padul figuran sin Perfil
+vigente. Los tres primeros tienen descarga territorial guardada del 18/11.
+Padul figura sin descarga. Se usaron instantáneas conservadas en esta
+intervención. No se consultaron publicaciones nuevas ni se promovieron
+borradores. No se comprobó el hash de GitHub Pages durante la operación.
+
 ## 2026-12-02 · Cotejo del PDF y prueba de retorno de Atarfe
 
 En la aplicación publicada, «Gestión y versiones» exportó la custodia
