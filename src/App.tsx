@@ -1432,7 +1432,7 @@ export default function App() {
       throw new Error("Hay otra escritura en curso. La versión permanece conservada.");
     }
     const validatedActionPlans = removeSupersededValidatedPlan(
-      workspace.validatedActionPlans ?? [], municipalityId, target
+      workspace.validatedActionPlans ?? [], municipalityId, target, workspace.evaluationRounds ?? []
     );
     const next: MunicipalityWorkspace = {
       ...workspace, validatedActionPlans, updatedAt: new Date().toISOString()

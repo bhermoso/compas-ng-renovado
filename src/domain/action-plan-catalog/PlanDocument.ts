@@ -12,6 +12,7 @@ import {
 import { buildActionPlanTraceability, type ActionPlanTraceabilityLink } from "./ActionPlanTraceability";
 import type { IndicatorWorksheet } from "./IndicatorWorksheet";
 import type { AgendaActuation } from "../agenda/AgendaActuation";
+import type { EvaluationRound } from "../evaluation";
 import type { ProfilePlanLinkDetail } from "../../application/action-plan/profilePlanLinks";
 
 export interface PlanDocumentOptions {
@@ -163,11 +164,19 @@ export function latestValidatedPlan(documents: PlanDocument[], municipalityId: s
  return documents.filter(d=>d.schemaVersion===1&&d.municipalityId===municipalityId&&d.status==="validated")
   .reduce<PlanDocument|undefined>((latest,d)=>!latest||d.generatedAt>=latest.generatedAt?d:latest,undefined);
 }
+type PlanEvaluationReference = Pick<EvaluationRound, "municipalityId" | "planGeneratedAt">;
+
+export function planHasEvaluation(plan: PlanDocument, rounds: readonly PlanEvaluationReference[]): boolean {
+ return rounds.some(round => round.municipalityId === plan.municipalityId && round.planGeneratedAt === plan.generatedAt);
+}
+
 export function canRemoveValidatedPlan(
  documents: readonly PlanDocument[],
  municipalityId: string,
- target: PlanDocument
+ target: PlanDocument,
+ rounds: readonly PlanEvaluationReference[] = [],
 ): boolean {
+ if (planHasEvaluation(target, rounds)) return false;
  if (target.schemaVersion !== 1 || target.municipalityId !== municipalityId || target.status !== "validated") return false;
  const matches = documents.filter(document => document.schemaVersion===1 &&
   document.status==="validated" && document.municipalityId===municipalityId &&
@@ -183,8 +192,10 @@ export function canRemoveValidatedPlan(
 export function removeSupersededValidatedPlan(
  documents: readonly PlanDocument[],
  municipalityId: string,
- selected: PlanDocument
+ selected: PlanDocument,
+ rounds: readonly PlanEvaluationReference[] = [],
 ): PlanDocument[] {
+ if (planHasEvaluation(selected, rounds)) throw new Error("Conserva esta versión del Plan: una evaluación hace referencia a ella.");
  if (!canRemoveValidatedPlan(documents, municipalityId, selected)) {
   throw new Error("Solo se puede eliminar una versión anterior, identificada inequívocamente y perteneciente a este expediente. La última versión validada está protegida.");
  }

@@ -1,7 +1,7 @@
 // Datos sintéticos declarados como tales (CONTRACT-EVALUATION §12). El padrón es
 // el registrado para Atarfe en SAM; las muestras son inventadas.
 import { describe, expect, it } from "vitest";
-import { compareSamples, createEvaluationRound, nextProfileEvidence, nextProfileEvidenceCsv, parseSampleCells, rowToValue } from "../src/application/evaluation";
+import { compareSamples, createEvaluationRound, nextProfileEvidence, nextProfileEvidenceCsv, parseSampleCells, planForRound, rowToValue } from "../src/application/evaluation";
 import type { PlanDocument } from "../src/domain/action-plan-catalog/PlanDocument";
 import { createIndicatorWorksheet, type MeasuredValue } from "../src/domain/action-plan-catalog/IndicatorWorksheet";
 
@@ -53,6 +53,15 @@ describe("Cierre del ciclo hacia el Perfil siguiente (§9)", () => {
   const round = (moment: "intermediate" | "final", status: "draft" | "validated") => ({
     ...createEvaluationRound({ id: `${moment}-${status}`, municipalityId: "municipio-ensayo", moment, label: `Evaluación ${moment}`, cutoffDate: "2030-12-31", responsible: "R", plan, now: "2030-12-01T00:00:00.000Z" }),
     status, ...(status === "validated" ? { validatedBy: "Equipo técnico", validatedAt: "2031-01-15T00:00:00.000Z" } : {}),
+  });
+
+  it("conserva la versión exacta y excluye la evidencia de una referencia ausente o ambigua", () => {
+    const final = round("final", "validated");
+    const newer = { ...plan, generatedAt: "2028-01-10T00:00:00.000Z" };
+    expect(planForRound(final, [plan, newer])).toBe(plan);
+    expect(planForRound(final, [newer])).toBeUndefined();
+    expect(planForRound(final, [plan, { ...plan }])).toBeUndefined();
+    expect(nextProfileEvidence([final], [newer], [sheet])).toEqual([]);
   });
 
   it("solo una evaluación final validada aporta evidencia, con su procedencia", () => {

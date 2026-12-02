@@ -9,7 +9,7 @@ import {
 export type ProfilePlanLinkInput = Pick<ProfilePlanLink, "recommendationId" | "scenarioId" | "worksheetKey" | "moduleVersion" | "baselineResultId">;
 
 export interface ProfilePlanTraceContext {
-  workspace: Pick<MunicipalityWorkspace, "municipality" | "externalProfileLibrary" | "deliberativePrioritySelection" | "thematicPrioritisation" | "profilePlanLinks">;
+  workspace: Pick<MunicipalityWorkspace, "municipality" | "externalProfileLibrary" | "deliberativePrioritySelection" | "thematicPrioritisation" | "profilePlanLinks" | "evaluationRounds">;
   lectura?: LecturaEstrategicaLocal;
   authorName: string;
   onChange?: (links: ProfilePlanLink[]) => Promise<void>;

@@ -32,6 +32,9 @@ export function inspectProfileFreshness(library: ExternalProfileLibrary, snapsho
     try {
       const r = buildProfileUpdate({ library, snapshots, kinds: [kind], author: "", now: new Date(0), newId: () => "preview-only" });
       if (kind === "cifras-conclusiones") for (const f of r.profile?.reviewFlags ?? []) flags.add(f.target + ": " + f.reason);
+      if (r.blocked && r.blocked !== "Los cambios elegidos no modifican este Perfil.") {
+        return { kind, state: "unavailable", details: [r.blocked, ...r.changes] };
+      }
       if (r.profile || r.changes.length) return { kind, state: "changes", details: r.changes };
       return { kind, state: r.blocked === "Los cambios elegidos no modifican este Perfil." ? "unchanged" : "unavailable", details: r.blocked ? [r.blocked] : [] };
     } catch (e) {
