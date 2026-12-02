@@ -22,6 +22,30 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-02 · Corrección de Loja y auditorías municipales
+
+Loja conserva la 0.7.0 como vigente. Se guardó la 0.7.1 en revisión,
+derivada de ella, y se cotejaron ambas copias privadas. Se retiró solo
+la fila municipal redundante de educación superior de 2024
+(loja-armon-estudios, 21,1 %). Se conservó la de 21,06 %, con base de
+17.799, comparadores y vínculo a C3. Los 3.748 casos declarados en la
+fila anterior producen ambos valores por redondeo. La copia nueva
+tiene 601 resultados frente a 602 y conserva vínculos, condiciones y
+referencias a originales. El Actualizador sigue leyendo la 0.7.0
+vigente hasta una promoción explícita o un cambio de flujo.
+
+Fuente Vaqueros 0.1.0, vigente y en revisión por autorización expresa:
+24 indicadores y 7 propuestas pendientes. La auditoría publicada mostró
+0 incidencias automáticas, 9 comprobaciones parciales y 16 evaluaciones
+técnicas pendientes. Alfacar 0.11.0 y Zagra 0.7.0 muestran cada una 1
+incidencia, 7 parciales y 17 evaluaciones técnicas pendientes. En ambos
+casos, I-LHPM-6 informa de 0 archivos referenciados ausentes y de
+revisiones históricas citadas que no constan en la biblioteca
+(2 en Alfacar y 4 en Zagra). La recuperación requiere una copia
+verificable. No se promovieron ni validaron revisiones en esta ronda.
+Atarfe se dejó intacto por indicación expresa. No se cotejó el hash
+de Pages durante esta intervención.
+
 ## 2026-12-02 · Padul y Fuente Vaqueros
 
 Padul conserva en Firebase el PDF del Informe de Salud aportado y el
