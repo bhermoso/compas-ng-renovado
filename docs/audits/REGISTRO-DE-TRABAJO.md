@@ -138,6 +138,19 @@ Quedan abiertos el cotejo de las restantes tablas y comparadores en
 pantalla, el PDF guardado desde el diálogo nativo y la importación de un
 retorno real. Se consultó Firebase sin guardar cambios.
 
+**PDF guardado desde COMPÁS (02/12/2026).** El PDF aportado de Atarfe
+0.10.0 contiene 26 páginas en formato Carta, todas con texto. Identifica
+la revisión como vigente y validada y conserva las 17 propuestas elegidas
+como entradas numeradas. Coinciden con el cotejo anterior las cifras de
+población, edad media y sus tres comparadores, los extremos de renta por
+sección (01004 y 02003) y las tasas de ansiedad por sexo. La portada
+interior conserva el rótulo histórico «Documento para revisión técnica»
+bajo la cabecera de exportación que declara la validación. En la tabla de
+trazabilidad algunas palabras se parten por el ancho de columna. Se
+verificó el guardado desde COMPÁS y una muestra de cifras; el cotejo
+exhaustivo del PDF y la prueba con un retorno real siguen pendientes.
+No se modificó el expediente ni se publicó el PDF en el repositorio.
+
 **Continuidad y aceptación.** A: suite y despliegue coinciden con el SHA
 fusionado. B: informes reales visibles, identidad sin claves. C: distinguir
 novedades, fallos y cambios documentales en consulta y vista previa. D:
