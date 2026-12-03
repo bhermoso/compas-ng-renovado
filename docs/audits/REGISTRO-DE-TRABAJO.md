@@ -22,6 +22,32 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-03 · Tres fichas de medida de Bienestar emocional
+
+**Fase.** Cotejo de fuentes y referencias de medición del catálogo. Al
+iniciar, master y Pages servían `7eb0600`. Se actualizaron tres fichas
+comunes disponibles en Plan de Acción, dentro de «Indicador y ficha».
+Los códigos y los textos literales se conservan. Se trata de referencias
+metodológicas. No hay mediciones nuevas ni acuerdos de recogida.
+
+| Indicador | Cotejo y uso municipal | Pendiente |
+| --- | --- | --- |
+| BEM-I1.1 · IBSE | PESMA-A, p. 333, OE1 indicador 2: EAS 2023 y media andaluza 75,94. En el monitor municipal se calcula la media de índices válidos, con ocho respuestas en escala común 0–100. Conservar recuento válido, periodo, instrumento, modo de recogida y composición de la muestra. Si hay ponderación, mostrarla aparte. | El PESMA-A imprime >16 años; la muestra adulta de la EAS incluye desde los 16. Confirmar el filtro y la homologación antes de confrontar la referencia andaluza con un monitor voluntario. |
+| BEM-I2.2 · Apoyo social | EPVSA 1.4.5.a. El seguimiento da 64,8 % de apoyo bajo en la EAS 2023, con Duke-UNC-11. La ficha prevé dividir los casos de apoyo bajo entre las puntuaciones globales válidas una vez confirmada la codificación. Es un resultado percibido que puede aportar evidencia parcial para el objetivo de redes comunitarias del Marco Estatal de las Soledades 2.3. | El informe consultado no publica el umbral. El parser reconstruye P57GLOBAL_R con corte <55 a partir de una muestra archivada de EAS. La validación española de Bellón y colaboradores usa otro criterio, que no debe trasladarse al indicador de la EPVSA por analogía. |
+| BEM-I3.3 · Aparatos electrónicos | EPVSA 1.6.3.a. En el cuestionario EAS 2023 de menores, P.25a distingue entre semana y fin de semana, fuera de los deberes y por respuesta de la persona adulta informante. El seguimiento publica por separado ambos resultados para 8–11 y 12–15 años. El objetivo y el seguimiento indican disminución, aunque una frase del cuadro de 2024 dice incremento. | Obtener la recodificación exacta del tramo «de 2 a 3 h» antes de homologar el umbral. Mantener dos porcentajes, cada uno con sus respuestas válidas. Acordar responsables, cortes y reglas de la muestra. |
+
+Se incorpora el [PDF oficial de indicadores de la EPVSA](https://www.juntadeandalucia.es/sites/default/files/inline-files/2024/04/INDICADORES_EstrategiaVidaSaludable_02abril2024.pdf)
+y su extracción. La prueba de literalidad incluye desde ahora el P04,
+indicador 2, que se estaba citando por referencia web. Se cotejaron
+también el [seguimiento EPVSA 2024–2025](https://www.juntadeandalucia.es/sites/default/files/inline-files/2025/10/INFORME_SEGUIMIENTO_ANUAL_EPVSA_29092025.pdf)
+y los [materiales técnicos de la EAS](https://easp.es/info/eas/documentacion-descargas/).
+
+**Próxima actuación.** Confirmar con la unidad explotadora la selección
+de edades en IBSE y las recodificaciones de Duke y pantallas. Los
+equipos locales designarán quién recoge y consolida, junto con el
+primer corte y la repetición. No se editaron expedientes ni se migraron
+decisiones, fichas guardadas o resultados previos.
+
 ## 2026-12-03 · Apoyo al encargo ESCA en Diagnóstico territorial
 
 **Fase.** Cotejo de ámbito sanitario y consulta del material RELAS. Al
