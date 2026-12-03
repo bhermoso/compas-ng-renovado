@@ -41,6 +41,15 @@ describe("Línea «Bienestar emocional y salud mental» (versión 1.0, redacció
     expect(ref("BEM-I7.2").measureUnit).toBe("Pendiente de instrumento");
   });
 
+  it("distingue la referencia oficial de las reglas locales en los tres indicadores cotejados", () => {
+    const ref = (code: string) => specific.find(o => o.indicator.code === code)!.indicator.measureReference!;
+    expect(ref("BEM-I1.1").population).toMatch(/> 16 años.*empieza a los 16 años/);
+    expect(ref("BEM-I1.1").limitation).toContain("75,94");
+    expect(ref("BEM-I2.2").calculation).toContain("Confirmar primero la codificación de la EPVSA");
+    expect(ref("BEM-I3.3").instrument).toContain("IP25B01_2023 e IP25B02_2023");
+    expect(ref("BEM-I3.3").calculation).toContain("Mantener separados los dos resultados");
+  });
+
   it("no fija actuaciones", () => {
     expect(m.cautions[0]).toMatch(/literalmente/);
     expect(JSON.stringify(m)).not.toMatch(/responsable:|presupuesto de/i);
@@ -161,7 +170,7 @@ describe("Procedencia del catálogo y documentación de apoyo", () => {
         if (p?.kind !== "propio") expect((p?.documents ?? []).length).toBeGreaterThan(0);
       }
     }
-    expect(SUPPORT_DOCUMENTS.filter((d) => d.location.kind === "compas").map((d) => d.id).sort()).toEqual(["ena-2017-2024", "ena-2017-2024-evaluacion", "epvsa", "esa-2030", "esca", "marco-soledades", "mayores", "pesma-a", "plan-salud-mental-2025-2027", "plan-suicidio-2025-2027", "sns-salud-mental"]);
+    expect(SUPPORT_DOCUMENTS.filter((d) => d.location.kind === "compas").map((d) => d.id).sort()).toEqual(["ena-2017-2024", "ena-2017-2024-evaluacion", "epvsa", "epvsa-indicadores", "esa-2030", "esca", "marco-soledades", "mayores", "pesma-a", "plan-salud-mental-2025-2027", "plan-suicidio-2025-2027", "sns-salud-mental"]);
   });
 });
 

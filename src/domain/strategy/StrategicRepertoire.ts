@@ -79,7 +79,7 @@ export const STRATEGIC_REPERTOIRE: readonly RepertoireEntry[] = Object.freeze([
   e("epvsa:I1.4.5.a", "epvsa", "Indicador 1.4.5.a", "indicador", "Porcentaje de población adulta que percibe como bajo su apoyo social y afectivo"),
   e("epvsa:I1.6.3.a", "epvsa", "Indicador 1.6.3.a", "indicador", "Porcentaje de población infantil de entre 8-15 años que usa más de dos horas al día aparatos electrónicos"),
   e("epvsa:I1.7.1.a", "epvsa", "Indicador 1.7.1.a", "indicador", "Número de recomendaciones a la ciudadanía sobre activos comunitarios para la salud desde el SSPA"),
-  e("epvsa-indicadores:P04.I2", "epvsa-indicadores", "Programa P04, indicador 2", "indicador", "Número acumulativo de activos registrados y validados en el mapa de activos para la salud de Andalucía", "web"),
+  e("epvsa-indicadores:P04.I2", "epvsa-indicadores", "Programa P04, indicador 2", "indicador", "Número acumulativo de activos registrados y validados en el mapa de activos para la salud de Andalucía"),
 
   // ── ESCA 2026–2030 ────────────────────────────────────────────────────────
   e("esca:LA2.1.1", "esca", "Línea 2, línea de acción 2.1.1", "linea-accion", "Realizar un estudio de necesidades de salud comunitaria por UGC que incluya: información sobre las estructuras de participación comunitaria, grupos en situación de vulnerabilidad, actores y recursos con la participación de los agentes locales (en coordinación con los Planes Locales de Salud en aquellos municipios adheridos a RELAS)"),

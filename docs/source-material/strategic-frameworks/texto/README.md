@@ -1,7 +1,7 @@
 # Texto extraído de los PDF del repertorio estratégico
 
 Cada archivo es el texto de un PDF de `docs/source-material/strategic-frameworks/`,
-extraído con `pdftotext -raw` (poppler 24.02.0) el 30/11/2026. Sirve para comprobar
+extraído con `pdftotext -raw`. Sirve para comprobar
 que las entradas del repertorio estratégico (`src/domain/strategy/StrategicRepertoire.ts`)
 reproducen literalmente su fuente (prueba `tests/strategic-repertoire.test.ts`).
 
@@ -9,6 +9,7 @@ reproducen literalmente su fuente (prueba `tests/strategic-repertoire.test.ts`).
 | --- | --- |
 | `pesma-a.txt` | `PESMAA 2026-2029.pdf` |
 | `epvsa.txt` | `08_Lineas_EPVSA_02abril24.pdf` |
+| `epvsa-indicadores.txt` | `INDICADORES_EstrategiaVidaSaludable_02abril2024.pdf` |
 | `esca.txt` | `Estrategia de Salud Comunitaria de Andalucia 2026-2030-ESCA.pdf` |
 | `esa-2030.txt` | `Estrategia de Salud de Andalucia 2030-ESA.pdf` |
 | `mayores.txt` | `Plan de mayores 2020-23.pdf` |
@@ -21,8 +22,8 @@ reproducen literalmente su fuente (prueba `tests/strategic-repertoire.test.ts`).
 
 Los seis últimos se descargaron el 30/11/2026 de las sedes oficiales (sanidad.gob.es,
 pnsd.sanidad.gob.es y dsca.gob.es); la dirección de cada uno consta en
-`SUPPORT_DOCUMENTS`. Los indicadores de la EPVSA siguen pendientes: la sede de la
-Junta de Andalucía no se pudo abrir desde el navegador del panel.
+`SUPPORT_DOCUMENTS`. El PDF de indicadores de la EPVSA se incorporó el
+03/12/2026 desde la [ficha oficial de la Estrategia](https://www.juntadeandalucia.es/organismos/presidenciasanidadyemergencias/areas/sanidad/planificacion/estrategia-promocion-vida-saludable-andalucia.html).
 
 La extracción no es una edición del documento: conserva los saltos de línea y los
 cortes de palabra del PDF, que la prueba normaliza. En `mayores.txt` las cifras de

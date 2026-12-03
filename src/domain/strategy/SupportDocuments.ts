@@ -44,8 +44,8 @@ export const SUPPORT_DOCUMENTS: readonly SupportDocument[] = Object.freeze([
     title: "Estrategia de Promoción de una Vida Saludable en Andalucía · Indicadores",
     issuer: "Consejería de Salud y Consumo, Junta de Andalucía",
     period: "Versión de 02/04/2024",
-    location: { kind: "url", url: "https://www.juntadeandalucia.es/sites/default/files/inline-files/2024/04/INDICADORES_EstrategiaVidaSaludable_02abril2024.pdf" },
-    note: "Incluye el programa P04 de identificación y dinamización de activos para la salud.",
+    location: { kind: "compas", path: "docs/source-material/strategic-frameworks/INDICADORES_EstrategiaVidaSaludable_02abril2024.pdf" },
+    note: "PDF oficial de la Junta de Andalucía. Incluye el programa P04 de identificación y dinamización de activos para la salud.",
   },
   {
     id: "esa-2030",
