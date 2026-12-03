@@ -22,6 +22,37 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-03 · Apoyo al encargo ESCA en Diagnóstico territorial
+
+**Fase.** Cotejo de ámbito sanitario y consulta del material RELAS. Al
+iniciar, master y Pages servían `f249561`. La ficha de solo lectura
+consulta el expediente abierto. Identifica el Perfil técnico, el Informe
+de Salud o su referencia, la descarga municipal y los informes registrados
+de ámbito UGC. La vigencia institucional del Plan Local de Salud requiere
+cotejo propio. La ficha no escribe datos ni registra exenciones.
+
+| Expediente | UGC de referencia | Municipios según el cotejo |
+|---|---|---|
+| Atarfe | Atarfe | Atarfe. Sierra Elvira figura como consultorio del mismo municipio. |
+| Alfacar | Alfacar | Alfacar, Cogollos Vega, Güevéjar, Nívar y Víznar. |
+| Loja y Zagra | Loja | Loja y Zagra. Ambos expedientes alimentan el apoyo a una única UGC. |
+
+La correspondencia se apoya en el mapa de Atención Primaria de Granada,
+el directorio actualizado el 29/10/2026 y el listado de adscripción a UGC
+de la resolución de acoplamientos de 2017 (pp. 8–9). Para Loja y Zagra
+también hay evidencia institucional de junio de 2026. Queda por obtener
+el Mapa de UGC de AP que use el Distrito para el cierre del encargo.
+
+El panel recoge la guía de noviembre de 2026, apartados 1 y 3 y anexos
+2 y 3. En una UGC de un municipio distingue la sesión de presentación
+por el supuesto RELAS y la elaboración del estudio. Para varios municipios
+muestra el estudio común y la discrepancia entre el cuerpo de la guía
+y el checklist. Queda pendiente el criterio escrito de la coordinación
+para casos mixtos o con todos los municipios exentos y cotejar el
+apartado 3 que aporte el Distrito. Las comprobaciones de código incluyen
+cuatro expedientes sintéticos y una prueba de exclusión de documentos
+archivados y de otras UGC.
+
 ## 2026-12-03 · Revisión editorial derivada de Churriana de la Vega
 
 **Fase.** Cierre del cotejo editorial. Al iniciar, master y Pages servían

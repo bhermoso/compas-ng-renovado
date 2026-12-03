@@ -25,6 +25,7 @@ import { EvaluationPanel } from "./ui/components/EvaluationPanel";
 import type { EvaluationRound } from "./domain/evaluation";
 import { DeleteWorkspaceDialog } from "./ui/components/DeleteWorkspaceDialog";
 import { CompasCover, HomePortada, WorkspaceDisclosure } from "./ui/components/HomePortada";
+import { EscaSupportPanel } from "./ui/components/EscaSupportPanel";
 import { ExpedienteArchive } from "./ui/components/ExpedienteArchive";
 import { StrategicReferenceLibrary } from "./ui/components/StrategicReferenceLibrary";
 import { CommonStrategicFramework } from "./ui/components/CommonStrategicFramework";
@@ -3804,6 +3805,8 @@ export default function App() {
                 />
               );
             })()}
+
+            <EscaSupportPanel workspace={runtime.workspace} />
 
             {/* Archivo del expediente: todo lo cargado, con sus acciones a la vista. */}
             <ExpedienteArchive
