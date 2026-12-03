@@ -161,11 +161,11 @@ describe("Preparación independiente del Plan", () => {
  const full = renderToStaticMarkup(<PlanPreparationPanel module={AGING_FOUR_BLOCKS_BASE} municipalityId={draft.municipalityId} draft={{...draft, evaluationFramework: {evaluationQuestions: ["¿P?"], evaluationMoments: ["2030"], evaluationResponsible: "R", baselineNote: "N"}}} onChange={() => {}} renderWorksheet={() => null}/>);
  expect(full).toContain(">Completo<");
  });
- it("el estado del marco se ve en la cabecera de la línea y el bloque va antes de los objetivos, abierto mientras falte algo", () => {
+ it("el estado del marco se ve en la cabecera de la línea y el bloque va después de los objetivos, abierto mientras falte algo", () => {
  const none = renderToStaticMarkup(<PlanPreparationPanel module={AGING_FOUR_BLOCKS_BASE} municipalityId={draft.municipalityId} draft={{...draft, evaluationFramework: undefined}} adoption="adopted" onChange={() => {}} renderWorksheet={() => null}/>);
  const summary = none.slice(0, none.indexOf("</summary>"));
  expect(summary).toContain("Marco de evaluación: Sin definir · exigible para validar el Plan");
- expect(none.indexOf("Marco de evaluación de la línea")).toBeLessThan(none.indexOf("pcm-general"));
+ expect(none.indexOf("Marco de evaluación de la línea")).toBeGreaterThan(none.indexOf("pcm-general"));
  expect(none).toMatch(/<details class="pcm-fold-block pcm-framework" open="">/);
  const full = renderToStaticMarkup(<PlanPreparationPanel module={AGING_FOUR_BLOCKS_BASE} municipalityId={draft.municipalityId} draft={{...draft, evaluationFramework: {evaluationQuestions: ["¿P?"], evaluationMoments: ["2030"], evaluationResponsible: "R", baselineNote: "N"}}} adoption="adopted" onChange={() => {}} renderWorksheet={() => null}/>);
  expect(full).toContain("Marco de evaluación: Completo");

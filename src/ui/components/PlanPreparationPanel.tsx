@@ -1,3 +1,5 @@
+import { buildDefinitiveActionPlanProjection } from "../../domain/action-plan-catalog/DefinitiveActionPlanProjection";
+import type { IndicatorWorksheet } from "../../domain/action-plan-catalog/IndicatorWorksheet";
 import { actionPlanElementCode } from "../../domain/action-plan-catalog/ActionPlanNotation";
 import type { ReactNode } from "react";
 import { getSupportDocument, type SupportDocument } from "../../domain/strategy/SupportDocuments";
@@ -64,7 +66,7 @@ function SavedDraftReadOnly({draft}: {draft: PlanPreparationDraft}) {
  </details>;
 }
 
-export function PlanPreparationPanel({module, municipalityId, municipalityName, draft, onChange, review, onReviewChange, canEditProposal=true, canReview=false, reviewIsCurrent=true, renderWorksheet, persistenceMessage, adoption}: {
+export function PlanPreparationPanel({module, municipalityId, municipalityName, draft, onChange, review, onReviewChange, canEditProposal=true, canReview=false, reviewIsCurrent=true, renderWorksheet, worksheets, persistenceMessage, adoption}: {
  /** Relación de la línea con la decisión del Grupo Motor; sin valor, no se muestra. */
  adoption?: "adopted" | "consultation";
  persistenceMessage?: string;
@@ -79,6 +81,7 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
  canEditProposal?: boolean;
  canReview?: boolean;
  reviewIsCurrent?: boolean;
+ worksheets?: readonly IndicatorWorksheet[];
  renderWorksheet: (module: ActionPlanCatalogModule, general: CatalogGeneralObjectiveTemplate, specific: CatalogSpecificObjectiveTemplate) => ReactNode;
 }) {
  if (draft && (draft.municipalityId !== municipalityId || draft.moduleId !== module.id || draft.version !== module.version)) {
@@ -87,6 +90,7 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
    <SavedDraftReadOnly draft={draft} />
   </section>;
  }
+ const selectedIndicators = buildDefinitiveActionPlanProjection(municipalityId, [module], draft ? [draft] : [])[0]?.rows ?? [];
  const fourBlocks = module.generalObjectives.length === 4 && module.generalObjectives.every(general => Boolean(general.thematicBlockName));
  const literal = module.strategicObjectiveProvenance?.kind === "literal";
  const consultation = adoption === "consultation";
@@ -303,30 +307,6 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
    <p className="panel-note">Las decisiones se guardan en el expediente de {municipalityName ?? municipalityId}. {literal ? "La redacción literal se mantiene." : "Al incluir la línea completa se respetan las redacciones modificadas."} El catálogo es común a todos los expedientes: no trae datos de seguimiento ni acuerdos de ningún territorio, y no aprueba el Plan.</p>
   </div>}
   {control(module.id, module.strategicObjective, [])}
-  {/* El marco va antes de los objetivos para que se vea al abrir la línea; abierto mientras falte algo (29/11/2026). */}
-  <details className="pcm-fold-block pcm-framework" open={!consultation && framework.state !== "complete" ? true : undefined}><summary><strong>Marco de evaluación de la línea</strong>{" "}
-   <small className={`pcm-framework-state pcm-framework-state--${frameworkStateKey}`}>{frameworkLabel}</small></summary>
-  <section className="pcm-pls-readiness" aria-label="Marco de evaluación de la línea">
-   {consultation
-    ? <p>Esta línea no la ha adoptado el Grupo Motor: no forma parte del Plan de Acción y su marco no se exige ni se edita. Si el Grupo Motor la adopta en «Priorización», su marco pasará a ser exigible para validar el Plan.</p>
-    : <p>El marco dice cómo se evaluará esta línea. Es exigible: el Plan de Acción no se valida mientras alguna línea no lo tenga completo.
-    Al validar el Plan queda fijado en esa versión, y la evaluación lee el de la versión validada. Para cambiarlo después hay que validar una versión nueva.</p>}
-   <ul className="panel-note">
-    <li><strong>Preguntas de evaluación</strong>: una por línea; lo que la evaluación tendrá que contestar sobre los objetivos de la línea.</li>
-    <li><strong>Momentos de medición</strong>: uno por línea; cuándo se evalúa (por ejemplo, «Evaluación intermedia, 2028» y «Evaluación final, 2030»).</li>
-    <li><strong>Responsable de evaluación</strong>: persona o entidad que coordina la evaluación.</li>
-    <li><strong>Nota sobre línea base</strong>: de dónde sale el tiempo cero de los indicadores y si ya está medido antes de ejecutar.</li>
-   </ul>
-   <p className="panel-note">Las necesidades diagnosticadas que no se priorizan se documentan una sola vez, para todo el Plan, en «Plan resultante».</p>
-   <fieldset className="pcm-admin-review pcm-framework__fields">
-    <legend>Marco de evaluación</legend>
-    <label>Preguntas de evaluación<textarea aria-label="Preguntas de evaluación" rows={3} disabled={!canEditProposal} value={(draft?.evaluationFramework?.evaluationQuestions ?? []).join("\n")} onChange={e => updateEvaluationFramework({evaluationQuestions: e.target.value.split(/\r?\n/g)})}/></label>
-    <label>Momentos de medición<textarea aria-label="Momentos de medición" rows={2} disabled={!canEditProposal} value={(draft?.evaluationFramework?.evaluationMoments ?? []).join("\n")} onChange={e => updateEvaluationFramework({evaluationMoments: e.target.value.split(/\r?\n/g)})}/></label>
-    <label>Responsable de evaluación<input aria-label="Responsable de evaluación" disabled={!canEditProposal} value={draft?.evaluationFramework?.evaluationResponsible ?? ""} onChange={e => updateEvaluationFramework({evaluationResponsible: e.target.value})}/></label>
-    <label>Nota sobre línea base<textarea aria-label="Nota sobre línea base" rows={2} disabled={!canEditProposal} value={draft?.evaluationFramework?.baselineNote ?? ""} onChange={e => updateEvaluationFramework({baselineNote: e.target.value})}/></label>
-   </fieldset>
-  </section>
-  </details>
   {module.generalObjectives.map(general => {
    const sourceGeneral = general.title;
    const visibleGeneral = canReview ? consolidatedText(general.code, sourceGeneral) : territorialText(general.code, sourceGeneral);
@@ -373,6 +353,63 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
     })}
    </details>;
   })}
+  <details className="pcm-fold-block pcm-framework" open={!consultation && framework.state !== "complete" ? true : undefined}><summary><strong>Marco de evaluación de la línea</strong>{" "}
+   <small className={`pcm-framework-state pcm-framework-state--${frameworkStateKey}`}>{frameworkLabel}</small></summary>
+  <section className="pcm-pls-readiness" aria-label="Marco de evaluación de la línea">
+   {consultation
+    ? <p>Esta línea no la ha adoptado el Grupo Motor: no forma parte del Plan de Acción y su marco no se exige ni se edita. Si el Grupo Motor la adopta en «Priorización», su marco pasará a ser exigible para validar el Plan.</p>
+    : <p>El marco dice cómo se evaluará esta línea. Es exigible: el Plan de Acción no se valida mientras alguna línea no lo tenga completo.
+    Al validar el Plan queda fijado en esa versión, y la evaluación lee el de la versión validada. Para cambiarlo después hay que validar una versión nueva.</p>}
+   <ul className="panel-note">
+    <li><strong>Preguntas de evaluación</strong> · una por renglón. Elige las que ayuden a decidir sobre los objetivos incluidos.</li>
+    <li><strong>Momentos de medición</strong> · uno por renglón. Puedes concretar las fechas al preparar la implantación.</li>
+    <li><strong>Responsable de evaluación</strong>: persona o entidad que coordina la evaluación.</li>
+    <li><strong>Nota sobre línea base</strong>: de dónde sale el tiempo cero de los indicadores y si ya está medido antes de ejecutar.</li>
+   </ul>
+   <p className="panel-note">Las necesidades diagnosticadas que no se priorizan se documentan una sola vez, para todo el Plan, en «Plan resultante».</p>
+   <fieldset className="pcm-admin-review pcm-framework__fields">
+    <legend>Marco de evaluación</legend>
+    {canEditProposal && <details>
+      <summary>Elegir textos de partida</summary>
+      {!selectedIndicators.length && <p>Incluye objetivos e indicadores de esta línea para ver propuestas de preguntas y datos de partida.</p>}
+      {selectedIndicators.map(({specific, indicatorIncluded}) => {
+        const code = actionPlanElementCode(module, specific.indicator.code);
+        const question = indicatorIncluded
+          ? `¿Qué cambio muestra el indicador ${code} con respecto al punto de partida?`
+          : `¿Qué evidencia tenemos de avance en el objetivo ${actionPlanElementCode(module, specific.code)}?`;
+        const currentSheet = worksheets?.find(sheet => sheet.context.municipalityId === municipalityId &&
+          sheet.context.moduleId === module.id && sheet.context.moduleVersion === module.version &&
+          sheet.context.indicatorCode === specific.indicator.code);
+        const baseline = currentSheet?.baselineValues?.map(value =>
+          `${value.series}: ${value.value} (${value.period}, ${value.source})`).join(" · ");
+        const baselineText = baseline
+          ? `${code} · Línea base registrada en la ficha: ${baseline}.`
+          : `${code} · Pendiente de acordar el punto de partida municipal y comprobar si existe una medición comparable.`;
+        const currentQuestions = draft?.evaluationFramework?.evaluationQuestions ?? [];
+        const currentBaseline = draft?.evaluationFramework?.baselineNote ?? "";
+        return <div className="pcm-consultation-choice" key={specific.code}>
+          <p>{specific.title}</p>
+          <button type="button" disabled={currentQuestions.includes(question)} onClick={() =>
+            updateEvaluationFramework({evaluationQuestions: [...currentQuestions, question]})}>{question}</button>
+          {indicatorIncluded && <p>{baselineText} <button type="button" disabled={currentBaseline.split("\n").includes(baselineText)} onClick={() =>
+            updateEvaluationFramework({baselineNote: [currentBaseline, baselineText].filter(Boolean).join("\n")})}>Usar esta nota de partida</button></p>}
+        </div>;
+      })}
+      <div role="group" aria-label="Momentos sugeridos">
+        {["Antes de iniciar la implantación", "Evaluación intermedia", "Evaluación final"].map(moment => {
+          const moments = draft?.evaluationFramework?.evaluationMoments ?? [];
+          return <button type="button" key={moment} disabled={moments.includes(moment)} onClick={() =>
+            updateEvaluationFramework({evaluationMoments: [...moments, moment]})}>{moment}</button>;
+        })}
+      </div>
+    </details>}
+    <label>Preguntas de evaluación<textarea aria-label="Preguntas de evaluación" rows={3} disabled={!canEditProposal} value={(draft?.evaluationFramework?.evaluationQuestions ?? []).join("\n")} onChange={e => updateEvaluationFramework({evaluationQuestions: e.target.value.split(/\r?\n/g)})}/></label>
+    <label>Momentos de medición<textarea aria-label="Momentos de medición" rows={2} disabled={!canEditProposal} value={(draft?.evaluationFramework?.evaluationMoments ?? []).join("\n")} onChange={e => updateEvaluationFramework({evaluationMoments: e.target.value.split(/\r?\n/g)})}/></label>
+    <label>Responsable de evaluación<input aria-label="Responsable de evaluación" disabled={!canEditProposal} value={draft?.evaluationFramework?.evaluationResponsible ?? ""} onChange={e => updateEvaluationFramework({evaluationResponsible: e.target.value})}/></label>
+    <label>Nota sobre línea base<textarea aria-label="Nota sobre línea base" rows={2} disabled={!canEditProposal} value={draft?.evaluationFramework?.baselineNote ?? ""} onChange={e => updateEvaluationFramework({baselineNote: e.target.value})}/></label>
+   </fieldset>
+  </section>
+  </details>
   <p role="status">{persistenceMessage ?? (consultation ? (draft ? "Hay trabajo guardado en esta línea: se conserva sin cambios." : "Sin trabajo guardado en esta línea.") : directTerritorialEdit ? (draft ? "Cambios consolidados en el expediente de este territorio." : "Sin cambios territoriales guardados. Las modificaciones se guardan directamente en este expediente.") : (draft ? "Borrador guardado en este navegador. Para cambiar de equipo, conserva y traslada el expediente." : "Sin elecciones guardadas. Los cambios se guardan en este navegador."))}</p>
  </details>
  </article>;

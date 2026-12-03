@@ -1,0 +1,13 @@
+.pcm-consultation-choice,
+.pcm-consultation-rule {
+  display: block;
+  margin-block: 0.5rem;
+}
+
+.pcm-consultation-rule input {
+  margin-inline-start: 0.5rem;
+}
+
+.pcm-consultation-rule input[type="number"] {
+  inline-size: 5rem;
+}
