@@ -52,7 +52,7 @@ export interface PlanConsultation {
   createdAt: string;
   options: ConsultationOption[];
   groups?: ConsultationGroup[];
-  rules: ConsultationRules;
+  rules?: ConsultationRules;
   url?: string;
   applied?: { at: string; by: string; result: ConsultationResult };
 }
@@ -100,20 +100,27 @@ function consultationBallot(module: ActionPlanCatalogModule, selected: readonly 
 
 export function createPlanConsultation(
   municipalityId: string, priorityId: string, module: ActionPlanCatalogModule,
-  selected: readonly string[], rules: Omit<ConsultationRules, "maxChoices">,
+  selected: readonly string[], rules?: Omit<ConsultationRules, "maxChoices">,
 ): PlanConsultation {
   const ballot = consultationBallot(module, selected);
   if (!ballot.options.length || ballot.options.length !== selected.length) throw new Error("Revisa los objetivos elegibles.");
-  const {minResponses, minVotes, maxObjectives} = rules;
-  const limits = maxObjectives === undefined ? [minResponses, minVotes] : [minResponses, minVotes, maxObjectives];
-  if (!limits.every(n => Number.isSafeInteger(n) && n > 0) || (maxObjectives ?? 0) > ballot.options.length) {
-    throw new Error("Usa números enteros positivos. El máximo de específicos no puede superar los elegibles.");
-  }
-  return {
+  const consultation: PlanConsultation = {
     id: `pc_${crypto.randomUUID().replaceAll("-", "").slice(0, 12)}`,
     municipalityId, priorityId, moduleId: module.id, moduleTitle: module.title,
-    moduleVersion: module.version, createdAt: new Date().toISOString(), ...ballot, rules: {minResponses, minVotes, ...(maxObjectives === undefined ? {} : {maxObjectives})},
+    moduleVersion: module.version, createdAt: new Date().toISOString(), ...ballot,
   };
+  return rules ? setPlanConsultationRules(consultation, rules) : consultation;
+}
+
+export function setPlanConsultationRules(
+  consultation: PlanConsultation, {minResponses, minVotes, maxObjectives}: Omit<ConsultationRules, "maxChoices">,
+): PlanConsultation {
+  if (consultation.rules) throw new Error("Las reglas de esta consulta ya están fijadas.");
+  const limits = maxObjectives === undefined ? [minResponses, minVotes] : [minResponses, minVotes, maxObjectives];
+  if (!limits.every(n => Number.isSafeInteger(n) && n > 0) || (maxObjectives ?? 0) > consultation.options.length) {
+    throw new Error("Usa números enteros positivos. El máximo de específicos no puede superar los elegibles.");
+  }
+  return {...consultation, rules: {minResponses, minVotes, ...(maxObjectives === undefined ? {} : {maxObjectives})}};
 }
 
 export function consultationIsCurrent(
@@ -143,6 +150,7 @@ function checkboxColumns(consultation: PlanConsultation) {
 
 export function planConsultationDictionary(consultation: PlanConsultation): string {
   const {id: formName, groups, options} = consultation;
+  const legacyLimit = consultation.rules?.maxChoices;
   const choices = (items: ReadonlyArray<{label: string}>) => items.map(({label}, i) =>
     `${i + 1}, ${label.replaceAll("|", " / ")}`).join(" | ");
   const dictionary: RedcapDictionaryDefinition = {
@@ -168,8 +176,8 @@ export function planConsultationDictionary(consultation: PlanConsultation): stri
         fieldName: `${formName}_obj`, formName, fieldType: "checkbox",
         sectionHeader: consultation.moduleTitle,
         fieldLabel: "¿Qué objetivos propones incorporar al Plan de Acción?",
-        fieldNote: `Puedes elegir hasta ${consultation.rules.maxChoices} objetivos. Si dejas todas las opciones sin marcar, se contará como abstención.`,
-        fieldAnnotation: `@MAXCHECKED=${consultation.rules.maxChoices}`,
+        fieldNote: `Puedes elegir hasta ${legacyLimit} objetivos. Si dejas todas las opciones sin marcar, se contará como abstención.`,
+        fieldAnnotation: `@MAXCHECKED=${legacyLimit}`,
         choicesOrCalculations: choices(options.map(option => ({
           label: [option.label, option.indicator, option.measurement].filter(Boolean).join(" · "),
         }))),
@@ -203,6 +211,8 @@ function readCsv(text: string): string[][] {
 }
 
 export function readPlanConsultation(consultation: PlanConsultation, csv: string, sourceFile: string): ConsultationResult {
+  const rules = consultation.rules;
+  if (!rules) throw new Error("Fija las reglas para poder leer el retorno de REDCap.");
   const [header, ...rows] = readCsv(csv);
   const {generals, specifics} = checkboxColumns(consultation);
   const fields = ["record_id", `${consultation.id}_complete`, ...specifics.map(({column}) => column), ...generals];
@@ -229,7 +239,7 @@ export function readPlanConsultation(consultation: PlanConsultation, csv: string
     const answers = specificIndices.map(col => row[col].trim());
     const generalAnswers = generalIndices.map(col => row[col].trim());
     if ([...answers, ...generalAnswers].some(value => !["", "0", "1"].includes(value)) ||
-        (!consultation.groups && answers.filter(value => value === "1").length > (consultation.rules.maxChoices ?? 0))) {
+        (!consultation.groups && answers.filter(value => value === "1").length > (rules.maxChoices ?? 0))) {
       throw new Error(`Registro CSV ${index + 2} con valores incompatibles o más elecciones de las permitidas.`);
     }
     if (specifics.some(({parent}, i) => parent !== undefined && answers[i] === "1" && generalAnswers[parent] !== "1")) {
@@ -241,17 +251,17 @@ export function readPlanConsultation(consultation: PlanConsultation, csv: string
     if (observation) observations.push(observation);
     completed++;
   }
-  const hasQuorum = completed >= consultation.rules.minResponses;
+  const hasQuorum = completed >= rules.minResponses;
   const ranked = consultation.options.map((option, i) => ({code: option.code, votes: votes[i]}))
-    .filter(option => option.votes >= consultation.rules.minVotes)
+    .filter(option => option.votes >= rules.minVotes)
     .sort((a, b) => b.votes - a.votes);
-  const maxObjectives = consultation.rules.maxObjectives ?? ranked.length;
+  const maxObjectives = rules.maxObjectives ?? ranked.length;
   const cutoff = ranked[maxObjectives - 1]?.votes;
   const tie = cutoff !== undefined && ranked[maxObjectives]?.votes === cutoff;
   const pending = tie ? ranked.filter(option => option.votes === cutoff).map(option => option.code) : [];
   const proposed = ranked.slice(0, maxObjectives).filter(option => !pending.includes(option.code));
   const groups = consultation.groups;
-  const proposedGenerals = groups?.filter((_, i) => hasQuorum && generalVotes[i] >= consultation.rules.minVotes).map(group => group.code);
+  const proposedGenerals = groups?.filter((_, i) => hasQuorum && generalVotes[i] >= rules.minVotes).map(group => group.code);
   return {sourceFile, completed, ignored: rows.length - completed, votes, hasQuorum,
     proposed: hasQuorum ? proposed.map(option => option.code) : [], pending, observations,
     ...(groups ? {generalVotes, proposedGenerals} : {})};
@@ -264,7 +274,7 @@ export function prepareConsultationDraft(
   const allowedCodes = new Set(consultation.options.map(option => option.code));
   const proposedGenerals = new Set(result.proposedGenerals ?? []);
   const allowedGenerals = new Set(consultation.groups?.map(group => group.code));
-  if (!result.hasQuorum || result.pending.length || (!result.proposed.length && !proposedGenerals.size) ||
+  if (!consultation.rules || !result.hasQuorum || result.pending.length || (!result.proposed.length && !proposedGenerals.size) ||
       result.proposed.length > (consultation.rules.maxObjectives ?? allowedCodes.size) ||
       new Set(result.proposed).size !== result.proposed.length ||
       result.proposed.some(code => !allowedCodes.has(code)) ||
