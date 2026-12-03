@@ -22,6 +22,27 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-03 · Elección de objetivos generales y específicos
+
+**Fase.** Ajuste de la pauta de elección por indicación del responsable.
+Al iniciar, Pages servía `524e9a1`. El diccionario REDCap presenta
+objetivos generales y muestra los específicos debajo del general que
+se marca. No hay un máximo individual. Los indicadores se mantienen
+vinculados al objetivo específico en el Plan. El máximo de específicos
+en la propuesta agregada es opcional y queda vacío inicialmente.
+
+El retorno separa los dos niveles. Se comprueba que cada específico
+marcado tiene su general. Si se propone un general sin específicos,
+queda pendiente de concretar en el borrador. El formato anterior
+conserva sus reglas de lectura.
+
+**Verificación.** Suite de 3.130 pruebas correctas y dos omitidas.
+En Chromium se descargó el diccionario con siete generales y
+dieciséis específicos y se incorporó al borrador sintético un
+retorno con todos marcados. La carga del diccionario en el REDCap de
+Atarfe sigue pendiente. Ningún expediente real se modifica.
+
+
 ## 2026-12-03 · Consultas del Plan de Acción y marco de evaluación
 
 **Fase.** Integración del Plan de Acción con el Gestor de Encuestas.
