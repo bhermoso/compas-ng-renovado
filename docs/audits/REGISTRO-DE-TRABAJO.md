@@ -22,6 +22,25 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-03 · Descarga del CSV REDCap desde el Gestor de Encuestas
+
+**Fase.** Separación de la preparación del cuestionario y las reglas
+del recuento. Al iniciar, Pages servía `2465069`. El Gestor guarda
+el cuestionario con su identificador y descarga el diccionario CSV
+en el mismo paso. Se puede volver a descargar desde la consulta.
+Los mínimos de recuento se guardan después en la misma ficha.
+Sin ellos se puede generar y probar el formulario. El retorno
+queda disponible una vez fijadas las reglas.
+
+**Verificación.** Suite de 3.131 pruebas correctas y dos omitidas.
+En Chromium, con datos sintéticos, se descargó el CSV al guardar una
+consulta sin reglas. Tras fijarlas se descargó el mismo archivo y
+se incorporó su retorno de prueba al borrador de Plan.
+
+**Próxima actuación.** Cotejar el diccionario y la exportación
+en la instancia REDCap de Atarfe. No se modifican expedientes
+reales durante las pruebas.
+
 ## 2026-12-03 · Elección de objetivos generales y específicos
 
 **Fase.** Ajuste de la pauta de elección por indicación del responsable.

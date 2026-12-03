@@ -1100,6 +1100,9 @@ export default function App() {
     const consultations = workspace.planConsultations ?? [];
     const saved = consultations.find(item => item.id === consultation.id);
     if (saved?.applied || (result && saved !== consultation)) throw new Error("La consulta ya se incorporó o cambió desde que se abrió.");
+    if (saved?.rules && JSON.stringify(saved.rules) !== JSON.stringify(consultation.rules)) {
+      throw new Error("Las reglas de esta consulta ya están fijadas.");
+    }
     const now = new Date().toISOString();
     const drafts = workspace.planPreparationDrafts ?? [];
     const draft = result ? prepareConsultationDraft(consultation, module,

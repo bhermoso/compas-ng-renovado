@@ -1,7 +1,7 @@
 import {describe, expect, it} from "vitest";
 import {
   consultationIsCurrent, consultationGroups, createPlanConsultation, planConsultationDictionary,
-  prepareConsultationDraft, readPlanConsultation,
+  prepareConsultationDraft, readPlanConsultation, setPlanConsultationRules,
 } from "../src/application/action-plan/planConsultation";
 import { EMOTIONAL_WELLBEING_MODULE as module } from "../src/domain/action-plan-catalog/ActionPlanCatalog";
 import { pendingPreparationDecisionCount } from "../src/domain/action-plan-catalog/DefinitiveActionPlanProjection";
@@ -21,6 +21,18 @@ function csv(id: string, rows: string) {
 }
 
 describe("consultas del Plan de Acción por REDCap", () => {
+  it("genera el mismo diccionario antes y después de fijar las reglas de recuento", () => {
+    const saved = createPlanConsultation("ficticio", "prior-1", module, codes);
+    const raw = csv(saved.id, "a,2,1,1,0,1,1,\r\nb,2,1,0,0,1,0,");
+    expect(saved.rules).toBeUndefined();
+    expect(() => readPlanConsultation(saved, raw, "retorno.csv")).toThrow(/Fija las reglas/);
+    const ready = setPlanConsultationRules(saved, rules);
+    expect(ready.id).toBe(saved.id);
+    expect(planConsultationDictionary(ready)).toBe(planConsultationDictionary(saved));
+    expect(readPlanConsultation(ready, raw, "retorno.csv").proposed).toEqual(codes.slice(0, 2));
+    expect(() => setPlanConsultationRules(ready, {...rules, minVotes: 2})).toThrow(/ya están fijadas/);
+  });
+
   it("exporta objetivos generales y específicos conectados, sin indicadores ni límite por persona", () => {
     const consultation = survey();
     const dictionary = planConsultationDictionary(consultation);
