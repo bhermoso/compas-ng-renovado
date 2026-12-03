@@ -22,6 +22,26 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-03 · Vista previa del cuestionario en el Plan de Acción
+
+**Fase.** Conexión del Plan de Acción con la preparación de la consulta.
+Al iniciar, Pages servía `3308067`. Dentro de «Líneas e indicadores»,
+«Consulta en línea» abre el cuestionario de una línea adoptada y
+permite probar el despliegue de específicos. Usa las mismas palabras
+y listas que el diccionario REDCap. El Gestor abre la línea elegida
+o la consulta vigente pendiente más reciente si existe. La vista
+previa no crea una consulta ni recoge respuestas.
+
+**Verificación.** Suite de 3.132 pruebas correctas y dos omitidas.
+En Chromium, con datos sintéticos, se abrieron los específicos
+según el general marcado. La prueba comprobó la eliminación
+de sus marcas al desmarcarlo, la navegación al Gestor con la
+misma línea elegida y la descarga de su diccionario CSV.
+
+**Próxima actuación.** Probar la carga y el retorno en la instancia
+REDCap de Atarfe. La elección del canal de recogida queda fuera de
+la vista previa. Ningún expediente real se modifica en las pruebas.
+
 ## 2026-12-03 · Descarga del CSV REDCap desde el Gestor de Encuestas
 
 **Fase.** Separación de la preparación del cuestionario y las reglas

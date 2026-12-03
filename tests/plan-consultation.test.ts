@@ -1,6 +1,6 @@
 import {describe, expect, it} from "vitest";
 import {
-  consultationIsCurrent, consultationGroups, createPlanConsultation, planConsultationDictionary,
+  consultationBallot, consultationIsCurrent, consultationGroups, createPlanConsultation, planConsultationDictionary, planConsultationQuestions,
   prepareConsultationDraft, readPlanConsultation, setPlanConsultationRules,
 } from "../src/application/action-plan/planConsultation";
 import { EMOTIONAL_WELLBEING_MODULE as module } from "../src/domain/action-plan-catalog/ActionPlanCatalog";
@@ -31,6 +31,19 @@ describe("consultas del Plan de Acción por REDCap", () => {
     expect(planConsultationDictionary(ready)).toBe(planConsultationDictionary(saved));
     expect(readPlanConsultation(ready, raw, "retorno.csv").proposed).toEqual(codes.slice(0, 2));
     expect(() => setPlanConsultationRules(ready, {...rules, minVotes: 2})).toThrow(/ya están fijadas/);
+  });
+
+  it("construye la vista previa y el CSV con las mismas preguntas y opciones elegibles", () => {
+    const preview = planConsultationQuestions(consultationBallot(module, [codes[1]]));
+    const saved = createPlanConsultation("ficticio", "prior-1", module, [codes[1]]);
+    expect(preview).toEqual(planConsultationQuestions(saved));
+    expect(preview.general.options.map(option => option.code)).toEqual([groups[1].code]);
+    expect(preview.specifics[0].options.map(option => option.code)).toEqual([codes[1]]);
+    const dictionary = planConsultationDictionary(saved);
+    expect(dictionary).toContain(preview.general.label);
+    expect(dictionary).toContain(preview.specifics[0].label);
+    expect(dictionary).toContain(preview.specifics[0].options[0].label);
+    expect(dictionary).not.toContain(options[0].label);
   });
 
   it("exporta objetivos generales y específicos conectados, sin indicadores ni límite por persona", () => {

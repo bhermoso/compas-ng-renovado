@@ -86,9 +86,9 @@ export function consultationGroups(module: ActionPlanCatalogModule) {
   }));
 }
 
-function consultationBallot(module: ActionPlanCatalogModule, selected: readonly string[]) {
+export function consultationBallot(module: ActionPlanCatalogModule, selected?: readonly string[]) {
   const groups = consultationGroups(module).map(({code, label, specifics}) => ({
-    code, label, specifics: specifics.filter(option => selected.includes(option.code)),
+    code, label, specifics: specifics.filter(option => selected?.includes(option.code) ?? true),
   })).filter(group => group.specifics.length > 0);
   return {
     options: groups.flatMap(group => group.specifics),
@@ -148,9 +148,27 @@ function checkboxColumns(consultation: PlanConsultation) {
   return {generals, specifics};
 }
 
+export function planConsultationQuestions({groups, options}: Pick<PlanConsultation, "groups" | "options">) {
+  return {
+    general: {
+      label: "¿Qué objetivos generales propones incorporar al Plan de Acción?",
+      note: "Puedes elegir todos los que consideres oportunos. Si dejas todas las opciones sin marcar, se contará como abstención.",
+      options: groups ?? [],
+    },
+    specifics: groups?.map(group => ({
+      generalCode: group.code,
+      label: `¿Qué objetivos específicos propones dentro de ${group.label}?`,
+      note: "Puedes marcar tantos como quieras o dejar este objetivo general pendiente de concretar.",
+      options: group.specificCodes.map(code => options.find(option => option.code === code)!),
+    })) ?? [],
+    observations: "Observaciones (sin nombres ni datos personales)",
+  };
+}
+
 export function planConsultationDictionary(consultation: PlanConsultation): string {
   const {id: formName, groups, options} = consultation;
   const legacyLimit = consultation.rules?.maxChoices;
+  const questions = planConsultationQuestions(consultation);
   const choices = (items: ReadonlyArray<{label: string}>) => items.map(({label}, i) =>
     `${i + 1}, ${label.replaceAll("|", " / ")}`).join(" | ");
   const dictionary: RedcapDictionaryDefinition = {
@@ -161,16 +179,16 @@ export function planConsultationDictionary(consultation: PlanConsultation): stri
         {
           fieldName: `${formName}_og`, formName, fieldType: "checkbox",
           sectionHeader: consultation.moduleTitle,
-          fieldLabel: "¿Qué objetivos generales propones incorporar al Plan de Acción?",
-          fieldNote: "Puedes elegir todos los que consideres oportunos. Si dejas todas las opciones sin marcar, se contará como abstención.",
-          choicesOrCalculations: choices(groups),
+          fieldLabel: questions.general.label,
+          fieldNote: questions.general.note,
+          choicesOrCalculations: choices(questions.general.options),
         },
-        ...groups.map((group, i) => ({
+        ...questions.specifics.map((question, i) => ({
           fieldName: `${formName}_oe_${i + 1}`, formName, fieldType: "checkbox",
-          fieldLabel: `¿Qué objetivos específicos propones dentro de ${group.label}?`,
-          fieldNote: "Puedes marcar tantos como quieras o dejar este objetivo general pendiente de concretar.",
+          fieldLabel: question.label,
+          fieldNote: question.note,
           branchingLogic: `[${formName}_og(${i + 1})] = '1'`,
-          choicesOrCalculations: choices(group.specificCodes.map(code => options.find(option => option.code === code)!)),
+          choicesOrCalculations: choices(question.options),
         })),
       ] : [{
         fieldName: `${formName}_obj`, formName, fieldType: "checkbox",
@@ -182,7 +200,7 @@ export function planConsultationDictionary(consultation: PlanConsultation): stri
           label: [option.label, option.indicator, option.measurement].filter(Boolean).join(" · "),
         }))),
       }]),
-      {fieldName: `${formName}_obs`, formName, fieldType: "notes", fieldLabel: "Observaciones (sin nombres ni datos personales)"},
+      {fieldName: `${formName}_obs`, formName, fieldType: "notes", fieldLabel: questions.observations},
     ],
   };
   return exportRedcapDictionaryToCsv(dictionary);

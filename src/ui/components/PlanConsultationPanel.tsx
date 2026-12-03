@@ -1,9 +1,9 @@
 import { useState } from "react";
-import "./PlanConsultationPanel.css";
+import { ConsultationQuestionnaire, type PlanConsultationTarget } from "./PlanConsultationPreview";
 import { sha256Hex } from "../../application/document-ingestion/sha256";
 import type { ActionPlanCatalogModule } from "../../domain/action-plan-catalog/ActionPlanCatalog";
 import {
-  consultationIsCurrent, consultationGroups, createPlanConsultation, planConsultationDictionary,
+  consultationIsCurrent, consultationBallot, consultationGroups, createPlanConsultation, planConsultationDictionary,
   readPlanConsultation, setPlanConsultationRules, type ConsultationResult, type ConsultationRules, type PlanConsultation,
 } from "../../application/action-plan/planConsultation";
 
@@ -49,7 +49,10 @@ function SetupConsultation({module, onCreate, disabled}: {
           </label>)}
         </fieldset>)}
       </details>
-      <p>Cada persona podrá marcar tantos objetivos generales y específicos como quiera. Los específicos aparecen al elegir su objetivo general.</p>
+      {selected.length > 0 && <details>
+        <summary>Vista previa del cuestionario</summary>
+        <ConsultationQuestionnaire key={selected.join("/")} ballot={consultationBallot(module, selected)} />
+      </details>}
       <button type="submit" disabled={!selected.length}>Guardar consulta y descargar CSV para REDCap</button>
     </fieldset>
   </form>;
@@ -123,6 +126,10 @@ function ConsultationReturn({consultation, current, busy, onUpdate, onApply, onO
         <li key={rule}>{rule === "maxObjectives" && !consultation.groups ? "Máximo de objetivos de la propuesta" : ruleLabels[rule]} · {rules[rule]}</li>)}</ul>}
     {!current && <p role="status">La priorización o el catálogo han cambiado. El historial sigue disponible. Prepara una nueva consulta para incorporar objetivos.</p>}
     <button type="button" onClick={() => downloadDictionary(consultation)}>Descargar diccionario REDCap</button>
+    {consultation.groups && <details>
+      <summary>Vista previa del cuestionario</summary>
+      <ConsultationQuestionnaire ballot={consultation} />
+    </details>}
     {current && !rules && onUpdate && <CountRulesForm consultation={consultation} busy={busy} onUpdate={onUpdate} onMessage={setMessage} />}
     {consultation.url && <p><a href={consultation.url} target="_blank" rel="noopener noreferrer">Abrir formulario de REDCap</a></p>}
     {current && !consultation.applied && onUpdate && <form onSubmit={async event => {
@@ -226,17 +233,18 @@ function ConsultationReturn({consultation, current, busy, onUpdate, onApply, onO
   </div>;
 }
 
-export function PlanConsultationPanel({municipalityId, priorityId, modules, consultations, onSave, onApply, onOpenPlan}: {
+export function PlanConsultationPanel({municipalityId, priorityId, modules, consultations, initialTarget, onSave, onApply, onOpenPlan}: {
   municipalityId: string;
   priorityId?: string;
   modules: ActionPlanCatalogModule[];
   consultations: PlanConsultation[];
+  initialTarget?: PlanConsultationTarget;
   onSave?: (consultation: PlanConsultation) => Promise<void>;
   onApply?: (consultation: PlanConsultation, result: ConsultationResult) => Promise<void>;
   onOpenPlan: () => void;
 }) {
-  const [moduleId, setModuleId] = useState("");
-  const [newConsultationId, setNewConsultationId] = useState<string>();
+  const [moduleId, setModuleId] = useState(initialTarget?.consultationId ? "" : initialTarget?.moduleId ?? "");
+  const [newConsultationId, setNewConsultationId] = useState(initialTarget?.consultationId);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const module = modules.find(item => item.id === moduleId);
