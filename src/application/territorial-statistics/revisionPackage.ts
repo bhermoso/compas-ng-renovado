@@ -84,7 +84,8 @@ const MUNICIPAL_SCOPE = /^(?:(?:ambito|escala|nivel)\s+)?(?:municipal|municipio)
 
 function comparableScope(result: ProfileResult, ineCode: string): { section?: string } | undefined {
   const scope = normalizeScope(result.scale ?? "");
-  const title = normalizeScope(result.title);
+  // «Mediana nacional» describe el umbral, no el ámbito de la observación.
+  const title = normalizeScope(result.title).replace(/\bmediana nacional\b/g, "mediana");
   const section = sectionCodeOf(result, ineCode);
   if (section) {
     // Un código de otro municipio o una escala declarada incompatible
@@ -111,11 +112,14 @@ function profileMatches(ficha: IndicatorFicha, results: ProfileResult[], ineCode
     const scope = comparableScope(result, ineCode);
     if (!scope) return [];
     const canonicalId = territorialResultId(ficha.id, scope.section);
-    const municipalCatalogId = !scope.section && territorialCatalogIds.has(result.id);
+    const sectionSuffix = scope.section ? `-${scope.section}` : "";
+    const unprefixedId = sectionSuffix && result.id.endsWith(sectionSuffix)
+      ? result.id.slice(0, -sectionSuffix.length) : undefined;
+    const knownCatalogId = territorialCatalogIds.has(scope.section ? unprefixedId ?? "" : result.id);
     const identified = result.id === canonicalId || result.id.startsWith(`${canonicalId}:`) ||
-      (municipalCatalogId && result.id === ficha.id);
+      (knownCatalogId && result.id === canonicalId.slice(3));
     // Las filas con un identificador de catálogo no se vuelven a emparejar por título.
-    if (!identified && (municipalCatalogId || result.id.startsWith("ts-") || !re.test(result.title) || summaryRow(result) || (ficha.id === "censo-ocupados" && !/%/.test(`${result.unit} ${result.value}`)))) return [];
+    if (!identified && (knownCatalogId || result.id.startsWith("ts-") || !re.test(result.title) || summaryRow(result) || (ficha.id === "censo-ocupados" && !/%/.test(`${result.unit} ${result.value}`)))) return [];
     return [{ result, section: scope.section, identified }];
   });
 }

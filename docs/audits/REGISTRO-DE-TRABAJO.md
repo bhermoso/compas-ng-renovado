@@ -22,6 +22,59 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-03 · Cotejo técnico del Perfil de Churriana de la Vega
+
+**Fase.** Cotejo editorial y ensayo de dependencias del Perfil. Al iniciar,
+master y Pages servían `aa416b5e`. Se cotejó el Informe de Salud de
+12/11/2025 con la 0.1.0 y con el JSON de la vista previa 0.2.0 del
+expediente real. La vista previa conservaba el resumen, cuatro conclusiones,
+tres recomendaciones y 62 resultados. Entre las 94 altas había 11 copias
+del mismo resultado INE 31030, una municipal y diez censales. La página
+compilada de Servicios omitía el cuadro sanitario de cribados y la página
+de Condiciones de vida explicaba mal la base de la tasa municipal de
+desempleo. En la vista previa siguen disponibles los resultados sanitarios
+estructurados y los porcentajes de cribado en C4.
+
+| Propuesta | Cotejo y propuesta para el equipo |
+| --- | --- |
+| C1. Población | Conservar la comparación de edades del Atlas y los saldos de 2023 del Informe, p. 1. Identificar las series separadamente. La estructura de edad sirve para preguntar por la participación de adolescentes y familias. |
+| C2. Renta y empleo | Conservar la renta del INE 31030 y la brecha por sexo del IECA 120971. Añadir una frase sobre el rango censal del desempleo registrado en 2024, del 11,1 % al 22,2 % (IECA 119350). Las secciones 01001 y 01006 también están entre las de mayor proporción bajo el umbral. Mantener el cruce completo en el anexo. |
+| C3. Prevención | Conservar los valores de asma y obesidad publicados (Informe, fig. 3) y los recuentos de mortalidad (tablas 2 y 3). Poner en primer plano la señal sanitaria. Los recursos de Localiza Salud son vías por contrastar y su alcance local se desconoce. |
+| C4. Cribados | Conservar los dos pares de porcentajes del Informe, p. 6. Recuperar el cuadro con las poblaciones elegibles, 3.877 y 2.178. Confirmar con el Distrito la base de cada porcentaje de participación. |
+| R1. Conocer | Concretar qué instalaciones existentes usan adolescentes y familias y qué barreras encuentran. Primero, contrastar los registros de uso y la experiencia local. |
+| R2. Contrastar | Acotar a una comprobación de alcance y acceso de recursos existentes. La coincidencia territorial de renta y desempleo ayuda a orientar la consulta. Faltan datos de uso y barreras. |
+| R3. Contrastar | Revisar con cada programa la secuencia de personas elegibles, invitadas y participantes. Pedir recuentos comparables antes de atribuir la diferencia a una barrera. |
+
+El informe publica 96,28 % para la primera dosis de triple vírica junto
+con «175 de 188». El cociente redondeado es 93,09 %. Como el mismo
+recuento también acompaña a la vacunación completa, se conserva la cifra
+publicada y el Distrito debe aclarar cuál era la pareja correcta.
+
+**P1. Integridad de la revisión.** Se corrige el emparejamiento por
+identificador censal y se reconoce «mediana nacional» como referencia del
+umbral. Se corrige la definición de la tasa municipal de desempleo en el
+catálogo y en la página generada, conforme a la
+[metodología del IECA](https://www.juntadeandalucia.es/institutodeestadisticaycartografia/badea/metainformacion?idMetainf=Tasa_municipal_de_desempleo).
+
+**Prueba de dependencias.** La 0.1.0 tiene resultados que sustentan C2,
+pero carece de vínculos de cifras y condiciones ejecutables. En local, con
+una copia de su paquete y una descarga de ensayo, la comprobación específica
+queda como no disponible. Tras declarar la condición que compara la tasa
+entre mujeres y hombres, se ensayó una nueva edición con dos desenlaces.
+Si la diferencia conserva su sentido, hay novedad de fuente y ninguna
+marca en C2 o R2. Si se invierte, aparecen C2 y R2 para revisión. La
+biblioteca de partida salió idéntica en ambas pruebas. Las cifras de ensayo
+no son datos del municipio. La prueba corresponde a Vigencia y al
+Actualizador local. No acredita que el monitor programado revise el Informe
+sanitario o la agenda.
+
+**Próxima actuación.** Preparar una revisión editorial acotada con el cuadro
+de cribados y la trazabilidad ejecutable de C2. Confirmar la base de
+participación con el Distrito. La 0.1.0 sigue vigente y la vista previa
+automática no se guardó. El equipo técnico conserva la elección de las
+siete propuestas. Las agendas empiezan tras la aprobación de cada Plan de
+Acción.
+
 ## 2026-12-02 · Cotejo publicado de Churriana y correspondencia del desempleo
 
 Pages sirvió `df64459c`, fusión de la PR #314. En el expediente real de

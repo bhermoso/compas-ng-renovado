@@ -5,6 +5,7 @@
  * son valores de prueba para comprobar la suma y el secreto; no son datos publicados.
  */
 import { describe, expect, it } from "vitest";
+import type { TerritorialStatisticsSnapshot } from "../src/domain/territorial-statistics/TerritorialStatistics";
 import {
   INE_TABLES, TERRITORIAL_INDICATORS, findAndalusianIneCodes, ineSuffix, mergeTerritorialResults, sectionCodeOf, isTerritorialStatisticsSnapshot, literalEs,
   parseBadea, profileCoverage, provenanceCsv, repairText, retrieveTerritorialStatistics, revisionResults, sectionCsv,
@@ -304,6 +305,31 @@ describe("revisión del Perfil con los datos descargados", () => {
     const merged = mergeTerritorialResults(matching, profileRows, [total]);
     expect(merged.results).toEqual(profileRows);
     expect(merged.changes).toContainEqual(expect.objectContaining({ indicatorId: total.id, kind: "conservado" }));
+  });
+
+  it("conserva las filas censales de renta con identificador de catálogo y rótulo abreviado", async () => {
+    const s = await snapshotAlfacar();
+    const [ficha] = pick("adrh-bajo-60-mediana");
+    const municipal = s.observations.find(o => o.level === "municipio")!;
+    const observations: TerritorialStatisticsSnapshot["observations"] = [
+      { ...municipal, indicatorId: ficha.id, unit: "%", value: 31.9, literal: "31,9" },
+      ...["1801101001", "1801101002"].map(territoryCode => ({
+        ...municipal, indicatorId: ficha.id, level: "seccion" as const, territoryCode, unit: "%", value: 31.9, literal: "31,9",
+      })),
+    ];
+    const rows = observations.map(o => ({
+      ...base, id: o.level === "municipio" ? ficha.id : `${ficha.id}-${o.territoryCode}`,
+      title: o.level === "municipio" ? "Por debajo del 60 % de la mediana nacional" : "Población bajo el umbral",
+      value: o.literal, unit: o.unit, period: o.period,
+      scale: o.level === "municipio" ? "Municipio" : `Sección ${o.territoryCode}`,
+      supportsConclusions: ["C2"],
+    }));
+    const downloaded = { ...s, observations };
+    const merged = mergeTerritorialResults(downloaded, rows, [ficha]);
+    expect(merged.results).toHaveLength(rows.length);
+    expect(merged.results.map(({ id, supportsConclusions }) => ({ id, supportsConclusions })))
+      .toEqual(rows.map(({ id, supportsConclusions }) => ({ id, supportsConclusions })));
+    expect(merged.changes.every(change => change.kind !== "añadido")).toBe(true);
   });
 
   it("coteja el nuevo periodo bajo secreto y conserva el valor publicado con su año", async () => {

@@ -77,6 +77,7 @@ describe("actualizador de perfiles", () => {
     expect(t).toContain("Resultados del Informe.");
     expect(t).not.toContain("Texto anterior de desigualdad.");
     expect(t).toContain("En 2024, la renta neta media por persona es de 12.924 euros, frente a 13.509 en la provincia y 13.342 en Andalucía [T31025, T53689].");
+    expect(t).toContain("La tasa municipal mide el número de demandantes de empleo no ocupados por cada cien personas con actividad registrada.");
     expect(t).toContain("La tasa de desempleo registrado es del 19,3 % en las mujeres y del 12,4 % en los hombres [B120971].");
     expect(t).toContain("Por sección. Entre las 2 secciones censales, la renta por persona va de 11.847 euros (01002) a 12.907 (01001).");
     // El anexo conserva su rótulo «Desigualdad» y las referencias no se duplican.
