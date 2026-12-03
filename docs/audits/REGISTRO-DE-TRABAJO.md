@@ -22,6 +22,29 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-03 · Revisión editorial derivada de Churriana de la Vega
+
+**Fase.** Cierre del cotejo editorial. Al iniciar, master y Pages servían
+`f62fec5`. El Actualizador guardó la 0.2.0 como borrador derivado de la
+0.1.0 en el expediente real. Firebase confirmó la escritura. Al recargar,
+Gestión y versiones mostró las dos y la 0.1.0 seguía vigente. La
+comparación con el JSON de base conserva los 62 resultados, el resumen,
+las cuatro conclusiones y las tres recomendaciones.
+
+El cuadro de cribados pasó de Servicios a Salud y bienestar para conservarlo
+cuando se recompilen las páginas territoriales. Incluye las poblaciones
+elegibles y la invitación y participación según el Informe de Salud, p. 6.
+Queda pendiente la base exacta de cada porcentaje de participación. Se
+declararon tres vínculos (dos tasas y su año) y una condición de C2 sobre
+la diferencia de desempleo por sexo. La descarga guardada pasó esa
+comprobación y no generó marcas para C2 ni para R2. La selección de las
+siete propuestas queda para el equipo técnico.
+
+**P1. Presentación del cuadro.** Al abrir el borrador guardado, el lector
+aplanaba los saltos de las tablas de texto con barras antes de darles
+formato. Se conserva la separación de las filas de las tablas reconocidas.
+El cambio de presentación no requiere guardar otra revisión del expediente.
+
 ## 2026-12-03 · Cotejo técnico del Perfil de Churriana de la Vega
 
 **Fase.** Cotejo editorial y ensayo de dependencias del Perfil. Al iniciar,
