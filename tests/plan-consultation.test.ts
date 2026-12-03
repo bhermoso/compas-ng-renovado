@@ -1,67 +1,96 @@
 import {describe, expect, it} from "vitest";
 import {
-  consultationIsCurrent, consultationOptions, createPlanConsultation, planConsultationDictionary,
+  consultationIsCurrent, consultationGroups, createPlanConsultation, planConsultationDictionary,
   prepareConsultationDraft, readPlanConsultation,
 } from "../src/application/action-plan/planConsultation";
 import { EMOTIONAL_WELLBEING_MODULE as module } from "../src/domain/action-plan-catalog/ActionPlanCatalog";
 import { pendingPreparationDecisionCount } from "../src/domain/action-plan-catalog/DefinitiveActionPlanProjection";
 
-const opts = consultationOptions(module).slice(0, 3);
-const codes = opts.map(option => option.code);
-const rules = {maxChoices: 2, maxObjectives: 2, minResponses: 2, minVotes: 1};
+const groups = consultationGroups(module);
+const options = [groups[0].specifics[0], ...groups[1].specifics.slice(0, 2)];
+const codes = options.map(option => option.code);
+const rules = {maxObjectives: 2, minResponses: 2, minVotes: 1};
 
 function survey() {
   return createPlanConsultation("ficticio", "prior-1", module, codes, rules);
 }
 
 function csv(id: string, rows: string) {
-  return `record_id,${id}_complete,${id}_obj___1,${id}_obj___2,${id}_obj___3,${id}_obs\r\n${rows}`;
+  const columns = ["complete", "oe_1___1", "oe_2___1", "oe_2___2", "og___1", "og___2", "obs"];
+  return ["record_id", ...columns.map(column => id + "_" + column)].join(",") + "\r\n" + rows;
 }
 
 describe("consultas del Plan de Acción por REDCap", () => {
-  it("fija el instrumento, la prioridad, la versión y los objetivos ofrecidos", () => {
+  it("exporta objetivos generales y específicos conectados, sin indicadores ni límite por persona", () => {
     const consultation = survey();
-    expect(planConsultationDictionary(consultation)).toContain(`${consultation.id}_obj`);
-    expect(planConsultationDictionary(consultation)).toContain("@MAXCHECKED=2");
-    expect(planConsultationDictionary(consultation)).toContain(opts[0].indicator);
+    const dictionary = planConsultationDictionary(consultation);
+    expect(dictionary).toContain(consultation.id + "_og");
+    expect(dictionary).toContain("[" + consultation.id + "_og(2)] = '1'");
+    expect(dictionary).toContain(options[0].label);
+    expect(dictionary).not.toContain("@MAXCHECKED");
+    expect(dictionary).not.toContain(module.generalObjectives[0].specificObjectives[0].indicator.title);
     expect(consultationIsCurrent(consultation, "ficticio", "prior-1", module)).toBe(true);
     expect(consultationIsCurrent(consultation, "otro", "prior-1", module)).toBe(false);
     expect(consultationIsCurrent(consultation, "ficticio", "prior-2", module)).toBe(false);
     expect(consultationIsCurrent(consultation, "ficticio", "prior-1", {...module, version: "otra"})).toBe(false);
-    expect(() => createPlanConsultation("ficticio", "prior-1", module, codes, {...rules, maxChoices: 4})).toThrow();
+    expect(() => createPlanConsultation("ficticio", "prior-1", module, codes, {...rules, maxObjectives: 4})).toThrow();
   });
 
-  it("excluye incompletos, admite abstenciones y conserva observaciones con saltos", () => {
+  it("cuenta ambos niveles y conserva observaciones con saltos", () => {
     const consultation = survey();
     const result = readPlanConsultation(consultation,
-      csv(consultation.id, 'a,2,1,1,0,"Una nota, con ""comillas""\r\notra línea"\r\nb,2,1,0,0,\r\nc,0,0,0,1,\r\nd,2,,,,\r\n'), "retorno.csv");
-    expect(result).toMatchObject({completed: 3, ignored: 1, votes: [2, 1, 0],
-      proposed: codes.slice(0, 2), pending: [], observations: ['Una nota, con "comillas"\r\notra línea']});
+      csv(consultation.id, 'a,2,1,1,0,1,1,"Una nota, con ""comillas""\r\notra línea"\r\nb,2,1,0,0,1,0,\r\nc,0,0,0,1,0,0,\r\nd,2,,,,,,\r\n'), "retorno.csv");
+    expect(result).toMatchObject({completed: 3, ignored: 1, votes: [2, 1, 0], generalVotes: [2, 1],
+      proposed: codes.slice(0, 2), proposedGenerals: groups.slice(0, 2).map(group => group.code),
+      pending: [], observations: ['Una nota, con "comillas"\r\notra línea']});
   });
 
-  it("bloquea un retorno de otra consulta, registros duplicados y papeletas incompatibles", () => {
+  it("bloquea un retorno ajeno, duplicados y específicos marcados sin su general", () => {
     const consultation = survey();
-    expect(() => readPlanConsultation(consultation, csv(survey().id, "a,2,1,1,0,"), "otro.csv")).toThrow(/no corresponde/);
-    expect(() => readPlanConsultation(consultation, csv(consultation.id, "a,2,1,1,0,\r\na,2,1,0,0,"), "duplicado.csv")).toThrow(/duplicado/);
-    expect(() => readPlanConsultation(consultation, csv(consultation.id, "a,2,1,1,1,"), "máximo.csv")).toThrow(/más elecciones/);
-    expect(() => readPlanConsultation(consultation, csv(consultation.id, 'a,2,1,0,0,"nota sin cierre'), "roto.csv")).toThrow(/CSV incorrecto/);
+    expect(() => readPlanConsultation(consultation, csv(survey().id, "a,2,1,1,0,1,1,"), "otro.csv")).toThrow(/no corresponde/);
+    expect(() => readPlanConsultation(consultation, csv(consultation.id, "a,2,1,1,0,1,1,\r\na,2,1,0,0,1,0,"), "duplicado.csv")).toThrow(/duplicado/);
+    expect(() => readPlanConsultation(consultation, csv(consultation.id, "a,2,1,1,1,1,0,"), "sin-general.csv")).toThrow(/sin su objetivo general/);
+    expect(() => readPlanConsultation(consultation, csv(consultation.id, 'a,2,1,0,0,1,0,"nota sin cierre'), "roto.csv")).toThrow(/CSV incorrecto/);
   });
 
-  it("mantiene los empates pendientes y exige el mínimo de respuestas", () => {
+  it("mantiene los empates pendientes si hay un máximo agregado", () => {
     const consultation = survey();
-    const tie = readPlanConsultation(consultation, csv(consultation.id, "a,2,1,1,0,\r\nb,2,1,0,1,"), "empate.csv");
+    const tie = readPlanConsultation(consultation, csv(consultation.id, "a,2,1,1,0,1,1,\r\nb,2,1,0,1,1,1,"), "empate.csv");
     expect(tie).toMatchObject({proposed: [codes[0]], pending: codes.slice(1), hasQuorum: true});
     expect(() => prepareConsultationDraft(consultation, module, undefined, tie, "ahora")).toThrow();
-    const insufficient = readPlanConsultation(consultation, csv(consultation.id, "a,2,1,1,0,"), "escaso.csv");
-    expect(insufficient).toMatchObject({proposed: [], hasQuorum: false});
+    const insufficient = readPlanConsultation(consultation, csv(consultation.id, "a,2,1,1,0,1,1,"), "escaso.csv");
+    expect(insufficient).toMatchObject({proposed: [], proposedGenerals: [], hasQuorum: false});
   });
 
-  it("incorpora al borrador, cierra pendientes si se elige y conserva decisiones anteriores", () => {
+  it("admite todas las marcas y conserva un general sin específicos por concretar", () => {
+    const consultation = createPlanConsultation("ficticio", "prior-1", module, codes, {minVotes: 1, minResponses: 1});
+    const all = readPlanConsultation(consultation, csv(consultation.id, "a,2,1,1,1,1,1,"), "todos.csv");
+    expect(all.proposed).toEqual(codes);
+    const partial = readPlanConsultation(consultation, csv(consultation.id, "a,2,0,0,0,0,1,"), "general.csv");
+    expect(partial.proposed).toEqual([]);
+    expect(partial.proposedGenerals).toEqual([groups[1].code]);
+    const draft = prepareConsultationDraft(consultation, module, undefined, {...partial, closePending: true}, "ahora");
+    expect(draft.decisions[groups[1].code]?.status).toBe("included");
+    expect(draft.decisions[codes[1]]).toBeUndefined();
+    expect(pendingPreparationDecisionCount(module, draft)).toBeGreaterThan(0);
+  });
+
+  it("mantiene la lectura del formato anterior con su límite histórico", () => {
+    const consultation = {...survey(), groups: undefined, rules: {...rules, maxChoices: 2}};
+    const header = ["record_id", ...["complete", "obj___1", "obj___2", "obj___3"].map(column => consultation.id + "_" + column)].join(",");
+    const result = readPlanConsultation(consultation, [header, "a,2,1,1,0", "b,2,1,0,0"].join("\n"), "histórico.csv");
+    expect(result.proposed).toEqual(codes.slice(0, 2));
+    expect(result.proposedGenerals).toBeUndefined();
+    expect(() => readPlanConsultation(consultation, [header, "a,2,1,1,1"].join("\n"), "máximo.csv")).toThrow(/más elecciones/);
+  });
+
+  it("incorpora al borrador y conserva decisiones anteriores y el vínculo al indicador", () => {
     const consultation = survey();
-    const result = readPlanConsultation(consultation, csv(consultation.id, "a,2,1,1,0,\r\nb,2,1,0,0,"), "retorno.csv");
+    const result = readPlanConsultation(consultation, csv(consultation.id, "a,2,1,1,0,1,1,\r\nb,2,1,0,0,1,0,"), "retorno.csv");
     const now = "2026-12-03T09:00:00Z";
     const draft = prepareConsultationDraft(consultation, module, undefined, result, now);
     expect(draft.decisions[codes[0]].status).toBe("included");
+    expect(draft.decisions[module.generalObjectives[0].specificObjectives[0].indicator.code].status).toBe("included");
     expect(draft.decisions[codes[2]]).toBeUndefined();
     const completed = prepareConsultationDraft(consultation, module, draft, {...result, closePending: true}, now);
     expect(completed.decisions[codes[2]].status).toBe("excluded");

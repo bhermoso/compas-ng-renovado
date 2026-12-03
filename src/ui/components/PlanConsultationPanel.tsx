@@ -3,13 +3,13 @@ import "./PlanConsultationPanel.css";
 import { sha256Hex } from "../../application/document-ingestion/sha256";
 import type { ActionPlanCatalogModule } from "../../domain/action-plan-catalog/ActionPlanCatalog";
 import {
-  consultationIsCurrent, consultationOptions, createPlanConsultation, planConsultationDictionary,
+  consultationIsCurrent, consultationGroups, createPlanConsultation, planConsultationDictionary,
   readPlanConsultation, type ConsultationResult, type ConsultationRules, type PlanConsultation,
 } from "../../application/action-plan/planConsultation";
 
 const ruleLabels: Record<keyof ConsultationRules, string> = {
   maxChoices: "Máximo de objetivos por persona",
-  maxObjectives: "Máximo de objetivos que se propondrán",
+  maxObjectives: "Máximo de objetivos específicos en la propuesta (opcional)",
   minResponses: "Mínimo de respuestas completas",
   minVotes: "Mínimo de votos para proponer un objetivo",
 };
@@ -28,14 +28,15 @@ function SetupConsultation({module, onCreate, disabled}: {
   onCreate: (objectives: string[], rules: ConsultationRules) => void;
   disabled: boolean;
 }) {
-  const options = consultationOptions(module);
+  const groups = consultationGroups(module);
+  const options = groups.flatMap(group => group.specifics);
   const [selected, setSelected] = useState(options.map(option => option.code));
   return <form onSubmit={event => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    const maxObjectives = form.get("maxObjectives");
     onCreate(selected, {
-      maxChoices: Number(form.get("maxChoices")),
-      maxObjectives: Number(form.get("maxObjectives")),
+      ...(maxObjectives ? {maxObjectives: Number(maxObjectives)} : {}),
       minResponses: Number(form.get("minResponses")),
       minVotes: Number(form.get("minVotes")),
     });
@@ -43,19 +44,23 @@ function SetupConsultation({module, onCreate, disabled}: {
     <fieldset disabled={disabled}>
       <legend>Objetivos elegibles y reglas para el recuento</legend>
       <details>
-        <summary>{selected.length} de {options.length} objetivos elegibles</summary>
-        {options.map(option => <label key={option.code} className="pcm-consultation-choice">
-          <input type="checkbox" checked={selected.includes(option.code)} onChange={event => {
-            const checked = event.currentTarget.checked;
-            setSelected(current => checked ? [...current, option.code] : current.filter(code => code !== option.code));
-          }} /> {option.label}
-        </label>)}
+        <summary>{selected.length} de {options.length} objetivos específicos elegibles</summary>
+        {groups.map(group => <fieldset key={group.code}>
+          <legend>{group.label}</legend>
+          {group.specifics.map(option => <label key={option.code} className="pcm-consultation-choice">
+            <input type="checkbox" checked={selected.includes(option.code)} onChange={event => {
+              const checked = event.currentTarget.checked;
+              setSelected(current => checked ? [...current, option.code] : current.filter(code => code !== option.code));
+            }} /> {option.label}
+          </label>)}
+        </fieldset>)}
       </details>
-      {(Object.keys(ruleLabels) as Array<keyof ConsultationRules>).map(rule =>
+      <p>Cada persona podrá marcar tantos objetivos generales y específicos como quiera. Los específicos aparecen al elegir su objetivo general.</p>
+      {(["minResponses", "minVotes", "maxObjectives"] as const).map(rule =>
         <label key={rule} className="pcm-consultation-rule">{ruleLabels[rule]}
-          <input name={rule} type="number" min={1} max={rule.startsWith("max") ? selected.length : undefined} required />
+          <input name={rule} type="number" min={1} max={rule === "maxObjectives" ? selected.length : undefined} required={rule !== "maxObjectives"} />
         </label>)}
-      <p>Se proponen los objetivos con más votos que cumplen los mínimos. Si hay empate en el último puesto, la consulta queda pendiente de resolución.</p>
+      <p>Los mínimos se aplican al recuento. Si se fija un máximo de específicos para la propuesta y hay empate en el último puesto, el Grupo Motor resuelve el empate.</p>
       <button type="submit" disabled={!selected.length}>Guardar consulta y fijar las reglas</button>
     </fieldset>
   </form>;
@@ -76,11 +81,20 @@ function ConsultationReturn({consultation, current, busy, onUpdate, onApply, onO
   const [closePending, setClosePending] = useState(false);
   const [message, setMessage] = useState("");
   const result = consultation.applied?.result ?? preview;
-  const tieSlots = result ? consultation.rules.maxObjectives - result.proposed.length : 0;
+  const tieSlots = result && consultation.rules.maxObjectives !== undefined
+    ? consultation.rules.maxObjectives - result.proposed.length : 0;
+  function resultLabel(code: string) {
+    if (result?.proposed.includes(code) || result?.proposedGenerals?.includes(code)) {
+      return consultation.applied ? "Incorporado" : "Propuesto";
+    }
+    return result?.pending.includes(code) ? "Empate en el último puesto" : "Sin propuesta";
+  }
   return <div>
     <p>{consultation.moduleTitle} · catálogo {consultation.moduleVersion} · {consultation.createdAt.slice(0, 10)}</p>
-    <ul>{(Object.keys(ruleLabels) as Array<keyof ConsultationRules>).map(rule =>
-      <li key={rule}>{ruleLabels[rule]} · {consultation.rules[rule]}</li>)}</ul>
+    {consultation.groups && <p>Cada persona puede marcar tantos objetivos como quiera.</p>}
+    <ul>{(Object.keys(ruleLabels) as Array<keyof ConsultationRules>)
+      .filter(rule => consultation.rules[rule] !== undefined).map(rule =>
+        <li key={rule}>{rule === "maxObjectives" && !consultation.groups ? "Máximo de objetivos de la propuesta" : ruleLabels[rule]} · {consultation.rules[rule]}</li>)}</ul>
     {!current && <p role="status">La priorización o el catálogo han cambiado. El historial sigue disponible. Prepara una nueva consulta para incorporar objetivos.</p>}
     <button type="button" onClick={() => downloadDictionary(consultation)}>Descargar diccionario REDCap</button>
     {consultation.url && <p><a href={consultation.url} target="_blank" rel="noopener noreferrer">Abrir formulario de REDCap</a></p>}
@@ -132,20 +146,26 @@ function ConsultationReturn({consultation, current, busy, onUpdate, onApply, onO
       {!result.hasQuorum && <p role="status">Faltan respuestas completas para alcanzar el mínimo acordado.</p>}
       <table>
         <thead><tr><th scope="col">Objetivo</th><th scope="col">Votos</th><th scope="col">Resultado</th></tr></thead>
-        <tbody>{consultation.options.map((option, i) => <tr key={option.code}>
-          <td>{option.label}</td><td>{result.votes[i]}</td>
-          <td>{result.proposed.includes(option.code)
-            ? (consultation.applied ? "Incorporado" : "Propuesto")
-            : result.pending.includes(option.code) ? "Empate en el último puesto" : "Sin propuesta"}</td>
-        </tr>)}</tbody>
+        {consultation.groups ? consultation.groups.map((group, i) => <tbody key={group.code}>
+          <tr><th scope="row">{group.label}</th><td>{result.generalVotes?.[i]}</td><td>{resultLabel(group.code)}</td></tr>
+          {group.specificCodes.map(code => {
+            const index = consultation.options.findIndex(option => option.code === code);
+            return <tr key={code}><td>↳ {consultation.options[index].label}</td><td>{result.votes[index]}</td><td>{resultLabel(code)}</td></tr>;
+          })}
+        </tbody>) : <tbody>{consultation.options.map((option, i) => <tr key={option.code}>
+          <td>{option.label}</td><td>{result.votes[i]}</td><td>{resultLabel(option.code)}</td>
+        </tr>)}</tbody>}
       </table>
+      {consultation.groups?.some(group => result.proposedGenerals?.includes(group.code) &&
+        !group.specificCodes.some(code => result.proposed.includes(code) || result.pending.includes(code))) &&
+        <p>Los objetivos generales propuestos sin específicos seleccionados quedan pendientes de concretar en el borrador.</p>}
       {!!result.observations.length && <details>
         <summary>Observaciones de las respuestas completas</summary>
         <ul>{result.observations.map((observation, i) => <li key={i}>{observation}</li>)}</ul>
         <p>Comprueba que ninguna observación contiene datos personales antes de incorporarla al expediente.</p>
       </details>}
       {consultation.applied ? <>
-        <p>Resultado incorporado al borrador el {consultation.applied.at.slice(0, 10)}.{result.closePending && " Los demás objetivos pendientes de la línea quedaron fuera."}</p>
+        <p>Resultado incorporado al borrador el {consultation.applied.at.slice(0, 10)}.{result.closePending && " Se dejaron fuera los demás objetivos pendientes, salvo los de generales que quedaron por concretar."}</p>
         {result.tieResolution && <p>Resolución del empate · {result.tieResolution}</p>}
         <button type="button" onClick={onOpenPlan}>Abrir líneas e indicadores del Plan</button>
       </> : current && result.hasQuorum && onApply && <>
@@ -162,7 +182,7 @@ function ConsultationReturn({consultation, current, busy, onUpdate, onApply, onO
         </fieldset>}
         <label className="pcm-consultation-choice"><input type="checkbox" checked={closePending} disabled={busy}
           onChange={event => setClosePending(event.target.checked)} /> Dejar fuera los demás objetivos pendientes de esta línea. Las decisiones ya guardadas se conservan.</label>
-        <button type="button" disabled={busy || (!result.proposed.length && !result.pending.length) ||
+        <button type="button" disabled={busy || (!result.proposed.length && !result.pending.length && !result.proposedGenerals?.length) ||
           (!!result.pending.length && (ties.length !== tieSlots || !reason.trim()))} onClick={async () => {
           try {
             await onApply(consultation, result.pending.length
