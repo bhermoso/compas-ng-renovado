@@ -164,7 +164,7 @@ export function compileDataPages(s: TerritorialStatisticsSnapshot): CompiledPage
     ]);
     if (t.length) {
       const urb = municipalObservation(s, "ieca-grado-urbanizacion");
-      condiciones.push(...t, `${sourcesNote(["ieca-tasa-desempleo-registrado", "ieca-paro-larga-duracion"])} La tasa cuenta personas registradas como desempleadas por cada cien de 16 a 64 años. Los valores de la provincia y de Andalucía corresponden a sus municipios ${urb ? `de la categoría «${urb.literal.toLowerCase()}», la misma que ${M}` : "de la misma categoría de urbanización"}.`);
+      condiciones.push(...t, `${sourcesNote(["ieca-tasa-desempleo-registrado", "ieca-paro-larga-duracion"])} La tasa municipal mide el número de demandantes de empleo no ocupados por cada cien personas con actividad registrada. El IECA ajusta el denominador para evitar contar dos veces a los trabajadores eventuales agrarios. Los valores de la provincia y de Andalucía corresponden a sus municipios ${urb ? `de la categoría «${urb.literal.toLowerCase()}», la misma que ${M}` : "de la misma categoría de urbanización"}.`);
     }
     const p = obs("ieca-paro-registrado"), pm = obs("ieca-paro-registrado-mujeres"), ph = obs("ieca-paro-registrado-hombres");
     const tm = obs("ieca-tasa-desempleo-registrado-mujeres"), th = obs("ieca-tasa-desempleo-registrado-hombres"), af = obs("ieca-afiliaciones-residencia");
