@@ -9,6 +9,8 @@
  * que pueda reconocer y el resto queda como texto.
  */
 
+import { profileTextBlocks } from "./profileTextBlocks";
+
 export type ProfileRecommendationType = "Conocer" | "Contrastar" | "Abordar";
 
 export interface ProfileSection {
@@ -346,7 +348,10 @@ function overallReadingOf(section: ProfileSection | undefined): string[] {
 
 export function parseProfileStructure(text: string): ProfileStructure {
   const { blocks, fromPdf, pages } = blocksOf(text);
-  const paragraphs = fromPdf ? reflow(blocks) : blocks.map((b) => b.replace(/\s+/g, " ").trim());
+  const paragraphs = fromPdf ? reflow(blocks) : blocks.map((block) =>
+    block.includes(" | ") && profileTextBlocks([block]).some(part => part.kind === "table")
+      ? block : block.replace(/\s+/g, " ").trim()
+  );
   const sections: ProfileSection[] = [];
   const used = new Set<string>();
   let current: ProfileSection = { id: "inicio", title: "Inicio", level: 1, paragraphs: [] };

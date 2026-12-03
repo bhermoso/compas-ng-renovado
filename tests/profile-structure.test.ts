@@ -57,6 +57,19 @@ describe("parseProfileStructure · Perfil de Zagra", () => {
       });
     });
   }
+  it("muestra las tablas del texto de un paquete como filas en el lector", () => {
+    const structure = parseProfileStructure([
+      "Salud y bienestar",
+      "Cribados de cáncer.",
+      "Programa | Personas elegibles | Invitación\n--- | --- | ---\nColorrectal | 3.877 | 99,25 %\nMama | 2.178 | 73,14 %",
+      "La participación se publica por separado.",
+    ].join("\n\n"));
+    const html = renderToStaticMarkup(createElement(ProfileReader, { structure, title: "Perfil" }));
+    expect(html).toContain('<table aria-label="Tabla del documento de origen">');
+    expect(html).toMatch(/<tr><td>Colorrectal<\/td><td[^>]*>3\.877<\/td><td[^>]*>99,25 %<\/td><\/tr>/);
+    expect(html).toMatch(/<tr><td>Mama<\/td><td[^>]*>2\.178<\/td><td[^>]*>73,14 %<\/td><\/tr>/);
+    expect(html).toContain("<p>La participación se publica por separado.</p>");
+  });
   it("un texto sin estructura RELAS queda como texto, sin inventar conclusiones", () => {
     const s = parseProfileStructure("Informe libre.\n\nUn párrafo sin apartados ni conclusiones.");
     expect(s.conclusions).toEqual([]);
