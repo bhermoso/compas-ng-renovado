@@ -22,6 +22,38 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-03 · Consultas del Plan de Acción y marco de evaluación
+
+**Fase.** Integración del Plan de Acción con el Gestor de Encuestas.
+Al iniciar, la versión publicada era `aed2953`. El Gestor permite
+preparar una consulta por línea adoptada, congelar las reglas,
+descargar el diccionario REDCap, registrar el enlace y revisar un
+retorno CSV. El expediente conserva el resultado agregado y la
+incorporación expresa al borrador. El formulario no se envía desde
+COMPÁS.
+
+La vista previa separa abstenciones, respuestas incompletas, falta
+de participación y empates. La incorporación comprueba la vigencia
+de la priorización, la correspondencia con el catálogo y la versión
+del borrador. Se conservan las decisiones guardadas y el historial de
+Planes validados. El marco de evaluación se sitúa después de los
+objetivos y ofrece textos editables. Las notas de partida pueden
+apoyarse en valores de las fichas del expediente.
+
+**Verificación.** Suite de 3.128 pruebas correctas y dos omitidas.
+En Chromium, con datos sintéticos, se descargó el diccionario, se
+importó un CSV, se cotejó la propuesta y se incorporó al borrador
+de prueba. Después se eligieron una pregunta y un momento de
+evaluación. Prueba de interfaz sin escritura remota. El build pasó
+y el lint de los archivos tocados pasó. El lint global conserva tres
+errores preexistentes en dos componentes ajenos al cambio.
+
+**Próxima actuación.** Acordar con el Grupo Motor de Atarfe qué entra
+en su consulta y con qué reglas. Probar el diccionario y la exportación
+en su instancia REDCap antes de abrirla. Los casos técnicos usan
+datos sintéticos. Ningún expediente real ni formulario se modifica
+durante esta intervención.
+
 ## 2026-12-03 · Tres fichas de medida de Bienestar emocional
 
 **Fase.** Cotejo de fuentes y referencias de medición del catálogo. Al

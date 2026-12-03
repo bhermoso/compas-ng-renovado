@@ -369,3 +369,11 @@ en el historial; el marco de evaluación y las necesidades no abordadas se manti
 La variante de Atarfe (procedencia territorial de los objetivos propios) desaparece
 con esos objetivos.
 
+
+## Consultas de objetivos del Plan en el Gestor de Encuestas
+
+- Se prepara una consulta por línea adoptada a partir de una priorización vigente del Grupo Motor. Se guarda la referencia a esa decisión, la versión y los textos del catálogo utilizados. Antes de descargar el diccionario REDCap se fijan los objetivos elegibles, el máximo por respuesta, el máximo que se propondrá y los mínimos de votos y respuestas completas.
+- REDCap recoge las respuestas. COMPÁS lee la exportación CSV con nombres y valores brutos. El identificador del instrumento debe corresponder al de la consulta. Los registros duplicados y las papeletas que exceden el límite bloquean el recuento. Los registros incompletos quedan fuera. Una respuesta completa sin selecciones cuenta como abstención para el mínimo de participación.
+- Se muestran los votos por objetivo, las observaciones y la propuesta según las reglas. Un empate que cruza el límite requiere una resolución del Grupo Motor documentada. Un cambio de prioridades o del catálogo impide incorporar ese retorno. Los resultados se incorporan en bloque al borrador tras revisión humana. Se pueden dejar fuera en el mismo paso los demás objetivos pendientes de esa línea. Una decisión anterior de exclusión o un borrador de versión incompatible requieren revisión separada.
+- La consulta, el resultado agregado y la huella SHA-256 del CSV se conservan con el expediente. El CSV original y los identificadores de los registros quedan en la custodia del proyecto de encuesta. Los resultados se aplican una vez y el Plan conserva su validación por separado.
+- El marco de evaluación se presenta después de los objetivos. Ofrece preguntas y momentos editables y permite recuperar valores de partida ya registrados en fichas municipales compatibles. Un texto de partida expresa una propuesta al equipo. Su elección queda registrada en el borrador mediante una acción explícita.

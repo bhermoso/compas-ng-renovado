@@ -127,6 +127,7 @@ export interface MunicipalityWorkspace {
   actionPlanModuleReviews?: MunicipalActionPlanModuleReview[];
   /** Human-authored collection sheets; drafts, never diagnostic evidence or approvals. */
   planPreparationDrafts?: PlanPreparationDraft[];
+  planConsultations?: import("../../application/action-plan/planConsultation").PlanConsultation[];
   indicatorWorksheets?: IndicatorWorksheet[];
   /** Hitos del proceso local de salud registrados por el equipo (fase 00, Proceso). */
   processMilestones?: import("../process/ProcessMilestone").ProcessMilestone[];

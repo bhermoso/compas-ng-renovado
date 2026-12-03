@@ -414,7 +414,7 @@ export function LegacyActionPlanCatalogPanel(props: LegacyActionPlanCatalogPanel
           </section>}
           <PlanPreparationPanel municipalityId={props.municipalityId} municipalityName={props.municipalityName} module={module}
             draft={savedDraft} onChange={props.onDraftChange!} canEditProposal={editable} adoption={editable ? "adopted" : "consultation"}
-            renderWorksheet={editable ? worksheetRenderer(true) : consultationWorksheet}/>
+            worksheets={props.worksheets} renderWorksheet={editable ? worksheetRenderer(true) : consultationWorksheet}/>
         </div>;
       })}
       {!directTerritorialEdit && <>

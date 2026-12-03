@@ -52,6 +52,9 @@ import { bundledDocuments } from './ui/components/documentAccessUtils';
 import { BackupPanel } from './ui/components/BackupPanel';
 import { DocumentationProvider } from "./ui/components/Documentation";
 import type { PlanPreparationDraft } from "./domain/action-plan-catalog/PlanPreparationDraft";
+import { municipalActionPlanModule } from "./domain/action-plan-catalog/MunicipalActionPlanModule";
+import { consultationIsCurrent, planConsultationPriorityKey, prepareConsultationDraft, type ConsultationResult, type PlanConsultation } from "./application/action-plan/planConsultation";
+import { PlanConsultationPanel } from "./ui/components/PlanConsultationPanel";
 import { worksheetKey, type IndicatorWorksheet } from "./domain/action-plan-catalog/IndicatorWorksheet";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { type CycleConciliation, type AssetValidationDeclaration, type DocumentCycle, type DocumentKind, type DocumentTemporalMetadata, type MunicipalDocument, type MunicipalDocumentRepository, addMunicipalDocument, setMunicipalDocumentCycle, addCycleConciliation, addAssetValidation, removeAssetValidation, renameMunicipalDocument, removeCycleConciliation, setMunicipalDocumentTemporalMetadata } from "./domain/repository";
@@ -1080,6 +1083,46 @@ export default function App() {
     () => createMunicipalityRuntime({ workspace }),
     [workspace]
   );
+  const consultationPriorityId = runtime.lectura && !runtime.prioritySelectionIsStale && workspace.deliberativePrioritySelection
+    ? planConsultationPriorityKey(workspace.deliberativePrioritySelection) : undefined;
+  const consultationMunicipalityId = workspace.municipality.identity.id;
+  const consultationModules = runtime.eligibleActionPlanModules.map(({module}) => municipalActionPlanModule(consultationMunicipalityId, module));
+  const canWriteConsultations = documentWriteAllowed && Boolean(remoteClient.auth.currentUser) &&
+    remoteHydratedMunicipalityId === consultationMunicipalityId && !pendingIndexedDbHydrationId;
+
+  async function savePlanConsultation(consultation: PlanConsultation, result?: ConsultationResult) {
+    if (!canWriteConsultations) throw new Error("Recupera el expediente compartido con permiso de edición.");
+    if (profileSaveInFlightRef.current) throw new Error("Espera a que termine el guardado en curso.");
+    const module = consultationModules.find(item => item.id === consultation.moduleId);
+    if (!module || !consultationIsCurrent(consultation, consultationMunicipalityId, consultationPriorityId, module)) {
+      throw new Error("La priorización o el catálogo han cambiado. Revisa la consulta antes de continuar.");
+    }
+    const consultations = workspace.planConsultations ?? [];
+    const saved = consultations.find(item => item.id === consultation.id);
+    if (saved?.applied || (result && saved !== consultation)) throw new Error("La consulta ya se incorporó o cambió desde que se abrió.");
+    const now = new Date().toISOString();
+    const drafts = workspace.planPreparationDrafts ?? [];
+    const draft = result ? prepareConsultationDraft(consultation, module,
+      drafts.find(item => item.municipalityId === consultationMunicipalityId && item.moduleId === module.id), result, now) : undefined;
+    const updated = result ? {...consultation, applied: {at: now,
+      by: remoteClient.auth.currentUser?.email || remoteClient.auth.currentUser?.uid || "", result}} : consultation;
+    const patch = {
+      planConsultations: saved ? consultations.map(item => item === saved ? updated : item) : [...consultations, updated],
+      ...(draft ? {planPreparationDrafts: [...drafts.filter(item => item.municipalityId !== consultationMunicipalityId ||
+        item.moduleId !== draft.moduleId), draft]} : {}),
+      updatedAt: now,
+    };
+    const next = {...workspace, ...patch};
+    profileSaveInFlightRef.current = true;
+    try {
+      await saveReviewedWorkspace(next, undefined, workspace);
+      setWorkspace(current => current.municipality.identity.id === consultationMunicipalityId
+        ? current === workspace ? next : {...current, ...patch} : current);
+    } finally {
+      profileSaveInFlightRef.current = false;
+    }
+  }
+
   const groupMotorPlanContext = useMemo(
     () => ({ lectura: runtime.lectura ?? undefined, isStale: runtime.prioritySelectionIsStale }),
     [runtime.lectura, runtime.prioritySelectionIsStale]
@@ -4131,7 +4174,10 @@ export default function App() {
           );
           const validated = (workspace.validatedActionPlans ?? []).length;
           const sections: { id: PlanSection; title: string; summary: string; body: () => ReactNode }[] = [
-            { id: "lineas", title: "Líneas e indicadores", summary: "Catálogo RELAS · selección y redacción del territorio", body: () => catalog("lineas") },
+            { id: "lineas", title: "Líneas e indicadores", summary: "Catálogo RELAS · selección y redacción del territorio", body: () => <>
+              <button type="button" onClick={() => setView("ges")}>Abrir consultas del Plan en el Gestor de Encuestas</button>
+              {catalog("lineas")}
+            </> },
             { id: "resultante", title: "Plan resultante", summary: validated === 0 ? "Ninguna versión validada" : validated === 1 ? "1 versión validada" : `${validated} versiones validadas`, body: () => catalog("resultante") },
           ];
           // La lectura estratégica automática y la repetición de Priorización se retiraron del Plan
@@ -4404,6 +4450,14 @@ export default function App() {
 
         {/* ── Gestor de Encuestas de Salud (GES) */}
         {view === "ges" && (
+          <>
+          <WorkspaceDisclosure title="Consultas del Plan de Acción" open>
+            <PlanConsultationPanel key={consultationMunicipalityId} municipalityId={consultationMunicipalityId}
+              priorityId={consultationPriorityId} modules={consultationModules} consultations={workspace.planConsultations ?? []}
+              onSave={canWriteConsultations ? savePlanConsultation : undefined}
+              onApply={canWriteConsultations ? savePlanConsultation : undefined}
+              onOpenPlan={() => {setPlanTab("lineas"); setView("plan");}} />
+          </WorkspaceDisclosure>
           <WorkspaceDisclosure title="Proyectos de encuesta">
           <GESPanel
             key={municipality.id}
@@ -4419,6 +4473,7 @@ export default function App() {
             importProjectDatasetMessage={importProjectDatasetMessage}
           />
           </WorkspaceDisclosure>
+          </>
         )}
 
           </section>
