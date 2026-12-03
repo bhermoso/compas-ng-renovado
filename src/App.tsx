@@ -55,6 +55,7 @@ import type { PlanPreparationDraft } from "./domain/action-plan-catalog/PlanPrep
 import { municipalActionPlanModule } from "./domain/action-plan-catalog/MunicipalActionPlanModule";
 import { consultationIsCurrent, planConsultationPriorityKey, prepareConsultationDraft, type ConsultationResult, type PlanConsultation } from "./application/action-plan/planConsultation";
 import { PlanConsultationPanel } from "./ui/components/PlanConsultationPanel";
+import { PlanConsultationPreview, type PlanConsultationTarget } from "./ui/components/PlanConsultationPreview";
 import { worksheetKey, type IndicatorWorksheet } from "./domain/action-plan-catalog/IndicatorWorksheet";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { type CycleConciliation, type AssetValidationDeclaration, type DocumentCycle, type DocumentKind, type DocumentTemporalMetadata, type MunicipalDocument, type MunicipalDocumentRepository, addMunicipalDocument, setMunicipalDocumentCycle, addCycleConciliation, addAssetValidation, removeAssetValidation, renameMunicipalDocument, removeCycleConciliation, setMunicipalDocumentTemporalMetadata } from "./domain/repository";
@@ -413,6 +414,7 @@ export default function App() {
   const [profileMaintenanceRequest,setProfileMaintenanceRequest] = useState<{municipalityId:string;kinds:ProfileUpdateKind[];nonce:number}>();
   const [agendaFocusId, setAgendaFocusId] = useState<string | undefined>(undefined);
   const [planTab, setPlanTab] = useState<PlanSection | null>(null);
+  const [consultationTarget, setConsultationTarget] = useState<(PlanConsultationTarget & {municipalityId: string})>();
   const [profileArchiveRequest, setProfileArchiveRequest] = useState<{ municipalityId: string; profileId?: string }>();
   const profileSaveInFlightRef = useRef(false);
   // Evita volver a escribir automáticamente el mismo expediente ya confirmado
@@ -4178,7 +4180,12 @@ export default function App() {
           const validated = (workspace.validatedActionPlans ?? []).length;
           const sections: { id: PlanSection; title: string; summary: string; body: () => ReactNode }[] = [
             { id: "lineas", title: "Líneas e indicadores", summary: "Catálogo RELAS · selección y redacción del territorio", body: () => <>
-              <button type="button" onClick={() => setView("ges")}>Abrir consultas del Plan en el Gestor de Encuestas</button>
+              <PlanConsultationPreview key={consultationMunicipalityId} municipalityId={consultationMunicipalityId}
+                priorityId={consultationPriorityId} modules={consultationModules} consultations={workspace.planConsultations ?? []}
+                onOpenManager={target => {
+                  setConsultationTarget({...target, municipalityId: consultationMunicipalityId});
+                  setView("ges");
+                }} />
               {catalog("lineas")}
             </> },
             { id: "resultante", title: "Plan resultante", summary: validated === 0 ? "Ninguna versión validada" : validated === 1 ? "1 versión validada" : `${validated} versiones validadas`, body: () => catalog("resultante") },
@@ -4457,6 +4464,7 @@ export default function App() {
           <WorkspaceDisclosure title="Consultas del Plan de Acción" open>
             <PlanConsultationPanel key={consultationMunicipalityId} municipalityId={consultationMunicipalityId}
               priorityId={consultationPriorityId} modules={consultationModules} consultations={workspace.planConsultations ?? []}
+              initialTarget={consultationTarget?.municipalityId === consultationMunicipalityId ? consultationTarget : undefined}
               onSave={canWriteConsultations ? savePlanConsultation : undefined}
               onApply={canWriteConsultations ? savePlanConsultation : undefined}
               onOpenPlan={() => {setPlanTab("lineas"); setView("plan");}} />

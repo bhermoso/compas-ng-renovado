@@ -11,3 +11,27 @@
 .pcm-consultation-rule input[type="number"] {
   inline-size: 5rem;
 }
+
+.pcm-consultation-entry {
+  margin-block-end: 1rem;
+}
+
+.pcm-consultation-entry > summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.pcm-questionnaire {
+  margin-block: 0.75rem;
+  max-inline-size: 58rem;
+}
+
+.pcm-questionnaire fieldset {
+  min-inline-size: 0;
+  margin-block: 0.9rem;
+}
+
+.pcm-questionnaire__observations textarea {
+  display: block;
+  inline-size: 100%;
+}
