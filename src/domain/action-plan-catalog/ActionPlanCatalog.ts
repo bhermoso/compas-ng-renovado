@@ -85,6 +85,13 @@ export interface ActionPlanCatalogModule {
   strategicObjectiveProvenance?: CatalogElementProvenance;
   sourceLabel: string;
   sourceDate: string;
+  /** Documentos para aplicar la línea, independientes de la procedencia de sus objetivos. */
+  supportDocumentIds?: readonly string[];
+  /** Objetivo e indicador literales del repertorio estratégico (identificadores) que sirven de referencia al marco de evaluación, fuera de la elección de objetivos e indicadores. */
+  evaluationReference?: {
+    objective: string;
+    indicator: string;
+  };
   generalObjectives: readonly CatalogGeneralObjectiveTemplate[];
   cautions: readonly string[];
 }
@@ -587,6 +594,12 @@ export const HEALTHY_HABITS_MODULE: ActionPlanCatalogModule = {
   strategicObjectiveProvenance: literalProvenance("epvsa:LE1", "estrategico"),
   sourceLabel: "Estrategia de Promoción de una Vida Saludable en Andalucía 2024–2030 y En Plan Bien 2022–2030. Indicadores de la EPVSA y su seguimiento; instrumentos de la Encuesta Andaluza de Salud.",
   sourceDate: "2026-12-07",
+  supportDocumentIds: ["orbita", "plan-infancia-andalucia"],
+  evaluationReference: {
+    objective: "plan-infancia-andalucia:L1.HVS.OE1",
+    indicator: "plan-infancia-andalucia:A2.L1.HVS.comunitario.I3",
+  },
+
   generalObjectives: [
     habitsGeneral(1, "Alimentación", "epvsa:OE1.1",
       habitsSpecific("1.1", "epvsa-p01:O5", "epvsa-indicadores:I1.1.5", "eas-2023-adultos"),

@@ -3,6 +3,7 @@ import type { IndicatorWorksheet } from "../../domain/action-plan-catalog/Indica
 import { actionPlanElementCode } from "../../domain/action-plan-catalog/ActionPlanNotation";
 import type { ReactNode } from "react";
 import { getSupportDocument, type SupportDocument } from "../../domain/strategy/SupportDocuments";
+import { repertoireEntry } from "../../domain/strategy/StrategicRepertoire";
 import { documentAccessUrl } from "./documentAccessUtils";
 import type { ActionPlanCatalogModule, CatalogElementProvenance, CatalogGeneralObjectiveTemplate, CatalogSpecificObjectiveTemplate } from "../../domain/action-plan-catalog/ActionPlanCatalog";
 import type { PLSEvaluationFramework } from "../../domain/health-plan";
@@ -271,8 +272,13 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
   });
  }
 
+ const supportDocs = (module.supportDocumentIds ?? []).map(getSupportDocument).filter(doc => doc !== undefined);
  const specificCount = module.generalObjectives.reduce((sum, general) => sum + general.specificObjectives.length, 0);
  const framework = evaluationFrameworkStatus(draft?.evaluationFramework);
+ const evaluationReference = module.evaluationReference;
+ const referenceObjective = evaluationReference && repertoireEntry(evaluationReference.objective);
+ const referenceIndicator = evaluationReference && repertoireEntry(evaluationReference.indicator);
+ const referenceDocument = getSupportDocument(referenceObjective?.document ?? referenceIndicator?.document ?? "");
  const frameworkStateKey = consultation ? "consultation" : framework.state;
  const frameworkLabel = consultation ? "No exigible: la línea no forma parte del Plan" : framework.state === "complete" ? "Completo" : framework.state === "missing" ? "Sin definir · exigible para validar el Plan" : `Incompleto · falta ${framework.missing.join(", ")}`;
  return <article className="workspace-panel pcm-preparation">
@@ -288,6 +294,7 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
    <p className="eyebrow">{consultation ? "Plan de Acción · solo consulta" : directTerritorialEdit ? "Plan de Acción · edición territorial directa" : "Preparación del Plan · borrador editable"}</p>
    <h2>{module.title}</h2>
    <p className="pcm-provenance">{module.sourceLabel}<br /><span>Versión de referencia · {module.sourceDate}</span></p>
+   {supportDocs.length > 0 && <p className="pcm-element-provenance">Documentos de apoyo: {supportDocs.map((doc, i) => <span key={doc.id} className="pcm-support-doc">{i > 0 && " · "}<SupportDocumentLink doc={doc}/></span>)}</p>}
   </header>
   {consultation && <p className="panel-note">El Grupo Motor no ha adoptado esta línea. Puedes consultar sus objetivos, indicadores y fichas; para incorporarla al Plan, el Grupo Motor debe adoptarla en «Priorización».</p>}
   {!consultation && <details className="pcm-guidance-fold"><summary>Cómo revisar y editar</summary>
@@ -369,6 +376,12 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
    <p className="panel-note">Las necesidades diagnosticadas que no se priorizan se documentan una sola vez, para todo el Plan, en «Plan resultante».</p>
    <fieldset className="pcm-admin-review pcm-framework__fields">
     <legend>Marco de evaluación</legend>
+    {evaluationReference && <details>
+      <summary>Referencia para evaluar el alcance comunitario en infancia</summary>
+      {referenceObjective && <p><strong>Objetivo</strong> · {referenceObjective.text}</p>}
+      {referenceIndicator && <p><strong>Indicador</strong> · {referenceIndicator.text}</p>}
+      {referenceDocument && <p className="panel-note">Texto literal. <SupportDocumentLink doc={referenceDocument}/> · {[referenceObjective?.reference, referenceIndicator?.reference].filter(Boolean).join("; ")}.</p>}
+    </details>}
     {canEditProposal && <details>
       <summary>Elegir textos de partida</summary>
       {!selectedIndicators.length && <p>Incluye objetivos e indicadores de esta línea para ver propuestas de preguntas y datos de partida.</p>}

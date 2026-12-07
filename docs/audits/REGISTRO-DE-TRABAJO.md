@@ -22,6 +22,43 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-07 · ÓrbiTA y Plan de Salud de la Infancia cargados en COMPÁS
+
+**Encargo del responsable (07/12/2026).** Tras la auditoría de la mañana: los
+dos documentos deben estar realmente cargados en COMPÁS, y en el catálogo solo
+caben elementos literales y actualizados.
+
+**Hechos observados en la auditoría.** La primera versión de esta rama citaba
+ÓrbiTA y el Plan de Infancia solo por enlace, sin PDF ni texto en el
+repositorio. Las páginas citadas (pp. 60 y 78) no contienen el objetivo ni el
+indicador. La pregunta y la nota de línea base que se podían incorporar al
+expediente eran redacción de COMPÁS. No se encontró en el PDF la «toma de
+conocimiento por el Consejo de Gobierno el 14/10/2026», ni que ÓrbiTA derive
+del Plan de Infancia.
+
+**Cambios.**
+- Se incorporan los dos PDF originales, descargados el 07/12/2026 de la Junta
+  de Andalucía, y su texto extraído:
+  - Plan Estratégico de Salud de la Infancia y la Adolescencia de Andalucía
+    2023–2027, edición de noviembre de 2023 (`PESIA_version_141223.pdf`, el que
+    enlaza la ficha del plan), SHA-256 `04245a6e…`;
+  - ÓrbiTA, 2026, SHA-256 `e7c1d27a…`.
+- El objetivo («Promocionar HVS en el ámbito comunitario», p. 66) y el
+  indicador de alcance RELAS (Anexo 2, p. 103) pasan al repertorio estratégico.
+  La prueba de literalidad los comprueba contra el PDF.
+- El marco de evaluación de Hábitos saludables muestra solo esos dos textos
+  literales con su referencia. Se retiran la pregunta y la nota redactadas por
+  COMPÁS y los botones que las escribían en el expediente.
+- Las fichas de los dos documentos llevan título, edición y procedencia
+  comprobados en el PDF. Se retiran las afirmaciones no comprobadas.
+
+**Comprobaciones.** `tsc -b` sin errores; suite: 3135 pruebas. El lint sigue
+con los 3 errores anteriores a hoy (`ExpedienteFreshness.tsx`,
+`ExternalProfileDashboard.tsx`); ninguno de los archivos tocados aquí. No
+comprobado en la web hasta la fusión.
+
+---
+
 ## 2026-12-07 · Hábitos saludables y consulta participativa de Loja
 
 **Fase.** Catálogo común del Plan de Acción. Al iniciar, master y Pages servían

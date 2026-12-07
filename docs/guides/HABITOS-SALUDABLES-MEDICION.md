@@ -59,3 +59,37 @@ apoya el trabajo intersectorial. Las [directrices de la OMS](https://www.who.int
 definen recomendaciones de frecuencia, intensidad y duración. Se usan como
 marco de referencia. Los resultados P.24 y P.34a conservan la definición
 andaluza de entrenamiento en tiempo libre.
+
+## ÓrbiTA y alcance comunitario en la infancia
+
+ÓrbiTA es el programa andaluz de atención a la enfermedad crónica del tejido
+adiposo en niños, niñas y adolescentes en los servicios sanitarios (Consejería de
+Presidencia, Sanidad y Emergencias, 2026). Sitúa la intervención estructurada en
+Atención Primaria, con la familia como unidad terapéutica y derivación
+complementaria a otras especialidades (pp. 7–8 y 49), e incluye los activos
+comunitarios entre los apoyos de la intervención (pp. 66–67). Sus criterios de
+éxito (estabilización ponderal adecuada a la edad, mejora de comorbilidades,
+hábitos y calidad de vida; p. 8) son de seguimiento individual: un Plan local no
+los mide con resultados agregados.
+
+El Plan Estratégico de Salud de la Infancia y la Adolescencia de Andalucía
+2023–2027 (Consejería de Salud y Consumo, edición de noviembre de 2023) aporta
+una referencia literal para el marco de evaluación de **Hábitos saludables**:
+
+- Objetivo: «Promocionar HVS en el ámbito comunitario» (línea de actuación 1,
+  área Promoción de salud / Hábitos de Vida Saludable, objetivo específico 1,
+  p. 66).
+- Indicador: «Incremento de población infantil y adolescente beneficiada de
+  acciones de promoción de hábitos de vida saludable llevadas a cabo en el marco
+  del programa RELAS» (Anexo 2, sistema de indicadores, p. 103).
+
+COMPÁS los muestra en el marco de evaluación de la línea, con su referencia, y no
+escribe nada en el expediente. Si el equipo local decide usarlos, redacta su
+pregunta y su nota de línea base, y acuerda con RELAS los periodos comparables y
+cómo contar a cada persona una vez por periodo.
+
+Los dos documentos están en COMPÁS (descargados el 07/12/2026 de la Junta de
+Andalucía), con su texto extraído para comprobar la literalidad:
+
+- [Programa ÓrbiTA](../source-material/strategic-frameworks/Programa%20OrbiTA%20tejido%20adiposo%20infantil%202026.pdf) · [original](https://www.juntadeandalucia.es/sites/default/files/inline-files/2026/08/tejido_adiposo_infantil-20260806.pdf)
+- [Plan Estratégico de Salud de la Infancia y la Adolescencia de Andalucía 2023–2027](../source-material/strategic-frameworks/Plan%20Estrategico%20de%20Salud%20de%20la%20Infancia%20y%20la%20Adolescencia%20de%20Andalucia%202023-2027.pdf) · [ficha del plan](https://www.juntadeandalucia.es/organismos/transparencia/planificacion-evaluacion-estadistica/planes/detalle/424063.html)

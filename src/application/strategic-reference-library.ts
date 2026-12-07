@@ -24,15 +24,16 @@ export interface StrategicReference {
   sourcePath?: string;
   /** Dirección pública, cuando COMPÁS no conserva el original. */
   url?: string;
-  category: "estrategia" | "plan";
+  category: "estrategia" | "plan" | "programa";
   note?: string;
 }
 
 /** Orden de lectura: marco general, salud comunitaria, vida saludable, planes sectoriales y referencias estatales. */
-const ORDER = ["esa-2030", "esca", "epvsa", "epvsa-indicadores", "pesma-a", "mayores", "sns-salud-mental", "ena-2017-2024"];
+const ORDER = ["esa-2030", "esca", "epvsa", "epvsa-indicadores", "plan-infancia-andalucia", "orbita", "pesma-a", "mayores", "sns-salud-mental", "ena-2017-2024"];
 
 function toReference(doc: SupportDocument): StrategicReference {
   const estatal = /Ministerio|Gobierno para el Plan Nacional/.test(doc.issuer);
+  const category = /^Programa\b/.test(doc.title) ? "programa" : /^(I )?Plan\b/.test(doc.title) ? "plan" : "estrategia";
   return {
     id: doc.id,
     shortName: doc.shortName,
@@ -41,7 +42,7 @@ function toReference(doc: SupportDocument): StrategicReference {
     period: doc.period,
     scope: estatal ? "espana" : "andalucia",
     ...(doc.location.kind === "compas" ? { sourcePath: doc.location.path } : { url: doc.location.url }),
-    category: /^(I )?Plan\b/.test(doc.title) ? "plan" : "estrategia",
+    category,
     ...(doc.note ? { note: doc.note } : {}),
   };
 }
