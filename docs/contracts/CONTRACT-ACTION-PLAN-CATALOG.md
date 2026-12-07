@@ -379,6 +379,23 @@ y descanso. Sus seis específicos llevan indicadores andaluces y fichas de
 medida con instrumentos VI EAS. [Guía de medición y alcance](../guides/HABITOS-SALUDABLES-MEDICION.md).
 La selección de objetivos en una consulta ciudadana no mide sus indicadores.
 
+**Decisión del responsable (07/12/2026): definición de actividad física.** Los
+indicadores HAB-I2.1 y HAB-I2.2 reproducen la redacción del informe de
+seguimiento de la EPVSA 2024–2025, la más actualizada: «entrenamiento… varias
+veces por semana en su tiempo libre» (indicadores 1.2.1 y 1.2.2). No se usa la
+del documento de indicadores de 02/04/2024, «ejercicio físico regular o varias
+veces por semana». Son definiciones distintas, con valores no comparables: en
+menores de 16 años, 25,9 % con la de 2024 y 11,3 % con la de 2025 (VI EAS). Una
+medición municipal se compara solo con la definición de 2025: categoría 4 de
+P.24 (menores) y de P.34a (adultos) de la VI EAS.
+
+**Referencia de evaluación (07/12/2026).** El marco de evaluación de la línea
+muestra, sin escribir en el expediente, el objetivo y el indicador literales del
+Plan Estratégico de Salud de la Infancia y la Adolescencia de Andalucía
+2023–2027 sobre hábitos saludables en el ámbito comunitario y alcance de RELAS
+(pp. 66 y 103). Ese plan y el programa ÓrbiTA están cargados en COMPÁS como
+documentos de apoyo.
+
 ## Consultas de objetivos del Plan en el Gestor de Encuestas
 
 - En «Líneas e indicadores», «Consulta en línea» muestra la vista previa interactiva de la línea adoptada. Usa las preguntas y opciones del diccionario REDCap. Si hay una consulta vigente pendiente de incorporar, se muestra la más reciente. Desde la vista se abre la misma consulta o la preparación de esa línea en el Gestor. Las marcas de prueba se quedan en la vista previa.
