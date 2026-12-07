@@ -63,3 +63,17 @@
   .mce-results__general td:first-child { padding-left: 12px; }
   .mce-results__specific td:first-child { padding-left: 24px; }
 }
+
+/* Recuento: una sola serie, un solo tono; el valor va en texto junto a la barra. */
+.mce-votes { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.mce-votes__bar { flex: 0 0 120px; height: 8px; background: var(--fondo-secundario); border-radius: 0 4px 4px 0; overflow: hidden; }
+.mce-votes__bar > span { display: block; height: 100%; background: var(--azul); border-radius: 0 4px 4px 0; }
+.mce-results__general .mce-votes__bar > span,
+.mce-results__specific .mce-votes__bar > span { opacity: .55; }
+.mce-votes__value { min-width: 5.5em; text-align: right; color: var(--texto-principal); }
+.mce-votes__value small { color: var(--texto-secundario); }
+.mce-redcap-preview { display: block; width: 100%; max-width: 960px; border: 1px solid var(--borde); background: var(--blanco); }
+
+@media (max-width: 600px) {
+  .mce-votes__bar { flex-basis: 56px; }
+}

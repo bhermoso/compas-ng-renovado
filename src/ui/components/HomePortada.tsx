@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { InstitutionalLogoBand } from "./InstitutionalLogoBand";
+import { COVER_LOGO_IDS } from "../../domain/branding/logoRegistry";
 import "./HomePortada.css";
 
 /**
@@ -37,7 +38,7 @@ interface HomePortadaProps {
   municipality: { name: string; province?: string; ineCode?: string };
   onChangeMunicipality: () => void;
 }
-const COVER_LOGOS = ["consejeria", "distrito-sanitario", "relas", "violencia-genero", "rasselh"];
+const COVER_LOGOS = COVER_LOGO_IDS;
 
 export function CompasCover({ title, context, subtitle, side, titleId = "workspace-cover-title", level = 2 }: {
   title?: string;

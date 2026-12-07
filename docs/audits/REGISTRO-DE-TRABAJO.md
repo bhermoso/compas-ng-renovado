@@ -45,9 +45,18 @@ la descripción del responsable.
   Plan de Acción y bloque del mismo nombre en el Gestor de Encuestas.
 - Campo `municipalChoiceConsultations` del expediente.
 - Contrato del catálogo, §15.
-- `tests/municipal-choice.test.tsx` (15 pruebas).
+- `tests/municipal-choice.test.tsx` (19 pruebas).
 
-**Comprobaciones.** Suite: 3150 pruebas, 2 omitidas. Lint: los mismos 3 errores
+**Ampliación del mismo día.** La encuesta REDCap abre con un campo descriptivo
+que presenta el Perfil con la estética de COMPÁS: portada, cenefa de logos,
+cifras clave, lectura de conjunto, conclusiones y recomendaciones. El Gestor la
+muestra en vista previa. El recuento lleva barras de un solo tono. La lista de
+logos de portada pasa al registro de logos (`COVER_LOGO_IDS`). El responsable
+confirma que la consulta informa al Grupo Motor y no decide hasta que este da
+por bueno el Plan resultante; deja en estudio las dos modalidades anotadas en
+el §15.
+
+**Comprobaciones.** Suite: 3154 pruebas, 2 omitidas. Lint: los mismos 3 errores
 previos, ninguno nuevo. Vista del espacio con datos sintéticos a 1280 px y
 390 px, sin errores de consola ni desbordamiento horizontal.
 

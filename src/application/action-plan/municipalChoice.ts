@@ -16,6 +16,7 @@ import type { ActionPlanCatalogModule } from "../../domain/action-plan-catalog/A
 import type { ExternalHealthProfile } from "../../domain/health-profile/ExternalHealthProfile";
 import { exportRedcapDictionaryToCsv, type RedcapDictionaryDefinition, type RedcapFieldDefinition } from "../questionnaire/redcap";
 import { readCsv } from "./planConsultation";
+import { municipalChoiceInfographicHtml } from "./municipalChoiceInfographic";
 import { discardedPresentation, omitProposals, profileProposals } from "../health-profile/profileChoices";
 import { parseProfileStructure, type ProfileKeyFigure, type ProfileRecommendationType } from "../health-profile/profileStructure";
 
@@ -69,6 +70,8 @@ export interface MunicipalChoiceConsultation extends MunicipalChoiceOffer {
   createdAt: string;
   /** Enlace público de la encuesta en REDCap. */
   url?: string;
+  /** Lo que la encuesta presenta antes de las preguntas, fijado al preparar la consulta. */
+  presentation?: MunicipalChoicePresentation;
   result?: MunicipalChoiceResult;
 }
 
@@ -130,12 +133,29 @@ export function unmark(lines: readonly MunicipalChoiceLine[], marked: ReadonlySe
   return out;
 }
 
-export function createMunicipalChoiceConsultation(municipalityId: string, offer: MunicipalChoiceOffer, now = new Date().toISOString()): MunicipalChoiceConsultation {
+export interface MunicipalChoicePresentation {
+  municipalityName: string;
+  profile?: MunicipalChoiceProfile;
+}
+
+export function createMunicipalChoiceConsultation(
+  municipalityId: string,
+  offer: MunicipalChoiceOffer,
+  now = new Date().toISOString(),
+  presentation?: MunicipalChoicePresentation,
+): MunicipalChoiceConsultation {
   if (!offer.lines.length) throw new Error("No hay líneas que ofrecer.");
   return {
     id: `me_${crypto.randomUUID().replaceAll("-", "").slice(0, 12)}`,
     kind: "municipio-elige", municipalityId, createdAt: now, ...offer,
+    ...(presentation ? { presentation } : {}),
   };
+}
+
+/** El Perfil presentado en la encuesta ya no es la revisión vigente. */
+export function municipalChoicePresentationIsStale(consultation: MunicipalChoiceConsultation, profile: MunicipalChoiceProfile | undefined): boolean {
+  const shown = consultation.presentation?.profile;
+  return JSON.stringify(shown ?? null) !== JSON.stringify(profile ?? null);
 }
 
 /** La consulta guardada sigue correspondiendo a la oferta vigente (mismas líneas, versiones, base y priorización). */
@@ -176,6 +196,12 @@ export function municipalChoiceDictionary(consultation: MunicipalChoiceConsultat
   const fields: RedcapFieldDefinition[] = [
     { fieldName: "record_id", formName, fieldType: "text", fieldLabel: "Identificador de registro", required: true },
   ];
+  if (consultation.presentation) {
+    fields.push({
+      fieldName: `${consultation.id}_perfil`, formName, fieldType: "descriptive",
+      fieldLabel: municipalChoiceInfographicHtml(consultation.presentation.municipalityName, consultation.presentation.profile),
+    });
+  }
   if (names.lines) {
     fields.push({
       fieldName: names.lines, formName, fieldType: "checkbox", sectionHeader: "Líneas del Plan de Acción",
@@ -267,6 +293,8 @@ export function readMunicipalChoice(consultation: MunicipalChoiceConsultation, c
 }
 
 export interface MunicipalChoiceProfile {
+  /** Identificador de la revisión del Perfil. */
+  id: string;
   title: string;
   period: string;
   validated: boolean;
@@ -288,6 +316,7 @@ export function municipalChoiceProfile(profile: ExternalHealthProfile | undefine
   const structure = parsed ? omitProposals(parsed, omitted) : undefined;
   const proposals = profileProposals(profile).filter(p => !omitted.has(p.id));
   return {
+    id: profile.id,
     title: profile.title,
     period: profile.period,
     validated: profile.status === "validated",

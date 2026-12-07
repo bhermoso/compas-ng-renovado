@@ -3,8 +3,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
   createMunicipalChoiceConsultation, impliedMarks, municipalChoiceDictionary, municipalChoiceIsCurrent, municipalChoiceOffer,
-  municipalChoiceProfile, readMunicipalChoice, unmark,
+  municipalChoicePresentationIsStale, municipalChoiceProfile, readMunicipalChoice, unmark,
 } from "../src/application/action-plan/municipalChoice";
+import { municipalChoiceInfographicHtml, PUBLIC_BRANDING_URL } from "../src/application/action-plan/municipalChoiceInfographic";
 import { recordProfileChoices } from "../src/application/health-profile/profileChoices";
 import { ACTION_PLAN_CATALOG, EMOTIONAL_WELLBEING_MODULE, HEALTHY_AGING_MODULE } from "../src/domain/action-plan-catalog/ActionPlanCatalog";
 import type { ExternalHealthProfile } from "../src/domain/health-profile/ExternalHealthProfile";
@@ -187,5 +188,45 @@ describe("«<Municipio> elige»: interfaz", () => {
     }));
     expect(html).not.toContain("Preparar la consulta");
     expect(html).toContain("12 respuestas completas");
+  });
+});
+
+describe("«<Municipio> elige»: presentación del Perfil en REDCap", () => {
+  const offer = municipalChoiceOffer(catalog, [EMOTIONAL_WELLBEING_MODULE], "prior-1");
+  const shown = municipalChoiceProfile(profile());
+
+  it("el diccionario abre con un campo descriptivo que presenta el Perfil literal y los logos públicos", () => {
+    const consultation = createMunicipalChoiceConsultation("ficticio", offer, AT, { municipalityName: "Loja", profile: shown });
+    const dictionary = municipalChoiceDictionary(consultation);
+    const rows = dictionary.split("\n");
+    expect(rows[2].startsWith(`${consultation.id}_perfil,${consultation.id},,descriptive,`)).toBe(true);
+    expect(dictionary).toContain("Loja elige");
+    expect(dictionary).toContain("La población envejece más deprisa que la provincia.");
+    expect(dictionary).toContain(`${PUBLIC_BRANDING_URL}relas.jpeg`);
+    expect(dictionary).not.toMatch(/<script/i);
+  });
+
+  it("sin presentación fijada el diccionario no la inventa", () => {
+    const consultation = createMunicipalChoiceConsultation("ficticio", offer, AT);
+    expect(municipalChoiceDictionary(consultation)).not.toContain("_perfil");
+  });
+
+  it("escapa el texto del Perfil y no deja saltos de línea en la etiqueta", () => {
+    const html = municipalChoiceInfographicHtml("A<b>", shown && { ...shown, conclusions: [{ id: "C1", text: "x < y & \"z\"" }] });
+    expect(html).toContain("A&lt;b&gt; elige");
+    expect(html).toContain("x &lt; y &amp; &quot;z&quot;");
+    expect(html).not.toContain("\n");
+  });
+
+  it("avisa cuando el Perfil vigente ya no es el presentado", () => {
+    const consultation = createMunicipalChoiceConsultation("ficticio", offer, AT, { municipalityName: "Loja", profile: shown });
+    expect(municipalChoicePresentationIsStale(consultation, shown)).toBe(false);
+    expect(municipalChoicePresentationIsStale(consultation, shown && { ...shown, id: "otra-revision" })).toBe(true);
+    const html = renderToStaticMarkup(createElement(MunicipalChoicePanel, {
+      municipalityId: "ficticio", municipalityName: "Loja", profile: shown && { ...shown, id: "otra-revision" }, offer,
+      consultations: [consultation], onSave: async () => {}, onOpenPlan: () => {},
+    }));
+    expect(html).toContain("El Perfil vigente no es el que presenta esta encuesta");
+    expect(html).toContain("Preparar la consulta");
   });
 });

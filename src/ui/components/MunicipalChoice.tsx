@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { CompasCover } from "./HomePortada";
 import { sha256Hex } from "../../application/document-ingestion/sha256";
+import { municipalChoiceInfographicHtml } from "../../application/action-plan/municipalChoiceInfographic";
 import {
-  createMunicipalChoiceConsultation, impliedMarks, municipalChoiceDictionary, municipalChoiceIsCurrent,
+  createMunicipalChoiceConsultation, impliedMarks, municipalChoiceDictionary, municipalChoiceIsCurrent, municipalChoicePresentationIsStale,
   readMunicipalChoice, unmark, MUNICIPAL_CHOICE_QUESTIONS,
   type MunicipalChoiceConsultation, type MunicipalChoiceLine, type MunicipalChoiceOffer,
   type MunicipalChoiceProfile, type MunicipalChoiceResult,
@@ -118,7 +119,28 @@ export function MunicipalChoiceBallot({ lines }: { lines: readonly MunicipalChoi
   </form>;
 }
 
-const share = (votes: number, total: number) => total ? ` (${Math.round(votes / total * 100)} %)` : "";
+/** Personas y porcentaje sobre las respuestas completas, con una barra de un solo tono. */
+function Votes({ votes, total }: { votes: number; total: number }) {
+  const pct = total ? Math.round(votes / total * 100) : 0;
+  return <td><div className="mce-votes">
+    <span className="mce-votes__bar" aria-hidden="true"><span style={{ width: `${Math.min(100, Math.max(0, pct))}%` }} /></span>
+    <span className="mce-votes__value">{votes}{total ? <small> · {pct} %</small> : null}</span>
+  </div></td>;
+}
+
+/** Vista de la presentación tal como la mostrará REDCap, con los logos de esta instalación. */
+export function RedcapPresentationPreview({ consultation }: { consultation: MunicipalChoiceConsultation }) {
+  const [height, setHeight] = useState(900);
+  if (!consultation.presentation) return <p>Esta consulta se preparó sin la presentación del Perfil.</p>;
+  const base = typeof window === "undefined" ? undefined : new URL(`${import.meta.env.BASE_URL}branding/`, window.location.href).href;
+  const html = municipalChoiceInfographicHtml(consultation.presentation.municipalityName, consultation.presentation.profile, base);
+  return <iframe className="mce-redcap-preview" title="Presentación del Perfil en REDCap" sandbox="allow-same-origin"
+    srcDoc={`<!doctype html><meta charset="utf-8"><body style="margin:0;background:#fff">${html}</body>`}
+    style={{ height }} onLoad={event => {
+      const doc = event.currentTarget.contentDocument;
+      if (doc) setHeight(doc.documentElement.scrollHeight + 8);
+    }} />;
+}
 
 export function MunicipalChoiceResults({ consultation, result }: { consultation: MunicipalChoiceConsultation; result: MunicipalChoiceResult }) {
   const total = result.completed;
@@ -128,11 +150,11 @@ export function MunicipalChoiceResults({ consultation, result }: { consultation:
       <caption>Personas que eligen cada línea y objetivo. Elegir un objetivo específico cuenta también para su objetivo general y su línea.</caption>
       <thead><tr><th scope="col">Línea u objetivo</th><th scope="col">Personas</th></tr></thead>
       {consultation.lines.map((line, i) => <tbody key={line.moduleId}>
-        <tr className="mce-results__line"><th scope="row">{line.title}</th><td>{result.lineVotes[i]}{share(result.lineVotes[i], total)}</td></tr>
+        <tr className="mce-results__line"><th scope="row">{line.title}</th><Votes votes={result.lineVotes[i]} total={total} /></tr>
         {line.generals.map((general, j) => [
-          <tr key={general.code} className="mce-results__general"><td>{general.label}</td><td>{result.generalVotes[i][j]}{share(result.generalVotes[i][j], total)}</td></tr>,
+          <tr key={general.code} className="mce-results__general"><td>{general.label}</td><Votes votes={result.generalVotes[i][j]} total={total} /></tr>,
           ...general.specifics.map((specific, k) => <tr key={specific.code} className="mce-results__specific">
-            <td>{specific.label}</td><td>{result.specificVotes[i][j][k]}{share(result.specificVotes[i][j][k], total)}</td>
+            <td>{specific.label}</td><Votes votes={result.specificVotes[i][j][k]} total={total} />
           </tr>),
         ])}
       </tbody>)}
@@ -193,9 +215,10 @@ export function MunicipalChoiceSpace({ municipalityName, profile, offer, blocked
   </article>;
 }
 
-function ConsultationEntry({ consultation, current, busy, onSave }: {
+function ConsultationEntry({ consultation, current, profileChanged, busy, onSave }: {
   consultation: MunicipalChoiceConsultation;
   current: boolean;
+  profileChanged: boolean;
   busy: boolean;
   onSave?: (consultation: MunicipalChoiceConsultation) => Promise<void>;
 }) {
@@ -215,6 +238,12 @@ function ConsultationEntry({ consultation, current, busy, onSave }: {
   return <div className="mce-entry">
     {!current && <p role="status">No corresponde a las líneas que se ofrecen ahora. Se conserva como registro.</p>}
     <p>{consultation.basis === "grupo-motor" ? "Líneas adoptadas por el Grupo Motor" : "Todas las líneas del catálogo"}: {consultation.lines.map(l => l.title).join(" · ")}</p>
+    {current && profileChanged && <p role="status">El Perfil vigente no es el que presenta esta encuesta. Para presentar el vigente, prepara una consulta nueva.</p>}
+    <details>
+      <summary>Presentación del Perfil en la encuesta</summary>
+      <p className="mce-note">El diccionario la incluye como campo descriptivo al principio del instrumento. En REDCap los logos se cargan desde la web publicada de COMPÁS.</p>
+      <RedcapPresentationPreview consultation={consultation} />
+    </details>
     <button type="button" onClick={() => downloadDictionary(consultation)}>Descargar diccionario REDCap</button>
     {onSave && current && <form onSubmit={async event => {
       event.preventDefault();
@@ -264,9 +293,10 @@ function ConsultationEntry({ consultation, current, busy, onSave }: {
 }
 
 /** Proyecto de consulta «<Municipio> elige» en el Gestor de Encuestas. */
-export function MunicipalChoicePanel({ municipalityId, municipalityName, offer, blockedReason, consultations, onSave, onOpenPlan }: {
+export function MunicipalChoicePanel({ municipalityId, municipalityName, profile, offer, blockedReason, consultations, onSave, onOpenPlan }: {
   municipalityId: string;
   municipalityName: string;
+  profile?: MunicipalChoiceProfile;
   offer?: MunicipalChoiceOffer;
   blockedReason?: string;
   consultations: readonly MunicipalChoiceConsultation[];
@@ -277,7 +307,8 @@ export function MunicipalChoicePanel({ municipalityId, municipalityName, offer, 
   const [message, setMessage] = useState("");
   const [openId, setOpenId] = useState<string>();
   const isCurrent = (c: MunicipalChoiceConsultation) => Boolean(offer && municipalChoiceIsCurrent(c, municipalityId, offer));
-  const hasCurrent = consultations.some(isCurrent);
+  const profileChanged = (c: MunicipalChoiceConsultation) => municipalChoicePresentationIsStale(c, profile);
+  const hasCurrent = consultations.some(c => isCurrent(c) && !profileChanged(c));
   async function save(consultation: MunicipalChoiceConsultation) {
     if (!onSave) return;
     setBusy(true);
@@ -294,7 +325,7 @@ export function MunicipalChoicePanel({ municipalityId, municipalityName, offer, 
           ? <p>La preparación de consultas requiere permiso de edición sobre el expediente.</p>
           : !hasCurrent && <button type="button" disabled={busy} onClick={async () => {
             try {
-              const consultation = createMunicipalChoiceConsultation(municipalityId, offer);
+              const consultation = createMunicipalChoiceConsultation(municipalityId, offer, undefined, { municipalityName, ...(profile ? { profile } : {}) });
               await save(consultation);
               setOpenId(consultation.id);
               setMessage("Consulta guardada. Puedes descargar de nuevo su diccionario cuando lo necesites.");
@@ -310,7 +341,7 @@ export function MunicipalChoicePanel({ municipalityId, municipalityName, offer, 
       return <details key={consultation.id} open={consultation.id === openId || (current && !openId) || undefined}>
         <summary>{day(consultation.createdAt)} · {consultation.lines.length === 1 ? "1 línea" : `${consultation.lines.length} líneas`} · {consultation.result
           ? `${consultation.result.completed} respuestas leídas` : "sin respuestas leídas"}{current ? "" : " · no vigente"}</summary>
-        <ConsultationEntry consultation={consultation} current={current} busy={busy} onSave={onSave && save} />
+        <ConsultationEntry consultation={consultation} current={current} profileChanged={profileChanged(consultation)} busy={busy} onSave={onSave && save} />
       </details>;
     })}
     <p><button type="button" className="tp-panel__open-btn" onClick={onOpenPlan}>Ver «{municipalityName} elige» en el Plan de Acción</button></p>

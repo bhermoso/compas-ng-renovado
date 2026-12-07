@@ -424,16 +424,31 @@ Grupo Motor.
   general quita lo que depende de ellos. El cuestionario REDCap lo refleja con
   lógica de ramificación y el recuento lo aplica a cada respuesta completa.
   Con una sola línea no se pregunta por la línea.
+- **Presentación en REDCap.** Al preparar la consulta se fija lo que se
+  presenta del Perfil, y el diccionario lo incluye como campo descriptivo al
+  principio del instrumento: la misma portada, cenefa de logos, cifras clave,
+  lectura de conjunto, conclusiones y recomendaciones. Es HTML con estilos en
+  línea; los logos se cargan desde la web publicada de COMPÁS. Si después
+  cambia el Perfil vigente, el Gestor lo avisa y permite preparar una consulta
+  nueva; la anterior se conserva con lo que presentó.
 - **Gestor de Encuestas.** Prepara la consulta y descarga el diccionario de
   datos REDCap, guarda el enlace público de la encuesta y lee la exportación CSV
   con nombres y valores brutos. Cuenta solo registros completos; una respuesta
   completa sin marcas es una abstención; los duplicados bloquean el recuento.
   Se conservan con el expediente la consulta, el recuento agregado, las
   observaciones revisadas y la huella SHA-256 del CSV.
-- **Alcance.** El recuento no modifica borradores, prioridades ni el Plan. Las
+- **Alcance (confirmado por el responsable el 07/12/2026).** La consulta
+  informa al Grupo Motor y no decide hasta que el Grupo Motor da por bueno el
+  Plan de Acción que resulta de ella. El recuento no modifica borradores,
+  prioridades ni el Plan. Las
   consultas por línea de la sección siguiente siguen siendo el cauce para
   incorporar objetivos al borrador. Si cambian la priorización o el catálogo,
   la consulta guardada queda como registro no vigente.
+- **Modalidades en estudio (responsable, 07/12/2026; sin decidir).** (a) Plan
+  de preselección del Grupo Motor más consulta popular: corresponde a la oferta
+  con priorización vigente. (b) Plan de elección popular tras la aprobación del
+  Perfil por el Grupo Motor: hoy la oferta sin priorización no exige esa
+  aprobación; si se adopta, habría que exigirla antes de preparar la consulta.
 - **Estética.** Portada como la de inicio, con la cenefa de logos y el contrato
   visual: blanco y grises, separadores finos, el azul institucional como único
   acento.

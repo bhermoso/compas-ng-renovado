@@ -4524,7 +4524,7 @@ export default function App() {
           </WorkspaceDisclosure>
           <WorkspaceDisclosure title={`${municipality.name} elige`}>
             <MunicipalChoicePanel key={consultationMunicipalityId} municipalityId={consultationMunicipalityId}
-              municipalityName={municipality.name} offer={choiceOffer} blockedReason={choiceBlockedReason}
+              municipalityName={municipality.name} profile={choiceProfile} offer={choiceOffer} blockedReason={choiceBlockedReason}
               consultations={workspace.municipalChoiceConsultations ?? []}
               onSave={canWriteConsultations ? saveMunicipalChoice : undefined}
               onOpenPlan={() => {setPlanTab("eleccion"); setView("plan");}} />
