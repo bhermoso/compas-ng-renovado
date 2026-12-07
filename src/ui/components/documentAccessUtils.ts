@@ -14,6 +14,8 @@ import planSuicidio from '../../../docs/source-material/strategic-frameworks/Pla
 import planSaludMental from '../../../docs/source-material/strategic-frameworks/Plan de Accion de Salud Mental 2025-2027.pdf?url';
 import ena from '../../../docs/source-material/strategic-frameworks/Estrategia Nacional sobre Adicciones 2017-2024.pdf?url';
 import enaEvaluacion from '../../../docs/source-material/strategic-frameworks/Evaluacion de la Estrategia Nacional sobre Adicciones 2017-2024.pdf?url';
+import planInfancia from '../../../docs/source-material/strategic-frameworks/Plan Estrategico de Salud de la Infancia y la Adolescencia de Andalucia 2023-2027.pdf?url';
+import orbita from '../../../docs/source-material/strategic-frameworks/Programa OrbiTA tejido adiposo infantil 2026.pdf?url';
 import marcoSoledades from '../../../docs/source-material/strategic-frameworks/Marco Estrategico Estatal de las Soledades 2026-2030.pdf?url';
 
 // Resolve the original paths too: existing municipal workspaces retain them.
@@ -34,6 +36,8 @@ export const bundledDocuments: Record<string, string> = {
   'docs/source-material/strategic-frameworks/Estrategia Nacional sobre Adicciones 2017-2024.pdf': ena,
   'docs/source-material/strategic-frameworks/Evaluacion de la Estrategia Nacional sobre Adicciones 2017-2024.pdf': enaEvaluacion,
   'docs/source-material/strategic-frameworks/Marco Estrategico Estatal de las Soledades 2026-2030.pdf': marcoSoledades,
+  'docs/source-material/strategic-frameworks/Plan Estrategico de Salud de la Infancia y la Adolescencia de Andalucia 2023-2027.pdf': planInfancia,
+  'docs/source-material/strategic-frameworks/Programa OrbiTA tejido adiposo infantil 2026.pdf': orbita,
   'docs/source-material/territorial-documentation/PLIZD_FUENTE_VAQUEROS_2024.pdf': plizdFv,
 };
 

@@ -87,13 +87,10 @@ export interface ActionPlanCatalogModule {
   sourceDate: string;
   /** Documentos para aplicar la línea, independientes de la procedencia de sus objetivos. */
   supportDocumentIds?: readonly string[];
-  /** Referencia de proceso para el marco de evaluación, fuera de la elección de objetivos e indicadores. */
+  /** Objetivo e indicador literales del repertorio estratégico (identificadores) que sirven de referencia al marco de evaluación, fuera de la elección de objetivos e indicadores. */
   evaluationReference?: {
     objective: string;
     indicator: string;
-    reference: string;
-    question: string;
-    baseline: string;
   };
   generalObjectives: readonly CatalogGeneralObjectiveTemplate[];
   cautions: readonly string[];
@@ -599,12 +596,10 @@ export const HEALTHY_HABITS_MODULE: ActionPlanCatalogModule = {
   sourceDate: "2026-12-07",
   supportDocumentIds: ["orbita", "plan-infancia-andalucia"],
   evaluationReference: {
-    objective: "Promocionar HVS en el ámbito comunitario",
-    indicator: "Incremento de población infantil y adolescente beneficiada de acciones de promoción de hábitos de vida saludable llevadas a cabo en el marco del programa RELAS",
-    reference: "Plan Estratégico de Salud de la Infancia y la Adolescencia de Andalucía 2023–2027 · línea 1, pp. 60, 78 y 103",
-    question: "¿Ha aumentado el número de niños, niñas y adolescentes que se benefician de actuaciones de promoción de hábitos saludables de RELAS?",
-    baseline: "Acordar con la coordinación local de RELAS un primer recuento de menores beneficiarios. Comparar después períodos equivalentes. En cada período, contar personas distintas y documentar las actividades, las edades y las ausencias de registro. Si solo constan asistencias, registrarlas aparte. La diferencia de personas entre períodos es una propuesta de cálculo local y mide alcance.",
+    objective: "plan-infancia-andalucia:L1.HVS.OE1",
+    indicator: "plan-infancia-andalucia:A2.L1.HVS.comunitario.I3",
   },
+
   generalObjectives: [
     habitsGeneral(1, "Alimentación", "epvsa:OE1.1",
       habitsSpecific("1.1", "epvsa-p01:O5", "epvsa-indicadores:I1.1.5", "eas-2023-adultos"),

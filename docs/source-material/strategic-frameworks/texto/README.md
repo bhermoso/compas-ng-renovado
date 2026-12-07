@@ -19,11 +19,18 @@ reproducen literalmente su fuente (prueba `tests/strategic-repertoire.test.ts`).
 | `marco-soledades.txt` | `Marco Estrategico Estatal de las Soledades 2026-2030.pdf` |
 | `ena-2017-2024.txt` | `Estrategia Nacional sobre Adicciones 2017-2024.pdf` |
 | `ena-2017-2024-evaluacion.txt` | `Evaluacion de la Estrategia Nacional sobre Adicciones 2017-2024.pdf` |
+| `plan-infancia-andalucia.txt` | `Plan Estrategico de Salud de la Infancia y la Adolescencia de Andalucia 2023-2027.pdf` |
+| `orbita.txt` | `Programa OrbiTA tejido adiposo infantil 2026.pdf` |
 
 Los seis últimos se descargaron el 30/11/2026 de las sedes oficiales (sanidad.gob.es,
 pnsd.sanidad.gob.es y dsca.gob.es); la dirección de cada uno consta en
 `SUPPORT_DOCUMENTS`. El PDF de indicadores de la EPVSA se incorporó el
 03/12/2026 desde la [ficha oficial de la Estrategia](https://www.juntadeandalucia.es/organismos/presidenciasanidadyemergencias/areas/sanidad/planificacion/estrategia-promocion-vida-saludable-andalucia.html).
+
+`plan-infancia-andalucia.txt` y `orbita.txt` se extrajeron el 07/12/2026 con
+`pdftotext -raw` de los originales descargados ese día de la Junta de Andalucía.
+En el Plan de Infancia, la página impresa es una menos que la del PDF
+(p. 66 impresa = p. 67 del PDF); las referencias usan la impresa.
 
 La extracción no es una edición del documento: conserva los saltos de línea y los
 cortes de palabra del PDF, que la prueba normaliza. En `mayores.txt` las cifras de

@@ -62,23 +62,34 @@ andaluza de entrenamiento en tiempo libre.
 
 ## ÓrbiTA y alcance comunitario en la infancia
 
-ÓrbiTA es el programa asistencial andaluz de atención a la enfermedad crónica del
-tejido adiposo en niños, niñas y adolescentes. El documento completo sitúa la
-intervención en Atención Primaria, con participación de las familias, coordinación
-con especialidades y apoyo de activos comunitarios (pp. 5–8, 49 y 67). La
-estabilización ponderal acorde con la edad, la mejora de comorbilidades y de la
-calidad de vida son criterios de seguimiento individual. La consulta ciudadana
-recoge prioridades y la evaluación municipal usa resultados agregados.
+ÓrbiTA es el programa andaluz de atención a la enfermedad crónica del tejido
+adiposo en niños, niñas y adolescentes en los servicios sanitarios (Consejería de
+Presidencia, Sanidad y Emergencias, 2026). Sitúa la intervención estructurada en
+Atención Primaria, con la familia como unidad terapéutica y derivación
+complementaria a otras especialidades (pp. 7–8 y 49), e incluye los activos
+comunitarios entre los apoyos de la intervención (pp. 66–67). Sus criterios de
+éxito (estabilización ponderal adecuada a la edad, mejora de comorbilidades,
+hábitos y calidad de vida; p. 8) son de seguimiento individual: un Plan local no
+los mide con resultados agregados.
 
-Hay una referencia operativa en el Plan Estratégico de Salud de la Infancia y la
-Adolescencia de Andalucía 2023–2027, línea 1. En el área comunitaria, su objetivo
-se refiere a promover hábitos saludables (p. 60) y su indicador mide el aumento
-de población infantil y adolescente beneficiada de las acciones de RELAS
-(pp. 78 y 103). La línea **Hábitos saludables** ofrece ambos textos en el
-**Marco de evaluación de la línea**. Se pueden incorporar voluntariamente una
-pregunta de evaluación y una nota para preparar la línea base. El equipo local
-acuerda con RELAS los cortes comparables y cómo evitar contar dos veces a la
-misma persona. La medida informa del alcance de las actuaciones.
+El Plan Estratégico de Salud de la Infancia y la Adolescencia de Andalucía
+2023–2027 (Consejería de Salud y Consumo, edición de noviembre de 2023) aporta
+una referencia literal para el marco de evaluación de **Hábitos saludables**:
 
-- [Programa ÓrbiTA · documento completo](https://www.juntadeandalucia.es/sites/default/files/inline-files/2026/08/tejido_adiposo_infantil-20260806.pdf)
-- [Plan Estratégico de Salud de la Infancia y la Adolescencia 2023–2027](https://www.juntadeandalucia.es/organismos/transparencia/planificacion-evaluacion-estadistica/planes/detalle/424063.html)
+- Objetivo: «Promocionar HVS en el ámbito comunitario» (línea de actuación 1,
+  área Promoción de salud / Hábitos de Vida Saludable, objetivo específico 1,
+  p. 66).
+- Indicador: «Incremento de población infantil y adolescente beneficiada de
+  acciones de promoción de hábitos de vida saludable llevadas a cabo en el marco
+  del programa RELAS» (Anexo 2, sistema de indicadores, p. 103).
+
+COMPÁS los muestra en el marco de evaluación de la línea, con su referencia, y no
+escribe nada en el expediente. Si el equipo local decide usarlos, redacta su
+pregunta y su nota de línea base, y acuerda con RELAS los periodos comparables y
+cómo contar a cada persona una vez por periodo.
+
+Los dos documentos están en COMPÁS (descargados el 07/12/2026 de la Junta de
+Andalucía), con su texto extraído para comprobar la literalidad:
+
+- [Programa ÓrbiTA](../source-material/strategic-frameworks/Programa%20OrbiTA%20tejido%20adiposo%20infantil%202026.pdf) · [original](https://www.juntadeandalucia.es/sites/default/files/inline-files/2026/08/tejido_adiposo_infantil-20260806.pdf)
+- [Plan Estratégico de Salud de la Infancia y la Adolescencia de Andalucía 2023–2027](../source-material/strategic-frameworks/Plan%20Estrategico%20de%20Salud%20de%20la%20Infancia%20y%20la%20Adolescencia%20de%20Andalucia%202023-2027.pdf) · [ficha del plan](https://www.juntadeandalucia.es/organismos/transparencia/planificacion-evaluacion-estadistica/planes/detalle/424063.html)

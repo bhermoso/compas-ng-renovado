@@ -2,6 +2,7 @@ import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { describe, it, expect } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { HEALTHY_AGING_MODULE, HEALTHY_HABITS_MODULE } from "../src/domain/action-plan-catalog/ActionPlanCatalog";
+import { repertoireEntry } from "../src/domain/strategy/StrategicRepertoire";
 import { AGING_FOUR_BLOCKS_BASE, createIncludedActionPlanDraft, excludedByAncestor, type PlanPreparationDraft } from "../src/domain/action-plan-catalog/PlanPreparationDraft";
 import { PlanPreparationPanel } from "../src/ui/components/PlanPreparationPanel";
 import { actionPlanElementCode } from "../src/domain/action-plan-catalog/ActionPlanNotation";
@@ -212,24 +213,22 @@ describe("Preparación independiente del Plan", () => {
  });
 });
 
-it("ofrece ÓrbiTA como apoyo y guarda el alcance RELAS solo al elegir sus textos", () => {
+it("ofrece ÓrbiTA y el Plan de Infancia como apoyo y muestra solo el objetivo y el indicador literales, sin escribir en el expediente", () => {
  const module = HEALTHY_HABITS_MODULE;
  const reference = module.evaluationReference!;
+ const objective = repertoireEntry(reference.objective)!;
+ const indicator = repertoireEntry(reference.indicator)!;
+ expect([objective.document, indicator.document]).toEqual(["plan-infancia-andalucia", "plan-infancia-andalucia"]);
+ expect([objective.verified, indicator.verified]).toEqual(["pdf", "pdf"]);
  const changes: PlanPreparationDraft[] = [];
  const props = {module, municipalityId: "loja", renderWorksheet: () => null, onChange: (next: PlanPreparationDraft) => changes.push(next)};
- const editable = PlanPreparationPanel({...props, adoption: "adopted"});
- expect(renderToStaticMarkup(editable)).toContain("Programa ÓrbiTA");
- expect(renderToStaticMarkup(editable)).toContain(reference.indicator);
+ const editable = renderToStaticMarkup(<PlanPreparationPanel {...props} adoption="adopted"/>);
+ expect(editable).toContain("Programa ÓrbiTA");
+ expect(editable).toContain(objective.text);
+ expect(editable).toContain(indicator.text);
+ expect(editable).toContain("p. 103");
+ expect(editable).not.toContain("sobre alcance");
  expect(changes).toHaveLength(0);
- const question = findElement(editable, el => el.type === "button" && el.props.children === "Usar la pregunta sobre alcance");
- (question!.props.onClick as () => void)();
- expect(changes[0].evaluationFramework?.evaluationQuestions).toEqual([reference.question]);
- const updated = PlanPreparationPanel({...props, draft: changes[0], adoption: "adopted"});
- const baseline = findElement(updated, el => el.type === "button" && el.props.children === "Usar la nota de partida sobre alcance");
- (baseline!.props.onClick as () => void)();
- expect(changes[1].evaluationFramework).toMatchObject({evaluationQuestions: [reference.question], baselineNote: reference.baseline});
- expect(changes[1].decisions).toEqual(changes[0].decisions);
  const consultation = renderToStaticMarkup(<PlanPreparationPanel {...props} canEditProposal={false} adoption="consultation"/>);
- expect(consultation).toContain(reference.indicator);
- expect(consultation).not.toContain("Usar la nota de partida sobre alcance");
+ expect(consultation).toContain(indicator.text);
 });

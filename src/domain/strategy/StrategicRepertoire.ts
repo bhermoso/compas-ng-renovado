@@ -40,6 +40,8 @@ const e = (id: string, document: string, reference: string, kind: RepertoireEntr
 
 export const STRATEGIC_REPERTOIRE: readonly RepertoireEntry[] = Object.freeze([
   // Hábitos saludables · objetivos e indicadores de alimentación, actividad física y sueño.
+  e("plan-infancia-andalucia:L1.HVS.OE1", "plan-infancia-andalucia", "Línea de actuación 1, área Promoción de salud / Hábitos de Vida Saludable (HVS), objetivo específico 1, p. 66", "objetivo-especifico", "Promocionar HVS en el ámbito comunitario"),
+  e("plan-infancia-andalucia:A2.L1.HVS.comunitario.I3", "plan-infancia-andalucia", "Anexo 2, sistema de indicadores, línea de actuación 1, HVS, ámbito comunitario, indicador 3, p. 103", "indicador", "Incremento de población infantil y adolescente beneficiada de acciones de promoción de hábitos de vida saludable llevadas a cabo en el marco del programa RELAS"),
   e("epvsa:LE1", "epvsa", "LE 1, p. 86", "linea-estrategica", "Promoción de hábitos de vida saludable mediante intervenciones en políticas y entornos y dinamización de activos comunitarios para la salud"),
   e("epvsa:OE1.1", "epvsa", "LE 1, OE 1.1, p. 86", "objetivo-estrategico", "Incrementar los niveles de lactancia materna y el consumo de alimentos saludables en detrimento de los no saludables"),
   e("epvsa:OE1.2", "epvsa", "LE 1, OE 1.2, p. 86", "objetivo-estrategico", "Aumentar los niveles de actividad física y disminuir los hábitos sedentarios"),

@@ -3,6 +3,7 @@ import type { IndicatorWorksheet } from "../../domain/action-plan-catalog/Indica
 import { actionPlanElementCode } from "../../domain/action-plan-catalog/ActionPlanNotation";
 import type { ReactNode } from "react";
 import { getSupportDocument, type SupportDocument } from "../../domain/strategy/SupportDocuments";
+import { repertoireEntry } from "../../domain/strategy/StrategicRepertoire";
 import { documentAccessUrl } from "./documentAccessUtils";
 import type { ActionPlanCatalogModule, CatalogElementProvenance, CatalogGeneralObjectiveTemplate, CatalogSpecificObjectiveTemplate } from "../../domain/action-plan-catalog/ActionPlanCatalog";
 import type { PLSEvaluationFramework } from "../../domain/health-plan";
@@ -275,8 +276,9 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
  const specificCount = module.generalObjectives.reduce((sum, general) => sum + general.specificObjectives.length, 0);
  const framework = evaluationFrameworkStatus(draft?.evaluationFramework);
  const evaluationReference = module.evaluationReference;
- const evaluationQuestions = draft?.evaluationFramework?.evaluationQuestions ?? [];
- const evaluationBaseline = draft?.evaluationFramework?.baselineNote ?? "";
+ const referenceObjective = evaluationReference && repertoireEntry(evaluationReference.objective);
+ const referenceIndicator = evaluationReference && repertoireEntry(evaluationReference.indicator);
+ const referenceDocument = getSupportDocument(referenceObjective?.document ?? referenceIndicator?.document ?? "");
  const frameworkStateKey = consultation ? "consultation" : framework.state;
  const frameworkLabel = consultation ? "No exigible: la línea no forma parte del Plan" : framework.state === "complete" ? "Completo" : framework.state === "missing" ? "Sin definir · exigible para validar el Plan" : `Incompleto · falta ${framework.missing.join(", ")}`;
  return <article className="workspace-panel pcm-preparation">
@@ -375,17 +377,10 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
    <fieldset className="pcm-admin-review pcm-framework__fields">
     <legend>Marco de evaluación</legend>
     {evaluationReference && <details>
-      <summary>Evaluar el alcance comunitario en infancia</summary>
-      <p><strong>Objetivo de referencia</strong> · {evaluationReference.objective}</p>
-      <p><strong>Indicador de alcance</strong> · {evaluationReference.indicator}</p>
-      <p className="panel-note">{evaluationReference.reference}. {evaluationReference.baseline}</p>
-      {canEditProposal && <>
-        <button type="button" disabled={evaluationQuestions.includes(evaluationReference.question)} onClick={() =>
-          updateEvaluationFramework({evaluationQuestions: [...evaluationQuestions, evaluationReference.question]})}>Usar la pregunta sobre alcance</button>
-        {" "}
-        <button type="button" disabled={evaluationBaseline.split("\n").includes(evaluationReference.baseline)} onClick={() =>
-          updateEvaluationFramework({baselineNote: [evaluationBaseline, evaluationReference.baseline].filter(Boolean).join("\n")})}>Usar la nota de partida sobre alcance</button>
-      </>}
+      <summary>Referencia para evaluar el alcance comunitario en infancia</summary>
+      {referenceObjective && <p><strong>Objetivo</strong> · {referenceObjective.text}</p>}
+      {referenceIndicator && <p><strong>Indicador</strong> · {referenceIndicator.text}</p>}
+      {referenceDocument && <p className="panel-note">Texto literal. <SupportDocumentLink doc={referenceDocument}/> · {[referenceObjective?.reference, referenceIndicator?.reference].filter(Boolean).join("; ")}.</p>}
     </details>}
     {canEditProposal && <details>
       <summary>Elegir textos de partida</summary>
