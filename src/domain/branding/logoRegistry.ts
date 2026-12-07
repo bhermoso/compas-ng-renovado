@@ -70,6 +70,9 @@ export const LOGO_REGISTRY: LogoEntry[] = [
   },
 ];
 
+/** Cenefa de portada: la de inicio y la de «<Municipio> elige», también en REDCap. */
+export const COVER_LOGO_IDS = ["consejeria", "distrito-sanitario", "relas", "violencia-genero", "rasselh"];
+
 /** Solo los logos con autorización confirmada (publicables). */
 export function getPublishableLogos(): LogoEntry[] {
   return LOGO_REGISTRY.filter((l) => l.authorization === "CONFIRMADA");

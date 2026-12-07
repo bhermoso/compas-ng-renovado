@@ -1,0 +1,328 @@
+/**
+ * «<Municipio> elige»: presentación del Perfil vigente y consulta ciudadana
+ * sobre las líneas, los objetivos generales y los específicos del Plan de
+ * Acción (CONTRACT-ACTION-PLAN-CATALOG §15).
+ *
+ * - Si el Grupo Motor ha registrado una priorización vigente, se ofrecen solo
+ *   las líneas que adoptó; si no, todas las del catálogo.
+ * - Elegir un objetivo específico implica elegir su objetivo general y su
+ *   línea; elegir un general implica su línea.
+ * - La recogida se hace en REDCap: COMPÁS prepara el diccionario y lee la
+ *   exportación. El resultado informa al Grupo Motor; no modifica el Plan.
+ * - Los textos del Perfil se reproducen literalmente; los de la consulta son
+ *   los del catálogo.
+ */
+import type { ActionPlanCatalogModule } from "../../domain/action-plan-catalog/ActionPlanCatalog";
+import type { ExternalHealthProfile } from "../../domain/health-profile/ExternalHealthProfile";
+import { exportRedcapDictionaryToCsv, type RedcapDictionaryDefinition, type RedcapFieldDefinition } from "../questionnaire/redcap";
+import { readCsv } from "./planConsultation";
+import { municipalChoiceInfographicHtml } from "./municipalChoiceInfographic";
+import { discardedPresentation, omitProposals, profileProposals } from "../health-profile/profileChoices";
+import { parseProfileStructure, type ProfileKeyFigure, type ProfileRecommendationType } from "../health-profile/profileStructure";
+
+export interface MunicipalChoiceItem {
+  code: string;
+  label: string;
+}
+
+export interface MunicipalChoiceGeneral extends MunicipalChoiceItem {
+  specifics: MunicipalChoiceItem[];
+}
+
+export interface MunicipalChoiceLine {
+  moduleId: string;
+  moduleVersion: string;
+  title: string;
+  strategicObjective: string;
+  generals: MunicipalChoiceGeneral[];
+}
+
+/** «grupo-motor»: líneas adoptadas en la priorización vigente; «catalogo»: todas. */
+export type MunicipalChoiceBasis = "grupo-motor" | "catalogo";
+
+export interface MunicipalChoiceOffer {
+  basis: MunicipalChoiceBasis;
+  priorityId?: string;
+  lines: MunicipalChoiceLine[];
+}
+
+export interface MunicipalChoiceResult {
+  sourceFile: string;
+  sourceSha256?: string;
+  readAt: string;
+  /** Registros con el formulario completo. */
+  completed: number;
+  /** Registros incompletos, no contados. */
+  ignored: number;
+  /** Completos sin ninguna marca. */
+  abstentions: number;
+  /** Votos por línea, general y específico, con la implicación aplicada. */
+  lineVotes: number[];
+  generalVotes: number[][];
+  specificVotes: number[][][];
+  observations: string[];
+}
+
+export interface MunicipalChoiceConsultation extends MunicipalChoiceOffer {
+  id: string;
+  kind: "municipio-elige";
+  municipalityId: string;
+  createdAt: string;
+  /** Enlace público de la encuesta en REDCap. */
+  url?: string;
+  /** Lo que la encuesta presenta antes de las preguntas, fijado al preparar la consulta. */
+  presentation?: MunicipalChoicePresentation;
+  result?: MunicipalChoiceResult;
+}
+
+export function municipalChoiceLine(module: ActionPlanCatalogModule): MunicipalChoiceLine {
+  return {
+    moduleId: module.id,
+    moduleVersion: module.version,
+    title: module.title,
+    strategicObjective: module.strategicObjective,
+    generals: module.generalObjectives.map(general => ({
+      code: general.code,
+      label: general.title,
+      specifics: general.specificObjectives.map(specific => ({ code: specific.code, label: specific.title })),
+    })),
+  };
+}
+
+/**
+ * Líneas que se ofrecen. Con una priorización vigente del Grupo Motor
+ * (`priorityId`), solo las líneas que adoptó (`adopted`), aunque sean
+ * ninguna; sin priorización, todo el catálogo.
+ */
+export function municipalChoiceOffer(
+  catalog: readonly ActionPlanCatalogModule[],
+  adopted: readonly ActionPlanCatalogModule[],
+  priorityId: string | undefined,
+): MunicipalChoiceOffer {
+  if (priorityId) return { basis: "grupo-motor", priorityId, lines: adopted.map(municipalChoiceLine) };
+  return { basis: "catalogo", lines: catalog.map(municipalChoiceLine) };
+}
+
+/** Marcas con la implicación aplicada: específico → general → línea. */
+export function impliedMarks(lines: readonly MunicipalChoiceLine[], marked: ReadonlySet<string>): Set<string> {
+  const out = new Set<string>();
+  for (const line of lines) {
+    let lineChosen = marked.has(line.moduleId);
+    for (const general of line.generals) {
+      let generalChosen = marked.has(general.code);
+      for (const specific of general.specifics) {
+        if (marked.has(specific.code)) { out.add(specific.code); generalChosen = true; }
+      }
+      if (generalChosen) { out.add(general.code); lineChosen = true; }
+    }
+    if (lineChosen) out.add(line.moduleId);
+  }
+  return out;
+}
+
+/** Quitar una marca quita también lo que depende de ella. */
+export function unmark(lines: readonly MunicipalChoiceLine[], marked: ReadonlySet<string>, code: string): Set<string> {
+  const out = new Set(marked);
+  out.delete(code);
+  for (const line of lines) {
+    if (line.moduleId === code) {
+      for (const general of line.generals) { out.delete(general.code); general.specifics.forEach(s => out.delete(s.code)); }
+    }
+    for (const general of line.generals) if (general.code === code) general.specifics.forEach(s => out.delete(s.code));
+  }
+  return out;
+}
+
+export interface MunicipalChoicePresentation {
+  municipalityName: string;
+  profile?: MunicipalChoiceProfile;
+}
+
+export function createMunicipalChoiceConsultation(
+  municipalityId: string,
+  offer: MunicipalChoiceOffer,
+  now = new Date().toISOString(),
+  presentation?: MunicipalChoicePresentation,
+): MunicipalChoiceConsultation {
+  if (!offer.lines.length) throw new Error("No hay líneas que ofrecer.");
+  return {
+    id: `me_${crypto.randomUUID().replaceAll("-", "").slice(0, 12)}`,
+    kind: "municipio-elige", municipalityId, createdAt: now, ...offer,
+    ...(presentation ? { presentation } : {}),
+  };
+}
+
+/** El Perfil presentado en la encuesta ya no es la revisión vigente. */
+export function municipalChoicePresentationIsStale(consultation: MunicipalChoiceConsultation, profile: MunicipalChoiceProfile | undefined): boolean {
+  const shown = consultation.presentation?.profile;
+  return JSON.stringify(shown ?? null) !== JSON.stringify(profile ?? null);
+}
+
+/** La consulta guardada sigue correspondiendo a la oferta vigente (mismas líneas, versiones, base y priorización). */
+export function municipalChoiceIsCurrent(consultation: MunicipalChoiceConsultation, municipalityId: string, offer: MunicipalChoiceOffer): boolean {
+  return consultation.municipalityId === municipalityId && consultation.basis === offer.basis &&
+    consultation.priorityId === offer.priorityId &&
+    JSON.stringify(consultation.lines) === JSON.stringify(offer.lines);
+}
+
+export const MUNICIPAL_CHOICE_QUESTIONS = {
+  lines: "¿Qué líneas propones que trabaje el Plan de Acción?",
+  linesNote: "Puedes marcar todas las que consideres oportunas.",
+  generals: (line: string) => `Dentro de «${line}», ¿qué objetivos generales propones?`,
+  generalsNote: "Marca los que quieras. Si eliges un objetivo general, eliges también su línea.",
+  specifics: (general: string) => `Dentro de «${general}», ¿qué objetivos específicos propones?`,
+  specificsNote: "Marca los que quieras. Si eliges un objetivo específico, eliges también su objetivo general y su línea.",
+  observations: "Observaciones (sin nombres ni datos personales)",
+} as const;
+
+const choices = (labels: readonly string[]) => labels.map((label, i) => `${i + 1}, ${label.replaceAll("|", " / ")}`).join(" | ");
+
+function fieldNames(consultation: Pick<MunicipalChoiceConsultation, "id" | "lines">) {
+  const { id, lines } = consultation;
+  const single = lines.length === 1;
+  return {
+    lines: single ? undefined : `${id}_lin`,
+    generals: lines.map((_, i) => `${id}_og${i + 1}`),
+    specifics: lines.map((line, i) => line.generals.map((_, j) => `${id}_oe${i + 1}_${j + 1}`)),
+    observations: `${id}_obs`,
+  };
+}
+
+/** Diccionario de datos REDCap. Con una sola línea no se pregunta por la línea. */
+export function municipalChoiceDictionary(consultation: MunicipalChoiceConsultation): string {
+  const formName = consultation.id;
+  const names = fieldNames(consultation);
+  const q = MUNICIPAL_CHOICE_QUESTIONS;
+  const fields: RedcapFieldDefinition[] = [
+    { fieldName: "record_id", formName, fieldType: "text", fieldLabel: "Identificador de registro", required: true },
+  ];
+  if (consultation.presentation) {
+    fields.push({
+      fieldName: `${consultation.id}_perfil`, formName, fieldType: "descriptive",
+      fieldLabel: municipalChoiceInfographicHtml(consultation.presentation.municipalityName, consultation.presentation.profile),
+    });
+  }
+  if (names.lines) {
+    fields.push({
+      fieldName: names.lines, formName, fieldType: "checkbox", sectionHeader: "Líneas del Plan de Acción",
+      fieldLabel: q.lines, fieldNote: q.linesNote, choicesOrCalculations: choices(consultation.lines.map(l => l.title)),
+    });
+  }
+  consultation.lines.forEach((line, i) => {
+    fields.push({
+      fieldName: names.generals[i], formName, fieldType: "checkbox", sectionHeader: line.title,
+      fieldLabel: q.generals(line.title), fieldNote: q.generalsNote,
+      choicesOrCalculations: choices(line.generals.map(g => g.label)),
+      ...(names.lines ? { branchingLogic: `[${names.lines}(${i + 1})] = '1'` } : {}),
+    });
+    line.generals.forEach((general, j) => {
+      if (!general.specifics.length) return;
+      fields.push({
+        fieldName: names.specifics[i][j], formName, fieldType: "checkbox",
+        fieldLabel: q.specifics(general.label), fieldNote: q.specificsNote,
+        choicesOrCalculations: choices(general.specifics.map(s => s.label)),
+        branchingLogic: `[${names.generals[i]}(${j + 1})] = '1'`,
+      });
+    });
+  });
+  fields.push({ fieldName: names.observations, formName, fieldType: "notes", fieldLabel: q.observations });
+  const dictionary: RedcapDictionaryDefinition = { instrumentName: formName, fields };
+  return exportRedcapDictionaryToCsv(dictionary);
+}
+
+/**
+ * Lee la exportación de REDCap (datos brutos, CSV) y cuenta los votos con la
+ * implicación aplicada. Una marca en un específico cuenta para su general y su
+ * línea, aunque la persona no los marcara.
+ */
+export function readMunicipalChoice(consultation: MunicipalChoiceConsultation, csv: string, sourceFile: string, readAt = new Date().toISOString()): MunicipalChoiceResult {
+  const [header, ...rows] = readCsv(csv);
+  const names = fieldNames(consultation);
+  const col = (name: string) => header?.indexOf(name) ?? -1;
+  const lineCols = names.lines ? consultation.lines.map((_, i) => col(`${names.lines}___${i + 1}`)) : [];
+  const generalCols = consultation.lines.map((line, i) => line.generals.map((_, j) => col(`${names.generals[i]}___${j + 1}`)));
+  const specificCols = consultation.lines.map((line, i) => line.generals.map((general, j) =>
+    general.specifics.map((_, k) => col(`${names.specifics[i][j]}___${k + 1}`))));
+  const required = [col("record_id"), col(`${consultation.id}_complete`), ...lineCols, ...generalCols.flat(), ...specificCols.flat(2)];
+  if (!header || !rows.length || new Set(header).size !== header.length || required.some(index => index < 0)) {
+    throw new Error("El CSV no corresponde a esta consulta o no contiene respuestas. Exporta todas las columnas con nombres y valores brutos.");
+  }
+  const [recordIndex, completeIndex] = required;
+  const lineVotes = consultation.lines.map(() => 0);
+  const generalVotes = consultation.lines.map(line => line.generals.map(() => 0));
+  const specificVotes = consultation.lines.map(line => line.generals.map(general => general.specifics.map(() => 0)));
+  const observations: string[] = [];
+  const seen = new Set<string>();
+  let completed = 0;
+  let abstentions = 0;
+  for (const [index, row] of rows.entries()) {
+    const id = row[recordIndex]?.trim();
+    const status = row[completeIndex]?.trim();
+    if (row.length !== header.length || !id || seen.has(id) || !["", "0", "1", "2"].includes(status)) {
+      throw new Error(`Registro CSV ${index + 2} incorrecto o duplicado. Revisa el archivo antes del recuento.`);
+    }
+    seen.add(id);
+    if (status !== "2") continue;
+    const value = (c: number) => {
+      const v = row[c].trim();
+      if (!["", "0", "1"].includes(v)) throw new Error(`Registro CSV ${index + 2} con valores incompatibles.`);
+      return v === "1";
+    };
+    const marked = new Set<string>();
+    consultation.lines.forEach((line, i) => {
+      if (names.lines && value(lineCols[i])) marked.add(line.moduleId);
+      line.generals.forEach((general, j) => {
+        if (value(generalCols[i][j])) marked.add(general.code);
+        general.specifics.forEach((specific, k) => { if (value(specificCols[i][j][k])) marked.add(specific.code); });
+      });
+    });
+    const implied = impliedMarks(consultation.lines, marked);
+    if (!implied.size) abstentions++;
+    consultation.lines.forEach((line, i) => {
+      if (implied.has(line.moduleId)) lineVotes[i]++;
+      line.generals.forEach((general, j) => {
+        if (implied.has(general.code)) generalVotes[i][j]++;
+        general.specifics.forEach((specific, k) => { if (implied.has(specific.code)) specificVotes[i][j][k]++; });
+      });
+    });
+    const observation = row[col(names.observations)]?.trim();
+    if (observation) observations.push(observation);
+    completed++;
+  }
+  return { sourceFile, readAt, completed, ignored: rows.length - completed, abstentions, lineVotes, generalVotes, specificVotes, observations };
+}
+
+export interface MunicipalChoiceProfile {
+  /** Identificador de la revisión del Perfil. */
+  id: string;
+  title: string;
+  period: string;
+  validated: boolean;
+  figures: ProfileKeyFigure[];
+  overallReading: string[];
+  conclusions: { id: string; text: string }[];
+  recommendations: { id: string; text: string; type?: ProfileRecommendationType | string }[];
+}
+
+/**
+ * Lo que la herramienta muestra del Perfil vigente: cifras clave, lectura de
+ * conjunto, conclusiones y recomendaciones, con su texto literal. En una
+ * revisión validada se omiten las propuestas descartadas por el equipo técnico.
+ */
+export function municipalChoiceProfile(profile: ExternalHealthProfile | undefined): MunicipalChoiceProfile | undefined {
+  if (!profile) return undefined;
+  const { omitted } = discardedPresentation(profile);
+  const parsed = profile.text ? parseProfileStructure(profile.text) : undefined;
+  const structure = parsed ? omitProposals(parsed, omitted) : undefined;
+  const proposals = profileProposals(profile).filter(p => !omitted.has(p.id));
+  return {
+    id: profile.id,
+    title: profile.title,
+    period: profile.period,
+    validated: profile.status === "validated",
+    figures: structure?.keyFigures ?? [],
+    overallReading: structure?.overallReading ?? [],
+    conclusions: proposals.filter(p => p.kind === "conclusion").map(p => ({ id: p.id, text: p.text })),
+    recommendations: proposals.filter(p => p.kind === "recommendation").map(p => ({ id: p.id, text: p.text, type: p.type })),
+  };
+}

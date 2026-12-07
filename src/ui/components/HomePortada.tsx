@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { InstitutionalLogoBand } from "./InstitutionalLogoBand";
+import { COVER_LOGO_IDS } from "../../domain/branding/logoRegistry";
 import "./HomePortada.css";
 
 /**
@@ -37,14 +38,18 @@ interface HomePortadaProps {
   municipality: { name: string; province?: string; ineCode?: string };
   onChangeMunicipality: () => void;
 }
-const COVER_LOGOS = ["consejeria", "distrito-sanitario", "relas", "violencia-genero", "rasselh"];
+const COVER_LOGOS = COVER_LOGO_IDS;
 
-export function CompasCover({ title, context, subtitle, side }: {
+export function CompasCover({ title, context, subtitle, side, titleId = "workspace-cover-title", level = 2 }: {
   title?: string;
   context?: string;
   subtitle?: ReactNode;
   side?: ReactNode;
+  /** Para una portada dentro de un espacio que ya tiene la suya. */
+  titleId?: string;
+  level?: 2 | 3;
 }) {
+  const Title = level === 3 ? "h3" : "h2";
   return (
     <header className="hp-cover">
       <div className="hp-cover__context">
@@ -53,7 +58,7 @@ export function CompasCover({ title, context, subtitle, side }: {
       </div>
       <div className="hp-cover__brand">
         {title
-          ? <h2 id="workspace-cover-title" className="hp-cover__section-title">{title}</h2>
+          ? <Title id={titleId} className="hp-cover__section-title">{title}</Title>
           : <h1 className="home-cover__wordmark hp-cover__wordmark">COMPÁS</h1>}
         <hr className="home-cover__rule hp-cover__rule" />
         {subtitle && <p className={title ? "hp-cover__territory" : "hp-cover__subtitle"}>{subtitle}</p>}

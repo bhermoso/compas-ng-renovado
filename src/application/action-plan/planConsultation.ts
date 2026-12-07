@@ -206,7 +206,7 @@ export function planConsultationDictionary(consultation: PlanConsultation): stri
   return exportRedcapDictionaryToCsv(dictionary);
 }
 
-function readCsv(text: string): string[][] {
+export function readCsv(text: string): string[][] {
   const input = text.replace(/^\uFEFF/, "");
   const field = /(?:"((?:[^"]|"")*)"|([^",\r\n]*))([,\r\n]|$)/y;
   const rows: string[][] = [];

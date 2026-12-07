@@ -1,0 +1,232 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import {
+  createMunicipalChoiceConsultation, impliedMarks, municipalChoiceDictionary, municipalChoiceIsCurrent, municipalChoiceOffer,
+  municipalChoicePresentationIsStale, municipalChoiceProfile, readMunicipalChoice, unmark,
+} from "../src/application/action-plan/municipalChoice";
+import { municipalChoiceInfographicHtml, PUBLIC_BRANDING_URL } from "../src/application/action-plan/municipalChoiceInfographic";
+import { recordProfileChoices } from "../src/application/health-profile/profileChoices";
+import { ACTION_PLAN_CATALOG, EMOTIONAL_WELLBEING_MODULE, HEALTHY_AGING_MODULE } from "../src/domain/action-plan-catalog/ActionPlanCatalog";
+import type { ExternalHealthProfile } from "../src/domain/health-profile/ExternalHealthProfile";
+import { MunicipalChoicePanel, MunicipalChoiceSpace } from "../src/ui/components/MunicipalChoice";
+import { externalProfileFixture } from "./helpers/externalProfileFixture";
+
+const TEXT = [
+  "5. Conclusiones",
+  "Una lectura de conjunto",
+  "El municipio envejece y la renta es baja.",
+  "C1. La población envejece más deprisa que la provincia.",
+  "El índice de envejecimiento supera al provincial.",
+  "C2. La renta media es inferior a la provincial.",
+  "La renta por persona queda por debajo.",
+  "6. Recomendaciones",
+  "R1. Conocer la soledad no deseada",
+  "Conocer. Estimar la soledad no deseada con el Gestor de Encuestas.",
+  "Fundamento: C1.",
+  "R2. Abordar la brecha de renta",
+  "Abordar. Coordinar con servicios sociales.",
+  "Fundamento: C2.",
+].join("\n\n");
+
+const profile = (over: Partial<ExternalHealthProfile> = {}): ExternalHealthProfile => ({
+  ...externalProfileFixture(),
+  text: TEXT,
+  findings: ["C1. La población envejece más deprisa que la provincia.", "C2. La renta media es inferior a la provincial."],
+  areas: [{ id: "R1", title: "R1. Conocer la soledad no deseada", rationale: "Conocer · Deriva de C1" }, { id: "R2", title: "R2. Abordar la brecha de renta", rationale: "Abordar · Deriva de C2" }],
+  ...over,
+});
+
+const catalog = [...ACTION_PLAN_CATALOG];
+const AT = "2026-12-07T10:00:00.000Z";
+
+describe("«<Municipio> elige»: oferta de líneas", () => {
+  it("con priorización vigente ofrece solo las líneas adoptadas por el Grupo Motor", () => {
+    const offer = municipalChoiceOffer(catalog, [EMOTIONAL_WELLBEING_MODULE], "prior-1");
+    expect(offer.basis).toBe("grupo-motor");
+    expect(offer.lines.map(l => l.moduleId)).toEqual([EMOTIONAL_WELLBEING_MODULE.id]);
+  });
+
+  it("sin priorización ofrece todas las líneas del catálogo", () => {
+    const offer = municipalChoiceOffer(catalog, [], undefined);
+    expect(offer.basis).toBe("catalogo");
+    expect(offer.lines.map(l => l.moduleId)).toEqual(catalog.map(m => m.id));
+  });
+
+  it("una priorización vigente sin líneas del catálogo no abre todo el catálogo", () => {
+    expect(municipalChoiceOffer(catalog, [], "prior-1").lines).toEqual([]);
+    expect(() => createMunicipalChoiceConsultation("ficticio", municipalChoiceOffer(catalog, [], "prior-1"))).toThrow(/No hay líneas/);
+  });
+
+  it("la consulta deja de ser vigente si cambian la base o las líneas", () => {
+    const offer = municipalChoiceOffer(catalog, [EMOTIONAL_WELLBEING_MODULE], "prior-1");
+    const saved = createMunicipalChoiceConsultation("ficticio", offer, AT);
+    expect(municipalChoiceIsCurrent(saved, "ficticio", offer)).toBe(true);
+    expect(municipalChoiceIsCurrent(saved, "otro", offer)).toBe(false);
+    expect(municipalChoiceIsCurrent(saved, "ficticio", municipalChoiceOffer(catalog, [], undefined))).toBe(false);
+    expect(municipalChoiceIsCurrent(saved, "ficticio", municipalChoiceOffer(catalog, [HEALTHY_AGING_MODULE], "prior-1"))).toBe(false);
+  });
+});
+
+describe("«<Municipio> elige»: implicación de las marcas", () => {
+  const { lines } = municipalChoiceOffer(catalog, [], undefined);
+  const line = lines[0];
+  const general = line.generals[0];
+  const specific = general.specifics[0];
+
+  it("elegir un específico implica su general y su línea", () => {
+    expect([...impliedMarks(lines, new Set([specific.code]))].sort()).toEqual([general.code, line.moduleId, specific.code].sort());
+  });
+
+  it("quitar una línea o un general quita lo que depende de ellos", () => {
+    const all = impliedMarks(lines, new Set([specific.code]));
+    expect(unmark(lines, all, line.moduleId).size).toBe(0);
+    expect([...unmark(lines, all, general.code)]).toEqual([line.moduleId]);
+  });
+});
+
+describe("«<Municipio> elige»: REDCap", () => {
+  const offer = municipalChoiceOffer(catalog, [EMOTIONAL_WELLBEING_MODULE, HEALTHY_AGING_MODULE], "prior-1");
+  const consultation = createMunicipalChoiceConsultation("ficticio", offer, AT);
+  const id = consultation.id;
+
+  it("el diccionario pregunta por la línea y abre generales y específicos con lógica de ramificación", () => {
+    const dictionary = municipalChoiceDictionary(consultation);
+    expect(dictionary).toContain(`${id}_lin`);
+    expect(dictionary).toContain(`[${id}_lin(1)] = '1'`);
+    expect(dictionary).toContain(`[${id}_og1(1)] = '1'`);
+    expect(dictionary).toContain(EMOTIONAL_WELLBEING_MODULE.generalObjectives[0].title.slice(0, 30));
+  });
+
+  it("con una sola línea no pregunta por la línea", () => {
+    const single = createMunicipalChoiceConsultation("ficticio", municipalChoiceOffer(catalog, [EMOTIONAL_WELLBEING_MODULE], "prior-1"), AT);
+    expect(municipalChoiceDictionary(single)).not.toContain(`${single.id}_lin`);
+  });
+
+  function exportCsv(rows: Record<string, string>[]) {
+    const columns = ["record_id",
+      ...offer.lines.map((_, i) => `${id}_lin___${i + 1}`),
+      ...offer.lines.flatMap((line, i) => line.generals.map((_, j) => `${id}_og${i + 1}___${j + 1}`)),
+      ...offer.lines.flatMap((line, i) => line.generals.flatMap((general, j) => general.specifics.map((_, k) => `${id}_oe${i + 1}_${j + 1}___${k + 1}`))),
+      `${id}_obs`, `${id}_complete`];
+    return [columns.join(","), ...rows.map(row => columns.map(c => row[c] ?? (c.endsWith("_obs") ? "" : "0")).join(","))].join("\r\n");
+  }
+
+  it("cuenta solo los registros completos y aplica la implicación", () => {
+    const csv = exportCsv([
+      { record_id: "1", [`${id}_oe1_1___1`]: "1", [`${id}_complete`]: "2", [`${id}_obs`]: "Más espacios verdes" },
+      { record_id: "2", [`${id}_lin___2`]: "1", [`${id}_complete`]: "2" },
+      { record_id: "3", [`${id}_complete`]: "2" },
+      { record_id: "4", [`${id}_lin___1`]: "1", [`${id}_complete`]: "0" },
+    ]);
+    const result = readMunicipalChoice(consultation, csv, "retorno.csv", AT);
+    expect(result).toMatchObject({ completed: 3, ignored: 1, abstentions: 1, lineVotes: [1, 1], observations: ["Más espacios verdes"] });
+    expect(result.generalVotes[0][0]).toBe(1);
+    expect(result.specificVotes[0][0][0]).toBe(1);
+  });
+
+  it("rechaza un CSV de otra consulta o con registros duplicados", () => {
+    expect(() => readMunicipalChoice(consultation, "record_id,x\r\n1,2", "otro.csv")).toThrow(/no corresponde/);
+    const dup = exportCsv([{ record_id: "1", [`${id}_complete`]: "2" }, { record_id: "1", [`${id}_complete`]: "2" }]);
+    expect(() => readMunicipalChoice(consultation, dup, "dup.csv")).toThrow(/duplicado/);
+  });
+});
+
+describe("«<Municipio> elige»: Perfil vigente", () => {
+  it("reproduce literalmente conclusiones y recomendaciones", () => {
+    const shown = municipalChoiceProfile(profile());
+    expect(shown?.conclusions.map(c => c.text)).toContain("La población envejece más deprisa que la provincia.");
+    expect(shown?.recommendations.map(r => r.type)).toEqual(["Conocer", "Abordar"]);
+    expect(shown?.overallReading.join(" ")).toContain("El municipio envejece y la renta es baja.");
+  });
+
+  it("en una revisión validada omite lo que el equipo técnico descartó", () => {
+    const chosen = recordProfileChoices(profile(), [
+      { target: "C1", decision: "chosen" }, { target: "C2", decision: "chosen" },
+      { target: "R1", decision: "chosen" }, { target: "R2", decision: "discarded", reason: "Fuera del ciclo" },
+    ], "Técnico de salud", AT);
+    const shown = municipalChoiceProfile({ ...chosen, status: "validated" });
+    expect(shown?.recommendations.map(r => r.id)).toEqual(["R1"]);
+  });
+});
+
+describe("«<Municipio> elige»: interfaz", () => {
+  const offer = municipalChoiceOffer(catalog, [EMOTIONAL_WELLBEING_MODULE], "prior-1");
+
+  it("el espacio del Plan lleva portada con logos, Perfil, base de la oferta y estado de la recogida", () => {
+    const html = renderToStaticMarkup(createElement(MunicipalChoiceSpace, {
+      municipalityName: "Loja", profile: municipalChoiceProfile(profile()), offer, consultations: [], onOpenManager: () => {},
+    }));
+    expect(html).toContain("Loja elige");
+    expect(html).toContain("ilogo-band");
+    expect(html).toContain("La población envejece más deprisa que la provincia.");
+    expect(html).toContain("El Grupo Motor adoptó una línea");
+    expect(html).toContain(EMOTIONAL_WELLBEING_MODULE.title);
+    expect(html).toContain("todavía no se ha preparado");
+  });
+
+  it("con priorización no vigente no ofrece líneas", () => {
+    const html = renderToStaticMarkup(createElement(MunicipalChoiceSpace, {
+      municipalityName: "Atarfe", blockedReason: "La priorización del Grupo Motor no está vigente.", consultations: [], onOpenManager: () => {},
+    }));
+    expect(html).toContain("no está vigente");
+    expect(html).not.toContain("Vista previa del cuestionario");
+  });
+
+  it("el Gestor ofrece preparar la consulta y muestra el recuento guardado", () => {
+    const empty = renderToStaticMarkup(createElement(MunicipalChoicePanel, {
+      municipalityId: "ficticio", municipalityName: "Alfacar", offer, consultations: [], onSave: async () => {}, onOpenPlan: () => {},
+    }));
+    expect(empty).toContain("Preparar la consulta");
+    const saved = { ...createMunicipalChoiceConsultation("ficticio", offer, AT), result: {
+      sourceFile: "r.csv", readAt: AT, completed: 12, ignored: 1, abstentions: 0,
+      lineVotes: [12], generalVotes: [offer.lines[0].generals.map(() => 3)],
+      specificVotes: [offer.lines[0].generals.map(g => g.specifics.map(() => 1))], observations: [],
+    } };
+    const html = renderToStaticMarkup(createElement(MunicipalChoicePanel, {
+      municipalityId: "ficticio", municipalityName: "Alfacar", offer, consultations: [saved], onSave: async () => {}, onOpenPlan: () => {},
+    }));
+    expect(html).not.toContain("Preparar la consulta");
+    expect(html).toContain("12 respuestas completas");
+  });
+});
+
+describe("«<Municipio> elige»: presentación del Perfil en REDCap", () => {
+  const offer = municipalChoiceOffer(catalog, [EMOTIONAL_WELLBEING_MODULE], "prior-1");
+  const shown = municipalChoiceProfile(profile());
+
+  it("el diccionario abre con un campo descriptivo que presenta el Perfil literal y los logos públicos", () => {
+    const consultation = createMunicipalChoiceConsultation("ficticio", offer, AT, { municipalityName: "Loja", profile: shown });
+    const dictionary = municipalChoiceDictionary(consultation);
+    const rows = dictionary.split("\n");
+    expect(rows[2].startsWith(`${consultation.id}_perfil,${consultation.id},,descriptive,`)).toBe(true);
+    expect(dictionary).toContain("Loja elige");
+    expect(dictionary).toContain("La población envejece más deprisa que la provincia.");
+    expect(dictionary).toContain(`${PUBLIC_BRANDING_URL}relas.jpeg`);
+    expect(dictionary).not.toMatch(/<script/i);
+  });
+
+  it("sin presentación fijada el diccionario no la inventa", () => {
+    const consultation = createMunicipalChoiceConsultation("ficticio", offer, AT);
+    expect(municipalChoiceDictionary(consultation)).not.toContain("_perfil");
+  });
+
+  it("escapa el texto del Perfil y no deja saltos de línea en la etiqueta", () => {
+    const html = municipalChoiceInfographicHtml("A<b>", shown && { ...shown, conclusions: [{ id: "C1", text: "x < y & \"z\"" }] });
+    expect(html).toContain("A&lt;b&gt; elige");
+    expect(html).toContain("x &lt; y &amp; &quot;z&quot;");
+    expect(html).not.toContain("\n");
+  });
+
+  it("avisa cuando el Perfil vigente ya no es el presentado", () => {
+    const consultation = createMunicipalChoiceConsultation("ficticio", offer, AT, { municipalityName: "Loja", profile: shown });
+    expect(municipalChoicePresentationIsStale(consultation, shown)).toBe(false);
+    expect(municipalChoicePresentationIsStale(consultation, shown && { ...shown, id: "otra-revision" })).toBe(true);
+    const html = renderToStaticMarkup(createElement(MunicipalChoicePanel, {
+      municipalityId: "ficticio", municipalityName: "Loja", profile: shown && { ...shown, id: "otra-revision" }, offer,
+      consultations: [consultation], onSave: async () => {}, onOpenPlan: () => {},
+    }));
+    expect(html).toContain("El Perfil vigente no es el que presenta esta encuesta");
+    expect(html).toContain("Preparar la consulta");
+  });
+});
