@@ -77,3 +77,7 @@
 @media (max-width: 600px) {
   .mce-votes__bar { flex-basis: 56px; }
 }
+
+/* Aprobación del Perfil por el Grupo Motor (Priorización). */
+.gm-approval-form { display: grid; gap: 10px; max-width: 34rem; }
+.gm-approval-form label { display: grid; gap: 4px; }

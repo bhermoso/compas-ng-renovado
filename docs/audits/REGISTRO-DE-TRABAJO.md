@@ -22,6 +22,30 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-07 · Aprobación del Perfil por el Grupo Motor
+
+GitHub Pages al empezar: `fd4f49d`.
+
+**Decisión del responsable (07/12/2026).** Se mantienen las dos modalidades de
+«<Municipio> elige» según el municipio. Se registra la aprobación del Perfil
+por el Grupo Motor, que habilita la modalidad de elección popular.
+
+**Cambios.**
+- `GroupMotorProfileApproval` y campo `groupMotorProfileApprovals` del
+  expediente, con historial.
+- Panel «Aprobación del Perfil por el Grupo Motor» en «Priorización».
+- Sin priorización y sin aprobación en vigor, la consulta no se prepara.
+- Las preguntas citan los títulos sin su punto final.
+- Contrato del catálogo, §15.
+
+**Comprobaciones.** Pruebas de `tests/municipal-choice.test.tsx`: 24. Se generó
+con datos inventados un diccionario REDCap de prueba (cuatro líneas, 29
+campos); no se versiona.
+
+**No verificado.** Expedientes reales; importación en REDCap.
+
+---
+
 ## 2026-12-07 · «<Municipio> elige» en el Plan de Acción y en el Gestor de Encuestas
 
 GitHub Pages al empezar: `99408da`. Al terminar: sin cambio (rama

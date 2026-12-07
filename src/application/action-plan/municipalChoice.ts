@@ -43,7 +43,54 @@ export type MunicipalChoiceBasis = "grupo-motor" | "catalogo";
 export interface MunicipalChoiceOffer {
   basis: MunicipalChoiceBasis;
   priorityId?: string;
+  /** Modalidad de elección popular: aprobación del Perfil por el Grupo Motor en que se apoya. */
+  profileApproval?: { id: string; profileId: string; sessionDate: string };
   lines: MunicipalChoiceLine[];
+}
+
+/**
+ * Aprobación del Perfil vigente por el Grupo Motor (CONTRACT-ACTION-PLAN-CATALOG
+ * §15). Habilita la modalidad de elección popular cuando no hay priorización.
+ * Se conserva el historial; retirar una aprobación la marca, no la borra.
+ */
+export interface GroupMotorProfileApproval {
+  id: string;
+  profileId: string;
+  profileTitle: string;
+  /** Fecha de la sesión del Grupo Motor (AAAA-MM-DD). */
+  sessionDate: string;
+  /** Acta o referencia de la sesión. */
+  reference?: string;
+  recordedBy: string;
+  recordedAt: string;
+  withdrawnAt?: string;
+  withdrawnBy?: string;
+}
+
+export function createGroupMotorProfileApproval(
+  profile: { id: string; title: string; status: string } | undefined,
+  input: { sessionDate: string; reference?: string; recordedBy: string },
+  now = new Date().toISOString(),
+): GroupMotorProfileApproval {
+  if (!profile) throw new Error("No hay un Perfil vigente que aprobar.");
+  if (profile.status !== "validated") throw new Error("El equipo técnico debe validar la revisión del Perfil antes de que la apruebe el Grupo Motor.");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.sessionDate) || input.sessionDate > now.slice(0, 10)) throw new Error("Indica la fecha de la sesión del Grupo Motor.");
+  if (!input.recordedBy.trim()) throw new Error("Indica quién registra la aprobación.");
+  const reference = input.reference?.trim();
+  return {
+    id: `gma_${crypto.randomUUID().replaceAll("-", "").slice(0, 12)}`,
+    profileId: profile.id, profileTitle: profile.title, sessionDate: input.sessionDate,
+    ...(reference ? { reference } : {}), recordedBy: input.recordedBy.trim(), recordedAt: now,
+  };
+}
+
+/** Aprobación en vigor para la revisión vigente del Perfil, si la hay. */
+export function currentProfileApproval(
+  approvals: readonly GroupMotorProfileApproval[] | undefined,
+  profileId: string | undefined,
+): GroupMotorProfileApproval | undefined {
+  if (!profileId) return undefined;
+  return [...(approvals ?? [])].reverse().find(a => a.profileId === profileId && !a.withdrawnAt);
 }
 
 export interface MunicipalChoiceResult {
@@ -98,9 +145,23 @@ export function municipalChoiceOffer(
   catalog: readonly ActionPlanCatalogModule[],
   adopted: readonly ActionPlanCatalogModule[],
   priorityId: string | undefined,
+  profileApproval?: GroupMotorProfileApproval,
 ): MunicipalChoiceOffer {
   if (priorityId) return { basis: "grupo-motor", priorityId, lines: adopted.map(municipalChoiceLine) };
-  return { basis: "catalogo", lines: catalog.map(municipalChoiceLine) };
+  return {
+    basis: "catalogo",
+    ...(profileApproval ? { profileApproval: { id: profileApproval.id, profileId: profileApproval.profileId, sessionDate: profileApproval.sessionDate } } : {}),
+    lines: catalog.map(municipalChoiceLine),
+  };
+}
+
+/** Motivo por el que no se puede preparar la consulta con esta oferta, si lo hay. */
+export function municipalChoiceBlockedReason(offer: MunicipalChoiceOffer): string | undefined {
+  if (offer.basis === "grupo-motor" && !offer.lines.length) return "La priorización vigente del Grupo Motor no adopta líneas del catálogo del Plan de Acción.";
+  if (offer.basis === "catalogo" && !offer.profileApproval) {
+    return "Sin priorización del Grupo Motor, la consulta es de elección popular y requiere que el Grupo Motor apruebe antes el Perfil vigente. La aprobación se registra en «Priorización».";
+  }
+  return undefined;
 }
 
 /** Marcas con la implicación aplicada: específico → general → línea. */
@@ -145,6 +206,8 @@ export function createMunicipalChoiceConsultation(
   presentation?: MunicipalChoicePresentation,
 ): MunicipalChoiceConsultation {
   if (!offer.lines.length) throw new Error("No hay líneas que ofrecer.");
+  const blocked = municipalChoiceBlockedReason(offer);
+  if (blocked) throw new Error(blocked);
   return {
     id: `me_${crypto.randomUUID().replaceAll("-", "").slice(0, 12)}`,
     kind: "municipio-elige", municipalityId, createdAt: now, ...offer,
@@ -161,16 +224,19 @@ export function municipalChoicePresentationIsStale(consultation: MunicipalChoice
 /** La consulta guardada sigue correspondiendo a la oferta vigente (mismas líneas, versiones, base y priorización). */
 export function municipalChoiceIsCurrent(consultation: MunicipalChoiceConsultation, municipalityId: string, offer: MunicipalChoiceOffer): boolean {
   return consultation.municipalityId === municipalityId && consultation.basis === offer.basis &&
-    consultation.priorityId === offer.priorityId &&
+    consultation.priorityId === offer.priorityId && consultation.profileApproval?.id === offer.profileApproval?.id &&
     JSON.stringify(consultation.lines) === JSON.stringify(offer.lines);
 }
+
+/** Un título citado dentro de una pregunta no lleva su punto final. */
+const inQuote = (title: string) => title.trim().replace(/\.$/, "");
 
 export const MUNICIPAL_CHOICE_QUESTIONS = {
   lines: "¿Qué líneas propones que trabaje el Plan de Acción?",
   linesNote: "Puedes marcar todas las que consideres oportunas.",
-  generals: (line: string) => `Dentro de «${line}», ¿qué objetivos generales propones?`,
+  generals: (line: string) => `Dentro de «${inQuote(line)}», ¿qué objetivos generales propones?`,
   generalsNote: "Marca los que quieras. Si eliges un objetivo general, eliges también su línea.",
-  specifics: (general: string) => `Dentro de «${general}», ¿qué objetivos específicos propones?`,
+  specifics: (general: string) => `Dentro de «${inQuote(general)}», ¿qué objetivos específicos propones?`,
   specificsNote: "Marca los que quieras. Si eliges un objetivo específico, eliges también su objetivo general y su línea.",
   observations: "Observaciones (sin nombres ni datos personales)",
 } as const;

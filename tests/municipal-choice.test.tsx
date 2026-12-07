@@ -4,7 +4,9 @@ import { describe, expect, it } from "vitest";
 import {
   createMunicipalChoiceConsultation, impliedMarks, municipalChoiceDictionary, municipalChoiceIsCurrent, municipalChoiceOffer,
   municipalChoicePresentationIsStale, municipalChoiceProfile, readMunicipalChoice, unmark,
+  createGroupMotorProfileApproval, currentProfileApproval, municipalChoiceBlockedReason,
 } from "../src/application/action-plan/municipalChoice";
+import { GroupMotorProfileApprovalPanel } from "../src/ui/components/GroupMotorProfileApprovalPanel";
 import { municipalChoiceInfographicHtml, PUBLIC_BRANDING_URL } from "../src/application/action-plan/municipalChoiceInfographic";
 import { recordProfileChoices } from "../src/application/health-profile/profileChoices";
 import { ACTION_PLAN_CATALOG, EMOTIONAL_WELLBEING_MODULE, HEALTHY_AGING_MODULE } from "../src/domain/action-plan-catalog/ActionPlanCatalog";
@@ -228,5 +230,47 @@ describe("«<Municipio> elige»: presentación del Perfil en REDCap", () => {
     }));
     expect(html).toContain("El Perfil vigente no es el que presenta esta encuesta");
     expect(html).toContain("Preparar la consulta");
+  });
+});
+
+describe("«<Municipio> elige»: modalidades y aprobación del Perfil por el Grupo Motor", () => {
+  const validated = { id: "rev-2", title: "Perfil de Salud Local", status: "validated" };
+
+  it("sin priorización, la elección popular exige la aprobación del Perfil vigente", () => {
+    const offer = municipalChoiceOffer(catalog, [], undefined);
+    expect(municipalChoiceBlockedReason(offer)).toMatch(/aprobación se registra en «Priorización»/);
+    expect(() => createMunicipalChoiceConsultation("ficticio", offer, AT)).toThrow(/apruebe antes el Perfil/);
+    const approval = createGroupMotorProfileApproval(validated, { sessionDate: "2026-12-01", recordedBy: "Secretaría" }, AT);
+    const approved = municipalChoiceOffer(catalog, [], undefined, approval);
+    expect(municipalChoiceBlockedReason(approved)).toBeUndefined();
+    const consultation = createMunicipalChoiceConsultation("ficticio", approved, AT);
+    expect(consultation.profileApproval).toEqual({ id: approval.id, profileId: "rev-2", sessionDate: "2026-12-01" });
+    expect(municipalChoiceIsCurrent(consultation, "ficticio", offer)).toBe(false);
+  });
+
+  it("con priorización vigente no se exige la aprobación", () => {
+    expect(municipalChoiceBlockedReason(municipalChoiceOffer(catalog, [EMOTIONAL_WELLBEING_MODULE], "prior-1"))).toBeUndefined();
+  });
+
+  it("solo se aprueba una revisión validada, con fecha de sesión no futura", () => {
+    expect(() => createGroupMotorProfileApproval({ ...validated, status: "review" }, { sessionDate: "2026-12-01", recordedBy: "x" }, AT)).toThrow(/validar/);
+    expect(() => createGroupMotorProfileApproval(validated, { sessionDate: "2027-01-01", recordedBy: "x" }, AT)).toThrow(/fecha/);
+    expect(() => createGroupMotorProfileApproval(undefined, { sessionDate: "2026-12-01", recordedBy: "x" }, AT)).toThrow(/Perfil vigente/);
+  });
+
+  it("la aprobación vale para su revisión y se pierde al retirarla", () => {
+    const approval = createGroupMotorProfileApproval(validated, { sessionDate: "2026-12-01", reference: "Acta 4/2026", recordedBy: "Secretaría" }, AT);
+    expect(currentProfileApproval([approval], "rev-2")).toBe(approval);
+    expect(currentProfileApproval([approval], "rev-3")).toBeUndefined();
+    expect(currentProfileApproval([{ ...approval, withdrawnAt: AT }], "rev-2")).toBeUndefined();
+  });
+
+  it("el panel de Priorización muestra la aprobación y el formulario", () => {
+    const approval = createGroupMotorProfileApproval(validated, { sessionDate: "2026-12-01", reference: "Acta 4/2026", recordedBy: "Secretaría" }, AT);
+    const shown = renderToStaticMarkup(createElement(GroupMotorProfileApprovalPanel, { profile: validated, approvals: [approval], authorName: "", onChange: () => {} }));
+    expect(shown).toContain("sesión del 01/12/2026");
+    expect(shown).toContain("Retirar la aprobación");
+    const form = renderToStaticMarkup(createElement(GroupMotorProfileApprovalPanel, { profile: validated, approvals: [], authorName: "Técnica", onChange: () => {} }));
+    expect(form).toContain("Registrar la aprobación del Perfil");
   });
 });
