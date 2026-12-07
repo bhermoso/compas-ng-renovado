@@ -32,11 +32,11 @@ const day = (iso: string) => iso.slice(0, 10).split("-").reverse().join("/");
 function basisText(offer: MunicipalChoiceOffer) {
   const n = offer.lines.length;
   if (offer.basis === "grupo-motor") {
-    return n === 1
-      ? "El Grupo Motor adoptó una línea en su priorización. La consulta ofrece solo esa línea."
-      : `El Grupo Motor adoptó ${n} líneas en su priorización. La consulta ofrece solo esas líneas.`;
+    return `Modalidad de preselección del Grupo Motor y consulta popular. ${n === 1
+      ? "El Grupo Motor adoptó una línea en su priorización y la consulta ofrece solo esa línea."
+      : `El Grupo Motor adoptó ${n} líneas en su priorización y la consulta ofrece solo esas líneas.`}`;
   }
-  return `No hay priorización vigente del Grupo Motor. La consulta ofrece las ${n} líneas del catálogo.`;
+  return `Modalidad de elección popular${offer.profileApproval ? `, tras la aprobación del Perfil por el Grupo Motor en su sesión del ${day(offer.profileApproval.sessionDate)}` : ""}. La consulta ofrece las ${n} líneas del catálogo.`;
 }
 
 function ProfileInfographic({ profile }: { profile?: MunicipalChoiceProfile }) {

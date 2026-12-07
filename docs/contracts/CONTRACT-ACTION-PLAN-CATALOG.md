@@ -448,9 +448,15 @@ Grupo Motor.
   dos, según el municipio: (a) Plan de preselección del Grupo Motor más
   consulta popular, cuando el expediente tiene una priorización vigente;
   (b) Plan de elección popular tras la aprobación del Perfil por el Grupo
-  Motor, cuando no la tiene. COMPÁS no registra esa aprobación del Grupo
-  Motor: en la modalidad (b) la consulta no la comprueba, y el espacio indica
-  si la revisión del Perfil está validada por el equipo técnico.
+  Motor, cuando no la tiene.
+- **Aprobación del Perfil por el Grupo Motor (decisión del responsable,
+  07/12/2026).** Se registra en «Priorización», junto a la decisión del Grupo
+  Motor: revisión del Perfil aprobada, fecha de la sesión, acta o referencia
+  opcional, quién la registra y cuándo. Solo se aprueba una revisión validada
+  por el equipo técnico, y la aprobación vale para esa revisión. Retirarla la
+  conserva en el historial. Sin una aprobación en vigor del Perfil vigente, la
+  consulta de elección popular no se prepara; la consulta guardada anota en qué
+  aprobación se apoya.
 - **Estética.** Portada como la de inicio, con la cenefa de logos y el contrato
   visual: blanco y grises, separadores finos, el azul institucional como único
   acento.

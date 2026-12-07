@@ -130,6 +130,8 @@ export interface MunicipalityWorkspace {
   planConsultations?: import("../../application/action-plan/planConsultation").PlanConsultation[];
   /** Consultas «<Municipio> elige» (CONTRACT-ACTION-PLAN-CATALOG §15): informan al Grupo Motor; no modifican el Plan. */
   municipalChoiceConsultations?: import("../../application/action-plan/municipalChoice").MunicipalChoiceConsultation[];
+  /** Aprobaciones del Perfil por el Grupo Motor, con historial (CONTRACT-ACTION-PLAN-CATALOG §15). */
+  groupMotorProfileApprovals?: import("../../application/action-plan/municipalChoice").GroupMotorProfileApproval[];
   indicatorWorksheets?: IndicatorWorksheet[];
   /** Hitos del proceso local de salud registrados por el equipo (fase 00, Proceso). */
   processMilestones?: import("../process/ProcessMilestone").ProcessMilestone[];

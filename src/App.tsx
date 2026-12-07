@@ -56,7 +56,8 @@ import { municipalActionPlanModule } from "./domain/action-plan-catalog/Municipa
 import { consultationIsCurrent, planConsultationPriorityKey, prepareConsultationDraft, type ConsultationResult, type PlanConsultation } from "./application/action-plan/planConsultation";
 import { PlanConsultationPanel } from "./ui/components/PlanConsultationPanel";
 import { MunicipalChoicePanel, MunicipalChoiceSpace } from "./ui/components/MunicipalChoice";
-import { municipalChoiceIsCurrent, municipalChoiceOffer, municipalChoiceProfile, type MunicipalChoiceConsultation } from "./application/action-plan/municipalChoice";
+import { currentProfileApproval, municipalChoiceBlockedReason, municipalChoiceIsCurrent, municipalChoiceOffer, municipalChoiceProfile, type GroupMotorProfileApproval, type MunicipalChoiceConsultation } from "./application/action-plan/municipalChoice";
+import { GroupMotorProfileApprovalPanel } from "./ui/components/GroupMotorProfileApprovalPanel";
 import { PlanConsultationPreview, type PlanConsultationTarget } from "./ui/components/PlanConsultationPreview";
 import { worksheetKey, type IndicatorWorksheet } from "./domain/action-plan-catalog/IndicatorWorksheet";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
@@ -1092,19 +1093,22 @@ export default function App() {
     ? planConsultationPriorityKey(workspace.deliberativePrioritySelection) : undefined;
   const consultationMunicipalityId = workspace.municipality.identity.id;
   const consultationModules = runtime.eligibleActionPlanModules.map(({module}) => municipalActionPlanModule(consultationMunicipalityId, module));
-  // «<Municipio> elige» (CONTRACT-ACTION-PLAN-CATALOG §15): con priorización vigente, solo sus líneas;
-  // sin priorización, todo el catálogo; con una priorización no vigente, no se prepara la consulta.
+  // «<Municipio> elige» (CONTRACT-ACTION-PLAN-CATALOG §15). Dos modalidades según el municipio:
+  // con priorización vigente, preselección del Grupo Motor (solo sus líneas) y consulta popular;
+  // sin priorización, elección popular sobre todo el catálogo tras la aprobación del Perfil por el
+  // Grupo Motor. Con una priorización que ya no está vigente no se prepara la consulta.
   const choiceStale = Boolean(workspace.deliberativePrioritySelection) && !consultationPriorityId;
   const choiceCatalog = useMemo(
     () => ACTION_PLAN_CATALOG.map(module => municipalActionPlanModule(consultationMunicipalityId, module)),
     [consultationMunicipalityId]
   );
-  const choiceOffer = choiceStale ? undefined : municipalChoiceOffer(choiceCatalog, consultationModules, consultationPriorityId);
-  const choiceBlockedReason = choiceStale
-    ? "La priorización del Grupo Motor no está vigente. Revísala en «Priorización» antes de preparar la consulta."
-    : choiceOffer && !choiceOffer.lines.length ? "La priorización vigente del Grupo Motor no adopta líneas del catálogo del Plan de Acción." : undefined;
   const choiceExternalProfile = activeExternalProfile(workspace);
   const choiceProfile = useMemo(() => municipalChoiceProfile(choiceExternalProfile), [choiceExternalProfile]);
+  const choiceApproval = currentProfileApproval(workspace.groupMotorProfileApprovals, choiceExternalProfile?.id);
+  const choiceOffer = choiceStale ? undefined : municipalChoiceOffer(choiceCatalog, consultationModules, consultationPriorityId, choiceApproval);
+  const choiceBlockedReason = choiceStale
+    ? "La priorización del Grupo Motor no está vigente. Revísala en «Priorización» antes de preparar la consulta."
+    : choiceOffer && municipalChoiceBlockedReason(choiceOffer);
   const canWriteConsultations = documentWriteAllowed && Boolean(remoteClient.auth.currentUser) &&
     remoteHydratedMunicipalityId === consultationMunicipalityId && !pendingIndexedDbHydrationId;
 
@@ -4384,6 +4388,15 @@ export default function App() {
             />
             </WorkspaceDisclosure>
             <WorkspaceDisclosure title="Decisión del Grupo Motor">
+              <GroupMotorProfileApprovalPanel
+                key={`${municipality.id}-${choiceExternalProfile?.id ?? "sin-perfil"}`}
+                profile={choiceExternalProfile}
+                approvals={workspace.groupMotorProfileApprovals ?? []}
+                authorName={remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || ""}
+                onChange={documentWriteAllowed ? (approvals: GroupMotorProfileApproval[]) => setWorkspace((prev) => ({
+                  ...prev, groupMotorProfileApprovals: approvals, updatedAt: new Date().toISOString(),
+                })) : undefined}
+              />
               <GroupMotorDecisionSummary
                 selection={workspace.deliberativePrioritySelection}
                 lectura={runtime.lectura}
