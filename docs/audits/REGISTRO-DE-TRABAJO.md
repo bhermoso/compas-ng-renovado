@@ -50,6 +50,10 @@ la consulta: la buscaba en «Preparar una encuesta o un registro por módulos»,
 el primer elemento de «Proyectos de encuesta». «<Municipio> elige» pasa a ser
 lo primero de ese panel, con título propio; la preparación por módulos remite a
 ella, y si la consulta está bloqueada, el bloque ofrece «Ir a «Priorización»».
+Ese botón llevaba a la pestaña entera y el responsable encontró primero la
+papeleta de priorización temática. Ahora dice «Registrar la aprobación del
+Perfil por el Grupo Motor» (o «Revisar la decisión del Grupo Motor»), abre
+«Decisión del Grupo Motor» y lleva al registro de la aprobación.
 
 ---
 

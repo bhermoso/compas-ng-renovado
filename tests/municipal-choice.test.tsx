@@ -243,8 +243,8 @@ describe("«<Municipio> elige»: modalidades y aprobación del Perfil por el Gru
 
   it("sin priorización, la elección popular exige la aprobación del Perfil vigente", () => {
     const offer = municipalChoiceOffer(catalog, [], undefined);
-    expect(municipalChoiceBlockedReason(offer)).toMatch(/aprobación se registra en «Priorización»/);
-    expect(() => createMunicipalChoiceConsultation("ficticio", offer, AT)).toThrow(/apruebe antes el Perfil/);
+    expect(municipalChoiceBlockedReason(offer)).toMatch(/aprobación se registra en «Priorización → Decisión del Grupo Motor»/);
+    expect(() => createMunicipalChoiceConsultation("ficticio", offer, AT)).toThrow(/haya aprobado antes el Perfil/);
     const approval = createGroupMotorProfileApproval(validated, { sessionDate: "2026-12-01", recordedBy: "Secretaría" }, AT);
     const approved = municipalChoiceOffer(catalog, [], undefined, approval);
     expect(municipalChoiceBlockedReason(approved)).toBeUndefined();
@@ -300,7 +300,14 @@ describe("«<Municipio> elige»: consulta bloqueada en el Gestor", () => {
       onSave: async () => {}, onOpenPlan: () => {}, onOpenPrioritization: () => {},
     }));
     expect(html).toContain("Falta la aprobación.");
-    expect(html).toContain("Ir a «Priorización»");
+    expect(html).toContain("Revisar la decisión del Grupo Motor");
     expect(html).not.toContain("Preparar la consulta");
+    const offer = municipalChoiceOffer(catalog, [], undefined);
+    const approval = renderToStaticMarkup(createElement(MunicipalChoicePanel, {
+      municipalityId: "ficticio", municipalityName: "Atarfe", offer, blockedReason: municipalChoiceBlockedReason(offer), consultations: [],
+      onSave: async () => {}, onOpenPlan: () => {}, onOpenPrioritization: () => {},
+    }));
+    expect(approval).toContain("Registrar la aprobación del Perfil por el Grupo Motor");
+    expect(approval).toContain("objetivos generales y específicos");
   });
 });

@@ -345,7 +345,9 @@ export function MunicipalChoicePanel({ municipalityId, municipalityName, profile
     {blockedReason || !offer
       ? <>
         <p role="status">{blockedReason ?? "No hay líneas que ofrecer."}</p>
-        {onOpenPrioritization && <p><button type="button" onClick={onOpenPrioritization}>Ir a «Priorización»</button></p>}
+        {onOpenPrioritization && <p><button type="button" onClick={onOpenPrioritization}>{offer?.basis === "catalogo" && !offer.profileApproval
+          ? "Registrar la aprobación del Perfil por el Grupo Motor"
+          : "Revisar la decisión del Grupo Motor"}</button></p>}
       </>
       : <>
         <p>{basisText(offer)}</p>
