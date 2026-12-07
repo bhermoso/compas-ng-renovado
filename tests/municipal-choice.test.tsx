@@ -190,6 +190,9 @@ describe("«<Municipio> elige»: interfaz", () => {
     }));
     expect(html).not.toContain("Preparar la consulta");
     expect(html).toContain("12 respuestas completas");
+    expect(html).toContain("Cómo exportar las respuestas de REDCap");
+    expect(html).toContain(`${saved.id}_complete`);
+    expect(html).toContain("CSV / Microsoft Excel (raw data)");
   });
 });
 
