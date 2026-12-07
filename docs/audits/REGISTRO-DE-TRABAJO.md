@@ -45,6 +45,12 @@ anterior a la que incluía el bloque.
 - `tests/app-version.test.tsx` (4 pruebas). Comprobado en la aplicación en local
   con una versión simulada, a 1400 y 390 px.
 
+**Después, con la versión 45f03ec en uso**, el responsable seguía sin encontrar
+la consulta: la buscaba en «Preparar una encuesta o un registro por módulos»,
+el primer elemento de «Proyectos de encuesta». «<Municipio> elige» pasa a ser
+lo primero de ese panel, con título propio; la preparación por módulos remite a
+ella, y si la consulta está bloqueada, el bloque ofrece «Ir a «Priorización»».
+
 ---
 
 ## 2026-12-07 · Aprobación del Perfil por el Grupo Motor

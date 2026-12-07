@@ -314,7 +314,13 @@ export function GESPanel({
 
   return (
     <section className="workspace-panel">
-      <CollectionPreparation onDirtyChange={onPreparationDirtyChange} projects={preparations} onSave={project => allProjects.some(p => p.id === project.id) ? onUpdateProject(project) : onAddProject(project)} />
+      {municipalChoice && (
+        <section id="ges-municipal-choice" className="ges-detail__section ges-municipal-choice" aria-labelledby="ges-municipal-choice-title">
+          <h3 id="ges-municipal-choice-title" className="ges-municipal-choice__title">Consulta «{mun} elige» · Plan de Acción</h3>
+          {municipalChoice}
+        </section>
+      )}
+      <CollectionPreparation municipalChoiceTitle={municipalChoice ? `Consulta «${mun} elige» · Plan de Acción` : undefined} onDirtyChange={onPreparationDirtyChange} projects={preparations} onSave={project => allProjects.some(p => p.id === project.id) ? onUpdateProject(project) : onAddProject(project)} />
 
       {/* Cabecera */}
       <div className="panel-header">
@@ -372,13 +378,6 @@ export function GESPanel({
               </button>
             </div>
           </section>
-
-          {projView === "list" && municipalChoice && (
-            <section className="ges-detail__section ges-municipal-choice">
-              <p className="ges-detail__section-title">Consulta «{mun} elige» · Plan de Acción</p>
-              {municipalChoice}
-            </section>
-          )}
 
           {/* ── Vista: LISTA ─────────────────────────────────────────────── */}
           {projView === "list" && (

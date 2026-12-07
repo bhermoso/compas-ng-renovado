@@ -288,6 +288,19 @@ describe("«<Municipio> elige» en Proyectos de encuesta", () => {
     }));
     expect(html).toContain("Consulta «Atarfe elige» · Plan de Acción");
     expect(html).toContain("panel de la consulta");
-    expect(html.indexOf("Consulta «Atarfe elige»")).toBeLessThan(html.indexOf("+ Nuevo proyecto"));
+    expect(html.indexOf("Consulta «Atarfe elige»")).toBeLessThan(html.indexOf("Preparar una encuesta o un registro por módulos"));
+    expect(html).toContain('href="#ges-municipal-choice"');
+  });
+});
+
+describe("«<Municipio> elige»: consulta bloqueada en el Gestor", () => {
+  it("explica el motivo y lleva a «Priorización»", () => {
+    const html = renderToStaticMarkup(createElement(MunicipalChoicePanel, {
+      municipalityId: "ficticio", municipalityName: "Atarfe", blockedReason: "Falta la aprobación.", consultations: [],
+      onSave: async () => {}, onOpenPlan: () => {}, onOpenPrioritization: () => {},
+    }));
+    expect(html).toContain("Falta la aprobación.");
+    expect(html).toContain("Ir a «Priorización»");
+    expect(html).not.toContain("Preparar la consulta");
   });
 });

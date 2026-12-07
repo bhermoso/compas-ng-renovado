@@ -10,7 +10,7 @@ function configuration(project:QuestionnaireProject):Configuration {
  if(!c || !Array.isArray(c.ids) || !c.ids.every((id:unknown)=>typeof id==='string' && PLANNING_INSTRUMENTS.some(i=>i.id===id)) || !['population','use','respondent','notes'].every(k=>typeof c[k]==='string')) throw new Error('La configuración guardada requiere revisión.');
  return c;
 }
-export function CollectionPreparation({projects,onSave,onDirtyChange}:{projects:QuestionnaireProject[];onSave:(project:QuestionnaireProject)=>void;onDirtyChange?:(dirty:boolean)=>void}) {
+export function CollectionPreparation({projects,onSave,onDirtyChange,municipalChoiceTitle}:{projects:QuestionnaireProject[];onSave:(project:QuestionnaireProject)=>void;onDirtyChange?:(dirty:boolean)=>void;municipalChoiceTitle?:string}) {
  const [id,setId]=useState<string>(); const [name,setName]=useState(''); const [config,setConfig]=useState<Configuration>(empty);const [message,setMessage]=useState('');
  const snapshot=JSON.stringify({name,config});
  const [baseline,setBaseline]=useState(()=>JSON.stringify({name:'',config:empty}));
@@ -50,6 +50,7 @@ export function CollectionPreparation({projects,onSave,onDirtyChange}:{projects:
   const url=URL.createObjectURL(new Blob([text],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='COMPAS_propuesta_recogida.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
  }
  return <details className="planning-instruments"><summary>Preparar una encuesta o un registro por módulos</summary>
+ {municipalChoiceTitle && <p role="note">La consulta ciudadana del Plan de Acción no se prepara aquí, sino en <a href="#ges-municipal-choice">{municipalChoiceTitle}</a>, al principio de este panel.</p>}
  <p><strong>Una propuesta por población y finalidad.</strong> Selecciona las alternativas que deseas estudiar. El contenido y la adecuación de los instrumentos siguen pendientes de revisión.</p>
  <p><strong>Propuestas guardadas:</strong> {projects.length}</p>
  {projects.map(p=><button type="button" key={p.id} onClick={()=>open(p)}>Abrir propuesta · {p.name}</button>)}
