@@ -5,6 +5,7 @@ import {
   createMunicipalChoiceConsultation, impliedMarks, municipalChoiceDictionary, municipalChoiceIsCurrent, municipalChoiceOffer,
   municipalChoicePresentationIsStale, municipalChoiceProfile, readMunicipalChoice, unmark,
   createGroupMotorProfileApproval, currentProfileApproval, municipalChoiceBlockedReason,
+  currentMunicipalChoice, municipalChoiceSelection,
 } from "../src/application/action-plan/municipalChoice";
 import { GroupMotorProfileApprovalPanel } from "../src/ui/components/GroupMotorProfileApprovalPanel";
 import { GESPanel } from "../src/ui/components/GESPanel";
@@ -158,19 +159,65 @@ describe("«<Municipio> elige»: interfaz", () => {
 
   it("el espacio del Plan lleva portada con logos, Perfil, base de la oferta y estado de la recogida", () => {
     const html = renderToStaticMarkup(createElement(MunicipalChoiceSpace, {
-      municipalityName: "Loja", profile: municipalChoiceProfile(profile()), offer, consultations: [], onOpenManager: () => {},
+      municipalityId: "ficticio", municipalityName: "Loja", profile: municipalChoiceProfile(profile()), offer, consultations: [],
+      onSave: async () => {}, onOpenManager: () => {},
     }));
     expect(html).toContain("Loja elige");
     expect(html).toContain("ilogo-band");
     expect(html).toContain("La población envejece más deprisa que la provincia.");
     expect(html).toContain("El Grupo Motor adoptó una línea");
     expect(html).toContain(EMOTIONAL_WELLBEING_MODULE.title);
-    expect(html).toContain("todavía no se ha preparado");
+    expect(html).toContain("Generar el diccionario REDCap");
+    expect(html).toContain("Marcar todo");
+    const specific = EMOTIONAL_WELLBEING_MODULE.generalObjectives[0].specificObjectives[0];
+    expect(html).toContain(specific.title);
+    expect(html).toContain(`Indicador: ${specific.indicator.title.replaceAll(">", "&gt;")}`);
+    expect(html).toContain("Vista previa del cuestionario");
+  });
+
+  it("sin permiso de edición explica por qué no se genera el diccionario", () => {
+    const html = renderToStaticMarkup(createElement(MunicipalChoiceSpace, {
+      municipalityId: "ficticio", municipalityName: "Loja", offer, consultations: [], onOpenManager: () => {},
+    }));
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Generar el diccionario REDCap/);
+    expect(html).toContain("permiso de edición");
+  });
+
+  it("sin priorización ofrece todo el catálogo y pide la aprobación del Perfil", () => {
+    const all = municipalChoiceOffer(catalog, [], undefined);
+    const html = renderToStaticMarkup(createElement(MunicipalChoiceSpace, {
+      municipalityId: "ficticio", municipalityName: "Alfacar", offer: all, blockedReason: municipalChoiceBlockedReason(all), consultations: [],
+      onSave: async () => {}, onOpenManager: () => {}, onOpenGroupMotorDecision: () => {},
+    }));
+    for (const module of ACTION_PLAN_CATALOG) expect(html).toContain(module.title);
+    expect(html).toContain("Registrar la aprobación del Perfil por el Grupo Motor");
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Generar el diccionario REDCap/);
+  });
+
+  it("una consulta sobre parte de la oferta es vigente y su diccionario solo pregunta por lo elegido", () => {
+    const general = offer.lines[0].generals[0];
+    const chosen = municipalChoiceSelection(offer, new Set([general.specifics[0].code]));
+    expect(chosen.lines[0].generals).toHaveLength(1);
+    expect(chosen.lines[0].generals[0].specifics).toHaveLength(1);
+    const saved = createMunicipalChoiceConsultation("ficticio", chosen, AT);
+    expect(municipalChoiceIsCurrent(saved, "ficticio", offer)).toBe(true);
+    expect(currentMunicipalChoice([saved], "ficticio", offer)).toBe(saved);
+    const dictionary = municipalChoiceDictionary(saved);
+    expect(dictionary).toContain(`${saved.id}_oe1_1`);
+    expect(dictionary).not.toContain(`${saved.id}_og2`);
+    const tampered = { ...saved, lines: [{ ...saved.lines[0], title: "Otra" }] };
+    expect(municipalChoiceIsCurrent(tampered, "ficticio", offer)).toBe(false);
+    const html = renderToStaticMarkup(createElement(MunicipalChoiceSpace, {
+      municipalityId: "ficticio", municipalityName: "Loja", offer, consultations: [saved], onSave: async () => {}, onOpenManager: () => {},
+    }));
+    expect(html).toContain("con esta misma selección");
+    expect(html).toContain("Descargar de nuevo");
+    expect(html).not.toContain("Generar un diccionario nuevo");
   });
 
   it("con priorización no vigente no ofrece líneas", () => {
     const html = renderToStaticMarkup(createElement(MunicipalChoiceSpace, {
-      municipalityName: "Atarfe", blockedReason: "La priorización del Grupo Motor no está vigente.", consultations: [], onOpenManager: () => {},
+      municipalityId: "ficticio", municipalityName: "Atarfe", blockedReason: "La priorización del Grupo Motor no está vigente.", consultations: [], onOpenManager: () => {},
     }));
     expect(html).toContain("no está vigente");
     expect(html).not.toContain("Vista previa del cuestionario");
@@ -180,7 +227,8 @@ describe("«<Municipio> elige»: interfaz", () => {
     const empty = renderToStaticMarkup(createElement(MunicipalChoicePanel, {
       municipalityId: "ficticio", municipalityName: "Alfacar", offer, consultations: [], onSave: async () => {}, onOpenPlan: () => {},
     }));
-    expect(empty).toContain("Preparar la consulta");
+    expect(empty).toContain("Elegir qué se pregunta y generar el diccionario");
+    expect(empty).not.toContain("mce-ready");
     const saved = { ...createMunicipalChoiceConsultation("ficticio", offer, AT), result: {
       sourceFile: "r.csv", readAt: AT, completed: 12, ignored: 1, abstentions: 0,
       lineVotes: [12], generalVotes: [offer.lines[0].generals.map(() => 3)],
@@ -189,10 +237,9 @@ describe("«<Municipio> elige»: interfaz", () => {
     const html = renderToStaticMarkup(createElement(MunicipalChoicePanel, {
       municipalityId: "ficticio", municipalityName: "Alfacar", offer, consultations: [saved], onSave: async () => {}, onOpenPlan: () => {},
     }));
-    expect(html).not.toContain("Preparar la consulta");
     expect(html).toContain("12 respuestas completas");
     expect(html).toContain("Cómo exportar las respuestas de REDCap");
-    expect(html).toMatch(/class="mce-ready">Consulta preparada el 07\/12\/2026\. <button[^>]*>Descargar diccionario REDCap/);
+    expect(html).toMatch(/class="mce-ready">Diccionario vigente generado el 07\/12\/2026\. <button[^>]*>Descargar diccionario REDCap/);
     expect(html).toContain(`${saved.id}_complete`);
     expect(html).toContain("CSV / Microsoft Excel (raw data)");
   });
@@ -234,7 +281,7 @@ describe("«<Municipio> elige»: presentación del Perfil en REDCap", () => {
       consultations: [consultation], onSave: async () => {}, onOpenPlan: () => {},
     }));
     expect(html).toContain("El Perfil vigente no es el que presenta esta encuesta");
-    expect(html).toContain("Preparar la consulta");
+    expect(html).not.toContain("Diccionario vigente generado");
   });
 });
 
@@ -301,7 +348,7 @@ describe("«<Municipio> elige»: consulta bloqueada en el Gestor", () => {
     }));
     expect(html).toContain("Falta la aprobación.");
     expect(html).toContain("Revisar la decisión del Grupo Motor");
-    expect(html).not.toContain("Preparar la consulta");
+    expect(html).not.toContain("generar el diccionario");
     const offer = municipalChoiceOffer(catalog, [], undefined);
     const approval = renderToStaticMarkup(createElement(MunicipalChoicePanel, {
       municipalityId: "ficticio", municipalityName: "Atarfe", offer, blockedReason: municipalChoiceBlockedReason(offer), consultations: [],

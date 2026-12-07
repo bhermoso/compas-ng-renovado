@@ -23,6 +23,8 @@ import { parseProfileStructure, type ProfileKeyFigure, type ProfileRecommendatio
 export interface MunicipalChoiceItem {
   code: string;
   label: string;
+  /** Indicador del catálogo asociado (solo objetivos específicos). Informa; no se pregunta. */
+  indicator?: string;
 }
 
 export interface MunicipalChoiceGeneral extends MunicipalChoiceItem {
@@ -131,7 +133,7 @@ export function municipalChoiceLine(module: ActionPlanCatalogModule): MunicipalC
     generals: module.generalObjectives.map(general => ({
       code: general.code,
       label: general.title,
-      specifics: general.specificObjectives.map(specific => ({ code: specific.code, label: specific.title })),
+      specifics: general.specificObjectives.map(specific => ({ code: specific.code, label: specific.title, indicator: specific.indicator.title })),
     })),
   };
 }
@@ -221,11 +223,57 @@ export function municipalChoicePresentationIsStale(consultation: MunicipalChoice
   return JSON.stringify(shown ?? null) !== JSON.stringify(profile ?? null);
 }
 
-/** La consulta guardada sigue correspondiendo a la oferta vigente (mismas líneas, versiones, base y priorización). */
+/** Todos los códigos (líneas, generales, específicos) de unas líneas. */
+export function municipalChoiceCodes(lines: readonly MunicipalChoiceLine[]): Set<string> {
+  const codes = new Set<string>();
+  for (const line of lines) {
+    codes.add(line.moduleId);
+    for (const general of line.generals) {
+      codes.add(general.code);
+      general.specifics.forEach(specific => codes.add(specific.code));
+    }
+  }
+  return codes;
+}
+
+/**
+ * Lo que el equipo técnico decide preguntar: la oferta reducida a los elementos
+ * marcados, con la implicación aplicada (un específico arrastra su general y su
+ * línea). Un general sin específicos marcados se pregunta solo como general.
+ */
+export function municipalChoiceSelection(offer: MunicipalChoiceOffer, marked: ReadonlySet<string>): MunicipalChoiceOffer {
+  const chosen = impliedMarks(offer.lines, marked);
+  return {
+    ...offer,
+    lines: offer.lines.filter(line => chosen.has(line.moduleId)).map(line => ({
+      ...line,
+      generals: line.generals.filter(general => chosen.has(general.code)).map(general => ({
+        ...general,
+        specifics: general.specifics.filter(specific => chosen.has(specific.code)),
+      })),
+    })),
+  };
+}
+
+/**
+ * La consulta guardada sigue correspondiendo a la oferta vigente: misma base,
+ * priorización y aprobación, y sus elementos siguen en la oferta con el mismo
+ * texto y versión.
+ */
 export function municipalChoiceIsCurrent(consultation: MunicipalChoiceConsultation, municipalityId: string, offer: MunicipalChoiceOffer): boolean {
   return consultation.municipalityId === municipalityId && consultation.basis === offer.basis &&
     consultation.priorityId === offer.priorityId && consultation.profileApproval?.id === offer.profileApproval?.id &&
-    JSON.stringify(consultation.lines) === JSON.stringify(offer.lines);
+    JSON.stringify(consultation.lines) === JSON.stringify(municipalChoiceSelection(offer, municipalChoiceCodes(consultation.lines)).lines);
+}
+
+/** La consulta vigente: la última guardada que corresponde a la oferta. */
+export function currentMunicipalChoice(
+  consultations: readonly MunicipalChoiceConsultation[],
+  municipalityId: string,
+  offer: MunicipalChoiceOffer | undefined,
+): MunicipalChoiceConsultation | undefined {
+  if (!offer) return undefined;
+  return [...consultations].reverse().find(c => municipalChoiceIsCurrent(c, municipalityId, offer));
 }
 
 /** Un título citado dentro de una pregunta no lleva su punto final. */

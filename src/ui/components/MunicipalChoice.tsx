@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { CompasCover } from "./HomePortada";
 import { sha256Hex } from "../../application/document-ingestion/sha256";
 import { municipalChoiceInfographicHtml } from "../../application/action-plan/municipalChoiceInfographic";
 import {
-  createMunicipalChoiceConsultation, impliedMarks, municipalChoiceDictionary, municipalChoiceIsCurrent, municipalChoicePresentationIsStale,
+  createMunicipalChoiceConsultation, currentMunicipalChoice, impliedMarks, municipalChoiceCodes, municipalChoiceDictionary, municipalChoicePresentationIsStale,
+  municipalChoiceSelection,
   readMunicipalChoice, unmark, MUNICIPAL_CHOICE_QUESTIONS,
   type MunicipalChoiceConsultation, type MunicipalChoiceLine, type MunicipalChoiceOffer,
   type MunicipalChoiceProfile, type MunicipalChoiceResult,
@@ -166,18 +167,94 @@ export function MunicipalChoiceResults({ consultation, result }: { consultation:
   </div>;
 }
 
-/** Espacio «<Municipio> elige» dentro del Plan de Acción. Informativo: no modifica el Plan. */
-export function MunicipalChoiceSpace({ municipalityName, profile, offer, blockedReason, consultations, onOpenManager }: {
+/** Árbol de lo que se puede preguntar: líneas, objetivo estratégico, generales y específicos con su indicador. */
+export function MunicipalChoiceSelector({ lines, marked, onChange, disabled }: {
+  lines: readonly MunicipalChoiceLine[];
+  marked: ReadonlySet<string>;
+  onChange: (marked: Set<string>) => void;
+  disabled?: boolean;
+}) {
+  const implied = impliedMarks(lines, marked);
+  const toggle = (code: string, checked: boolean) =>
+    onChange(checked ? new Set([...implied, code]) : unmark(lines, implied, code));
+  const box = (code: string, label: string, className = "") => <label className={`mce-select__choice ${className}`}>
+    <input type="checkbox" checked={implied.has(code)} disabled={disabled} onChange={event => toggle(code, event.currentTarget.checked)} /> <span>{label}</span>
+  </label>;
+  return <div className="mce-select">
+    <p className="mce-select__tools">
+      <button type="button" disabled={disabled} onClick={() => onChange(municipalChoiceCodes(lines))}>Marcar todo</button>
+      <button type="button" disabled={disabled} onClick={() => onChange(new Set())}>Desmarcar todo</button>
+    </p>
+    {lines.map(line => <fieldset key={line.moduleId} className="mce-select__line">
+      <legend>{box(line.moduleId, line.title, "mce-select__choice--line")}</legend>
+      {line.strategicObjective && <p className="mce-select__strategic"><strong>Objetivo estratégico.</strong> {line.strategicObjective}</p>}
+      <ul>{line.generals.map(general => <li key={general.code}>
+        {box(general.code, general.label, "mce-select__choice--general")}
+        {general.specifics.length > 0 && <ul>{general.specifics.map(specific => <li key={specific.code}>
+          {box(specific.code, specific.label)}
+          {specific.indicator && <p className="mce-select__indicator">Indicador: {specific.indicator}</p>}
+        </li>)}</ul>}
+      </li>)}</ul>
+    </fieldset>)}
+  </div>;
+}
+
+function selectionCounts(lines: readonly MunicipalChoiceLine[]) {
+  const generals = lines.reduce((n, l) => n + l.generals.length, 0);
+  const specifics = lines.reduce((n, l) => n + l.generals.reduce((m, g) => m + g.specifics.length, 0), 0);
+  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+  return `${plural(lines.length, "línea", "líneas")}, ${plural(generals, "objetivo general", "objetivos generales")} y ${plural(specifics, "objetivo específico", "objetivos específicos")}`;
+}
+
+/**
+ * Espacio «<Municipio> elige» dentro del Plan de Acción: presenta el Perfil,
+ * permite elegir qué se pregunta y genera el diccionario REDCap. El resultado
+ * informa al Grupo Motor; no modifica el Plan.
+ */
+export function MunicipalChoiceSpace({
+  municipalityId, municipalityName, profile, offer, blockedReason, consultations, onSave, onOpenManager, onOpenGroupMotorDecision, approvalSlot,
+}: {
+  municipalityId: string;
   municipalityName: string;
   profile?: MunicipalChoiceProfile;
   offer?: MunicipalChoiceOffer;
-  /** Motivo por el que no se puede preparar la consulta (priorización desactualizada, sin líneas). */
+  /** Motivo por el que no se puede generar el diccionario (priorización no vigente, falta la aprobación del Perfil). */
   blockedReason?: string;
   consultations: readonly MunicipalChoiceConsultation[];
+  /** Guarda la consulta en el expediente; sin él no se puede generar el diccionario. */
+  onSave?: (consultation: MunicipalChoiceConsultation) => Promise<void>;
   onOpenManager: () => void;
+  onOpenGroupMotorDecision?: () => void;
+  /** Registro de la aprobación del Perfil por el Grupo Motor, cuando es lo que falta. */
+  approvalSlot?: ReactNode;
 }) {
-  const latest = consultations.at(-1);
-  const current = latest && offer && municipalChoiceIsCurrent(latest, latest.municipalityId, offer) ? latest : undefined;
+  const current = currentMunicipalChoice(consultations, municipalityId, offer);
+  const [marked, setMarked] = useState<Set<string>>(() =>
+    current ? municipalChoiceCodes(current.lines) : municipalChoiceCodes(offer?.lines ?? []));
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const selection = offer ? municipalChoiceSelection(offer, marked) : undefined;
+  const approvalMissing = offer?.basis === "catalogo" && !offer.profileApproval;
+  const sameAsCurrent = Boolean(current && selection && !municipalChoicePresentationIsStale(current, profile) &&
+    JSON.stringify(current.lines) === JSON.stringify(selection.lines));
+  const cannotGenerate = blockedReason ?? (!onSave
+    ? "Para generar el diccionario hace falta recuperar el expediente compartido con permiso de edición."
+    : !selection?.lines.length ? "Marca al menos una línea u objetivo." : undefined);
+  async function generate() {
+    if (!offer || !selection || !onSave) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const consultation = createMunicipalChoiceConsultation(municipalityId, selection, undefined, { municipalityName, ...(profile ? { profile } : {}) });
+      await onSave(consultation);
+      downloadDictionary(consultation);
+      setMessage("Diccionario generado y descargado. La consulta queda guardada en el expediente.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "No se pudo generar el diccionario.");
+    } finally {
+      setBusy(false);
+    }
+  }
   return <article className="hp mce" aria-labelledby="mce-title">
     <CompasCover
       title={`${municipalityName} elige`}
@@ -189,27 +266,51 @@ export function MunicipalChoiceSpace({ municipalityName, profile, offer, blocked
     />
     <ProfileInfographic profile={profile} />
     <section className="mce-block" aria-labelledby="mce-question">
-      <h4 id="mce-question" className="mce-eyebrow">Qué se pregunta</h4>
-      {blockedReason || !offer
-        ? <p role="status">{blockedReason ?? "No hay líneas que ofrecer."}</p>
+      <h4 id="mce-question" className="mce-eyebrow">1 · Qué se pregunta</h4>
+      {!offer
+        ? <>
+          <p role="status">{blockedReason ?? "No hay líneas que ofrecer."}</p>
+          {onOpenGroupMotorDecision && <p><button type="button" onClick={onOpenGroupMotorDecision}>Revisar la decisión del Grupo Motor</button></p>}
+        </>
         : <>
-          <p>{basisText(offer)} Quien elige un objetivo específico elige también su objetivo general y su línea.</p>
-          <MunicipalChoiceBallot key={offer.lines.map(l => `${l.moduleId}@${l.moduleVersion}`).join("|")} lines={offer.lines} />
-          <p className="mce-note">Vista previa del cuestionario. Aquí no se guarda ninguna respuesta: se recogen en REDCap.</p>
+          <p className="mce-basis">{basisText(offer)}</p>
+          {approvalMissing && <div className="mce-approval">
+            <p role="status">Para generar el diccionario falta registrar que el Grupo Motor aprobó el Perfil vigente.</p>
+            {approvalSlot ?? (onOpenGroupMotorDecision && <p><button type="button" onClick={onOpenGroupMotorDecision}>Registrar la aprobación del Perfil por el Grupo Motor</button></p>)}
+          </div>}
+          {offer.lines.length > 0 && <>
+            <p>Marca lo que quieres preguntar. Elegir un objetivo específico incluye su objetivo general y su línea. Los indicadores acompañan a cada objetivo específico; no se preguntan.</p>
+            <MunicipalChoiceSelector lines={offer.lines} marked={marked} onChange={setMarked} disabled={busy} />
+          </>}
+          <div className="mce-generate">
+            <p>{selection?.lines.length ? <>Se preguntará por <strong>{selectionCounts(selection.lines)}</strong>.</> : "No hay nada marcado."}</p>
+            {current && <p>Diccionario generado el {day(current.createdAt)}{sameAsCurrent ? " con esta misma selección" : ""}.{" "}
+              <button type="button" onClick={() => downloadDictionary(current)}>Descargar de nuevo</button></p>}
+            {!sameAsCurrent && <button type="button" className="tp-panel__open-btn" disabled={busy || Boolean(cannotGenerate)} onClick={() => void generate()}>
+              {current ? "Generar un diccionario nuevo con esta selección" : "Generar el diccionario REDCap"}
+            </button>}
+            {cannotGenerate && !sameAsCurrent && <p className="mce-note">{cannotGenerate}</p>}
+            {message && <p role="status">{message}</p>}
+          </div>
         </>}
     </section>
+    {selection && selection.lines.length > 0 && <section className="mce-block" aria-labelledby="mce-preview">
+      <h4 id="mce-preview" className="mce-eyebrow">2 · Vista previa del cuestionario</h4>
+      <MunicipalChoiceBallot key={[...municipalChoiceCodes(selection.lines)].join("|")} lines={selection.lines} />
+      <p className="mce-note">Así lo verá quien responda en REDCap, después de la presentación del Perfil. Aquí no se guarda ninguna respuesta.</p>
+    </section>}
     <section className="mce-block" aria-labelledby="mce-collection">
-      <h4 id="mce-collection" className="mce-eyebrow">Recogida en REDCap</h4>
-      {!latest && <p>La consulta todavía no se ha preparado en el Gestor de Encuestas.</p>}
-      {latest && !current && <p role="status">La última consulta preparada ({day(latest.createdAt)}) no corresponde a las líneas que se ofrecen ahora. Prepara una nueva en el Gestor de Encuestas.</p>}
-      {current && <>
-        <p>Consulta preparada el {day(current.createdAt)}.{current.url
-          ? <> Enlace de la encuesta: <a href={current.url} target="_blank" rel="noreferrer">{current.url}</a></>
-          : " Falta registrar el enlace público de la encuesta."}</p>
-        {current.result
-          ? <MunicipalChoiceResults consultation={current} result={current.result} />
-          : <p>Todavía no se ha leído ninguna exportación de respuestas.</p>}
-      </>}
+      <h4 id="mce-collection" className="mce-eyebrow">3 · Recogida en REDCap</h4>
+      {!current
+        ? <p>Cuando generes el diccionario, crea con él el instrumento en REDCap. Las respuestas se leen en el Gestor de Encuestas.</p>
+        : <>
+          <p>{current.url
+            ? <>Enlace de la encuesta: <a href={current.url} target="_blank" rel="noreferrer">{current.url}</a></>
+            : "Falta registrar el enlace público de la encuesta en el Gestor de Encuestas."}</p>
+          {current.result
+            ? <MunicipalChoiceResults consultation={current} result={current.result} />
+            : <p>Todavía no se ha leído ninguna exportación de respuestas.</p>}
+        </>}
       <p><button type="button" className="tp-panel__open-btn" onClick={onOpenManager}>Abrir en el Gestor de Encuestas</button></p>
     </section>
   </article>;
@@ -329,12 +430,10 @@ export function MunicipalChoicePanel({ municipalityId, municipalityName, profile
   onOpenPrioritization?: () => void;
 }) {
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
-  const [openId, setOpenId] = useState<string>();
-  const isCurrent = (c: MunicipalChoiceConsultation) => Boolean(offer && municipalChoiceIsCurrent(c, municipalityId, offer));
+  const latest = currentMunicipalChoice(consultations, municipalityId, offer);
+  const isCurrent = (c: MunicipalChoiceConsultation) => c === latest;
   const profileChanged = (c: MunicipalChoiceConsultation) => municipalChoicePresentationIsStale(c, profile);
-  const currentConsultation = [...consultations].reverse().find(c => isCurrent(c) && !profileChanged(c));
-  const hasCurrent = Boolean(currentConsultation);
+  const currentConsultation = latest && !profileChanged(latest) ? latest : undefined;
   async function save(consultation: MunicipalChoiceConsultation) {
     if (!onSave) return;
     setBusy(true);
@@ -351,34 +450,21 @@ export function MunicipalChoicePanel({ municipalityId, municipalityName, profile
       </>
       : <>
         <p>{basisText(offer)}</p>
-        {!onSave
-          ? <p>La preparación de consultas requiere permiso de edición sobre el expediente.</p>
-          : !hasCurrent && <button type="button" disabled={busy} onClick={async () => {
-            try {
-              const consultation = createMunicipalChoiceConsultation(municipalityId, offer, undefined, { municipalityName, ...(profile ? { profile } : {}) });
-              await save(consultation);
-              setOpenId(consultation.id);
-              setMessage("Consulta guardada. Puedes descargar de nuevo su diccionario cuando lo necesites.");
-              downloadDictionary(consultation);
-            } catch (error) {
-              setMessage(error instanceof Error ? error.message : "No se pudo guardar la consulta.");
-            }
-          }}>Preparar la consulta y descargar el diccionario REDCap</button>}
+        <p>Qué se pregunta (líneas, objetivos generales y específicos) se elige en el Plan de Acción, que genera el diccionario REDCap.</p>
+        <p><button type="button" className="tp-panel__open-btn" onClick={onOpenPlan}>Elegir qué se pregunta y generar el diccionario</button></p>
       </>}
     {currentConsultation && <p className="mce-ready">
-      Consulta preparada el {day(currentConsultation.createdAt)}.{" "}
+      Diccionario vigente generado el {day(currentConsultation.createdAt)}.{" "}
       <button type="button" onClick={() => downloadDictionary(currentConsultation)}>Descargar diccionario REDCap</button>
     </p>}
-    {message && <p role="status">{message}</p>}
     {consultations.length > 0 && <h4 className="mce-eyebrow">Consultas preparadas</h4>}
     {[...consultations].reverse().map(consultation => {
       const current = isCurrent(consultation);
-      return <details key={consultation.id} open={consultation.id === openId || (current && !openId) || undefined}>
+      return <details key={consultation.id} open={current || undefined}>
         <summary>{day(consultation.createdAt)} · {consultation.lines.length === 1 ? "1 línea" : `${consultation.lines.length} líneas`} · {consultation.result
           ? `${consultation.result.completed} respuestas leídas` : "sin respuestas leídas"}{current ? "" : " · no vigente"}</summary>
         <ConsultationEntry consultation={consultation} current={current} profileChanged={profileChanged(consultation)} busy={busy} onSave={onSave && save} />
       </details>;
     })}
-    <p><button type="button" className="tp-panel__open-btn" onClick={onOpenPlan}>Ver «{municipalityName} elige» en el Plan de Acción</button></p>
   </section>;
 }

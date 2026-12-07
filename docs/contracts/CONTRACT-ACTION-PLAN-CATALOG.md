@@ -431,8 +431,19 @@ Grupo Motor.
   línea; los logos se cargan desde la web publicada de COMPÁS. Si después
   cambia el Perfil vigente, el Gestor lo avisa y permite preparar una consulta
   nueva; la anterior se conserva con lo que presentó.
-- **Gestor de Encuestas.** Prepara la consulta y descarga el diccionario de
-  datos REDCap, guarda el enlace público de la encuesta y lee la exportación CSV
+- **Selección y diccionario (precisión del responsable, 07/12/2026).** En el
+  Plan de Acción, «<Municipio> elige» presenta la oferta como un árbol: líneas,
+  objetivo estratégico, objetivos generales y objetivos específicos con su
+  indicador. Todo viene marcado y el equipo desmarca lo que no quiere
+  preguntar; la implicación se aplica también aquí. El botón «Generar el
+  diccionario REDCap» guarda la consulta con lo elegido y descarga el CSV. Los
+  indicadores acompañan a los específicos y no se preguntan. Una consulta sobre
+  parte de la oferta sigue vigente mientras sus textos coincidan con los de la
+  oferta; vale la última generada, y las anteriores se conservan como registro.
+  Sin permiso de edición o con la consulta bloqueada, el botón no actúa y dice
+  por qué.
+- **Gestor de Encuestas.** Lleva a elegir y generar en el Plan, ofrece de nuevo
+  el diccionario de la consulta vigente, guarda el enlace público de la encuesta y lee la exportación CSV
   con nombres y valores brutos. Cuenta solo registros completos; una respuesta
   completa sin marcas es una abstención; los duplicados bloquean el recuento.
   Se conservan con el expediente la consulta, el recuento agregado, las
