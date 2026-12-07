@@ -24,7 +24,49 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ## 2026-12-07 · «<Municipio> elige»: elegir qué se pregunta y generar el diccionario en el Plan
 
-GitHub Pages al empezar: `224549d`.
+GitHub Pages al empezar: `224549d`. Al terminar: `f1c32ce` (fusión de la
+PR #334, comprobado en `version.json`).
+
+### Estado consolidado de «<Municipio> elige» al cierre del 07/12/2026
+
+Esta sección resume el estado vigente. Las entradas anteriores del mismo día
+son historial: donde dicen que el Gestor prepara la consulta, ya no es así.
+
+- **Dónde se trabaja.** Plan de Acción → «<Municipio> elige»: portada, Perfil
+  vigente literal, base de la oferta, árbol de selección, botón «Generar el
+  diccionario REDCap», vista previa del cuestionario y estado de la recogida.
+- **Oferta.** Con priorización vigente del Grupo Motor, solo sus líneas
+  (modalidad de preselección y consulta popular). Sin priorización, todo el
+  catálogo, y hace falta la aprobación del Perfil vigente por el Grupo Motor
+  (modalidad de elección popular). Con una priorización no vigente no se
+  genera nada.
+- **Aprobación del Perfil.** Se registra en «Priorización → Decisión del Grupo
+  Motor»; el espacio del Plan lleva a ella cuando falta.
+- **Diccionario.** Campo descriptivo con la presentación del Perfil, pregunta
+  por la línea (si hay más de una), generales y específicos con ramificación,
+  y observaciones. Lo crea en REDCap el responsable.
+- **Gestor de Encuestas.** Primer bloque de «Proyectos de encuesta»: lleva al
+  Plan para elegir y generar, vuelve a ofrecer el diccionario vigente, guarda
+  el enlace público, explica la exportación y lee el CSV de respuestas.
+- **Alcance.** El recuento informa al Grupo Motor; no modifica el Plan.
+- **Aviso de versión.** Una pestaña antigua muestra «Hay una versión nueva de
+  COMPÁS»; la versión en uso figura al pie.
+
+**Pendiente de comprobar, en este orden.**
+1. Con el expediente real de Atarfe en Firebase: que su priorización está
+   vigente y ofrece solo la línea adoptada; generar el diccionario.
+2. Importar ese diccionario en REDCap y revisar la presentación del Perfil
+   (HTML y logos) y la ramificación.
+3. Exportar respuestas de prueba en datos brutos y leerlas en el Gestor.
+4. Un municipio sin priorización (Zagra o Alfacar): registrar la aprobación
+   del Perfil y comprobar que se ofrece todo el catálogo.
+
+**Discrepancia observada.** `CLAUDE.md` dice que `npm run lint` queda sin
+errores desde el 23/11/2026; hoy da 3 errores, previos a este trabajo
+(`ExpedienteFreshness.tsx` ×2, `ExternalProfileDashboard.tsx:58`). No se han
+corregido: queda fuera de este encargo.
+
+### Cambios de esta entrega
 
 **Decisión del responsable.** Con priorización oficial del Grupo Motor se
 ofrece solo la línea priorizada; sin ella, todo el catálogo. En el Plan de
