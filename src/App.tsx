@@ -56,7 +56,7 @@ import { municipalActionPlanModule } from "./domain/action-plan-catalog/Municipa
 import { consultationIsCurrent, planConsultationPriorityKey, prepareConsultationDraft, type ConsultationResult, type PlanConsultation } from "./application/action-plan/planConsultation";
 import { PlanConsultationPanel } from "./ui/components/PlanConsultationPanel";
 import { MunicipalChoicePanel, MunicipalChoiceSpace } from "./ui/components/MunicipalChoice";
-import { currentProfileApproval, municipalChoiceBlockedReason, municipalChoiceIsCurrent, municipalChoiceOffer, municipalChoiceProfile, type GroupMotorProfileApproval, type MunicipalChoiceConsultation } from "./application/action-plan/municipalChoice";
+import { currentProfileApproval, currentMunicipalChoice, municipalChoiceBlockedReason, municipalChoiceIsCurrent, municipalChoiceOffer, municipalChoiceProfile, type GroupMotorProfileApproval, type MunicipalChoiceConsultation } from "./application/action-plan/municipalChoice";
 import { GroupMotorProfileApprovalPanel } from "./ui/components/GroupMotorProfileApprovalPanel";
 import { AppVersionLabel, AppVersionNotice } from "./ui/components/AppVersionNotice";
 import { PlanConsultationPreview, type PlanConsultationTarget } from "./ui/components/PlanConsultationPreview";
@@ -4260,15 +4260,17 @@ export default function App() {
               </>
             ) },
             { id: "eleccion", title: `${municipality.name} elige`, summary: (() => {
-              const last = workspace.municipalChoiceConsultations?.at(-1);
-              const current = last && choiceOffer && municipalChoiceIsCurrent(last, consultationMunicipalityId, choiceOffer) ? last : undefined;
-              if (!current) return "Perfil y consulta ciudadana sobre el Plan";
-              return current.result ? `Consulta en REDCap · ${current.result.completed} respuestas leídas` : "Consulta preparada en REDCap";
+              const current = currentMunicipalChoice(workspace.municipalChoiceConsultations ?? [], consultationMunicipalityId, choiceOffer);
+              if (!current) return "Elegir qué se pregunta y generar el diccionario REDCap";
+              return current.result ? `Consulta en REDCap · ${current.result.completed} respuestas leídas` : "Diccionario REDCap generado";
             })(), body: () => (
-              <MunicipalChoiceSpace key={consultationMunicipalityId} municipalityName={municipality.name}
+              <MunicipalChoiceSpace key={consultationMunicipalityId} municipalityId={consultationMunicipalityId}
+                municipalityName={municipality.name}
                 profile={choiceProfile} offer={choiceOffer} blockedReason={choiceBlockedReason}
                 consultations={workspace.municipalChoiceConsultations ?? []}
-                onOpenManager={() => setView("ges")} />
+                onSave={canWriteConsultations ? saveMunicipalChoice : undefined}
+                onOpenManager={() => setView("ges")}
+                onOpenGroupMotorDecision={() => { setFocusGroupMotorDecision(true); setView("priorizacion"); }} />
             ) },
           );
           return (

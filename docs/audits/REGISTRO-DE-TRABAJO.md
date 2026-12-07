@@ -22,6 +22,35 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-07 · «<Municipio> elige»: elegir qué se pregunta y generar el diccionario en el Plan
+
+GitHub Pages al empezar: `224549d`.
+
+**Decisión del responsable.** Con priorización oficial del Grupo Motor se
+ofrece solo la línea priorizada; sin ella, todo el catálogo. En el Plan de
+Acción tiene que haber un botón que permita elegir líneas, objetivos e
+indicadores y que genere el diccionario de datos de la encuesta.
+
+**Cambios.** Plan de Acción → «<Municipio> elige» muestra la base de la oferta,
+el árbol de selección (líneas, objetivo estratégico, generales, específicos con
+su indicador), el recuento de lo marcado, el botón «Generar el diccionario
+REDCap» y la vista previa del cuestionario con lo elegido. Al generar se guarda
+la consulta en el expediente y se descarga el CSV. El Gestor de Encuestas deja
+de preparar consultas: lleva al Plan y vuelve a ofrecer el diccionario vigente.
+Contrato: CONTRACT-ACTION-PLAN-CATALOG §15.
+
+**Comprobaciones.** Pruebas unitarias y de interfaz con datos sintéticos.
+Prueba de humo en navegador con un expediente sin priorización ni Perfil del
+repositorio: 4 líneas y 76 casillas; al desmarcar todo y marcar un específico,
+el recuento pasa a 1 línea, 1 general y 1 específico; sin errores de página.
+No verificado con expedientes reales de Firebase (Atarfe): no hay credenciales
+en esta sesión.
+
+**Hipótesis no comprobada.** Si la priorización de Atarfe no está vigente o no
+adopta líneas del catálogo, el espacio lo dirá en lugar de ofrecer la línea.
+
+---
+
 ## 2026-12-07 · Aviso de versión nueva y versión en uso
 
 GitHub Pages al empezar: `fd45ca7`.
