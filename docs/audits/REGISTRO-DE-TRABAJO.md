@@ -38,6 +38,10 @@ por el Grupo Motor, que habilita la modalidad de elección popular.
 - Las preguntas citan los títulos sin su punto final.
 - Contrato del catálogo, §15.
 
+**Ampliación.** El Gestor muestra, junto a la lectura del CSV de cada consulta
+«<Municipio> elige», las instrucciones para exportar las respuestas de REDCap
+(datos brutos) y los errores habituales.
+
 **Comprobaciones.** Pruebas de `tests/municipal-choice.test.tsx`: 24. Se generó
 con datos inventados un diccionario REDCap de prueba (cuatro líneas, 29
 campos); no se versiona.

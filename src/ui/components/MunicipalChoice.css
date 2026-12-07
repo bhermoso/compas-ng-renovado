@@ -81,3 +81,9 @@
 /* Aprobación del Perfil por el Grupo Motor (Priorización). */
 .gm-approval-form { display: grid; gap: 10px; max-width: 34rem; }
 .gm-approval-form label { display: grid; gap: 4px; }
+
+/* Instrucciones de exportación de REDCap (Gestor de Encuestas). */
+.mce-help { max-width: 62rem; padding: 10px 14px; border: 1px solid var(--borde); border-left: 3px solid var(--azul); background: var(--blanco); }
+.mce-help > summary { cursor: pointer; font-weight: 600; }
+.mce-help ol, .mce-help ul { margin: 8px 0; padding-left: 22px; line-height: 1.55; }
+.mce-help p { margin: 8px 0; max-width: 78ch; line-height: 1.55; }

@@ -215,6 +215,28 @@ export function MunicipalChoiceSpace({ municipalityName, profile, offer, blocked
   </article>;
 }
 
+/** Instrucciones para exportar de REDCap el CSV que lee COMPÁS. */
+export function RedcapExportHelp({ consultationId }: { consultationId: string }) {
+  return <details className="mce-help">
+    <summary>Cómo exportar las respuestas de REDCap</summary>
+    <ol>
+      <li>En el proyecto de REDCap, abre <strong>Data Exports, Reports, and Stats</strong>.</li>
+      <li>En <strong>All data (all records and fields)</strong>, pulsa <strong>Export Data</strong>.</li>
+      <li>Elige <strong>CSV / Microsoft Excel (raw data)</strong>: datos brutos, no etiquetas.</li>
+      <li>En las opciones de anonimización, no quites los campos de texto libre si quieres conservar las observaciones.</li>
+      <li>Descarga el CSV y súbelo aquí tal como lo descarga REDCap.</li>
+    </ol>
+    <p>COMPÁS cuenta solo las respuestas completas (<code>{consultationId}_complete</code> = 2). Las que quedaron a medias figuran como «sin completar, no contados». Si llegan más respuestas, exporta de nuevo y sustituye el recuento.</p>
+    <p><strong>Errores habituales</strong></p>
+    <ul>
+      <li>No abras ni guardes el CSV con Excel: con configuración en español lo guarda separado por punto y coma y COMPÁS lo rechaza.</li>
+      <li>«Valores incompatibles»: se exportó con etiquetas. Vuelve a exportar en <em>raw data</em>.</li>
+      <li>«No corresponde a esta consulta»: el proyecto de REDCap no se creó con el diccionario de esta consulta.</li>
+      <li>«Duplicado»: el proyecto es longitudinal o tiene instrumentos repetibles. Debe tener un solo formulario, sin eventos.</li>
+    </ul>
+  </details>;
+}
+
 function ConsultationEntry({ consultation, current, profileChanged, busy, onSave }: {
   consultation: MunicipalChoiceConsultation;
   current: boolean;
@@ -259,6 +281,7 @@ function ConsultationEntry({ consultation, current, profileChanged, busy, onSave
       <label>Enlace público de la encuesta REDCap <input name="redcap-url" type="url" required defaultValue={consultation.url} disabled={busy} /></label>
       <button type="submit" disabled={busy}>Guardar enlace</button>
     </form>}
+    {onSave && <RedcapExportHelp consultationId={consultation.id} />}
     {onSave && <label className="pcm-consultation-rule">
       Leer la exportación CSV de REDCap (nombres y valores brutos)
       <input type="file" accept=".csv,text/csv" disabled={busy || reading} onChange={async event => {
