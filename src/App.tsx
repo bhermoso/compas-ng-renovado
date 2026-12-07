@@ -58,6 +58,7 @@ import { PlanConsultationPanel } from "./ui/components/PlanConsultationPanel";
 import { MunicipalChoicePanel, MunicipalChoiceSpace } from "./ui/components/MunicipalChoice";
 import { currentProfileApproval, municipalChoiceBlockedReason, municipalChoiceIsCurrent, municipalChoiceOffer, municipalChoiceProfile, type GroupMotorProfileApproval, type MunicipalChoiceConsultation } from "./application/action-plan/municipalChoice";
 import { GroupMotorProfileApprovalPanel } from "./ui/components/GroupMotorProfileApprovalPanel";
+import { AppVersionLabel, AppVersionNotice } from "./ui/components/AppVersionNotice";
 import { PlanConsultationPreview, type PlanConsultationTarget } from "./ui/components/PlanConsultationPreview";
 import { worksheetKey, type IndicatorWorksheet } from "./domain/action-plan-catalog/IndicatorWorksheet";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
@@ -4584,7 +4585,9 @@ export default function App() {
           />
           <RemoteSyncPanel client={remoteClient} />
         </WorkspacePersistenceIndicator>
+        <AppVersionLabel />
       </footer>
+      <AppVersionNotice />
 
       <ThematicPrioritisationModal
         isOpen={isThematicModalOpen}
