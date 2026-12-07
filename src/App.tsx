@@ -419,6 +419,14 @@ export default function App() {
   const [profileMaintenanceRequest,setProfileMaintenanceRequest] = useState<{municipalityId:string;kinds:ProfileUpdateKind[];nonce:number}>();
   const [agendaFocusId, setAgendaFocusId] = useState<string | undefined>(undefined);
   const [planTab, setPlanTab] = useState<PlanSection | null>(null);
+  // Desde «<Municipio> elige»: abrir «Decisión del Grupo Motor» y llevar a la aprobación del Perfil.
+  const [focusGroupMotorDecision, setFocusGroupMotorDecision] = useState(false);
+  useEffect(() => {
+    if (view !== "priorizacion" || !focusGroupMotorDecision) return;
+    const frame = window.requestAnimationFrame(() =>
+      document.getElementById("gm-profile-approval")?.scrollIntoView({ block: "start" }));
+    return () => window.cancelAnimationFrame(frame);
+  }, [view, focusGroupMotorDecision]);
   const [consultationTarget, setConsultationTarget] = useState<(PlanConsultationTarget & {municipalityId: string})>();
   const [profileArchiveRequest, setProfileArchiveRequest] = useState<{ municipalityId: string; profileId?: string }>();
   const profileSaveInFlightRef = useRef(false);
@@ -4388,7 +4396,7 @@ export default function App() {
               })()}
             />
             </WorkspaceDisclosure>
-            <WorkspaceDisclosure title="Decisión del Grupo Motor">
+            <WorkspaceDisclosure title="Decisión del Grupo Motor" open={focusGroupMotorDecision || undefined}>
               <GroupMotorProfileApprovalPanel
                 key={`${municipality.id}-${choiceExternalProfile?.id ?? "sin-perfil"}`}
                 profile={choiceExternalProfile}
@@ -4555,7 +4563,7 @@ export default function App() {
                 consultations={workspace.municipalChoiceConsultations ?? []}
                 onSave={canWriteConsultations ? saveMunicipalChoice : undefined}
                 onOpenPlan={() => {setPlanTab("eleccion"); setView("plan");}}
-                onOpenPrioritization={() => setView("priorizacion")} />
+                onOpenPrioritization={() => { setFocusGroupMotorDecision(true); setView("priorizacion"); }} />
             }
           />
           </WorkspaceDisclosure>

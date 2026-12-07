@@ -159,7 +159,7 @@ export function municipalChoiceOffer(
 export function municipalChoiceBlockedReason(offer: MunicipalChoiceOffer): string | undefined {
   if (offer.basis === "grupo-motor" && !offer.lines.length) return "La priorización vigente del Grupo Motor no adopta líneas del catálogo del Plan de Acción.";
   if (offer.basis === "catalogo" && !offer.profileApproval) {
-    return "Sin priorización del Grupo Motor, la consulta es de elección popular y requiere que el Grupo Motor apruebe antes el Perfil vigente. La aprobación se registra en «Priorización».";
+    return "Sin priorización del Grupo Motor, la consulta es de elección popular: ofrece todas las líneas del Plan con sus objetivos generales y específicos, y requiere que el Grupo Motor haya aprobado antes el Perfil vigente. La aprobación se registra en «Priorización → Decisión del Grupo Motor».";
   }
   return undefined;
 }
