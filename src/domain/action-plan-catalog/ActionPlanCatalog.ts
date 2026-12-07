@@ -2,6 +2,7 @@ import type { DeliberativePrioritySelection } from "../deliberative-prioritisati
 import type { LecturaEstrategicaLocal } from "../strategic-scenario";
 import { getSupportDocument, supportDocumentIdsCitedIn } from "../strategy/SupportDocuments";
 import { repertoireEntry, type RepertoireEntry, type RepertoireEntryKind } from "../strategy/StrategicRepertoire";
+import { HEALTHY_HABITS_MEASURES } from "./HealthyHabitsMeasures";
 
 export type CatalogDecisionStatus = "pending" | "accepted" | "adapted" | "rejected";
 
@@ -267,6 +268,7 @@ const REPERTOIRE_LEVEL: Readonly<Record<RepertoireEntryKind, string>> = {
   "objetivo-especifico": "objetivo específico",
   "objetivo-programa": "objetivo de programa",
   "linea-accion": "línea de acción",
+  "linea-estrategica": "línea estratégica",
   indicador: "indicador",
 };
 type PlanLevel = "estrategico" | "general" | "especifico" | "indicador";
@@ -536,7 +538,75 @@ export const HEALTHY_AGING_MODULE: ActionPlanCatalogModule = withProvenance(HEAL
 export const ADDICTIONS_MODULE: ActionPlanCatalogModule = withProvenance(ADDICTIONS_BASE, ADDICTIONS_PROVENANCE);
 
 
-export const ACTION_PLAN_CATALOG = [HEALTHY_AGING_MODULE, ADDICTIONS_MODULE, EMOTIONAL_WELLBEING_MODULE] as const;
+const habitsSurvey = "Encuesta Andaluza de Salud (VI EAS 2022/23). Para el dato municipal, aplicar sus preguntas y reglas en una encuesta municipal.";
+
+type HabitsPosition = keyof typeof HEALTHY_HABITS_MEASURES extends `HAB-I${infer Position}` ? Position : never;
+
+function habitsSpecific(
+  position: HabitsPosition, objective: string, metric: string, ...instrumentDocuments: string[]
+): CatalogSpecificObjectiveTemplate {
+  const code = `HAB-I${position}` as const;
+  const measure = HEALTHY_HABITS_MEASURES[code];
+  const indicatorProvenance = literalProvenance(metric, "indicador");
+  return {
+    code: `HAB-OE${position}`,
+    title: repertoireText(objective).text,
+    provenance: literalProvenance(objective, "especifico"),
+    indicator: {
+      ...indicator(code, repertoireText(metric).text, habitsSurvey, "%", "ascending", {
+        operationalDefinition: measure.population,
+        calculationMethod: measure.calculation,
+        dataOwner: measure.suggestedCustodian,
+        limitation: measure.limitation,
+      }),
+      provenance: {
+        ...indicatorProvenance, documents: [...(indicatorProvenance.documents ?? []), ...instrumentDocuments],
+      },
+      measureReference: measure,
+    },
+  };
+}
+
+function habitsGeneral(
+  position: number, block: string, objective: string, ...specificObjectives: CatalogSpecificObjectiveTemplate[]
+): CatalogGeneralObjectiveTemplate {
+  return {
+    code: `HAB-OG${position}`,
+    title: repertoireText(objective).text,
+    thematicBlockName: block,
+    provenance: literalProvenance(objective, "general"),
+    specificObjectives,
+  };
+}
+
+export const HEALTHY_HABITS_MODULE: ActionPlanCatalogModule = {
+  id: "hab-2027-2030",
+  version: "1.0",
+  title: "Hábitos saludables",
+  strategicObjective: repertoireText("epvsa:LE1").text,
+  strategicObjectiveProvenance: literalProvenance("epvsa:LE1", "estrategico"),
+  sourceLabel: "Estrategia de Promoción de una Vida Saludable en Andalucía 2024–2030 y En Plan Bien 2022–2030. Indicadores de la EPVSA y su seguimiento; instrumentos de la Encuesta Andaluza de Salud.",
+  sourceDate: "2026-12-07",
+  generalObjectives: [
+    habitsGeneral(1, "Alimentación", "epvsa:OE1.1",
+      habitsSpecific("1.1", "epvsa-p01:O5", "epvsa-indicadores:I1.1.5", "eas-2023-adultos"),
+      habitsSpecific("1.2", "en-plan-bien:LE2", "epvsa-indicadores:I1.1.3", "eas-2023-menores")),
+    habitsGeneral(2, "Actividad física", "epvsa:OE1.2",
+      habitsSpecific("2.1", "epvsa-p01:O4", "epvsa-seguimiento:I1.2.2", "eas-2023-adultos"),
+      habitsSpecific("2.2", "epvsa-p01:A17", "epvsa-seguimiento:I1.2.1", "eas-2023-menores")),
+    habitsGeneral(3, "Sueño y descanso", "epvsa:OE1.3",
+      habitsSpecific("3.1", "en-plan-bien:LE3", "epvsa-indicadores:I1.3.1", "eas-2023-menores", "ses-sueno-2016"),
+      habitsSpecific("3.2", "epvsa-p03:A5", "epvsa-indicadores:I1.3.3", "eas-2023-adultos")),
+  ],
+  cautions: [
+    "Esta versión cubre dieta, entrenamiento en tiempo libre y sueño. La EPVSA también formula objetivos sobre lactancia, sedentarismo y otros hábitos, que exceden el alcance de los indicadores seleccionados.",
+    "Los indicadores son resultados de hábitos y su correspondencia con los objetivos de programa es parcial. El Plan describe por separado el alcance de las actuaciones, las barreras de acceso y el reparto de responsabilidades.",
+    "Las fichas indican cómo obtener una línea base. El equipo técnico fija el diseño de recogida, custodia, periodicidad y metas antes de medir. Una consulta abierta de prioridades y una encuesta de hábitos cumplen funciones distintas.",
+    ...sharedCautions,
+  ],
+};
+
+export const ACTION_PLAN_CATALOG = [HEALTHY_AGING_MODULE, ADDICTIONS_MODULE, EMOTIONAL_WELLBEING_MODULE, HEALTHY_HABITS_MODULE] as const;
 
 export function getEligibleActionPlanModules(
   lectura: LecturaEstrategicaLocal,

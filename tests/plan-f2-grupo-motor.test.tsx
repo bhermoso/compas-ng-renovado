@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { ADDICTIONS_MODULE, EMOTIONAL_WELLBEING_MODULE, HEALTHY_AGING_MODULE } from "../src/domain/action-plan-catalog/ActionPlanCatalog";
+import { ADDICTIONS_MODULE, EMOTIONAL_WELLBEING_MODULE, HEALTHY_AGING_MODULE, HEALTHY_HABITS_MODULE } from "../src/domain/action-plan-catalog/ActionPlanCatalog";
 import { ActionPlanCatalogPanel } from "../src/ui/components/BrowserCanonicalActionPlanPanel";
 
 const base = { municipalityId: "m", municipalityName: "Municipio", reviews: [], worksheets: [], drafts: [], onDraftChange: () => {}, onSave: () => [] as string[] };
@@ -10,12 +10,13 @@ describe("Plan de Acción · las líneas siguen la decisión del Grupo Motor (F2
   it("la línea adoptada va primero y es editable; las demás, solo consulta", () => {
     const html = renderToStaticMarkup(<ActionPlanCatalogPanel {...base} section="lineas" eligibleModules={bem}
       groupMotor={{ state: "current", decidedBy: "GM", decidedAt: "2026-11-26T12:00:00.000Z" }} />);
-    const order = [EMOTIONAL_WELLBEING_MODULE.title, HEALTHY_AGING_MODULE.title, ADDICTIONS_MODULE.title].map((t) => html.indexOf(`<strong>${t}</strong>`));
+    const order = [EMOTIONAL_WELLBEING_MODULE.title, HEALTHY_AGING_MODULE.title, ADDICTIONS_MODULE.title, HEALTHY_HABITS_MODULE.title].map((t) => html.indexOf(`<strong>${t}</strong>`));
     expect(order.every((i) => i >= 0)).toBe(true);
     expect(order[0]).toBeLessThan(order[1]);
     expect(order[0]).toBeLessThan(order[2]);
+    expect(order[0]).toBeLessThan(order[3]);
     expect(html.match(/Adoptada por el Grupo Motor/g)).toHaveLength(1);
-    expect(html.match(/Solo consulta/g)).toHaveLength(2);
+    expect(html.match(/Solo consulta/g)).toHaveLength(3);
     expect(html.match(/Incluir la línea completa en el Plan/g)).toHaveLength(1);
     expect(html).toContain("Líneas adoptadas por el Grupo Motor el 26/11/2026:</strong> Bienestar emocional y salud mental");
   });

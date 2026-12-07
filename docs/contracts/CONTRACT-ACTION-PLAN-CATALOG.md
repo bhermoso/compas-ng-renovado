@@ -370,6 +370,15 @@ La variante de Atarfe (procedencia territorial de los objetivos propios) desapar
 con esos objetivos.
 
 
+### 14.2 Hábitos saludables, versión 1.0 (07/12/2026)
+
+Módulo común `hab-2027-2030`, elegible en deliberación con las mismas reglas
+que el resto del catálogo. La redacción es literal y los niveles de origen
+figuran en la procedencia. Comprende alimentación, actividad física y sueño
+y descanso. Sus seis específicos llevan indicadores andaluces y fichas de
+medida con instrumentos VI EAS. [Guía de medición y alcance](../guides/HABITOS-SALUDABLES-MEDICION.md).
+La selección de objetivos en una consulta ciudadana no mide sus indicadores.
+
 ## Consultas de objetivos del Plan en el Gestor de Encuestas
 
 - En «Líneas e indicadores», «Consulta en línea» muestra la vista previa interactiva de la línea adoptada. Usa las preguntas y opciones del diccionario REDCap. Si hay una consulta vigente pendiente de incorporar, se muestra la más reciente. Desde la vista se abre la misma consulta o la preparación de esa línea en el Gestor. Las marcas de prueba se quedan en la vista previa.

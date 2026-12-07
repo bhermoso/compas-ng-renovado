@@ -19,6 +19,7 @@ export type RepertoireEntryKind =
   | "objetivo-especifico"
   | "objetivo-programa"
   | "linea-accion"
+  | "linea-estrategica"
   | "indicador";
 
 export interface RepertoireEntry {
@@ -38,6 +39,24 @@ const e = (id: string, document: string, reference: string, kind: RepertoireEntr
   ({ id, document, reference, kind, text, verified });
 
 export const STRATEGIC_REPERTOIRE: readonly RepertoireEntry[] = Object.freeze([
+  // Hábitos saludables · objetivos e indicadores de alimentación, actividad física y sueño.
+  e("epvsa:LE1", "epvsa", "LE 1, p. 86", "linea-estrategica", "Promoción de hábitos de vida saludable mediante intervenciones en políticas y entornos y dinamización de activos comunitarios para la salud"),
+  e("epvsa:OE1.1", "epvsa", "LE 1, OE 1.1, p. 86", "objetivo-estrategico", "Incrementar los niveles de lactancia materna y el consumo de alimentos saludables en detrimento de los no saludables"),
+  e("epvsa:OE1.2", "epvsa", "LE 1, OE 1.2, p. 86", "objetivo-estrategico", "Aumentar los niveles de actividad física y disminuir los hábitos sedentarios"),
+  e("epvsa:OE1.3", "epvsa", "LE 1, OE 1.3, p. 86", "objetivo-estrategico", "Incrementar las horas y la calidad del sueño en la población"),
+  e("epvsa-p01:O4", "epvsa-p01", "P01, objetivo del programa 4, p. 1", "objetivo-programa", "Facilitar el desarrollo de hábitos saludables en la población, mediante el uso de instalaciones deportivas, otros equipamientos municipales y espacios públicos al aire libre, tanto en zonas urbanas como en el medio natural"),
+  e("epvsa-p01:O5", "epvsa-p01", "P01, objetivo del programa 5, p. 1", "objetivo-programa", "Fomentar el consumo de productos primarios y aquellos mínimamente transformados, incentivando su venta en mercados locales o comercios minoristas"),
+  e("epvsa-p01:A17", "epvsa-p01", "P01, acción 17, p. 3", "linea-accion", "Potenciación del uso de las instalaciones deportivas y otros equipamientos municipales para fomentar la actividad física, con énfasis en hacer la oferta deportiva atractiva para las mujeres adolescentes para disminuir la brecha de género existente"),
+  e("epvsa-p03:A5", "epvsa-p03", "P03, acción 5, p. 2", "linea-accion", "Aumento de abordajes psicosociales en los centros sanitarios para la promoción de la salud mental, haciendo énfasis en los hábitos de sueño saludable, salud emocional y uso positivo de TRIC, y en las recomendaciones de activos comunitarios para un disfrute saludable del tiempo libre"),
+  e("en-plan-bien:LE2", "en-plan-bien", "Línea estratégica 2, p. 43", "linea-estrategica", "Generar un ecosistema social promotor de una alimentación saludable"),
+  e("en-plan-bien:LE3", "en-plan-bien", "Línea estratégica 3, p. 43", "linea-estrategica", "Generar un ecosistema social promotor del bienestar emocional y el descanso adecuado"),
+  e("epvsa-indicadores:I1.1.3", "epvsa-indicadores", "Indicador 1.1.3, p. 5", "indicador", "Porcentaje de menores con buena adherencia a la dieta mediterránea"),
+  e("epvsa-indicadores:I1.1.5", "epvsa-indicadores", "Indicador 1.1.5, p. 6", "indicador", "Porcentaje de personas adultas con buena adherencia a la dieta mediterránea"),
+  e("epvsa-seguimiento:I1.2.1", "epvsa-seguimiento", "Indicador 1.2.1, pp. 14–16", "indicador", "Porcentaje de población infantil que realiza entrenamiento deportivo o físico varias veces por semana en su tiempo libre"),
+  e("epvsa-seguimiento:I1.2.2", "epvsa-seguimiento", "Indicador 1.2.2, pp. 16–17", "indicador", "Porcentaje de personas adultas que realizan entrenamiento físico varias veces a la semana en su tiempo libre"),
+  e("epvsa-indicadores:I1.3.1", "epvsa-indicadores", "Indicador 1.3.1, p. 7", "indicador", "Porcentaje de población infantil que duerme las horas de sueño recomendadas"),
+  e("epvsa-indicadores:I1.3.3", "epvsa-indicadores", "Indicador 1.3.3, p. 8", "indicador", "Porcentaje de población adulta que descansa lo suficiente"),
+
   // ── PESMA-A 2026–2029 ─────────────────────────────────────────────────────
   e("pesma-a:OE01", "pesma-a", "Línea 1, OE01", "objetivo-estrategico", "Aumentar el bienestar emocional de la población andaluza"),
   e("pesma-a:OE02", "pesma-a", "Línea 1, OE02", "objetivo-estrategico", "Mejorar la detección y atención precoz de las personas con problemas de adicciones y/o salud mental"),

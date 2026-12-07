@@ -22,6 +22,32 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-07 · Hábitos saludables y consulta participativa de Loja
+
+**Fase.** Catálogo común del Plan de Acción. Al iniciar, master y Pages servían
+`6a6a079`. Se incorpora `hab-2027-2030` v1.0, con 1 objetivo estratégico,
+3 generales, 6 específicos y sus 6 fichas. Se preserva la redacción literal
+de la EPVSA y En Plan Bien. El repertorio incorpora los programas P01 y P03
+y los extractos de los originales que documentan las definiciones de ejercicio
+semanal y las dos líneas estatales. La ficha de cada indicador enlaza el
+cuestionario VI EAS. [Criterios y fuentes de medición](../guides/HABITOS-SALUDABLES-MEDICION.md).
+
+**Verificación.** La suite comprueba la literalidad con los PDF conservados,
+la elegibilidad por acuerdo del Grupo Motor y que el cuestionario ofrece
+generales y específicos sin convertir el indicador en una elección.
+La consulta de prueba separada de Loja lee una proyección del mismo catálogo.
+En el piloto local se guardó una respuesta de Sueño y descanso y aparecieron
+el objetivo general, el estratégico y el recuento esperado. Las dos ediciones
+del piloto conservan sus respuestas por separado. Su presentación aplica
+el [contrato visual](../visual/VISUAL-CONTRACT.md). La prueba usa datos
+sintéticos de respuesta y la lectura del Perfil vigente 0.7.1.
+
+**Próxima actuación.** Si un expediente elige la línea, acordar cómo recoge
+los datos y contrastar la recodificación regional antes de comparar muestras.
+El piloto de Loja es privado. La consulta abierta a varias líneas sigue
+pendiente de integración con el Gestor de Encuestas institucional y de
+verificación de importación en REDCap.
+
 ## 2026-12-03 · Vista previa del cuestionario en el Plan de Acción
 
 **Fase.** Conexión del Plan de Acción con la preparación de la consulta.
