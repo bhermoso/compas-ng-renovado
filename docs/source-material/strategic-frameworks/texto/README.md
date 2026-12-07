@@ -33,3 +33,7 @@ comprueban en el PDF, no en este texto.
 Para añadir un documento: guardar su PDF en `strategic-frameworks/`, extraer su
 texto con el mismo comando y nombrar el archivo con el identificador del documento
 en `SUPPORT_DOCUMENTS`.
+
+`epvsa-seguimiento.txt` se extrae con `pdftotext -layout` de las páginas 14 y
+16 del seguimiento EPVSA. En la página 14 la extracción `-raw` pierde los
+espacios de la cabecera del indicador infantil.

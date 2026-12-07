@@ -144,10 +144,10 @@ describe("Procedencia del catálogo y documentación de apoyo", () => {
     ...mod.generalObjectives.flatMap((g) => g.specificObjectives.flatMap((o) => [o.provenance, o.indicator.provenance])),
   ];
 
-  it("las tres líneas declaran procedencia en todos sus elementos", () => {
+  it("las líneas declaran procedencia en todos sus elementos", () => {
     expect(all(HEALTHY_AGING_MODULE)).toHaveLength(1 + 9 + 36);
     expect(all(ADDICTIONS_MODULE)).toHaveLength(1 + 6 + 24);
-    for (const mod of [HEALTHY_AGING_MODULE, ADDICTIONS_MODULE, EMOTIONAL_WELLBEING_MODULE]) {
+    for (const mod of ACTION_PLAN_CATALOG) {
       for (const p of all(mod)) {
         expect(["literal", "adaptado", "propio"]).toContain(p?.kind);
         expect(p?.source.length).toBeGreaterThan(10);
@@ -164,13 +164,13 @@ describe("Procedencia del catálogo y documentación de apoyo", () => {
   });
 
   it("cada documento citado existe en el repositorio común, y los adaptados citan al menos uno", () => {
-    for (const mod of [HEALTHY_AGING_MODULE, ADDICTIONS_MODULE, EMOTIONAL_WELLBEING_MODULE]) {
+    for (const mod of ACTION_PLAN_CATALOG) {
       for (const p of all(mod)) {
         for (const id of p?.documents ?? []) expect(getSupportDocument(id)).toBeDefined();
         if (p?.kind !== "propio") expect((p?.documents ?? []).length).toBeGreaterThan(0);
       }
     }
-    expect(SUPPORT_DOCUMENTS.filter((d) => d.location.kind === "compas").map((d) => d.id).sort()).toEqual(["ena-2017-2024", "ena-2017-2024-evaluacion", "epvsa", "epvsa-indicadores", "esa-2030", "esca", "marco-soledades", "mayores", "pesma-a", "plan-salud-mental-2025-2027", "plan-suicidio-2025-2027", "sns-salud-mental"]);
+    expect(SUPPORT_DOCUMENTS.filter((d) => d.location.kind === "compas").map((d) => d.id).sort()).toEqual(["en-plan-bien", "ena-2017-2024", "ena-2017-2024-evaluacion", "epvsa", "epvsa-indicadores", "epvsa-p01", "epvsa-p03", "epvsa-seguimiento", "esa-2030", "esca", "marco-soledades", "mayores", "pesma-a", "plan-salud-mental-2025-2027", "plan-suicidio-2025-2027", "sns-salud-mental"]);
   });
 });
 

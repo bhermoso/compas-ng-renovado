@@ -1,3 +1,8 @@
+import enPlanBien from '../../../docs/source-material/strategic-frameworks/En-Plan-Bien-marco-de-accion-p43.pdf?url';
+import epvsaIndicators from '../../../docs/source-material/strategic-frameworks/INDICADORES_EstrategiaVidaSaludable_02abril2024.pdf?url';
+import epvsaRelas from '../../../docs/source-material/strategic-frameworks/P01_RELAS_2abril24.pdf?url';
+import epvsaHealthServices from '../../../docs/source-material/strategic-frameworks/P03_Sanitario_2abril2024.pdf?url';
+import epvsaFollowup from '../../../docs/source-material/strategic-frameworks/EPVSA-seguimiento-2025-actividad-fisica.pdf?url';
 import epvsa from '../../../docs/source-material/strategic-frameworks/08_Lineas_EPVSA_02abril24.pdf?url';
 import esca from '../../../docs/source-material/strategic-frameworks/Estrategia de Salud Comunitaria de Andalucia 2026-2030-ESCA.pdf?url';
 import esa from '../../../docs/source-material/strategic-frameworks/Estrategia de Salud de Andalucia 2030-ESA.pdf?url';
@@ -13,7 +18,12 @@ import marcoSoledades from '../../../docs/source-material/strategic-frameworks/M
 
 // Resolve the original paths too: existing municipal workspaces retain them.
 export const bundledDocuments: Record<string, string> = {
+  'docs/source-material/strategic-frameworks/En-Plan-Bien-marco-de-accion-p43.pdf': enPlanBien,
   'docs/source-material/strategic-frameworks/08_Lineas_EPVSA_02abril24.pdf': epvsa,
+  'docs/source-material/strategic-frameworks/INDICADORES_EstrategiaVidaSaludable_02abril2024.pdf': epvsaIndicators,
+  'docs/source-material/strategic-frameworks/P01_RELAS_2abril24.pdf': epvsaRelas,
+  'docs/source-material/strategic-frameworks/P03_Sanitario_2abril2024.pdf': epvsaHealthServices,
+  'docs/source-material/strategic-frameworks/EPVSA-seguimiento-2025-actividad-fisica.pdf': epvsaFollowup,
   'docs/source-material/strategic-frameworks/Estrategia de Salud Comunitaria de Andalucia 2026-2030-ESCA.pdf': esca,
   'docs/source-material/strategic-frameworks/Estrategia de Salud de Andalucia 2030-ESA.pdf': esa,
   'docs/source-material/strategic-frameworks/Plan de mayores 2020-23.pdf': mayores,
