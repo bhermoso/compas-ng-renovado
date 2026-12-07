@@ -444,11 +444,13 @@ Grupo Motor.
   consultas por línea de la sección siguiente siguen siendo el cauce para
   incorporar objetivos al borrador. Si cambian la priorización o el catálogo,
   la consulta guardada queda como registro no vigente.
-- **Modalidades en estudio (responsable, 07/12/2026; sin decidir).** (a) Plan
-  de preselección del Grupo Motor más consulta popular: corresponde a la oferta
-  con priorización vigente. (b) Plan de elección popular tras la aprobación del
-  Perfil por el Grupo Motor: hoy la oferta sin priorización no exige esa
-  aprobación; si se adopta, habría que exigirla antes de preparar la consulta.
+- **Modalidades (decisión del responsable, 07/12/2026).** Se mantienen las
+  dos, según el municipio: (a) Plan de preselección del Grupo Motor más
+  consulta popular, cuando el expediente tiene una priorización vigente;
+  (b) Plan de elección popular tras la aprobación del Perfil por el Grupo
+  Motor, cuando no la tiene. COMPÁS no registra esa aprobación del Grupo
+  Motor: en la modalidad (b) la consulta no la comprueba, y el espacio indica
+  si la revisión del Perfil está validada por el equipo técnico.
 - **Estética.** Portada como la de inicio, con la cenefa de logos y el contrato
   visual: blanco y grises, separadores finos, el azul institucional como único
   acento.

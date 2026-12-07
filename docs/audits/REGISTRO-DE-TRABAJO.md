@@ -53,8 +53,8 @@ cifras clave, lectura de conjunto, conclusiones y recomendaciones. El Gestor la
 muestra en vista previa. El recuento lleva barras de un solo tono. La lista de
 logos de portada pasa al registro de logos (`COVER_LOGO_IDS`). El responsable
 confirma que la consulta informa al Grupo Motor y no decide hasta que este da
-por bueno el Plan resultante; deja en estudio las dos modalidades anotadas en
-el §15.
+por bueno el Plan resultante, y que se mantienen las dos modalidades del §15
+según el municipio.
 
 **Comprobaciones.** Suite: 3154 pruebas, 2 omitidas. Lint: los mismos 3 errores
 previos, ninguno nuevo. Vista del espacio con datos sintéticos a 1280 px y
