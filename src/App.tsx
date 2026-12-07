@@ -4535,14 +4535,7 @@ export default function App() {
               onApply={canWriteConsultations ? savePlanConsultation : undefined}
               onOpenPlan={() => {setPlanTab("lineas"); setView("plan");}} />
           </WorkspaceDisclosure>
-          <WorkspaceDisclosure title={`${municipality.name} elige`} open>
-            <MunicipalChoicePanel key={consultationMunicipalityId} municipalityId={consultationMunicipalityId}
-              municipalityName={municipality.name} profile={choiceProfile} offer={choiceOffer} blockedReason={choiceBlockedReason}
-              consultations={workspace.municipalChoiceConsultations ?? []}
-              onSave={canWriteConsultations ? saveMunicipalChoice : undefined}
-              onOpenPlan={() => {setPlanTab("eleccion"); setView("plan");}} />
-          </WorkspaceDisclosure>
-          <WorkspaceDisclosure title="Proyectos de encuesta">
+          <WorkspaceDisclosure title="Proyectos de encuesta" open>
           <GESPanel
             key={municipality.id}
             onPreparationDirtyChange={onPreparationDirtyChange}
@@ -4555,6 +4548,13 @@ export default function App() {
             onImportProjectDataset={handleImportProjectDataset}
             isImportingProjectDataset={isImportingProjectDataset}
             importProjectDatasetMessage={importProjectDatasetMessage}
+            municipalChoice={
+              <MunicipalChoicePanel key={consultationMunicipalityId} municipalityId={consultationMunicipalityId}
+                municipalityName={municipality.name} profile={choiceProfile} offer={choiceOffer} blockedReason={choiceBlockedReason}
+                consultations={workspace.municipalChoiceConsultations ?? []}
+                onSave={canWriteConsultations ? saveMunicipalChoice : undefined}
+                onOpenPlan={() => {setPlanTab("eleccion"); setView("plan");}} />
+            }
           />
           </WorkspaceDisclosure>
           </>

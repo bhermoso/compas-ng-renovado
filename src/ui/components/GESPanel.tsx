@@ -9,7 +9,7 @@
  */
 
 import { CollectionPreparation, COLLECTION_PREPARATION_KEY } from "./CollectionPreparation";
-import { useState, useMemo } from "react";
+import { useState, useMemo, type ReactNode } from "react";
 import type {
   QuestionnaireProject,
   QuestionnaireProjectStatus,
@@ -140,6 +140,8 @@ interface GESPanelProps {
   onImportProjectDataset?:       (file: File, project: QuestionnaireProject) => Promise<void>;
   isImportingProjectDataset?:    boolean;
   importProjectDatasetMessage?:  string | null;
+  /** Proyecto de consulta «<Municipio> elige» (CONTRACT-ACTION-PLAN-CATALOG §15). */
+  municipalChoice?:              ReactNode;
 }
 
 // ── Componente principal ──────────────────────────────────────────────────────
@@ -155,6 +157,7 @@ export function GESPanel({
   onImportProjectDataset,
   isImportingProjectDataset,
   importProjectDatasetMessage,
+  municipalChoice,
 }: GESPanelProps) {
   const preparations = allProjects.filter(p => p.metadata?.[COLLECTION_PREPARATION_KEY]);
   const projects = allProjects.filter(p => !p.metadata?.[COLLECTION_PREPARATION_KEY]);
@@ -369,6 +372,13 @@ export function GESPanel({
               </button>
             </div>
           </section>
+
+          {projView === "list" && municipalChoice && (
+            <section className="ges-detail__section ges-municipal-choice">
+              <p className="ges-detail__section-title">Consulta «{mun} elige» · Plan de Acción</p>
+              {municipalChoice}
+            </section>
+          )}
 
           {/* ── Vista: LISTA ─────────────────────────────────────────────── */}
           {projView === "list" && (

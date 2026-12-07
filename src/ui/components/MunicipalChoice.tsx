@@ -339,7 +339,6 @@ export function MunicipalChoicePanel({ municipalityId, municipalityName, profile
     try { await onSave(consultation); } finally { setBusy(false); }
   }
   return <section className="workspace-panel" aria-label={`${municipalityName} elige`}>
-    <h3>{municipalityName} elige</h3>
     <p>Consulta ciudadana sobre las líneas, los objetivos generales y los específicos del Plan de Acción. Se recoge en REDCap y su recuento informa al Grupo Motor; no modifica el Plan.</p>
     {blockedReason || !offer
       ? <p role="status">{blockedReason ?? "No hay líneas que ofrecer."}</p>

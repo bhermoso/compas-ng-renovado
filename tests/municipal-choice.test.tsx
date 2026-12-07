@@ -7,6 +7,7 @@ import {
   createGroupMotorProfileApproval, currentProfileApproval, municipalChoiceBlockedReason,
 } from "../src/application/action-plan/municipalChoice";
 import { GroupMotorProfileApprovalPanel } from "../src/ui/components/GroupMotorProfileApprovalPanel";
+import { GESPanel } from "../src/ui/components/GESPanel";
 import { municipalChoiceInfographicHtml, PUBLIC_BRANDING_URL } from "../src/application/action-plan/municipalChoiceInfographic";
 import { recordProfileChoices } from "../src/application/health-profile/profileChoices";
 import { ACTION_PLAN_CATALOG, EMOTIONAL_WELLBEING_MODULE, HEALTHY_AGING_MODULE } from "../src/domain/action-plan-catalog/ActionPlanCatalog";
@@ -276,5 +277,17 @@ describe("«<Municipio> elige»: modalidades y aprobación del Perfil por el Gru
     expect(shown).toContain("Retirar la aprobación");
     const form = renderToStaticMarkup(createElement(GroupMotorProfileApprovalPanel, { profile: validated, approvals: [], authorName: "Técnica", onChange: () => {} }));
     expect(form).toContain("Registrar la aprobación del Perfil");
+  });
+});
+
+describe("«<Municipio> elige» en Proyectos de encuesta", () => {
+  it("el Gestor muestra la consulta junto a los demás proyectos", () => {
+    const html = renderToStaticMarkup(createElement(GESPanel, {
+      projects: [], municipalityName: "Atarfe", onAddProject: () => {}, onUpdateProject: () => {}, onDeleteProject: () => {},
+      municipalChoice: createElement("p", null, "panel de la consulta"),
+    }));
+    expect(html).toContain("Consulta «Atarfe elige» · Plan de Acción");
+    expect(html).toContain("panel de la consulta");
+    expect(html.indexOf("Consulta «Atarfe elige»")).toBeLessThan(html.indexOf("+ Nuevo proyecto"));
   });
 });
