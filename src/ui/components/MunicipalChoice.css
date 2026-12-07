@@ -1,0 +1,65 @@
+/* «<Municipio> elige» (CONTRACT-ACTION-PLAN-CATALOG §15). Contrato visual:
+   blanco y grises, separadores finos, el azul institucional como único acento. */
+.mce { display: grid; gap: 28px; min-width: 0; }
+.mce > .hp-cover { margin-bottom: 0; }
+.mce-block { display: grid; gap: 14px; padding-top: 18px; border-top: 1px solid var(--borde); min-width: 0; }
+.mce-eyebrow {
+  margin: 0;
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--texto-secundario);
+}
+.mce-block h5 { margin: 6px 0 8px; font-size: 1.05rem; color: var(--azul-profundo); }
+.mce-block h6 { margin: 0 0 6px; font-size: .9rem; color: var(--tinta-azul); }
+.mce-block p { margin: 0; max-width: 78ch; line-height: 1.6; }
+.mce-source { color: var(--texto-secundario); font-size: .9rem; }
+.mce-note { color: var(--texto-terciario); font-size: .82rem; }
+
+.mce-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 6px 24px;
+  margin: 0;
+}
+.mce-figure { display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-top: 3px solid var(--azul); }
+.mce-figure dd { margin: 0; }
+.mce-figure__value { font-size: clamp(1.5rem, 2.4vw, 2rem); font-weight: 700; line-height: 1.1; color: var(--azul); letter-spacing: -.02em; }
+.mce-figure__value small { font-size: .95rem; font-weight: 600; }
+.mce-figure__text { font-size: .92rem; font-weight: 600; line-height: 1.4; color: var(--texto-principal); }
+.mce-figure__source { font-size: .78rem; color: var(--texto-terciario); }
+
+.mce-reading { background: var(--blanco); border: 1px solid var(--borde); border-left: 3px solid var(--azul); padding: 18px 22px; display: grid; gap: 10px; }
+.mce-reading h5 { margin: 0; }
+
+.mce-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.mce-list li { display: flex; gap: 12px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--borde); line-height: 1.5; }
+.mce-list__id { flex: 0 0 auto; min-width: 3.2em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .8rem; color: var(--azul); }
+.mce-recommendations { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px 28px; }
+
+.mce-ballot { display: grid; gap: 12px; max-width: 58rem; }
+.mce-ballot__line { margin: 0; padding: 12px 16px; border: 1px solid var(--borde); background: var(--blanco); min-inline-size: 0; }
+.mce-ballot__line legend { font-weight: 700; color: var(--azul-profundo); padding: 0 4px; }
+.mce-ballot__strategic { color: var(--texto-secundario); font-size: .9rem; }
+.mce-ballot__question { font-weight: 600; margin-top: 8px !important; }
+.mce-ballot__question span { font-weight: 400; color: var(--texto-secundario); font-size: .88rem; }
+.mce-ballot ul { list-style: none; margin: 4px 0 0; padding-left: 18px; }
+.mce-ballot__choice { display: inline-flex; gap: 6px; align-items: baseline; padding: 3px 0; line-height: 1.45; }
+
+.mce-results { display: grid; gap: 10px; }
+.mce-results table { border-collapse: collapse; width: 100%; max-width: 62rem; font-size: .92rem; }
+.mce-results caption { text-align: left; padding-bottom: 6px; color: var(--texto-secundario); font-size: .85rem; }
+.mce-results th, .mce-results td { text-align: left; padding: 6px 8px; border-top: 1px solid var(--borde); vertical-align: top; }
+.mce-results td:last-child, .mce-results thead th:last-child { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mce-results__line th { color: var(--azul-profundo); }
+.mce-results__general td:first-child { padding-left: 20px; }
+.mce-results__specific td:first-child { padding-left: 40px; color: var(--texto-secundario); }
+
+.mce-entry { display: grid; gap: 10px; margin: 8px 0 16px; }
+
+@media (max-width: 600px) {
+  .mce-reading { padding: 14px 16px; }
+  .mce-results__general td:first-child { padding-left: 12px; }
+  .mce-results__specific td:first-child { padding-left: 24px; }
+}

@@ -54,6 +54,7 @@ export function isEmptyWorkspaceForPersistenceGuard(
     (workspace.actionPlanModuleReviews?.length ?? 0) === 0 &&
     (workspace.planPreparationDrafts?.length ?? 0) === 0 &&
     (workspace.planConsultations?.length ?? 0) === 0 &&
+    (workspace.municipalChoiceConsultations?.length ?? 0) === 0 &&
     (workspace.indicatorWorksheets?.length ?? 0) === 0 &&
     (workspace.agendaActuations?.length ?? 0) === 0 &&
     (workspace.processMilestones?.length ?? 0) === 0 &&

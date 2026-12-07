@@ -55,6 +55,8 @@ import type { PlanPreparationDraft } from "./domain/action-plan-catalog/PlanPrep
 import { municipalActionPlanModule } from "./domain/action-plan-catalog/MunicipalActionPlanModule";
 import { consultationIsCurrent, planConsultationPriorityKey, prepareConsultationDraft, type ConsultationResult, type PlanConsultation } from "./application/action-plan/planConsultation";
 import { PlanConsultationPanel } from "./ui/components/PlanConsultationPanel";
+import { MunicipalChoicePanel, MunicipalChoiceSpace } from "./ui/components/MunicipalChoice";
+import { municipalChoiceIsCurrent, municipalChoiceOffer, municipalChoiceProfile, type MunicipalChoiceConsultation } from "./application/action-plan/municipalChoice";
 import { PlanConsultationPreview, type PlanConsultationTarget } from "./ui/components/PlanConsultationPreview";
 import { worksheetKey, type IndicatorWorksheet } from "./domain/action-plan-catalog/IndicatorWorksheet";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
@@ -173,6 +175,7 @@ import {
   validateModuleReview,
   isModuleReviewStale,
   type MunicipalActionPlanModuleReview,
+  ACTION_PLAN_CATALOG,
 } from "./domain/action-plan-catalog";
 import { LocalHealthPlanningCycle, DocumentIngestionPanel, DocumentRepositoryPanel, EvidenceStorePanel, HealthReportViewer, EstudiosComplementariosPanel, ActivosSaludPanel, ThematicPrioritisationPanel, CitizenParticipationSummary, ThematicPrioritisationModal, PipelineTracePanel, LT1Panel, OITPanel, ReconciliacionPanel, PrioritizationPanel, LecturaEstrategicaView, PAIView, DeliberativePrioritySelectionPanel, ActionPlanCatalogPanel, GESPanel, LocalHealthPlanOutline, AgendaBoard, ProcessPanel, GroupMotorDecisionSummary } from "./ui/components";
 import type { AgendaActuation } from "./domain/agenda/AgendaActuation";
@@ -288,7 +291,7 @@ const NAV_ITEMS: { id: AppView; label: string; phase?: string }[] = [
   { id: "evaluacion",    label: "Evaluación", phase: "06" },
   { id: "ges",           label: "Gestor de Encuestas" },
 ];
-type PlanSection = "lineas" | "resultante" | "lectura" | "prioridades" | "borrador";
+type PlanSection = "lineas" | "resultante" | "lectura" | "prioridades" | "eleccion" | "borrador";
 
 /** En escritorio una etiqueta larga se parte en dos líneas por un punto fijo
  * («Perfil de / Salud Local»), nunca en tres; el texto accesible no cambia. */
@@ -1089,6 +1092,19 @@ export default function App() {
     ? planConsultationPriorityKey(workspace.deliberativePrioritySelection) : undefined;
   const consultationMunicipalityId = workspace.municipality.identity.id;
   const consultationModules = runtime.eligibleActionPlanModules.map(({module}) => municipalActionPlanModule(consultationMunicipalityId, module));
+  // «<Municipio> elige» (CONTRACT-ACTION-PLAN-CATALOG §15): con priorización vigente, solo sus líneas;
+  // sin priorización, todo el catálogo; con una priorización no vigente, no se prepara la consulta.
+  const choiceStale = Boolean(workspace.deliberativePrioritySelection) && !consultationPriorityId;
+  const choiceCatalog = useMemo(
+    () => ACTION_PLAN_CATALOG.map(module => municipalActionPlanModule(consultationMunicipalityId, module)),
+    [consultationMunicipalityId]
+  );
+  const choiceOffer = choiceStale ? undefined : municipalChoiceOffer(choiceCatalog, consultationModules, consultationPriorityId);
+  const choiceBlockedReason = choiceStale
+    ? "La priorización del Grupo Motor no está vigente. Revísala en «Priorización» antes de preparar la consulta."
+    : choiceOffer && !choiceOffer.lines.length ? "La priorización vigente del Grupo Motor no adopta líneas del catálogo del Plan de Acción." : undefined;
+  const choiceExternalProfile = activeExternalProfile(workspace);
+  const choiceProfile = useMemo(() => municipalChoiceProfile(choiceExternalProfile), [choiceExternalProfile]);
   const canWriteConsultations = documentWriteAllowed && Boolean(remoteClient.auth.currentUser) &&
     remoteHydratedMunicipalityId === consultationMunicipalityId && !pendingIndexedDbHydrationId;
 
@@ -1115,6 +1131,32 @@ export default function App() {
       planConsultations: saved ? consultations.map(item => item === saved ? updated : item) : [...consultations, updated],
       ...(draft ? {planPreparationDrafts: [...drafts.filter(item => item.municipalityId !== consultationMunicipalityId ||
         item.moduleId !== draft.moduleId), draft]} : {}),
+      updatedAt: now,
+    };
+    const next = {...workspace, ...patch};
+    profileSaveInFlightRef.current = true;
+    try {
+      await saveReviewedWorkspace(next, undefined, workspace);
+      setWorkspace(current => current.municipality.identity.id === consultationMunicipalityId
+        ? current === workspace ? next : {...current, ...patch} : current);
+    } finally {
+      profileSaveInFlightRef.current = false;
+    }
+  }
+
+  async function saveMunicipalChoice(consultation: MunicipalChoiceConsultation) {
+    if (!canWriteConsultations) throw new Error("Recupera el expediente compartido con permiso de edición.");
+    if (profileSaveInFlightRef.current) throw new Error("Espera a que termine el guardado en curso.");
+    const consultations = workspace.municipalChoiceConsultations ?? [];
+    const saved = consultations.find(item => item.id === consultation.id);
+    if (consultation.municipalityId !== consultationMunicipalityId) throw new Error("La consulta es de otro expediente.");
+    if (saved ? JSON.stringify(saved.lines) !== JSON.stringify(consultation.lines)
+      : !choiceOffer || Boolean(choiceBlockedReason) || !municipalChoiceIsCurrent(consultation, consultationMunicipalityId, choiceOffer)) {
+      throw new Error("La priorización o el catálogo han cambiado. Revisa la consulta antes de continuar.");
+    }
+    const now = new Date().toISOString();
+    const patch = {
+      municipalChoiceConsultations: saved ? consultations.map(item => item === saved ? consultation : item) : [...consultations, consultation],
       updatedAt: now,
     };
     const next = {...workspace, ...patch};
@@ -4204,6 +4246,17 @@ export default function App() {
                 <p><button type="button" className="tp-panel__open-btn" onClick={() => setView("priorizacion")}>Ir a «Priorización»</button></p>
               </>
             ) },
+            { id: "eleccion", title: `${municipality.name} elige`, summary: (() => {
+              const last = workspace.municipalChoiceConsultations?.at(-1);
+              const current = last && choiceOffer && municipalChoiceIsCurrent(last, consultationMunicipalityId, choiceOffer) ? last : undefined;
+              if (!current) return "Perfil y consulta ciudadana sobre el Plan";
+              return current.result ? `Consulta en REDCap · ${current.result.completed} respuestas leídas` : "Consulta preparada en REDCap";
+            })(), body: () => (
+              <MunicipalChoiceSpace key={consultationMunicipalityId} municipalityName={municipality.name}
+                profile={choiceProfile} offer={choiceOffer} blockedReason={choiceBlockedReason}
+                consultations={workspace.municipalChoiceConsultations ?? []}
+                onOpenManager={() => setView("ges")} />
+            ) },
           );
           return (
             <section key="plan" className="hp plan-page workspace-page" aria-labelledby="workspace-cover-title" style={{"--plan-cols": sections.length} as CSSProperties}>
@@ -4468,6 +4521,13 @@ export default function App() {
               onSave={canWriteConsultations ? savePlanConsultation : undefined}
               onApply={canWriteConsultations ? savePlanConsultation : undefined}
               onOpenPlan={() => {setPlanTab("lineas"); setView("plan");}} />
+          </WorkspaceDisclosure>
+          <WorkspaceDisclosure title={`${municipality.name} elige`}>
+            <MunicipalChoicePanel key={consultationMunicipalityId} municipalityId={consultationMunicipalityId}
+              municipalityName={municipality.name} offer={choiceOffer} blockedReason={choiceBlockedReason}
+              consultations={workspace.municipalChoiceConsultations ?? []}
+              onSave={canWriteConsultations ? saveMunicipalChoice : undefined}
+              onOpenPlan={() => {setPlanTab("eleccion"); setView("plan");}} />
           </WorkspaceDisclosure>
           <WorkspaceDisclosure title="Proyectos de encuesta">
           <GESPanel

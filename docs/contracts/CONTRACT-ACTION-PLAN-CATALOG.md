@@ -397,6 +397,47 @@ Plan Estratégico de Salud de la Infancia y la Adolescencia de Andalucía
 (pp. 66 y 103). Ese plan y el programa ÓrbiTA están cargados en COMPÁS como
 documentos de apoyo.
 
+## 15. «<Municipio> elige» — encargo del responsable de 2026-12-07
+
+**Decisión del responsable (07/12/2026).** Cada expediente tiene, dentro del
+Plan de Acción, un espacio «<Municipio> elige» (Loja elige, Alfacar elige,
+Atarfe elige…). Presenta los resultados, conclusiones y recomendaciones del
+Perfil de Salud Local vigente y la consulta ciudadana sobre líneas, objetivos
+generales y objetivos específicos del Plan. La recogida se hace en REDCap
+mediante un proyecto del Gestor de Encuestas. El espacio informa y apoya al
+Grupo Motor.
+
+- **Perfil.** Se muestran las cifras clave, la lectura de conjunto, las
+  conclusiones y las recomendaciones, estas agrupadas por Conocer, Contrastar y
+  Abordar, con el texto literal del Perfil vigente. En una revisión validada se
+  omiten las propuestas que el equipo técnico descartó (Art. 16 ter). Si la
+  revisión no está validada, el espacio lo dice. COMPÁS no resume ni completa
+  el Perfil.
+- **Oferta.** Con una priorización vigente del Grupo Motor, la consulta ofrece
+  solo las líneas que adoptó. Sin priorización, ofrece todas las líneas del
+  catálogo; es una consulta ciudadana y no selecciona módulos para el Plan, por
+  lo que no contradice el §1. Con una priorización que ya no está vigente, o
+  vigente pero sin líneas del catálogo, no se prepara la consulta. Los textos
+  son los del catálogo en su versión municipal.
+- **Implicación.** Elegir un objetivo específico implica elegir su objetivo
+  general y la línea; elegir un general implica la línea. Quitar una línea o un
+  general quita lo que depende de ellos. El cuestionario REDCap lo refleja con
+  lógica de ramificación y el recuento lo aplica a cada respuesta completa.
+  Con una sola línea no se pregunta por la línea.
+- **Gestor de Encuestas.** Prepara la consulta y descarga el diccionario de
+  datos REDCap, guarda el enlace público de la encuesta y lee la exportación CSV
+  con nombres y valores brutos. Cuenta solo registros completos; una respuesta
+  completa sin marcas es una abstención; los duplicados bloquean el recuento.
+  Se conservan con el expediente la consulta, el recuento agregado, las
+  observaciones revisadas y la huella SHA-256 del CSV.
+- **Alcance.** El recuento no modifica borradores, prioridades ni el Plan. Las
+  consultas por línea de la sección siguiente siguen siendo el cauce para
+  incorporar objetivos al borrador. Si cambian la priorización o el catálogo,
+  la consulta guardada queda como registro no vigente.
+- **Estética.** Portada como la de inicio, con la cenefa de logos y el contrato
+  visual: blanco y grises, separadores finos, el azul institucional como único
+  acento.
+
 ## Consultas de objetivos del Plan en el Gestor de Encuestas
 
 - En «Líneas e indicadores», «Consulta en línea» muestra la vista previa interactiva de la línea adoptada. Usa las preguntas y opciones del diccionario REDCap. Si hay una consulta vigente pendiente de incorporar, se muestra la más reciente. Desde la vista se abre la misma consulta o la preparación de esa línea en el Gestor. Las marcas de prueba se quedan en la vista previa.

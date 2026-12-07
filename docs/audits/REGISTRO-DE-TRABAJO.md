@@ -22,6 +22,41 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-07 · «<Municipio> elige» en el Plan de Acción y en el Gestor de Encuestas
+
+GitHub Pages al empezar: `99408da`. Al terminar: sin cambio (rama
+`feat/municipio-elige`, pendiente de revisión y fusión).
+
+**Encargo del responsable (07/12/2026).** Recuperar la herramienta «Loja
+decide / Loja elige»: presentación infográfica del Perfil y consulta sobre
+líneas, objetivos generales y específicos, con la implicación específico →
+general → línea; solo las líneas priorizadas por el Grupo Motor si las hay,
+todas si no; estética de la portada; recogida en REDCap a través del Gestor de
+Encuestas; espacio propio dentro del Plan de Acción.
+
+**Hechos observados.** El prototipo «Loja decide» no está en ninguna rama ni
+repositorio accesible desde esta sesión. Se ha construido de nuevo a partir de
+la descripción del responsable.
+
+**Cambios.**
+- `src/application/action-plan/municipalChoice.ts`: oferta, implicación,
+  diccionario REDCap, lectura de la exportación y selección literal del Perfil.
+- `src/ui/components/MunicipalChoice.tsx`: espacio «<Municipio> elige» en el
+  Plan de Acción y bloque del mismo nombre en el Gestor de Encuestas.
+- Campo `municipalChoiceConsultations` del expediente.
+- Contrato del catálogo, §15.
+- `tests/municipal-choice.test.tsx` (15 pruebas).
+
+**Comprobaciones.** Suite: 3150 pruebas, 2 omitidas. Lint: los mismos 3 errores
+previos, ninguno nuevo. Vista del espacio con datos sintéticos a 1280 px y
+390 px, sin errores de consola ni desbordamiento horizontal.
+
+**No verificado.** El comportamiento con expedientes reales de Firestore
+(Atarfe con priorización, Zagra sin ella). La importación del diccionario en
+una instancia REDCap real.
+
+---
+
 ## 2026-12-07 · ÓrbiTA y Plan de Salud de la Infancia cargados en COMPÁS
 
 **Encargo del responsable (07/12/2026).** Tras la auditoría de la mañana: los
