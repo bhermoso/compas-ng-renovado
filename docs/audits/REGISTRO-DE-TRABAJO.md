@@ -40,7 +40,10 @@ por el Grupo Motor, que habilita la modalidad de elección popular.
 
 **Ampliación.** El Gestor muestra, junto a la lectura del CSV de cada consulta
 «<Municipio> elige», las instrucciones para exportar las respuestas de REDCap
-(datos brutos) y los errores habituales.
+(datos brutos) y los errores habituales. El bloque «<Municipio> elige» del
+Gestor se abre desplegado y muestra el botón «Descargar diccionario REDCap» de
+la consulta vigente a primera vista: el responsable no lo encontraba dentro de
+los desplegables.
 
 **Comprobaciones.** Pruebas de `tests/municipal-choice.test.tsx`: 24. Se generó
 con datos inventados un diccionario REDCap de prueba (cuatro líneas, 29

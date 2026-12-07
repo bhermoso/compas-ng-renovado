@@ -331,7 +331,8 @@ export function MunicipalChoicePanel({ municipalityId, municipalityName, profile
   const [openId, setOpenId] = useState<string>();
   const isCurrent = (c: MunicipalChoiceConsultation) => Boolean(offer && municipalChoiceIsCurrent(c, municipalityId, offer));
   const profileChanged = (c: MunicipalChoiceConsultation) => municipalChoicePresentationIsStale(c, profile);
-  const hasCurrent = consultations.some(c => isCurrent(c) && !profileChanged(c));
+  const currentConsultation = [...consultations].reverse().find(c => isCurrent(c) && !profileChanged(c));
+  const hasCurrent = Boolean(currentConsultation);
   async function save(consultation: MunicipalChoiceConsultation) {
     if (!onSave) return;
     setBusy(true);
@@ -358,7 +359,12 @@ export function MunicipalChoicePanel({ municipalityId, municipalityName, profile
             }
           }}>Preparar la consulta y descargar el diccionario REDCap</button>}
       </>}
+    {currentConsultation && <p className="mce-ready">
+      Consulta preparada el {day(currentConsultation.createdAt)}.{" "}
+      <button type="button" onClick={() => downloadDictionary(currentConsultation)}>Descargar diccionario REDCap</button>
+    </p>}
     {message && <p role="status">{message}</p>}
+    {consultations.length > 0 && <h4 className="mce-eyebrow">Consultas preparadas</h4>}
     {[...consultations].reverse().map(consultation => {
       const current = isCurrent(consultation);
       return <details key={consultation.id} open={consultation.id === openId || (current && !openId) || undefined}>

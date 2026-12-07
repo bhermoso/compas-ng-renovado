@@ -191,6 +191,7 @@ describe("«<Municipio> elige»: interfaz", () => {
     expect(html).not.toContain("Preparar la consulta");
     expect(html).toContain("12 respuestas completas");
     expect(html).toContain("Cómo exportar las respuestas de REDCap");
+    expect(html).toMatch(/class="mce-ready">Consulta preparada el 07\/12\/2026\. <button[^>]*>Descargar diccionario REDCap/);
     expect(html).toContain(`${saved.id}_complete`);
     expect(html).toContain("CSV / Microsoft Excel (raw data)");
   });

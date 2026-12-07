@@ -87,3 +87,5 @@
 .mce-help > summary { cursor: pointer; font-weight: 600; }
 .mce-help ol, .mce-help ul { margin: 8px 0; padding-left: 22px; line-height: 1.55; }
 .mce-help p { margin: 8px 0; max-width: 78ch; line-height: 1.55; }
+
+.mce-ready { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0; }
