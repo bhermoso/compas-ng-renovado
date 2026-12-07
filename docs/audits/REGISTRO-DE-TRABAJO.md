@@ -22,6 +22,31 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-07 · Aviso de versión nueva y versión en uso
+
+GitHub Pages al empezar: `fd45ca7`.
+
+**Hechos observados.** El responsable no veía en el Gestor el bloque «Atarfe
+elige» ya publicado. El código publicado lo contenía. COMPÁS es una aplicación
+de una sola página: una pestaña abierta antes de una publicación sigue
+ejecutando la versión anterior hasta que se recarga, y nada lo indicaba.
+
+**Inferencia (no verificada).** La pestaña del responsable ejecutaba una versión
+anterior a la que incluía el bloque.
+
+**Cambios.**
+- `src/application/runtime/appVersion.ts`: compara el commit de la página
+  (`<meta name="compas-build-sha">`, que escribe `deploy.yml`) con el de
+  `version.json`, leído sin caché.
+- `AppVersionNotice`: si son distintos, aviso «Hay una versión nueva de COMPÁS»
+  con botón «Recargar». Comprueba al abrir, cada cinco minutos y al volver a la
+  pestaña. Fuera de la web publicada no hace nada.
+- `AppVersionLabel`: versión en uso al pie de la página.
+- `tests/app-version.test.tsx` (4 pruebas). Comprobado en la aplicación en local
+  con una versión simulada, a 1400 y 390 px.
+
+---
+
 ## 2026-12-07 · Aprobación del Perfil por el Grupo Motor
 
 GitHub Pages al empezar: `fd4f49d`.
