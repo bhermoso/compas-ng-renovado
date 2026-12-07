@@ -43,7 +43,12 @@ por el Grupo Motor, que habilita la modalidad de elección popular.
 (datos brutos) y los errores habituales. El bloque «<Municipio> elige» del
 Gestor se abre desplegado y muestra el botón «Descargar diccionario REDCap» de
 la consulta vigente a primera vista: el responsable no lo encontraba dentro de
-los desplegables.
+los desplegables. Después, a petición del responsable, que buscaba la consulta
+como proyecto del Gestor, «<Municipio> elige» pasa a «Proyectos de encuesta →
+Proyectos», junto al diccionario de priorización ciudadana; «Proyectos de
+encuesta» se abre desplegado. Comprobado en local con las copias de prueba de
+Atarfe: sin priorización ni aprobación del Perfil, el bloque muestra el aviso y
+no ofrece diccionario.
 
 **Comprobaciones.** Pruebas de `tests/municipal-choice.test.tsx`: 24. Se generó
 con datos inventados un diccionario REDCap de prueba (cuatro líneas, 29
