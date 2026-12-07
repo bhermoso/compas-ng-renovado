@@ -316,7 +316,7 @@ function ConsultationEntry({ consultation, current, profileChanged, busy, onSave
 }
 
 /** Proyecto de consulta «<Municipio> elige» en el Gestor de Encuestas. */
-export function MunicipalChoicePanel({ municipalityId, municipalityName, profile, offer, blockedReason, consultations, onSave, onOpenPlan }: {
+export function MunicipalChoicePanel({ municipalityId, municipalityName, profile, offer, blockedReason, consultations, onSave, onOpenPlan, onOpenPrioritization }: {
   municipalityId: string;
   municipalityName: string;
   profile?: MunicipalChoiceProfile;
@@ -325,6 +325,8 @@ export function MunicipalChoicePanel({ municipalityId, municipalityName, profile
   consultations: readonly MunicipalChoiceConsultation[];
   onSave?: (consultation: MunicipalChoiceConsultation) => Promise<void>;
   onOpenPlan: () => void;
+  /** Lleva a «Priorización», donde se resuelve lo que bloquea la consulta. */
+  onOpenPrioritization?: () => void;
 }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -341,7 +343,10 @@ export function MunicipalChoicePanel({ municipalityId, municipalityName, profile
   return <section className="workspace-panel" aria-label={`${municipalityName} elige`}>
     <p>Consulta ciudadana sobre las líneas, los objetivos generales y los específicos del Plan de Acción. Se recoge en REDCap y su recuento informa al Grupo Motor; no modifica el Plan.</p>
     {blockedReason || !offer
-      ? <p role="status">{blockedReason ?? "No hay líneas que ofrecer."}</p>
+      ? <>
+        <p role="status">{blockedReason ?? "No hay líneas que ofrecer."}</p>
+        {onOpenPrioritization && <p><button type="button" onClick={onOpenPrioritization}>Ir a «Priorización»</button></p>}
+      </>
       : <>
         <p>{basisText(offer)}</p>
         {!onSave

@@ -89,3 +89,7 @@
 .mce-help p { margin: 8px 0; max-width: 78ch; line-height: 1.55; }
 
 .mce-ready { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0; }
+
+/* «<Municipio> elige» al principio de Proyectos de encuesta. */
+.ges-municipal-choice { margin-bottom: 20px; }
+.ges-municipal-choice__title { margin: 0 0 8px; font-size: 1.15rem; color: var(--azul-profundo); }

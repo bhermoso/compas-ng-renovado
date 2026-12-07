@@ -4554,7 +4554,8 @@ export default function App() {
                 municipalityName={municipality.name} profile={choiceProfile} offer={choiceOffer} blockedReason={choiceBlockedReason}
                 consultations={workspace.municipalChoiceConsultations ?? []}
                 onSave={canWriteConsultations ? saveMunicipalChoice : undefined}
-                onOpenPlan={() => {setPlanTab("eleccion"); setView("plan");}} />
+                onOpenPlan={() => {setPlanTab("eleccion"); setView("plan");}}
+                onOpenPrioritization={() => setView("priorizacion")} />
             }
           />
           </WorkspaceDisclosure>
