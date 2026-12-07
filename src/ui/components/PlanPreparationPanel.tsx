@@ -271,8 +271,12 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
   });
  }
 
+ const supportDocs = (module.supportDocumentIds ?? []).map(getSupportDocument).filter(doc => doc !== undefined);
  const specificCount = module.generalObjectives.reduce((sum, general) => sum + general.specificObjectives.length, 0);
  const framework = evaluationFrameworkStatus(draft?.evaluationFramework);
+ const evaluationReference = module.evaluationReference;
+ const evaluationQuestions = draft?.evaluationFramework?.evaluationQuestions ?? [];
+ const evaluationBaseline = draft?.evaluationFramework?.baselineNote ?? "";
  const frameworkStateKey = consultation ? "consultation" : framework.state;
  const frameworkLabel = consultation ? "No exigible: la línea no forma parte del Plan" : framework.state === "complete" ? "Completo" : framework.state === "missing" ? "Sin definir · exigible para validar el Plan" : `Incompleto · falta ${framework.missing.join(", ")}`;
  return <article className="workspace-panel pcm-preparation">
@@ -288,6 +292,7 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
    <p className="eyebrow">{consultation ? "Plan de Acción · solo consulta" : directTerritorialEdit ? "Plan de Acción · edición territorial directa" : "Preparación del Plan · borrador editable"}</p>
    <h2>{module.title}</h2>
    <p className="pcm-provenance">{module.sourceLabel}<br /><span>Versión de referencia · {module.sourceDate}</span></p>
+   {supportDocs.length > 0 && <p className="pcm-element-provenance">Documentos de apoyo: {supportDocs.map((doc, i) => <span key={doc.id} className="pcm-support-doc">{i > 0 && " · "}<SupportDocumentLink doc={doc}/></span>)}</p>}
   </header>
   {consultation && <p className="panel-note">El Grupo Motor no ha adoptado esta línea. Puedes consultar sus objetivos, indicadores y fichas; para incorporarla al Plan, el Grupo Motor debe adoptarla en «Priorización».</p>}
   {!consultation && <details className="pcm-guidance-fold"><summary>Cómo revisar y editar</summary>
@@ -369,6 +374,19 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
    <p className="panel-note">Las necesidades diagnosticadas que no se priorizan se documentan una sola vez, para todo el Plan, en «Plan resultante».</p>
    <fieldset className="pcm-admin-review pcm-framework__fields">
     <legend>Marco de evaluación</legend>
+    {evaluationReference && <details>
+      <summary>Evaluar el alcance comunitario en infancia</summary>
+      <p><strong>Objetivo de referencia</strong> · {evaluationReference.objective}</p>
+      <p><strong>Indicador de alcance</strong> · {evaluationReference.indicator}</p>
+      <p className="panel-note">{evaluationReference.reference}. {evaluationReference.baseline}</p>
+      {canEditProposal && <>
+        <button type="button" disabled={evaluationQuestions.includes(evaluationReference.question)} onClick={() =>
+          updateEvaluationFramework({evaluationQuestions: [...evaluationQuestions, evaluationReference.question]})}>Usar la pregunta sobre alcance</button>
+        {" "}
+        <button type="button" disabled={evaluationBaseline.split("\n").includes(evaluationReference.baseline)} onClick={() =>
+          updateEvaluationFramework({baselineNote: [evaluationBaseline, evaluationReference.baseline].filter(Boolean).join("\n")})}>Usar la nota de partida sobre alcance</button>
+      </>}
+    </details>}
     {canEditProposal && <details>
       <summary>Elegir textos de partida</summary>
       {!selectedIndicators.length && <p>Incluye objetivos e indicadores de esta línea para ver propuestas de preguntas y datos de partida.</p>}

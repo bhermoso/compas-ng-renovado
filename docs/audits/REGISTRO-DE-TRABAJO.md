@@ -22,6 +22,25 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-07 · ÓrbiTA y evaluación del alcance en infancia
+
+**Fase.** Marco estratégico común y evaluación de Hábitos saludables. Al iniciar,
+master y Pages servían `468bc47`. ÓrbiTA y el Plan Andaluz de Salud de la Infancia
+figuran en la biblioteca de COMPÁS y en los documentos de apoyo de la línea.
+Se cotejaron los PDF oficiales completos. ÓrbiTA orienta el trabajo con
+Atención Primaria, las familias y los activos comunitarios. La evaluación
+municipal ofrece la pregunta y la nota de línea base sobre el alcance de RELAS,
+basadas en el objetivo y el indicador literal del Plan de Infancia.
+
+**Verificación.** La consulta de la línea permite leer las referencias y la
+opción de evaluación. En un borrador de prueba la persona responsable puede
+incorporar esos textos expresamente. Los códigos, la versión y las opciones de
+consulta del catálogo conservan su correspondencia con los expedientes.
+
+**Próxima actuación.** En los municipios que elijan esta medida, acordar con
+RELAS los periodos de recogida, la cobertura y cómo contar a cada persona una
+vez por periodo. [Criterios y fuentes](../guides/HABITOS-SALUDABLES-MEDICION.md).
+
 ## 2026-12-07 · Hábitos saludables y consulta participativa de Loja
 
 **Fase.** Catálogo común del Plan de Acción. Al iniciar, master y Pages servían

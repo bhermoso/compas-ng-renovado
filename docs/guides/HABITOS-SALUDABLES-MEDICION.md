@@ -59,3 +59,26 @@ apoya el trabajo intersectorial. Las [directrices de la OMS](https://www.who.int
 definen recomendaciones de frecuencia, intensidad y duración. Se usan como
 marco de referencia. Los resultados P.24 y P.34a conservan la definición
 andaluza de entrenamiento en tiempo libre.
+
+## ÓrbiTA y alcance comunitario en la infancia
+
+ÓrbiTA es el programa asistencial andaluz de atención a la enfermedad crónica del
+tejido adiposo en niños, niñas y adolescentes. El documento completo sitúa la
+intervención en Atención Primaria, con participación de las familias, coordinación
+con especialidades y apoyo de activos comunitarios (pp. 5–8, 49 y 67). La
+estabilización ponderal acorde con la edad, la mejora de comorbilidades y de la
+calidad de vida son criterios de seguimiento individual. La consulta ciudadana
+recoge prioridades y la evaluación municipal usa resultados agregados.
+
+Hay una referencia operativa en el Plan Estratégico de Salud de la Infancia y la
+Adolescencia de Andalucía 2023–2027, línea 1. En el área comunitaria, su objetivo
+se refiere a promover hábitos saludables (p. 60) y su indicador mide el aumento
+de población infantil y adolescente beneficiada de las acciones de RELAS
+(pp. 78 y 103). La línea **Hábitos saludables** ofrece ambos textos en el
+**Marco de evaluación de la línea**. Se pueden incorporar voluntariamente una
+pregunta de evaluación y una nota para preparar la línea base. El equipo local
+acuerda con RELAS los cortes comparables y cómo evitar contar dos veces a la
+misma persona. La medida informa del alcance de las actuaciones.
+
+- [Programa ÓrbiTA · documento completo](https://www.juntadeandalucia.es/sites/default/files/inline-files/2026/08/tejido_adiposo_infantil-20260806.pdf)
+- [Plan Estratégico de Salud de la Infancia y la Adolescencia 2023–2027](https://www.juntadeandalucia.es/organismos/transparencia/planificacion-evaluacion-estadistica/planes/detalle/424063.html)
