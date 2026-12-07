@@ -384,8 +384,9 @@ indicadores HAB-I2.1 y HAB-I2.2 reproducen la redacción del informe de
 seguimiento de la EPVSA 2024–2025, la más actualizada: «entrenamiento… varias
 veces por semana en su tiempo libre» (indicadores 1.2.1 y 1.2.2). No se usa la
 del documento de indicadores de 02/04/2024, «ejercicio físico regular o varias
-veces por semana». Son definiciones distintas, con valores no comparables: en
-menores de 16 años, 25,9 % con la de 2024 y 11,3 % con la de 2025 (VI EAS). Una
+veces por semana». Son definiciones distintas y sus valores no son comparables:
+en menores de 16 años, el documento de 2024 da 25,9 % (V EAS 2015/16) y el
+seguimiento de 2025, 11,3 % (VI EAS 2023). Una
 medición municipal se compara solo con la definición de 2025: categoría 4 de
 P.24 (menores) y de P.34a (adultos) de la VI EAS.
 
