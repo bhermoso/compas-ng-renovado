@@ -136,7 +136,7 @@ export function DeliberativePrioritySelectionPanel({
                           checked={catalogModuleLinks.some((link) => link.scenarioId === scenario.id && link.moduleId === module.id)}
                           onChange={() => toggleCatalogModule(scenario.id, module.id)}
                         />
-                        <span>{module.title}</span>
+                        <span><strong>{module.title}</strong><br />{module.strategicObjective}<br /><small>{module.strategicObjectiveProvenance?.source}</small></span>
                       </label>
                     ))}
                   </fieldset>
@@ -188,7 +188,7 @@ export function DeliberativePrioritySelectionPanel({
                 {ACTION_PLAN_CATALOG.map((module) => (
                   <label key={module.id}>
                     <input type="checkbox" checked={own.catalogModuleIds.includes(module.id)} onChange={() => updateOwn(index, { catalogModuleIds: toggleIn(own.catalogModuleIds, module.id) })} />
-                    <span>{module.title}</span>
+                    <span><strong>{module.title}</strong><br />{module.strategicObjective}<br /><small>{module.strategicObjectiveProvenance?.source}</small></span>
                   </label>
                 ))}
               </fieldset>

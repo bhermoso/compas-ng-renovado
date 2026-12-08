@@ -1,4 +1,4 @@
-import { EMOTIONAL_WELLBEING_MODULE, EMOTIONAL_WELLBEING_PREVIOUS_VERSION, HEALTHY_AGING_MODULE, type ActionPlanCatalogModule } from "./ActionPlanCatalog";
+import { ADDICTIONS_MODULE, LITERAL_ADDICTIONS_MODULE, LITERAL_AGING_MODULE, EMOTIONAL_WELLBEING_MODULE, EMOTIONAL_WELLBEING_PREVIOUS_VERSION, HEALTHY_AGING_MODULE, type ActionPlanCatalogModule } from "./ActionPlanCatalog";
 import { AGING_FOUR_BLOCKS_BASE, cleanActionPlanProposalText, type PlanPreparationDraft } from "./PlanPreparationDraft";
 
 export const ZAGRA_ACTION_PLAN_VERSION = "zagra-cuatro-bloques-2026-10-28";
@@ -60,7 +60,7 @@ export const ZAGRA_AGING_PROPOSAL: ActionPlanCatalogModule = {
 };
 
 export function municipalActionPlanModule(municipalityId: string, original: ActionPlanCatalogModule): ActionPlanCatalogModule {
-  if (original.id !== HEALTHY_AGING_MODULE.id) return original;
+  if (original.id !== HEALTHY_AGING_MODULE.id || original.version !== HEALTHY_AGING_MODULE.version) return original;
   if (municipalityId === "zagra") return ZAGRA_AGING_PROPOSAL;
   return COMMON_AGING_FOUR_BLOCKS;
 }
@@ -159,27 +159,46 @@ export function migrateEmotionalWellbeingDraftToLiteral(previous: PlanPreparatio
   if (previous.moduleId !== EMOTIONAL_WELLBEING_MODULE.id) return previous;
   if (previous.version === EMOTIONAL_WELLBEING_MODULE.version) return previous;
   if (previous.version !== EMOTIONAL_WELLBEING_PREVIOUS_VERSION) throw new Error("Versión de borrador desconocida. Se conserva sin modificar.");
-  const texts = catalogTexts(EMOTIONAL_WELLBEING_MODULE);
-  const decisions = Object.fromEntries(Object.entries(previous.decisions).filter(([code, decision]) => {
-    const text = texts.get(code);
-    return decision.status !== "modified" && text !== undefined && cleanActionPlanProposalText(decision.sourceText) === cleanActionPlanProposalText(text);
+  return migrateDraftToLiteral(previous, EMOTIONAL_WELLBEING_MODULE, updatedAt);
+}
+
+export function canMigrateDraftToLiteral(draft: PlanPreparationDraft, module: ActionPlanCatalogModule): boolean {
+  if (draft.moduleId !== module.id || draft.version === module.version) return false;
+  if (module.id === LITERAL_AGING_MODULE.id && module.version === LITERAL_AGING_MODULE.version) {
+    return [HEALTHY_AGING_MODULE.version, draft.municipalityId === "zagra"
+      ? ZAGRA_ACTION_PLAN_VERSION : COMMON_AGING_FOUR_BLOCKS_VERSION].includes(draft.version);
+  }
+  if (module.id === LITERAL_ADDICTIONS_MODULE.id && module.version === LITERAL_ADDICTIONS_MODULE.version) {
+    return draft.version === ADDICTIONS_MODULE.version;
+  }
+  return module.id === EMOTIONAL_WELLBEING_MODULE.id && module.version === EMOTIONAL_WELLBEING_MODULE.version &&
+    draft.version === EMOTIONAL_WELLBEING_PREVIOUS_VERSION;
+}
+
+function migrateDraftToLiteral(previous: PlanPreparationDraft, module: ActionPlanCatalogModule, updatedAt: string): PlanPreparationDraft {
+  const texts = catalogTexts(module);
+  const decisions = Object.fromEntries(Object.entries(previous.decisions).flatMap(([code, decision]) => {
+    const sourceText = texts.get(code);
+    if (decision.status === "modified" || !sourceText || cleanActionPlanProposalText(decision.sourceText) !== cleanActionPlanProposalText(sourceText)) return [];
+    return [[code, { status: decision.status, sourceText }]];
   }));
   return {
     ...previous,
-    version: EMOTIONAL_WELLBEING_MODULE.version,
+    version: module.version,
     updatedAt,
     decisions,
-    migration: {replacedAt: updatedAt, replacementVersion: EMOTIONAL_WELLBEING_MODULE.version,
-      draft: JSON.parse(JSON.stringify(previous)) as PlanPreparationDraft},
+    migration: { replacedAt: updatedAt, replacementVersion: module.version, draft: structuredClone(previous) },
   };
 }
 
 /** Elementos del borrador que la migración a la redacción literal rechaza (código y texto guardado). */
-export function emotionalWellbeingRejectedElements(previous: PlanPreparationDraft): {code: string; text: string}[] {
-  const kept = migrateEmotionalWellbeingDraftToLiteral(previous, previous.updatedAt).decisions;
+export function literalMigrationRejectedElements(previous: PlanPreparationDraft, module = EMOTIONAL_WELLBEING_MODULE): {code: string; text: string}[] {
+  const kept = migrateDraftToLiteral(previous, module, previous.updatedAt).decisions;
   return Object.entries(previous.decisions).filter(([code]) => !(code in kept))
     .map(([code, decision]) => ({code, text: decision.text ?? decision.sourceText}));
 }
+
+export const emotionalWellbeingRejectedElements = literalMigrationRejectedElements;
 
 export function prepareMunicipalActionPlanDraft(municipalityId: string, module: ActionPlanCatalogModule, draft: PlanPreparationDraft | undefined, date = new Date().toISOString()): PlanPreparationDraft | undefined {
   if (!draft) return undefined;
@@ -195,9 +214,7 @@ export function prepareMunicipalActionPlanDraft(municipalityId: string, module: 
       return regroupCommonActionPlanDraft(draft, date);
     }
   }
-  if (module.id === EMOTIONAL_WELLBEING_MODULE.id && module.version === EMOTIONAL_WELLBEING_MODULE.version && draft.version === EMOTIONAL_WELLBEING_PREVIOUS_VERSION) {
-    return migrateEmotionalWellbeingDraftToLiteral(draft, date);
-  }
+  if (canMigrateDraftToLiteral(draft, module)) return migrateDraftToLiteral(draft, module, date);
   throw new Error("La versión del borrador requiere revisión de compatibilidad. Se conserva sin modificar.");
 }
 

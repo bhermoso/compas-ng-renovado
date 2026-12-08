@@ -50,27 +50,27 @@ try{
  const url=`http://localhost:${server.httpServer.address().port}/plan-compatibility-fixture`;
  await page.goto(url);
  const save=page.getByRole('button',{name:'Guardar propuesta territorial'}).first();
- await save.waitFor();await page.getByText('Borrador reagrupado con el original archivado.',{exact:false}).waitFor();
+ await save.waitFor();await page.getByText('El paso al catálogo literal requiere guardar la nueva versión.',{exact:false}).waitFor();
  assert.equal(await save.isEnabled(),true);
  await save.click();await page.getByText('Propuesta territorial guardada. Pendiente de revisión administrativa.',{exact:true}).waitFor();
  const archived=await page.evaluate(()=>window.savedDraft);
  assert.equal(archived.version,8);assert.equal(archived.payload.migration.draft.version,'3.1');
- assert.equal(archived.payload.decisions['ENV-OE1.1'].excludedDecision.text,'Adaptación municipal conservada');
+ assert.equal(archived.payload.migration.draft.decisions['ENV-OE1.1'].text,'Adaptación municipal conservada');
  await page.getByRole('button',{name:'Recuperar versión del servidor'}).first().click();
  await page.getByText('Borrador recuperado.',{exact:true}).waitFor();assert.equal(await save.isEnabled(),false);
  await page.locator('.pcm-line-fold > summary').click();
  await page.locator('.pcm-general > summary').filter({hasText:'Autonomía'}).click();
- await page.getByLabel('Estado del Plan ENV-OE3.1',{exact:true}).selectOption('included');
+ await page.getByLabel('Estado del Plan ENV-L-OE3.1',{exact:true}).selectOption('included');
  await save.click();await page.getByText('Propuesta territorial guardada. Pendiente de revisión administrativa.',{exact:true}).waitFor();
  const edited=await page.evaluate(()=>window.savedDraft);
- assert.equal(edited.payload.decisions['ENV-OE1.1'].status,'modified');
- assert.equal(edited.payload.decisions['ENV-OE1.1'].text,'Adaptación municipal conservada');
- assert.equal(edited.payload.decisions['ENV-OE3.1'],undefined);
- assert.equal(await page.getByText('Indicador y ficha · ENV-I3.1',{exact:true}).count(),1);
+ assert.equal(edited.payload.decisions['ENV-L-OE3.1'].status,'included');
+ assert.equal(edited.payload.decisions['ENV-OE1.1'],undefined);
+ assert.equal(edited.payload.migration.draft.decisions['ENV-OE1.1'].text,'Adaptación municipal conservada');
+ assert.equal(await page.getByText('Indicador y ficha · ENV-L-I3.1',{exact:true}).count(),1);
 
  for(const role of ['reader','administrator']){
   await page.goto(url+'?role='+role);
-  await page.getByText('Borrador reagrupado con el original archivado.',{exact:false}).waitFor();
+  await page.getByText('El paso al catálogo literal requiere guardar la nueva versión.',{exact:false}).waitFor();
   assert.equal(await page.evaluate(()=>window.savedDraft),undefined);
   assert.equal(await page.getByRole('button',{name:'Guardar propuesta territorial'}).count(),0);
   if(role==='administrator')assert.equal(await page.getByRole('button',{name:'Consolidar cambios administrativos'}).first().isEnabled(),false);

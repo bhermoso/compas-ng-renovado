@@ -23,6 +23,30 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 ---
 
 
+## 2026-12-08 · Redacción literal en todo el catálogo y en «Municipio elige»
+
+**Fase.** Priorización, preparación del Plan de Acción y consulta deliberativa.
+Al iniciar, Pages servía `2951e46`.
+
+**Realizado.** Envejecimiento y Adicciones pasan a `literal-1.0`. Las cinco
+líneas del catálogo vigente reproducen los textos del repertorio. Priorización
+muestra el objetivo estratégico literal y su procedencia junto al nombre de
+la línea. El Plan conserva las referencias y señala cuando una versión validada
+se basó en una versión anterior del catálogo. La migración de un borrador
+requiere autorización en pantalla y conserva la copia original, su marco
+de evaluación y sus necesidades reconocidas.
+
+**Consulta.** La elección popular muestra y pregunta por los literales del
+catálogo. Con líneas ya priorizadas, el cuestionario pregunta por objetivos
+y el recuento deduce el apoyo a la línea. El diccionario nuevo incorpora
+el texto estratégico. Los proyectos ya generados conservan su formato
+histórico. Si hay una consulta en curso, su expediente conserva el instrumento y los resultados guardados.
+
+**Verificación y pendiente.** Literalidad contrastada con el texto extraído
+de los documentos oficiales conservados. Migración, vista y lectura CSV
+se prueban con datos sintéticos. Pendiente el cotejo con expedientes reales
+y una importación del nuevo diccionario en REDCap.
+
 ## 2026-12-08 · Equidad en el catálogo, Priorización y Plan de Acción
 
 **Fase.** Delimitación del Plan de Acción y preparación de «<Municipio>

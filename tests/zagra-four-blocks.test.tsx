@@ -96,7 +96,8 @@ describe("Plan de Acción de Zagra en cuatro bloques", () => {
     for (const name of ["Edadismo", "Soledad no deseada", "Autonomía", "Participación"]) expect(workspaceHtml).toContain(`<summary>${name}</summary>`);
     expect(workspaceHtml).toContain("4 objetivos generales");
     expect(workspaceHtml).not.toContain("9 objetivos generales");
-    expect(workspaceHtml).toContain("6 objetivos generales");
+    expect(workspaceHtml).toContain("3 objetivos generales");
+    expect(workspaceHtml).toContain("Versión de referencia");
     expect(workspaceHtml).toContain("Plan de Acción resultante · zagra");
   });
 });

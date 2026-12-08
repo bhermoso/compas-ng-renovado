@@ -305,12 +305,17 @@ export function prepareConsultationDraft(
     throw new Error("Revisa la compatibilidad del borrador de esta línea en el Plan de Acción.");
   }
   const decisions = {...previous?.decisions};
+  const literal = module.strategicObjectiveProvenance?.kind === "literal";
   function include(code: string, title: string) {
     if (decisions[code]?.status === "excluded") {
       throw new Error(`El borrador ya excluye ${code}. Revisa la decisión en el Plan de Acción antes de incorporar el resultado.`);
     }
+    if (literal && decisions[code]?.status === "modified") {
+      throw new Error(`Revisa la redacción anterior de ${code} en el Plan de Acción antes de incorporar el resultado.`);
+    }
     if (!decisions[code] || decisions[code].status === "pending") {
-      decisions[code] = planDecisionWithStatus(decisions[code], cleanActionPlanProposalText(title), "included");
+      decisions[code] = literal ? { status: "included", sourceText: title } :
+        planDecisionWithStatus(decisions[code], cleanActionPlanProposalText(title), "included");
     }
   }
   include(module.id, module.strategicObjective);

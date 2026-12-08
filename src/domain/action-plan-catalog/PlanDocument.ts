@@ -101,6 +101,7 @@ export function buildPlanDocument(
    {text:module.title,heading:true},
    {text:"Objetivo estratégico: "+resolvedPlanDecisionText(moduleDecision,module.strategicObjective)}
   );
+  if (module.strategicObjectiveProvenance?.repertoire) paragraphs.push({text: module.strategicObjectiveProvenance.source});
   const groups = new Map<string, typeof rows>();
   for (const row of rows) groups.set(row.general.code, [...(groups.get(row.general.code) ?? []), row]);
   for (const general of module.generalObjectives) {
@@ -113,12 +114,17 @@ export function buildPlanDocument(
     ...(blockName ? [{text:"Bloque temático · "+blockName,heading:true},{text:generalText}] : [{text:generalText,heading:true}]),
     ...(!first.generalDecision || first.generalDecision.status === "pending" ? [{text:"Bloque pendiente de revisión."}] : [])
    );
+   if (general.provenance?.repertoire) paragraphs.push({text: general.provenance.source});
    const orderedGroup = [...group].sort((left, right) =>
     compareActionPlanNotation(left.specific.displayCode ?? left.specific.code, right.specific.displayCode ?? right.specific.code)
    );
    for (const row of orderedGroup) {
     paragraphs.push({text:"Objetivo específico · "+(row.specific.displayCode ?? row.specific.code)+" · "+resolvedPlanDecisionText(row.objectiveDecision,row.specific.title)});
     paragraphs.push({text:row.indicatorIncluded ? "Indicador · "+(row.specific.indicator.displayCode ?? row.specific.indicator.code)+" · "+resolvedPlanDecisionText(row.indicatorDecision,row.specific.indicator.title) : "Indicador no incorporado."});
+    if (row.specific.provenance?.repertoire || (row.indicatorIncluded && row.specific.indicator.provenance?.repertoire)) {
+     const references = [row.specific.provenance?.source, row.indicatorIncluded ? row.specific.indicator.provenance?.source : undefined].filter(Boolean);
+     paragraphs.push({text: references.join(" · ")});
+    }
    }
   }
  }

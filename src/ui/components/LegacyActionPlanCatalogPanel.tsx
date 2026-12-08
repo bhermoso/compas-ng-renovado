@@ -2,11 +2,11 @@ import type { AgendaActuation } from "../../domain/agenda/AgendaActuation";
 import { actionPlanElementCode } from "../../domain/action-plan-catalog/ActionPlanNotation";
 import { PlanPreparationPanel, SupportDocumentLink } from "./PlanPreparationPanel";
 import { type PlanPreparationDraft } from "../../domain/action-plan-catalog/PlanPreparationDraft";
-import { emotionalWellbeingRejectedElements, municipalActionPlanModule, prepareMunicipalActionPlanDraft } from "../../domain/action-plan-catalog/MunicipalActionPlanModule";
+import { canMigrateDraftToLiteral, literalMigrationRejectedElements, municipalActionPlanModule, prepareMunicipalActionPlanDraft } from "../../domain/action-plan-catalog/MunicipalActionPlanModule";
 import { useState, type ReactNode } from "react";
 import { IndicatorWorksheetEditor } from "./IndicatorWorksheetEditor";
 import { worksheetKey, type IndicatorWorksheet, type WorksheetContext } from "../../domain/action-plan-catalog/IndicatorWorksheet";
-import { EMOTIONAL_WELLBEING_MODULE, EMOTIONAL_WELLBEING_PREVIOUS_VERSION, HEALTHY_AGING_MODULE, type CatalogGeneralObjectiveTemplate, type CatalogSpecificObjectiveTemplate } from "../../domain/action-plan-catalog/ActionPlanCatalog";
+import { type CatalogGeneralObjectiveTemplate, type CatalogSpecificObjectiveTemplate } from "../../domain/action-plan-catalog/ActionPlanCatalog";
 type RenderWorksheet = (module: ActionPlanCatalogModule, general: CatalogGeneralObjectiveTemplate, specific: CatalogSpecificObjectiveTemplate) => ReactNode;
 import type {
   CatalogDecisionStatus,
@@ -104,6 +104,7 @@ function ModuleReview({
   savedReview?: MunicipalActionPlanModuleReview;
   renderWorksheet: RenderWorksheet;
 }) {
+  const literal = eligible.module.strategicObjectiveProvenance?.kind === "literal";
   const savedIsStale = savedReview != null && isModuleReviewStale(savedReview, eligible, lectura, selection);
   const [initial] = useState(() =>
     savedIsStale || savedReview == null
@@ -114,7 +115,7 @@ function ModuleReview({
   const [reviewedBy, setReviewedBy] = useState(initial.reviewedBy);
   const [violations, setViolations] = useState<readonly string[]>([]);
   const byId = new Map(decisions.map((decision) => [decision.elementId, decision]));
-  const visibleText = (elementId: string, originalText: string) => resolvedLegacyActionPlanText(byId.get(elementId), originalText);
+  const visibleText = (elementId: string, originalText: string) => literal ? originalText : resolvedLegacyActionPlanText(byId.get(elementId), originalText);
 
   function updateDecision(elementId: string, status: CatalogDecisionStatus, adaptedText?: string) {
     setDecisions((current) => current.map((decision) =>
@@ -135,18 +136,18 @@ function ModuleReview({
         <label>
           <span className="pcm-decision__label">{label}</span>
           <select
-            value={decision.status}
+            value={literal && decision.status === "adapted" ? "pending" : decision.status}
             onChange={(event) => {
               const status = event.target.value as CatalogDecisionStatus;
               updateDecision(elementId, status, status === "adapted" ? decision.adaptedText ?? originalText : undefined);
             }}
           >
-            {Object.entries(decisionLabels).map(([value, label]) => (
+            {Object.entries(decisionLabels).filter(([value]) => !literal || value !== "adapted").map(([value, label]) => (
               <option key={value} value={value}>{label}</option>
             ))}
           </select>
         </label>
-        {decision.status === "adapted" && (
+        {!literal && decision.status === "adapted" && (
           <label>
             <span className="pcm-decision__label">Nueva redacción municipal</span>
             <textarea
@@ -363,15 +364,15 @@ export function LegacyActionPlanCatalogPanel(props: LegacyActionPlanCatalogPanel
         <h2 className="hp-cover__section-title">Líneas del catálogo para el Plan de Acción</h2>
         <hr className="home-cover__rule hp-cover__rule" />
         <details className="pcm-help-fold pcm-support-docs" data-support-documents="true"><summary>Documentación de apoyo</summary>
-          <p className="panel-note">Estrategias y planes de los que proceden los objetivos e indicadores del catálogo. Cada elemento indica su procedencia: literal, adaptada o propia de COMPÁS.</p>
+          <p className="panel-note">Estrategias y planes de los que proceden los objetivos e indicadores del catálogo. Cada objetivo e indicador muestra la referencia exacta al texto literal.</p>
           <ul>{SUPPORT_DOCUMENTS.map(doc => <li key={doc.id}><SupportDocumentLink doc={doc}/> · {doc.title}. {doc.issuer}. {doc.period}.{doc.location.kind === "compas" ? " Original conservado en COMPÁS." : " Consulta en la dirección pública."}{doc.note ? ` ${doc.note}` : ""}</li>)}</ul>
         </details>
         <details className="pcm-help-fold"><summary>Cómo funciona</summary>
-        <p className="panel-note">Consulta en cualquier expediente los módulos del catálogo: objetivos estratégicos, objetivos generales y específicos, indicadores y fichas técnicas. Selecciona y adapta los elementos en el borrador propio del territorio; nunca se importan como acuerdos aprobados.</p>
+        <p className="panel-note">Consulta en cualquier expediente los módulos del catálogo: objetivos estratégicos, objetivos generales y específicos, indicadores y fichas técnicas. El borrador recoge las elecciones del territorio. La aprobación corresponde al Grupo Motor.</p>
         <p className="pcm-source">Cada módulo indica fuente y versión. Las fichas de indicador y de actuación permiten preparar instrumentos de medición y recogida de datos. Los planes de acción, programas y compromisos operativos deben concretarse localmente, sin copiarlos automáticamente de otro expediente.</p>
         <p className="panel-note">
           {directTerritorialEdit
-            ? "Selecciona, excluye o modifica líneas, objetivos e indicadores. Al marcar Modificar, la nueva redacción queda guardada como texto vigente de este expediente territorial; la aprobación del Grupo Motor es una fase institucional distinta."
+            ? "Incluye o excluye líneas, objetivos e indicadores. La redacción procede del catálogo y la aprobación corresponde al Grupo Motor."
             : "Prepara tu selección de líneas, objetivos e indicadores en el borrador. La aprobación formal es posterior: la revisión se habilita solo cuando el Grupo Motor relaciona una línea con una prioridad seleccionada. Cada indicador dispone de una ficha cumplimentable con actuaciones y entregas de datos, preparable como borrador."}
         </p>
         </details>
@@ -387,27 +388,17 @@ export function LegacyActionPlanCatalogPanel(props: LegacyActionPlanCatalogPanel
         ) ?? [];
         const savedDraft = props.drafts?.find(d => d.moduleId === module.id && d.municipalityId === props.municipalityId);
         const incompatible = Boolean(savedDraft && savedDraft.version !== module.version);
-        const canRegroup = incompatible && original.id === HEALTHY_AGING_MODULE.id && savedDraft?.version === HEALTHY_AGING_MODULE.version;
-        const canLiteral = incompatible && original.id === EMOTIONAL_WELLBEING_MODULE.id && savedDraft?.version === EMOTIONAL_WELLBEING_PREVIOUS_VERSION;
-        const rejected = canLiteral && savedDraft ? emotionalWellbeingRejectedElements(savedDraft) : [];
+        const canLiteral = Boolean(incompatible && savedDraft && canMigrateDraftToLiteral(savedDraft, module));
+        const rejected = canLiteral && savedDraft ? literalMigrationRejectedElements(savedDraft, module) : [];
         return <div key={`${props.municipalityId}-${module.id}`}>
           {incompatible && <section className="workspace-panel pcm-compatibility-notice" aria-label={`Versiones del módulo ${module.title}`}>
             <h3>{module.title} · nueva organización del catálogo</h3>
             <p>El expediente conserva un borrador de versión {savedDraft?.version}. La plantilla disponible es {module.version}. No se sustituye ni se valida automáticamente ningún contenido.</p>
-            {canRegroup && editable ? <button type="button" onClick={() => {
-              if (!window.confirm("¿Preparar la estructura de cuatro bloques en este expediente? Se conservará íntegro el borrador anterior; las redacciones, fichas e indicadores se mantienen y los nuevos bloques quedan pendientes de revisión.")) return;
-              try {
-                const next = prepareMunicipalActionPlanDraft(props.municipalityId, module, savedDraft);
-                if (next) props.onDraftChange?.(next);
-              } catch (error) {
-                window.alert(error instanceof Error ? error.message : "No se pudo preparar la nueva estructura.");
-              }
-            }}>Preparar cuatro bloques y conservar la versión anterior</button>
-              : canLiteral ? <>
-                <p>La versión {module.version} reproduce literalmente objetivos e indicadores de las estrategias de referencia (decisión del responsable de 30/11/2026). Lo guardado que ya no corresponde al catálogo se rechaza: {rejected.length} {rejected.length === 1 ? "elemento" : "elementos"}. El borrador anterior se conserva íntegro en el historial del expediente; el marco de evaluación y las necesidades no abordadas se mantienen.</p>
-                {rejected.length > 0 && <details><summary>Elementos que se rechazan</summary><ul>{rejected.map(item => <li key={item.code}><strong>{item.code}</strong> · {item.text}</li>)}</ul></details>}
+            {canLiteral ? <>
+                <p>La versión {module.version} reproduce los textos de las fuentes. Quedan fuera del nuevo borrador: {rejected.length} {rejected.length === 1 ? "elemento" : "elementos"}. El borrador anterior se conserva íntegro en el historial del expediente; el marco de evaluación y las necesidades no abordadas se mantienen.</p>
+                {rejected.length > 0 && <details><summary>Elementos que quedan en el original</summary><ul>{rejected.map(item => <li key={item.code}><strong>{item.code}</strong> · {item.text}</li>)}</ul></details>}
                 {editable ? <button type="button" onClick={() => {
-                  if (!window.confirm(`¿Pasar la línea a la redacción literal ${module.version}? Se rechazan ${rejected.length} elementos guardados que ya no corresponden al catálogo; el borrador anterior se conserva en el historial.`)) return;
+                  if (!window.confirm(`¿Pasar la línea a la redacción literal ${module.version}? Quedan fuera ${rejected.length} elementos que ya no corresponden al catálogo. El borrador anterior se conserva en el historial.`)) return;
                   try {
                     const next = prepareMunicipalActionPlanDraft(props.municipalityId, module, savedDraft);
                     if (next) props.onDraftChange?.(next);
@@ -417,17 +408,20 @@ export function LegacyActionPlanCatalogPanel(props: LegacyActionPlanCatalogPanel
                 }}>Pasar a la redacción literal y conservar la versión anterior</button>
                   : <p className="panel-note">La línea no está adoptada por el Grupo Motor: el paso se hace cuando la adopte.</p>}
               </>
-              : canRegroup ? <p className="panel-note">La línea no está adoptada por el Grupo Motor: la nueva estructura se prepara cuando la adopte.</p>
               : <p role="alert">Versión desconocida: requiere revisión documental antes de migrar. El borrador anterior se conserva sin cambios.</p>}
           </section>}
+          {incompatible && <details><summary>Consultar borrador anterior</summary>
+            <PlanPreparationPanel municipalityId={props.municipalityId} municipalityName={props.municipalityName} module={module}
+              draft={savedDraft} onChange={props.onDraftChange!} canEditProposal={false} renderWorksheet={consultationWorksheet}/>
+          </details>}
           <PlanPreparationPanel municipalityId={props.municipalityId} municipalityName={props.municipalityName} module={module}
-            draft={savedDraft} onChange={props.onDraftChange!} canEditProposal={editable} adoption={editable ? "adopted" : "consultation"}
-            worksheets={props.worksheets} priorityTitles={priorityTitles} renderWorksheet={editable ? worksheetRenderer(true) : consultationWorksheet}/>
+            draft={incompatible ? undefined : savedDraft} onChange={props.onDraftChange!} canEditProposal={editable && !incompatible} adoption={editable && !incompatible ? "adopted" : "consultation"}
+            worksheets={props.worksheets} priorityTitles={priorityTitles} renderWorksheet={editable && !incompatible ? worksheetRenderer(true) : consultationWorksheet}/>
         </div>;
       })}
       {!directTerritorialEdit && <>
-      <details><summary>Revisión formal y catálogo original · versión 3.1</summary>
-      <p>Las decisiones anteriores se conservan. La propuesta de cuatro bloques requiere su propia revisión; no hereda la aprobación del catálogo original.</p>
+      <details><summary>Revisión formal del catálogo</summary>
+      <p>La revisión se registra sobre la versión que se muestra.</p>
       {ACTION_PLAN_CATALOG.map((module) => {
         const eligible = props.eligibleModules.find((candidate) => candidate.module.id === module.id);
         return eligible != null && props.selection != null && props.lectura != null ? (

@@ -39,7 +39,6 @@ import { sha256Hex } from "./application/document-ingestion/sha256";
 import { createDocumentRevision, PENDING_DOCUMENT_REVIEW } from "./application/document-files/documentRevisions";
 import { MAX_WORKSPACE_ORIGINALS_BYTES, decideOriginalUpload, decodeDocumentOriginal, encodeDocumentOriginal, formatMegabytes, isDocumentFileName, mergeDocumentOriginals, mergeDocumentDerivatives, workspaceDocumentBytes, type StoredDocumentOriginal, type StoredDocumentDerivative } from "./application/document-files/documentOriginals";
 import { buildDiagnosisControlSummary } from "./application/diagnosis/diagnosisControlSummary";
-import { regroupZagraActionPlan } from "./application/workspace/regroupZagraActionPlan";
 import { processPdfHealthReport } from './application/health-report/ProcessPdfHealthReport';
 import { extractPdfText } from './infrastructure/pdf/extractPdfText';
 import {
@@ -564,11 +563,6 @@ export default function App() {
       initialWorkspaceLoad.workspace.municipality.identity.id
     );
   const locallyDeletedWorkspaceIdsRef = useRef<Set<string>>(new Set(readDeletedMunicipalityIds()));
-
-  useEffect(() => {
-    if (protectedEmptyWorkspaceIdRef.current === workspace.municipality.identity.id) return;
-    setWorkspace(previous => regroupZagraActionPlan(previous));
-  }, [workspace]);
 
   const [title, setTitle] = useState("");
   const [declaresOpenAnswers, setDeclaresOpenAnswers] = useState(false);

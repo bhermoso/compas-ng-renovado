@@ -90,7 +90,7 @@ describe("«<Municipio> elige»: implicación de las marcas", () => {
 });
 
 describe("«<Municipio> elige»: REDCap", () => {
-  const offer = municipalChoiceOffer(catalog, [EMOTIONAL_WELLBEING_MODULE, HEALTHY_AGING_MODULE], "prior-1");
+  const offer = { ...municipalChoiceOffer(catalog, [EMOTIONAL_WELLBEING_MODULE, HEALTHY_AGING_MODULE], "prior-1"), format: undefined };
   const consultation = createMunicipalChoiceConsultation("ficticio", offer, AT);
   const id = consultation.id;
 

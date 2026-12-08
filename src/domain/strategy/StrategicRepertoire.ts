@@ -103,6 +103,25 @@ export const STRATEGIC_REPERTOIRE: readonly RepertoireEntry[] = Object.freeze([
   e("epvsa-indicadores:P04.I2", "epvsa-indicadores", "Programa P04, indicador 2", "indicador", "Número acumulativo de activos registrados y validados en el mapa de activos para la salud de Andalucía"),
 
   // ── ESA 2030, equidad ─────────────────────────────────────────────────────
+  // ── Redacción literal de envejecimiento y adicciones ────────────────────
+  e("esa-2030:LE1.O3", "esa-2030", "Línea estratégica 1, objetivo 3, p. 73", "objetivo-estrategico", "Mejorar la autonomía personal y el autocuidado"),
+  e("mayores:LE4", "mayores", "Línea estratégica 4, pp. 130–131", "linea-estrategica", "Fomento del buen trato a las personas mayores"),
+  e("mayores:P4.1.O1", "mayores", "Programa P4_1, objetivo general 1, pp. 130–131", "objetivo-programa", "Dar mayor visibilización social al maltrato hacia las personas mayores en general y hacia la mujer mayor en particular"),
+  e("mayores:P4.1.I1", "mayores", "Programa P4_1, indicador de realización, pp. 130–131", "indicador", "N.º de campañas de sensibilización realizadas"),
+  e("mayores:LE5", "mayores", "Línea estratégica 5, p. 136", "linea-estrategica", "Lucha contra la Soledad no deseada"),
+  e("mayores:OE5.1", "mayores", "Apartado 7, objetivo estratégico 5.1, pp. 74–75", "objetivo-estrategico", "Reducir el porcentaje de personas mayores que sufren soledad no deseada"),
+  e("mayores:OE1.1", "mayores", "Apartado 7, objetivo estratégico 1.1, pp. 74–75", "objetivo-estrategico", "Incrementar la práctica de ejercicio físico en personas mayores de 55 años"),
+  e("mayores:I1", "mayores", "Apartado 12.4.1, indicador 1, pp. 150–151", "indicador", "Práctica de actividad física regular en el tiempo libre entre la población andaluza de 55 y más años"),
+  e("mayores:P5.2.O1", "mayores", "Programa de promoción y fomento del voluntariado entre las personas mayores, objetivo general 1, pp. 138–139", "objetivo-programa", "Aumentar el n.º de personas mayores voluntarias en Andalucía"),
+  e("mayores:P5.2.O2", "mayores", "Programa de promoción y fomento del voluntariado entre las personas mayores, objetivo general 2, pp. 138–139", "objetivo-programa", "Aumentar el n.º de voluntarios/as entre las personas mayores que viven solas"),
+  e("mayores:P5.2.I1", "mayores", "Programa de promoción y fomento del voluntariado entre las personas mayores, indicador de realización, pp. 138–139", "indicador", "Nº de programas subvencionados que actúen sobre la soledad no deseada"),
+  e("ena-2017-2024:OG2", "ena-2017-2024", "Apartado 5, objetivo general 2, p. 24", "objetivo-general", "Disminuir la presencia y el consumo de sustancias con potencial adictivo y las adicciones comportamentales"),
+  e("ena-2017-2024:OG3", "ena-2017-2024", "Apartado 5, objetivo general 3, p. 24", "objetivo-general", "Retrasar la edad de inicio a las adicciones"),
+  e("pesma-a:P.02.01.O1", "pesma-a", "Programa P.02.01, objetivo 1, p. 150", "objetivo-programa", "Implementar sistemas de detección temprana para identificar a adolescentes y jóvenes en riesgo de desarrollar adicciones mediante la realización de evaluaciones periódicas en entornos educativos, sanitarios y comunitarios"),
+  e("pesma-a:P.02.01.I1", "pesma-a", "Programa P.02.01, indicador de evaluaciones, p. 150", "indicador", "Número de evaluaciones realizadas en entornos educativos, sanitarios y comunitarios (desagregado por sexo y año) mediante la siguiente batería diagnóstica"),
+  e("pesma-a:P.02.01.I3", "pesma-a", "Programa P.02.01, indicador de asesoramiento familiar, p. 150", "indicador", "Número de familias que solicitan información y asesoramiento en torno a problemas derivados de conductas adictivas de sus hijos e hijas"),
+  e("pesma-a:P.02.01.O2", "pesma-a", "Programa P.02.01, objetivo 2, p. 150", "objetivo-programa", "Aumentar el número de adolescentes y jóvenes y familias con esta problemática derivados al programa"),
+
   e("esa-2030:LE2", "esa-2030", "Línea estratégica 2, p. 74", "linea-estrategica", "Fortalecer la equidad, reducir las desigualdades en salud y fomentar la participación para conseguir personas y comunidades más resilientes"),
 
   // ── ESCA 2026–2030 ────────────────────────────────────────────────────────

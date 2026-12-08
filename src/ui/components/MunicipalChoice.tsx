@@ -3,7 +3,7 @@ import { CompasCover } from "./HomePortada";
 import { sha256Hex } from "../../application/document-ingestion/sha256";
 import { municipalChoiceInfographicHtml } from "../../application/action-plan/municipalChoiceInfographic";
 import {
-  createMunicipalChoiceConsultation, currentMunicipalChoice, impliedMarks, municipalChoiceCodes, municipalChoiceDictionary, municipalChoicePresentationIsStale,
+  createMunicipalChoiceConsultation, currentMunicipalChoice, impliedMarks, municipalChoiceAsksLines, municipalChoiceCodes, municipalChoiceDictionary, municipalChoicePresentationIsStale,
   municipalChoiceSelection,
   readMunicipalChoice, unmark, MUNICIPAL_CHOICE_QUESTIONS,
   type MunicipalChoiceConsultation, type MunicipalChoiceLine, type MunicipalChoiceOffer,
@@ -91,7 +91,7 @@ function ProfileInfographic({ profile }: { profile?: MunicipalChoiceProfile }) {
 }
 
 /** Vista previa del cuestionario: aplica la implicación específico → general → línea. No guarda nada. */
-export function MunicipalChoiceBallot({ lines }: { lines: readonly MunicipalChoiceLine[] }) {
+export function MunicipalChoiceBallot({ lines, askLines = lines.length > 1 }: { lines: readonly MunicipalChoiceLine[]; askLines?: boolean }) {
   const [marked, setMarked] = useState<Set<string>>(new Set());
   const implied = impliedMarks(lines, marked);
   const q = MUNICIPAL_CHOICE_QUESTIONS;
@@ -100,13 +100,14 @@ export function MunicipalChoiceBallot({ lines }: { lines: readonly MunicipalChoi
   const box = (code: string, label: string) => <label className="mce-ballot__choice">
     <input type="checkbox" checked={implied.has(code)} onChange={event => toggle(code, event.currentTarget.checked)} /> {label}
   </label>;
-  const single = lines.length === 1;
+
   return <form className="mce-ballot" aria-label="Vista previa del cuestionario" onSubmit={event => event.preventDefault()}>
-    {!single && <p className="mce-ballot__question">{q.lines} <span>{q.linesNote}</span></p>}
+    {askLines && <p className="mce-ballot__question">{q.lines} <span>{q.linesNote}</span></p>}
     {lines.map(line => <fieldset key={line.moduleId} className="mce-ballot__line">
-      <legend>{single ? line.title : box(line.moduleId, line.title)}</legend>
-      {line.strategicObjective && <p className="mce-ballot__strategic">{line.strategicObjective}</p>}
-      {(single || implied.has(line.moduleId)) && <>
+      <legend>{line.title}</legend>
+      {askLines ? box(line.moduleId, line.strategicObjective) : <p className="mce-ballot__strategic">{line.strategicObjective}</p>}
+      {line.strategicSource && <p className="panel-note">{line.strategicSource}</p>}
+      {(!askLines || implied.has(line.moduleId)) && <>
         <p className="mce-ballot__question">{q.generals(line.title)} <span>{q.generalsNote}</span></p>
         <ul>{line.generals.map(general => <li key={general.code}>
           {box(general.code, general.label)}
@@ -190,9 +191,11 @@ export function MunicipalChoiceSelector({ lines, marked, onChange, disabled }: {
       {line.strategicObjective && <p className="mce-select__strategic"><strong>Objetivo estratégico.</strong> {line.strategicObjective}</p>}
       <ul>{line.generals.map(general => <li key={general.code}>
         {box(general.code, general.label, "mce-select__choice--general")}
+        {general.source && <small className="panel-note">{general.source}</small>}
         {general.specifics.length > 0 && <ul>{general.specifics.map(specific => <li key={specific.code}>
           {box(specific.code, specific.label)}
-          {specific.indicator && <p className="mce-select__indicator">Indicador: {specific.indicator}</p>}
+          {specific.source && <small className="panel-note">{specific.source}</small>}
+          {specific.indicator && <p className="mce-select__indicator">Indicador: {specific.indicator}{specific.indicatorSource && <> · {specific.indicatorSource}</>}</p>}
         </li>)}</ul>}
       </li>)}</ul>
     </fieldset>)}
@@ -298,7 +301,7 @@ export function MunicipalChoiceSpace({
     </section>
     {selection && selection.lines.length > 0 && <section className="mce-block" aria-labelledby="mce-preview">
       <h4 id="mce-preview" className="mce-eyebrow">2 · Vista previa del cuestionario</h4>
-      <MunicipalChoiceBallot key={[...municipalChoiceCodes(selection.lines)].join("|")} lines={selection.lines} />
+      <MunicipalChoiceBallot key={[...municipalChoiceCodes(selection.lines)].join("|")} lines={selection.lines} askLines={municipalChoiceAsksLines(selection)} />
       <p className="mce-note">Así lo verá quien responda en REDCap, después de la presentación del Perfil. Aquí no se guarda ninguna respuesta.</p>
     </section>}
     <section className="mce-block" aria-labelledby="mce-collection">

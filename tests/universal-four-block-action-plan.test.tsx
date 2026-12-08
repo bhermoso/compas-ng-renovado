@@ -41,16 +41,13 @@ describe("Plan de Acción común para cualquier expediente", () => {
       const modules=ACTION_PLAN_CATALOG.map(m=>municipalActionPlanModule(municipalityId,m));
       expect(modules).toHaveLength(5);
       const [aging,addictions]=modules;
-      expect(aging.version).toBe(COMMON_AGING_FOUR_BLOCKS_VERSION);
+      expect(aging.version).toBe("literal-1.0");
       expect(aging.generalObjectives.map(g=>g.thematicBlockName)).toEqual(four);
-      expect(aging.generalObjectives.map(g=>g.specificObjectives.length)).toEqual([2,7,4,5]);
-      expect(aging.generalObjectives.flatMap(g=>g.specificObjectives)).toHaveLength(18);
-      expect(addictions).toBe(ADDICTIONS_MODULE);
-      expect(addictions.generalObjectives).toHaveLength(6);
-      expect(JSON.stringify(aging.generalObjectives)).not.toMatch(/Centro|del distrito|SENIOR FEST/);
-      expect(aging.sourceLabel).toContain("Plantilla estructural");
-      expect(aging.sourceLabel).not.toMatch(/Centro/);
-      expect(aging.cautions.join(" ")).toContain("no diagnóstico");
+      expect(aging.generalObjectives.flatMap(g=>g.specificObjectives)).toHaveLength(4);
+      expect(addictions.id).toBe(ADDICTIONS_MODULE.id);
+      expect(addictions.version).toBe("literal-1.0");
+      expect(addictions.generalObjectives).toHaveLength(3);
+      expect(aging.strategicObjectiveProvenance?.repertoire).toBe("esa-2030:LE1.O3");
     }
     expect(HEALTHY_AGING_MODULE.generalObjectives).toHaveLength(9);
     expect(COMMON_AGING_FOUR_BLOCKS.generalObjectives.map(g=>g.code)).toEqual([
@@ -124,12 +121,12 @@ describe("Plan de Acción común para cualquier expediente", () => {
     const html=renderToStaticMarkup(<ActionPlanCatalogPanel municipalityId="loja"
       eligibleModules={[{module:HEALTHY_AGING_MODULE,sourceScenarioIds:["propia-1"]}]} reviews={[]} worksheets={[]} drafts={[old]}
       onDraftChange={()=>changes++} onSave={()=>[]}/>);
-    expect(html).toContain("Preparar cuatro bloques y conservar la versión anterior");
+    expect(html).toContain("Pasar a la redacción literal y conservar la versión anterior");
     const consult=renderToStaticMarkup(<ActionPlanCatalogPanel municipalityId="loja"
       eligibleModules={[]} reviews={[]} worksheets={[]} drafts={[old]}
       onDraftChange={()=>changes++} onSave={()=>[]}/>);
-    expect(consult).not.toContain("Preparar cuatro bloques y conservar la versión anterior");
-    expect(consult).toContain("la nueva estructura se prepara cuando la adopte");
+    expect(consult).not.toContain("Pasar a la redacción literal y conservar la versión anterior");
+    expect(consult).toContain("el paso se hace cuando la adopte");
     expect(html).toContain("no se puede editar");
     expect(changes).toBe(0);
     expect(JSON.stringify(old)).toBe(before);
