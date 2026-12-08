@@ -516,3 +516,13 @@
   .epd-trace__columns{grid-template-columns:1fr;gap:8px}
   .epd-trace__columns>div+div{padding-top:8px}
 }
+
+.ep-validation-summary {
+  border-inline-start: 3px solid var(--ep-blue);
+  padding: .5rem .75rem;
+  margin-bottom: .65rem;
+  background: var(--fondo-principal);
+  font-size: .875rem;
+}
+.external-profile .ep-validation-summary p + p { margin-top: .2rem; }
+.external-profile .ep-validation-summary button { margin-top: .3rem; }

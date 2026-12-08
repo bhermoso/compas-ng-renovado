@@ -26,6 +26,7 @@ export function GroupMotorProfileApprovalPanel({ profile, approvals, authorName,
   return <section className="workspace-panel" aria-labelledby="gm-profile-approval">
     <h3 id="gm-profile-approval">Aprobación del Perfil por el Grupo Motor</h3>
     <p>Sin priorización del Grupo Motor, la consulta «elige» del Plan de Acción es de elección popular: ofrece todas las líneas del catálogo y requiere que el Grupo Motor haya aprobado antes el Perfil vigente.</p>
+    {profile && <p><strong>Perfil vigente:</strong> {profile.title} · {profile.status === "validated" ? "Validado por el equipo técnico" : "Pendiente de validación técnica"}.</p>}
     {!profile
       ? <p role="status">No hay un Perfil de Salud Local vigente en el expediente.</p>
       : current
@@ -37,7 +38,7 @@ export function GroupMotorProfileApprovalPanel({ profile, approvals, authorName,
           }}>Retirar la aprobación</button>}
         </>
         : profile.status !== "validated"
-          ? <p role="status">La revisión vigente del Perfil todavía no está validada por el equipo técnico. El Grupo Motor aprueba la versión validada.</p>
+          ? <p role="status">El equipo técnico registra primero la validación en «Perfil de Salud Local → Gestión y versiones». Después se puede registrar aquí la aprobación del Grupo Motor.</p>
           : onChange
             ? <form className="gm-approval-form" onSubmit={event => {
               event.preventDefault();
@@ -49,7 +50,6 @@ export function GroupMotorProfileApprovalPanel({ profile, approvals, authorName,
                 setMessage(error instanceof Error ? error.message : "No se pudo registrar la aprobación.");
               }
             }}>
-              <p>Perfil vigente: <strong>{profile.title}</strong>.</p>
               <label>Fecha de la sesión del Grupo Motor <input type="date" required value={sessionDate} onChange={e => setSessionDate(e.target.value)} /></label>
               <label>Acta o referencia de la sesión (opcional) <input type="text" value={reference} onChange={e => setReference(e.target.value)} /></label>
               <label>Quién registra <input type="text" required value={recordedBy} onChange={e => setRecordedBy(e.target.value)} /></label>

@@ -364,7 +364,25 @@ export function ExternalProfileDashboard({auditWorkspace,compact=false,municipal
    <button className="ep-primary" type="button" disabled={busy} onClick={()=>fileInput.current?.click()}>Seleccionar el perfil</button>
    <p className="ep-help">Hasta 20 MB por archivo. Originales, texto, resultados y versiones se guardan en Firebase. El navegador es una caché.</p></div>
   </div></> : <>
-   {active && activePending.length>0 && (tab!=='choice'||selected!==active) && <p className="ep-help">
+   <section className="ep-validation-summary" aria-label="Estado de la revisión del Perfil">
+    <p><strong>{selected.archivedAt ? 'Revisión archivada' : selected === active ? 'Revisión vigente' : 'Revisión no vigente'}{custody?.currentVersion ? ` · ${custody.currentVersion}` : ''}</strong></p>
+    <p><strong>Validación técnica:</strong> {selected.status === 'validated' ? 'Validada por el equipo técnico' : 'Pendiente de validación técnica'}.
+      {selected.status === 'validated' && <>{' '}{[
+        selected.validatedBy || 'Responsable sin registrar',
+        selected.validatedAt ? date(selected.validatedAt) : 'Fecha sin registrar',
+      ].join(' · ')}</>}
+    </p>
+    {selected === active && selected.status === 'review' && <>
+     <p>{pendingChoices.length
+       ? `Conclusiones y recomendaciones pendientes de seleccionar: ${pendingChoices.length}. Resuelve estas decisiones antes de registrar la validación.`
+       : 'La validación se registra expresamente para esta revisión y queda asociada a la cuenta que la registra.'}</p>
+     {pendingChoices.length > 0
+       ? tab !== 'choice' && <button type="button" className="ea-act" onClick={()=>setTab('choice')}>Ir a Elección del equipo técnico</button>
+       : tab !== 'versions' && <button type="button" className="ea-act" onClick={()=>setTab('versions')}>Ir a Registrar validación técnica</button>}
+    </>}
+    {active && selected !== active && <button type="button" className="ea-act" onClick={()=>setSelectedId(active.id)}>Ver el estado de la revisión vigente</button>}
+   </section>
+   {active && activePending.length>0 && selected!==active && <p className="ep-help">
      <strong>Conclusiones y recomendaciones pendientes de seleccionar</strong> · {activePending.length} en el Perfil vigente.{' '}
      <button type="button" className="ea-act" disabled={busy} onClick={()=>{setSelectedId(active.id);setTab('choice');}}>Revisar selección</button>
    </p>}
@@ -391,10 +409,6 @@ export function ExternalProfileDashboard({auditWorkspace,compact=false,municipal
    {tab==='results'&&<main className="ep-main ep-main--profile">
     {custody?.distinctOriginal&&<p className="ep-review-flags" role="note"><strong>Original anterior a esta revisión.</strong> Los archivos adjuntos identifican la versión {custody.attachmentVersions.join(", ")}; la lectura actual corresponde a la revisión {custody.currentVersion}. El original no incorpora las transformaciones posteriores.</p>}
      {numericConflicts.map(c=><p className="ep-review-flags" role="alert" key={c.section}><strong>Incoherencia documental por cotejar.</strong> La tabla de la sección censal {c.section} presenta {c.displayed} como porcentaje exacto, mientras otro pasaje del Perfil dice que ese porcentaje no está publicado. No se modifica ninguna cifra automáticamente.</p>)}
-     <p className="ep-review-status" role="status">
-      {selected.id!==library.activeId ? 'Revisión no vigente. ' : ''}
-      {selected.status==='review' ? 'Borrador técnico: pendiente de validación.' : 'Versión validada técnicamente.'}
-    </p>
     <div className="ep-complete-download pdp-noprint">
       <div><strong>Perfil de Salud Local completo</strong><span>Datos, interpretación, conclusiones y recomendaciones de esta versión. La exportación de COMPÁS no sustituye el PDF original.</span></div>
       <button type="button" className="ep-primary" disabled={busy} onClick={exportProfilePdf}>↓ {structure ? 'Exportar Perfil a PDF' : 'Exportar resultados disponibles · PDF'}</button>
@@ -411,6 +425,7 @@ export function ExternalProfileDashboard({auditWorkspace,compact=false,municipal
    {tab==='updater'&&onRunProfileUpdates&&<main className="ep-main ep-main--statistics"><ProfileUpdaterPanel key={maintenanceRequest?.nonce} initialKinds={maintenanceRequest?.kinds} municipalities={updaterMunicipalities??[]} currentId={municipalityId} onRun={onRunProfileUpdates}/></main>}
    {tab==='versions'&&<main className="ep-main ep-main--management">
     <section className="ep-management-upload"><div><p className="ep-eyebrow">ADMINISTRACIÓN DOCUMENTAL</p><h2>Gestionar el perfil de {municipalityName}</h2><p>Para incorporar una revisión, selecciona conjuntamente su PDF original y su paquete JSON de resultados. Se conservará la versión anterior y la nueva quedará en revisión, sin validación automática.</p></div><button type="button" className="ep-primary" disabled={busy} onClick={()=>fileInput.current?.click()}>↑ Incorporar nueva revisión</button></section>
+    {selected.id===library.activeId&&selected.status==='review'&&<section className="ep-validation"><div><h3>Revisión técnica</h3><p>Registra la validación cuando el equipo técnico haya revisado esta versión. Quedará vinculada a tu cuenta y a la fecha del registro.</p>{pendingChoices.length>0&&<p role="note">Antes de validar, elige o descarta {pendingChoices.length===1?'la propuesta pendiente':`las ${pendingChoices.length} propuestas pendientes`} ({pendingChoices.join(', ')}) en «Elección del equipo técnico».</p>}</div><button disabled={busy||pendingChoices.length>0} onClick={()=>{if(pendingChoices.length){setError('Quedan conclusiones o recomendaciones sin elegir ni descartar.');return;}if(!authorName.trim()){setError('Identifícate para registrar la validación.');return;}if(window.confirm('¿Registrar la validación técnica de esta versión con tu cuenta?'))void commit({...library,profiles:library.profiles.map(p=>p.id===selected.id?{...p,status:'validated',validatedAt:new Date().toISOString(),validatedBy:authorName}:p)},'Validación técnica registrada en Firebase.');}}>Registrar validación técnica</button></section>}
     <div className="ep-management-grid"><aside className="ep-document-card"><p className="ep-eyebrow">DOCUMENTO DE REFERENCIA</p>
     <div className="ep-cover"><span>COMPÁS</span><div><small>{municipalityName}</small><h2>{selected.title}</h2><p>{selected.period||'Periodo no declarado'}</p></div><small>PERFIL DE SALUD LOCAL</small></div>
     <p className="ep-status">{selected.id===library.activeId?'Versión de referencia':'Revisión no vigente'} · {selected.status==='validated'?'Validada técnicamente':'En revisión'}</p>
@@ -427,7 +442,7 @@ export function ExternalProfileDashboard({auditWorkspace,compact=false,municipal
     <section className="ep-versions"><p className="ep-eyebrow">HISTORIAL CONSERVADO EN FIREBASE</p><h2>Versiones del perfil</h2><p className="ep-version-summary" role="status">{library.profiles.length} versiones · {library.activeId?1:0} vigente{library.activeId?'':'s'} · {library.profiles.length} eliminables. <strong>Eliminar</strong> está disponible incluso en la versión vigente; <strong>Archivar</strong> solo en las no vigentes. Ninguna acción se realiza sin confirmación y guardado remoto.</p>{[...library.profiles].reverse().map(p=><article key={p.id}><div><h3>{p.title}</h3><p>{date(p.createdAt)} · {p.author||'Autoría no declarada'} · {p.status==='validated'?'Validada':'En revisión'}{p.id===library.activeId?' · Vigente':''}{p.archivedAt?' · Archivada':''}</p><ProfileMethodologyAudit profile={p} library={library} workspace={auditWorkspace}/><details><summary>Vigencia y formatos de esta revisión</summary><p>Comparación con descarga guardada; no altera la versión histórica.</p><ul>{versionChecks.get(p.id)?.checks.map(c=><li key={c.kind}>{c.kind}: {c.state==="changes"?"diferencias":c.state==="unchanged"?"sin diferencias":"no comprobable"}</li>)}</ul><p>Texto navegable y PDF generado: {p.text.trim()?"misma fuente de texto; salida no cotejada":"sin texto"} · Perfil en datos: {p.results.length} resultados de esta revisión · PDF original: {library.attachments.some(a=>p.attachmentIds.includes(a.id)&&a.mimeType==="application/pdf")?"conservado; equivalencia no certificada":"no adjunto"}.</p></details>{p.revisionLog?.length?<details className="ep-revision-log"><summary>Cambios aplicados por COMPÁS ({p.revisionLog.length})</summary><ol>{p.revisionLog.map((n,i)=><li key={i}>{n}</li>)}</ol></details>:null}</div><div className="ep-actions"><button onClick={()=>{setSelectedId(p.id);setTab('document');}}>Consultar versión</button>{p.id!==library.activeId&&!p.archivedAt&&<button disabled={busy} onClick={()=>void commit({...library,activeId:p.id},'Versión vigente actualizada en Firebase.')}>Establecer como vigente</button>}
       {p.id!==library.activeId&&!p.archivedAt&&<button disabled={busy} onClick={()=>void archiveVersion(p)}>Archivar versión</button>}
       <button type="button" className="ep-delete-version" aria-label={`Eliminar versión de ${p.title}${p.id===library.activeId?' (vigente)':''}`} title="Eliminar definitivamente esta versión con confirmación" disabled={busy} onClick={()=>void deleteVersion(p)}>Eliminar versión</button></div></article>)}</section></div>
-    {selected.id===library.activeId&&selected.status==='review'&&<section className="ep-validation"><div><h3>Revisión técnica</h3><p>La incorporación no valida el contenido. La validación quedará vinculada a esta versión y a tu cuenta.</p>{pendingChoices.length>0&&<p role="note">Antes de validar, elige o descarta {pendingChoices.length===1?'la propuesta pendiente':`las ${pendingChoices.length} propuestas pendientes`} ({pendingChoices.join(', ')}) en «Elección del equipo técnico».</p>}</div><button disabled={busy||pendingChoices.length>0} onClick={()=>{if(pendingChoices.length){setError('Quedan conclusiones o recomendaciones sin elegir ni descartar.');return;}if(!authorName.trim()){setError('Identifícate para registrar la validación.');return;}if(window.confirm('¿Registrar la validación técnica de esta versión con tu cuenta?'))void commit({...library,profiles:library.profiles.map(p=>p.id===selected.id?{...p,status:'validated',validatedAt:new Date().toISOString(),validatedBy:authorName}:p)},'Validación técnica registrada en Firebase.');}}>Registrar validación técnica</button></section>}
+
    </main>}
   </>}
   {!draft&&(compact ? <details className={`ep-access hp-phase hp-phase--${selected ? Math.min(spaces.length, 5) + 1 : 2}`}><summary><strong>Comprobar PDF original</strong><span>Cotejar un PDF con los registros, sin guardar</span></summary><div className="ep-access__body"><ProfileOriginalVerifier key={municipalityId} library={library}/></div></details> : <ProfileOriginalVerifier key={municipalityId} library={library}/>)}
