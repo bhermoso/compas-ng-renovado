@@ -31,8 +31,15 @@ export function DeliberativePrioritySelectionPanel({
   isStale,
   onSave,
 }: DeliberativePrioritySelectionPanelProps) {
-  const [selectedIds, setSelectedIds] = useState<string[]>(selection?.selectedScenarioIds ?? []);
-  const [catalogModuleLinks, setCatalogModuleLinks] = useState(selection?.catalogModuleLinks ?? []);
+  // Una decisión anterior puede citar recomendaciones que ya no están en el Perfil vigente
+  // (otra revisión, o descartadas al validarlo). No se precargan: no se verían ni se podrían
+  // desmarcar, y el registro fallaría con G-DPS-3.
+  const candidateIds = new Set(lectura.escenarios.map((scenario) => scenario.id));
+  const previousIds = selection?.selectedScenarioIds ?? [];
+  const droppedCount = previousIds.filter((id) => !candidateIds.has(id)).length;
+  const [selectedIds, setSelectedIds] = useState<string[]>(() => previousIds.filter((id) => candidateIds.has(id)));
+  const [catalogModuleLinks, setCatalogModuleLinks] = useState(() =>
+    (selection?.catalogModuleLinks ?? []).filter((link) => candidateIds.has(link.scenarioId)));
   const [ownPriorities, setOwnPriorities] = useState<OwnPriorityDraft[]>(
     (selection?.ownPriorities ?? []).map(({ id: _id, ...rest }) => rest)
   );
@@ -107,6 +114,15 @@ export function DeliberativePrioritySelectionPanel({
           <strong>Selección pendiente de renovación</strong>
           <p>El PSL, la Lectura Estratégica o la priorización ciudadana han cambiado.</p>
         </div>
+      )}
+
+      {droppedCount > 0 && (
+        <p className="panel-note" role="status">
+          {droppedCount === 1
+            ? "Una recomendación elegida en la decisión anterior ya no está en el Perfil vigente y aparece sin marcar."
+            : `${droppedCount} recomendaciones elegidas en la decisión anterior ya no están en el Perfil vigente y aparecen sin marcar.`}
+          {" "}Revisa la selección antes de registrar la decisión.
+        </p>
       )}
 
       <form className="deliberative-selection__form" onSubmit={submit}>
