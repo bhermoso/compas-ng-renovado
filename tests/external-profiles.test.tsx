@@ -210,7 +210,7 @@ describe('Perfil externo: documentos, versiones y presentación',()=>{
   }));
   expect(html).toContain('Exportar Perfil a PDF');
   expect(html).toContain('PDF original no adjunto a esta versión.');
-  expect(html).toContain('Borrador técnico: pendiente de validación.');
+  expect(html).toContain('Pendiente de validación técnica');
   expect(html).not.toContain('Perfil completo · PDF');
  });
 
@@ -322,4 +322,22 @@ describe('Gestión documental de perfiles · custodia y eliminación sin reapari
   expect(html).toContain('Crear una nueva revisión');
   expect(html).toContain('Archivos y versiones');
  });
+});
+
+it('muestra la vigencia y el estado de validación técnica al abrir la vista compacta', () => {
+ const review = {...externalProfileFixture(), title: 'Perfil de prueba · Revisión 0.1.0'};
+ const render = (p: typeof review) => renderToStaticMarkup(createElement(ExternalProfileDashboard, {
+  compact:true, municipalityId:p.municipalityId, municipalityName:'Pruebas',
+  library:{profiles:[p], attachments:[], activeId:p.id}, authorName:'Pruebas', onSave:async()=>{},
+ }));
+ const reviewHtml = render(review);
+ expect(reviewHtml).toContain('Revisión vigente · 0.1.0');
+ expect(reviewHtml).toContain('Pendiente de validación técnica');
+ expect(reviewHtml).toContain('Ir a Registrar validación técnica');
+ const validatedHtml = render({...review, status:'validated', validatedBy:'Técnica de pruebas', validatedAt:'2026-12-07T12:00:00Z'});
+ expect(validatedHtml).toContain('Revisión vigente · 0.1.0');
+ expect(validatedHtml).toContain('Validada por el equipo técnico');
+ expect(validatedHtml).toContain('Técnica de pruebas');
+ expect(validatedHtml).toContain('7 dic 2026');
+ expect(validatedHtml).not.toContain('Ir a Registrar validación técnica');
 });

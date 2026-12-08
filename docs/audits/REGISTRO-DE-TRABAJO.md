@@ -22,6 +22,21 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+
+## 2026-12-08 · Visibilidad de la validación técnica del Perfil
+
+**Fase.** Consulta del Perfil y preparación de «<Municipio> elige».
+Al iniciar, Pages servía `8338a25`. La cabecera indica si la revisión
+consultada está vigente y si el equipo técnico la ha validado, con la cuenta
+y la fecha cuando constan. Desde la cabecera se accede a las decisiones
+pendientes o al registro de la validación. En «Priorización» y «elige» se
+explica el orden entre la validación técnica y la aprobación del Grupo Motor
+en la modalidad de elección popular.
+
+**Verificación.** Las pruebas de interfaz usan revisiones sintéticas en los
+estados pendiente y validado.
+
+
 ## 2026-12-07 · «<Municipio> elige»: elegir qué se pregunta y generar el diccionario en el Plan
 
 GitHub Pages al empezar: `224549d`. Al terminar: `f1c32ce` (fusión de la

@@ -52,7 +52,7 @@ function ProfileInfographic({ profile }: { profile?: MunicipalChoiceProfile }) {
     <h4 id="mce-profile" className="mce-eyebrow">Lo que dice el Perfil de Salud Local</h4>
     <p className="mce-source">{profile.title}{profile.period && ` · ${profile.period}`} · {profile.validated
       ? "revisión validada por el equipo técnico"
-      : "revisión en elaboración, todavía sin validar"}</p>
+      : "revisión vigente pendiente de validación técnica"}</p>
     {profile.figures.length > 0 && <dl className="mce-figures" aria-label="Cifras clave">
       {profile.figures.map((figure, i) => <div key={i} className="mce-figure">
         <dt className="mce-figure__value">{figure.value}{figure.unit && <small> {figure.unit}</small>}</dt>
@@ -275,7 +275,9 @@ export function MunicipalChoiceSpace({
         : <>
           <p className="mce-basis">{basisText(offer)}</p>
           {approvalMissing && <div className="mce-approval">
-            <p role="status">Para generar el diccionario falta registrar que el Grupo Motor aprobó el Perfil vigente.</p>
+            <p role="status">{profile && !profile.validated
+              ? "Primero, el equipo técnico debe validar el Perfil vigente en «Perfil de Salud Local → Gestión y versiones». Después se puede registrar la aprobación del Grupo Motor."
+              : "Para generar el diccionario falta registrar que el Grupo Motor aprobó el Perfil vigente."}</p>
             {approvalSlot ?? (onOpenGroupMotorDecision && <p><button type="button" onClick={onOpenGroupMotorDecision}>Registrar la aprobación del Perfil por el Grupo Motor</button></p>)}
           </div>}
           {offer.lines.length > 0 && <>
