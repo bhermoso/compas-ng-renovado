@@ -21,6 +21,7 @@ function decision(linked: boolean, registeredAt = now) {
   const result = createDeliberativePrioritySelection({
     lectura, selectedScenarioIds: [scenario.id],
     catalogModuleLinks: linked ? [{ scenarioId: scenario.id, moduleId: equity.id }] : [],
+    adoptedModuleIds: linked ? [equity.id] : [],
     deliberationRationale: "Decisión de prueba.",
     citizenInfluenceStatement: "Consulta de prueba.",
     decidedBy: "Grupo Motor de prueba",
@@ -49,7 +50,7 @@ describe("Equidad en Priorización y Plan de Acción", () => {
     const unlinked = decision(false);
     expect(getEligibleActionPlanModules(lectura, unlinked)).toEqual([]);
     expect(renderToStaticMarkup(<GroupMotorDecisionSummary selection={unlinked} lectura={lectura} isStale={false} />))
-      .toContain("Sin línea vinculada");
+      .toContain("sin línea relacionada");
 
     const selection = decision(true);
     const eligibleModules = getEligibleActionPlanModules(lectura, selection);

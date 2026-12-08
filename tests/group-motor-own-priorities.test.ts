@@ -17,6 +17,7 @@ describe("prioridades propias del Grupo Motor (excepción a I-LHPM-23, 28/11/202
         { title: "Bienestar emocional y salud mental", origin: "citizen-prioritisation", citizenTopicIds: ["bienestar-emocional"], catalogModuleIds: ["bem-2027-2030"], rationale: "Primera temática ciudadana." },
         { title: "Envejecimiento saludable", origin: "group-motor-deliberation", citizenTopicIds: ["ignorado"], catalogModuleIds: ["env-2027-2030"], rationale: "Población envejecida." },
       ],
+      adoptedModuleIds: ["bem-2027-2030", "env-2027-2030"],
     });
     expect(result.ok).toBe(true);
     if (!result.ok) return;

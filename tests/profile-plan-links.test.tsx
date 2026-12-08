@@ -36,7 +36,7 @@ function scenario() {
   };
   workspace.externalProfileLibrary = { profiles: [profile], activeId: profile.id, attachments: [] };
   const selection = createDeliberativePrioritySelection({
-    lectura, selectedScenarioIds: ["s1"], catalogModuleLinks: [{ scenarioId: "s1", moduleId: target.moduleId }],
+    lectura, selectedScenarioIds: ["s1"], catalogModuleLinks: [{ scenarioId: "s1", moduleId: target.moduleId }], adoptedModuleIds: [target.moduleId],
     deliberationRationale: "Acta sintética", citizenInfluenceStatement: "Sin consulta", decidedBy: "Grupo Motor", now: date,
   });
   if (!selection.ok) throw new Error(selection.violations.join(" "));

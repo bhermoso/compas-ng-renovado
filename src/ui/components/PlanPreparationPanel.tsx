@@ -313,9 +313,9 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
    <ElementProvenance p={module.strategicObjectiveProvenance}/>
   </section>
   {canEditProposal && <div className="pcm-bulk-actions" role="group" aria-label={`Incorporación de propuestas de ${module.title}`}>
-   <button type="button" onClick={() => applyModuleSelection("included")}>{directTerritorialEdit ? "Incluir la línea completa en el Plan" : "Incorporar módulo completo al borrador"}</button>
-   <button type="button" onClick={() => applyModuleSelection("excluded")}>{directTerritorialEdit ? "Excluir la línea del Plan" : "Excluir módulo del borrador"}</button>
-   <p className="panel-note">Las decisiones se guardan en el expediente de {municipalityName ?? municipalityId}. {literal ? "La redacción literal se mantiene." : "Al incluir la línea completa se respetan las redacciones modificadas."} El catálogo es común a todos los expedientes: no trae datos de seguimiento ni acuerdos de ningún territorio, y no aprueba el Plan.</p>
+   <button type="button" onClick={() => applyModuleSelection("included")}>{directTerritorialEdit ? "Incluir todos sus objetivos e indicadores" : "Incorporar módulo completo al borrador"}</button>
+   <button type="button" onClick={() => applyModuleSelection("excluded")}>{directTerritorialEdit ? "Excluir todos sus objetivos e indicadores" : "Excluir módulo del borrador"}</button>
+   <p className="panel-note">Las decisiones se guardan en el expediente de {municipalityName ?? municipalityId}. {literal ? "La redacción literal se mantiene." : "Al incluirlos todos se respetan las redacciones modificadas."} Qué líneas entran en el Plan lo decide el Grupo Motor en «Priorización»; aquí se eligen sus objetivos e indicadores. El catálogo es común a todos los expedientes: no trae datos de seguimiento ni acuerdos de ningún territorio, y no aprueba el Plan.</p>
   </div>}
   {control(module.id, module.strategicObjective, [])}
   {module.generalObjectives.map(general => {

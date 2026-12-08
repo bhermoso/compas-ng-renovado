@@ -19,7 +19,7 @@ export interface GroupMotorOwnPriority {
   origin: "citizen-prioritisation" | "group-motor-deliberation";
   /** Temáticas de la priorización ciudadana en las que se apoya (origen ciudadano). */
   citizenTopicIds: string[];
-  /** Líneas del catálogo del Plan de Acción que desarrollan esta prioridad. */
+  /** Líneas del catálogo con las que se relaciona (informativo; la adopción va aparte). */
   catalogModuleIds: string[];
   rationale: string;
 }
@@ -37,8 +37,19 @@ export interface DeliberativePrioritySelection {
   sourcePSLVersion: string;
   candidateScenarioIds: string[];
   selectedScenarioIds: string[];
-  /** Relación explícita y humana entre una prioridad seleccionada y un módulo catalogado. */
+  /**
+   * Relación entre una recomendación seleccionada y una línea del catálogo. Es
+   * informativa: una recomendación puede relacionarse con varias líneas sin que
+   * el Grupo Motor las adopte todas.
+   */
   catalogModuleLinks?: Array<{ scenarioId: string; moduleId: string }>;
+  /**
+   * Líneas del catálogo que el Grupo Motor adopta para el Plan de Acción. Solo
+   * estas pasan al Plan y a «<Municipio> elige». Ausente en las decisiones
+   * registradas antes del 08/12/2026, que no distinguían relación y adopción:
+   * esas decisiones no tienen líneas adoptadas hasta que se revisen.
+   */
+  adoptedModuleIds?: string[];
   /** Prioridades soberanas del Grupo Motor que no proceden del Perfil. */
   ownPriorities?: GroupMotorOwnPriority[];
   citizenTopicIds: string[];
@@ -60,6 +71,8 @@ export interface CreateDeliberativePrioritySelectionInput {
   citizenPrioritisation?: ThematicPrioritisation;
   selectedScenarioIds: readonly string[];
   catalogModuleLinks?: readonly { scenarioId: string; moduleId: string }[];
+  /** Líneas que adopta el Grupo Motor; cada una debe relacionarse con alguna prioridad elegida. */
+  adoptedModuleIds?: readonly string[];
   ownPriorities?: readonly Omit<GroupMotorOwnPriority, "id">[];
   deliberationRationale: string;
   citizenInfluenceStatement: string;
@@ -108,6 +121,14 @@ export function createDeliberativePrioritySelection(
   if (catalogModuleLinks.some((link) => !selectedScenarioIds.includes(link.scenarioId))) {
     violations.push("G-DPS-7: todo módulo catalogado debe vincularse a una candidatura seleccionada");
   }
+  const adoptedModuleIds = [...new Set(input.adoptedModuleIds ?? [])];
+  const relatedModuleIds = new Set([
+    ...catalogModuleLinks.filter((link) => selectedScenarioIds.includes(link.scenarioId)).map((link) => link.moduleId),
+    ...ownPriorities.flatMap((own) => own.catalogModuleIds),
+  ]);
+  if (adoptedModuleIds.some((id) => !relatedModuleIds.has(id))) {
+    violations.push("G-DPS-11: toda línea adoptada debe relacionarse con una recomendación elegida o con una prioridad propia");
+  }
   if (input.deliberationRationale.trim().length === 0) {
     violations.push("G-DPS-4: debe documentarse la motivación de la deliberación");
   }
@@ -147,6 +168,7 @@ export function createDeliberativePrioritySelection(
       candidateScenarioIds,
       selectedScenarioIds,
       catalogModuleLinks,
+      adoptedModuleIds,
       ...(ownPriorities.length > 0 ? { ownPriorities } : {}),
       citizenTopicIds: [...(input.citizenPrioritisation?.selectedTopicIds ?? [])],
       sourceCitizenPrioritisationUpdatedAt: input.citizenPrioritisation?.updatedAt,
@@ -193,4 +215,12 @@ export function doesDeliberativePrioritySelectionMatchLectura(
     (selection.selectedScenarioIds.length > 0 || (selection.ownPriorities?.length ?? 0) > 0) &&
     selection.selectedScenarioIds.every((id) => candidateIds.has(id))
   );
+}
+
+/**
+ * La decisión se registró antes de separar relación y adopción de líneas: no
+ * tiene líneas adoptadas y el Grupo Motor debe decidirlas en «Priorización».
+ */
+export function selectionNeedsLineAdoption(selection: DeliberativePrioritySelection): boolean {
+  return selection.adoptedModuleIds === undefined;
 }

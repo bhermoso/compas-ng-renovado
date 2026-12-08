@@ -21,6 +21,7 @@ const selection: DeliberativePrioritySelection = {
   candidateScenarioIds: [scenario.id],
   selectedScenarioIds: [scenario.id],
   catalogModuleLinks: [{ scenarioId: scenario.id, moduleId: "env-2027-2030" }],
+  adoptedModuleIds: ["env-2027-2030"],
   citizenTopicIds: [],
   deliberationRationale: "Acuerdo de prueba",
   citizenInfluenceStatement: "Constancia de prueba",

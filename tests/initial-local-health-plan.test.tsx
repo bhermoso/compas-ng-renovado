@@ -256,6 +256,7 @@ describe("Compilación inicial del Plan Local de Salud", () => {
    id: "dps-1", municipalityId: ws.municipality.identity.id, sourceLecturaId: "lec-1", sourcePSLId: "psl-1", sourcePSLVersion: "v1",
    candidateScenarioIds: ["esc-1"], selectedScenarioIds: ["esc-1"],
    catalogModuleLinks: [{ scenarioId: "esc-1", moduleId: "env-2027-2030" }],
+   adoptedModuleIds: ["env-2027-2030"],
    ownPriorities: [{ id: "own-1", title: "Bienestar emocional", origin: "citizen-prioritisation", citizenTopicIds: ["bienestar-emocional"], catalogModuleIds: [], rationale: "Primera temática de la consulta." }],
    citizenTopicIds: ["bienestar-emocional"], deliberationRationale: "Acuerdo por consenso.", citizenInfluenceStatement: "La consulta orientó la segunda prioridad.",
    decidedBy: "Grupo Motor", decidedByRole: "group-motor", decidedAt: "2026-11-26T12:00:00.000Z", requiresHumanValidation: true,

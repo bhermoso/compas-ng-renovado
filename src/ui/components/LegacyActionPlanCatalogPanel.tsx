@@ -57,12 +57,22 @@ export interface GroupMotorPlanState {
   state: "current" | "stale" | "none";
   decidedBy?: string;
   decidedAt?: string;
+  /** La decisión es anterior a la separación entre relacionar y adoptar líneas. */
+  pendingAdoption?: boolean;
   onOpenPrioritization?: () => void;
 }
 
 /** Aviso común a «Líneas e indicadores» y «Plan resultante». */
 export function GroupMotorPlanNotice({ groupMotor, adoptedTitles }: { groupMotor?: GroupMotorPlanState; adoptedTitles: string[] }) {
   const state = groupMotor?.state ?? "none";
+  if (state === "current" && groupMotor?.pendingAdoption) {
+    const date = groupMotor.decidedAt ? new Date(groupMotor.decidedAt).toLocaleDateString("es-ES") : undefined;
+    return <p className="pcm-group-motor-notice" data-state="stale">
+      <strong>Falta decidir qué líneas adopta el Grupo Motor.</strong>
+      {" "}La decisión{date ? ` del ${date}` : ""} relaciona recomendaciones con líneas, pero se registró cuando relacionar equivalía a adoptar. Hasta que se marquen en «Priorización» las líneas adoptadas, las líneas quedan para consulta. El trabajo guardado se conserva.
+      {groupMotor.onOpenPrioritization && <> <button type="button" onClick={groupMotor.onOpenPrioritization}>Abrir decisión en Priorización</button></>}
+    </p>;
+  }
   if (state === "current") {
     const date = groupMotor?.decidedAt ? new Date(groupMotor.decidedAt).toLocaleDateString("es-ES") : undefined;
     return <p className="pcm-group-motor-notice" data-state="current">
