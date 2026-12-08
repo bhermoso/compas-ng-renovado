@@ -35,6 +35,8 @@ export interface PlanDocument {
  generatedAt: string;
  status: "draft" | "validated";
  validatedBy?: string;
+ /** Decisión vigente en la que se basó la versión guardada. */
+ prioritySelectionId?: string;
  moduleVersions?: {moduleId: string; version: string}[];
  unaddressedNeeds?: UnaddressedNeed[];
  evaluationFramework?: PLSEvaluationFramework;

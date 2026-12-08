@@ -397,6 +397,33 @@ Plan Estratégico de Salud de la Infancia y la Adolescencia de Andalucía
 (pp. 66 y 103). Ese plan y el programa ÓrbiTA están cargados en COMPÁS como
 documentos de apoyo.
 
+### 14.3 Equidad y reducción de las desigualdades en salud, versión 1.0 (08/12/2026)
+
+- El objetivo estratégico procede de la línea 2 de la ESA 2030 (p. 74). Los
+  objetivos generales del catálogo reproducen los OE 2.1, 2.2 y 2.3 de la
+  ESCA (p. 86). Los específicos reproducen las líneas de acción 2.1.1,
+  2.2.2 y 2.3.3, con los indicadores 2.1.1.3, 2.2.2.1 y 2.3.3.1
+  de la tabla 32 (p. 100). Cada elemento identifica su nivel de origen
+  cuando cambia.
+- Las fichas proponen instrumentos y cálculos para el seguimiento. Los
+  indicadores de la ESCA miden realización. El ámbito de cada medición
+  debe declararse. Un resultado por UGC o EAP conserva ese ámbito, incluso
+  cuando se consulte desde un expediente municipal. El marco de evaluación
+  del Plan debe explicitar qué evidencia permitiría examinar si disminuyó
+  una brecha. La línea no fija valores de partida, metas ni responsables
+  municipales.
+- En Priorización una recomendación o prioridad propia puede adoptarse con
+  o sin vínculo a la línea. El Plan muestra qué prioridades desarrolla
+  cada línea adoptada. El vínculo expreso habilita su preparación, conforme
+  al §3. La línea entra en «<Municipio> elige» según la modalidad del §15.
+- Cada registro de una decisión usa el instante del registro para
+  identificarla y conserva por separado la fecha que el Grupo Motor indica
+  como fecha de sesión. Las consultas y los vínculos del Plan se comprueban
+  frente a esa decisión. Las nuevas versiones validadas del Plan conservan
+  su referencia. Si la decisión deja de estar vigente, el Plan avisa y
+  conserva la versión validada para su consulta. Las versiones anteriores
+  sin esa referencia siguen disponibles.
+
 ## 15. «<Municipio> elige» — encargo del responsable de 2026-12-07
 
 **Decisión del responsable (07/12/2026).** Cada expediente tiene, dentro del

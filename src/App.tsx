@@ -4210,8 +4210,10 @@ export default function App() {
               validatedActionPlans={workspace.validatedActionPlans ?? []}
               onDeletePlanVersion={documentWriteAllowed ? handleDeleteValidatedPlanVersion : undefined}
               onValidatePlan={(document) => {
-                if (document.municipalityId !== workspace.municipality.identity.id) return false;
-                const next = {...workspace, validatedActionPlans: [...(workspace.validatedActionPlans ?? []), document], updatedAt: new Date().toISOString()};
+                const decision = workspace.deliberativePrioritySelection;
+                if (document.municipalityId !== workspace.municipality.identity.id || !consultationPriorityId || !decision) return false;
+                const validatedDocument = { ...document, prioritySelectionId: decision.id };
+                const next = {...workspace, validatedActionPlans: [...(workspace.validatedActionPlans ?? []), validatedDocument], updatedAt: new Date().toISOString()};
                 if (!saveWorkspaceToLocalStorage(next)) return false;
                 setWorkspace(next);
                 return true;
@@ -4226,9 +4228,10 @@ export default function App() {
               onGoToAgenda={() => setView("agenda")}
               groupMotor={(() => {
                 const selection = workspace.deliberativePrioritySelection;
-                if (!selection) return { state: "none" as const };
-                if (!runtime.lectura || runtime.prioritySelectionIsStale) return { state: "stale" as const };
-                return { state: "current" as const, decidedBy: selection.decidedBy, decidedAt: selection.decidedAt };
+                const onOpenPrioritization = () => { setFocusGroupMotorDecision(true); setView("priorizacion"); };
+                if (!selection) return { state: "none" as const, onOpenPrioritization };
+                if (!runtime.lectura || runtime.prioritySelectionIsStale) return { state: "stale" as const, onOpenPrioritization };
+                return { state: "current" as const, decidedAt: selection.decidedAt, onOpenPrioritization };
               })()}
             />
           );
@@ -4411,7 +4414,8 @@ export default function App() {
               <GroupMotorDecisionSummary
                 selection={workspace.deliberativePrioritySelection}
                 lectura={runtime.lectura}
-                isStale={runtime.prioritySelectionIsStale}
+                isStale={!runtime.lectura || runtime.prioritySelectionIsStale}
+                onOpenPlan={() => { setPlanTab("lineas"); setView("plan"); }}
                 onWithdraw={documentWriteAllowed ? () => setWorkspace((prev) => {
                   const next = { ...prev, updatedAt: new Date().toISOString() };
                   delete next.deliberativePrioritySelection;

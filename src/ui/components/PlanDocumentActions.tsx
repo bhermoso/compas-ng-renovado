@@ -8,13 +8,14 @@ import type { ProfilePlanLinkDetail } from "../../application/action-plan/profil
 import { evaluationFrameworkStatus } from "../../domain/action-plan-catalog/PlanPreparationDraft";
 
 /** Versions stored in the complete municipal expediente, not Firestore's immutable RELAS audit. */
-export function PlanDocumentActions({municipalityId,active,versions=[],worksheets=[],agendaActuations=[],profilePlanLinks,evaluationRounds=[],onValidate,onDeleteVersion}:{
+export function PlanDocumentActions({municipalityId,active,versions=[],worksheets=[],agendaActuations=[],profilePlanLinks,currentPrioritySelectionId,evaluationRounds=[],onValidate,onDeleteVersion}:{
  agendaActuations?:AgendaActuation[];
  municipalityId:string;
  active:DefinitiveActionPlanModuleProjection[];
  versions?:PlanDocument[];
  worksheets?:IndicatorWorksheet[];
  profilePlanLinks?:ProfilePlanLinkDetail[];
+ currentPrioritySelectionId?:string;
  evaluationRounds?:readonly EvaluationRound[];
  onValidate?:(document:PlanDocument)=>boolean;
  onDeleteVersion?:(document:PlanDocument)=>Promise<boolean>;
@@ -63,6 +64,8 @@ export function PlanDocumentActions({municipalityId,active,versions=[],worksheet
   <h3>Documento independiente del Plan de Acción</h3>
   <p>El borrador actual se descarga sin validar. Las versiones validadas se conservan por separado.</p>
   {latest&&<p>Última validación: {latest.generatedAt} · {latest.validatedBy}</p>}
+  {latest?.prioritySelectionId && latest.prioritySelectionId !== currentPrioritySelectionId &&
+   <p role="status" className="phase-blocked-notice">La última versión validada se basó en otra decisión de Priorización. La copia sigue disponible. Revisa el borrador con la decisión vigente antes de generar una nueva versión.</p>}
   {(()=>{
    const lines=active.map(({module,draft})=>({id:module.id,title:module.title,status:evaluationFrameworkStatus(draft?.evaluationFramework)}));
    const pending=lines.filter(l=>l.status.state!=="complete");

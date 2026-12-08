@@ -619,7 +619,80 @@ export const HEALTHY_HABITS_MODULE: ActionPlanCatalogModule = {
   ],
 };
 
-export const ACTION_PLAN_CATALOG = [HEALTHY_AGING_MODULE, ADDICTIONS_MODULE, EMOTIONAL_WELLBEING_MODULE, HEALTHY_HABITS_MODULE] as const;
+function equityGeneral(position: number, block: string, objective: string, action: string, metric: string,
+  unit: "%" | "Nº", measure: IndicatorMeasureReference
+): CatalogGeneralObjectiveTemplate {
+  return {
+    code: `EQ-OG${position}`,
+    thematicBlockName: block,
+    title: repertoireText(objective).text,
+    provenance: literalProvenance(objective, "general"),
+    specificObjectives: [{
+      code: `EQ-OE${position}.1`,
+      title: repertoireText(action).text,
+      provenance: literalProvenance(action, "especifico"),
+      indicator: {
+        ...indicator(`EQ-I${position}.1`, repertoireText(metric).text, measure.instrument, unit, "ascending", {
+          operationalDefinition: measure.population,
+          calculationMethod: measure.calculation,
+          dataOwner: measure.suggestedCustodian,
+          limitation: measure.limitation,
+        }),
+        provenance: literalProvenance(metric, "indicador"),
+        measureReference: measure,
+      },
+    }],
+  };
+}
+
+export const HEALTH_EQUITY_MODULE: ActionPlanCatalogModule = {
+  id: "equidad-2027-2030",
+  version: "1.0",
+  title: "Equidad y reducción de las desigualdades en salud",
+  strategicObjective: repertoireText("esa-2030:LE2").text,
+  strategicObjectiveProvenance: literalProvenance("esa-2030:LE2", "estrategico"),
+  sourceLabel: "Estrategia de Salud de Andalucía 2030 (ESA 2030) y Estrategia de Salud Comunitaria de Andalucía 2026–2030 (ESCA).",
+  sourceDate: "2026-12-08",
+  generalObjectives: [
+    equityGeneral(1, "Diagnóstico con perspectiva de género", "esca:OE2.1", "esca:LA2.1.1", "esca:I2.1.1.3", "%", {
+      correspondence: "parcial",
+      measureUnit: "% de UGC",
+      instrument: "Estudio de necesidades de la UGC y lista de comprobación de contenidos de la línea 2.1.1 de la ESCA.",
+      population: "UGC del ámbito de seguimiento. Confirmar con el Distrito qué UGC forman parte del denominador y cómo se tratan los casos RELAS.",
+      calculation: "UGC cuyos estudios incorporan la perspectiva de género divididas por las UGC del denominador acordado, por 100. En un expediente municipal, conservar el resultado de comprobación por UGC y su ámbito.",
+      timing: "Al revisar el estudio y su checklist. Repetir el cotejo cuando haya una nueva revisión.",
+      suggestedCustodian: "UGC y Distrito Sanitario.",
+      limitation: "Mide si el estudio incorpora la perspectiva de género. En una UGC de varios municipios, el resultado corresponde al conjunto de la UGC.",
+    }),
+    equityGeneral(2, "Determinantes sociales en atención primaria", "esca:OE2.2", "esca:LA2.2.2", "esca:I2.2.2.1", "%", {
+      correspondence: "directa",
+      measureUnit: "% de personas",
+      instrument: "Extracción agregada de los registros de determinantes sociales de la salud (DSS) en la historia clínica digital (HCD).",
+      population: "Personas de la población de referencia definida para la extracción por el SSPA. Documentar el ámbito y la fecha del corte.",
+      calculation: "Personas distintas con registro de DSS divididas por las personas de la población de referencia en el mismo corte, por 100.",
+      timing: "En cada corte comparable que facilite el SSPA.",
+      suggestedCustodian: "Servicio Andaluz de Salud. COMPÁS recoge exclusivamente totales agregados facilitados al municipio.",
+      limitation: "Mide cobertura del registro. La ausencia de registro no permite estimar cuántas personas tienen necesidades sociales.",
+    }),
+    equityGeneral(3, "Educación grupal con enfoque de determinantes sociales", "esca:OE2.3", "esca:LA2.3.3", "esca:I2.3.3.1", "Nº", {
+      correspondence: "directa",
+      measureUnit: "Actividades por equipo de atención primaria (EAP)",
+      instrument: "Registro de actividades grupales del EAP con identificación del enfoque de determinantes sociales.",
+      population: "Actividades realizadas por cada EAP durante el periodo convenido.",
+      calculation: "Contar una vez cada actividad elegible realizada por el equipo. Acordar y documentar el criterio para programas que se desarrollan en varias sesiones.",
+      timing: "Cierre anual, con el mismo periodo para cada EAP.",
+      suggestedCustodian: "Equipo de atención primaria y referente de salud comunitaria de la UGC.",
+      limitation: "Mide actividad realizada. Para valorar a quién alcanza, hace falta estudiar por separado las barreras de acceso y la cobertura de los grupos destinatarios.",
+    }),
+  ],
+  cautions: [
+    "Los tres indicadores son de realización según la ESCA. Su evolución no acredita que hayan disminuido las desigualdades en salud.",
+    "Para valorar una brecha de cobertura, acordar grupos comparables, población de referencia, ámbito y fuente. Documentar esa evaluación en el Plan. Usar datos agregados y evitar la identificación de personas.",
+    "La línea ayuda a mejorar el diagnóstico y los recursos que ya funcionan. Su adopción no obliga a multiplicar actividades ni convierte el Perfil municipal en el estudio de una UGC.",
+  ],
+};
+
+export const ACTION_PLAN_CATALOG = [HEALTHY_AGING_MODULE, ADDICTIONS_MODULE, EMOTIONAL_WELLBEING_MODULE, HEALTHY_HABITS_MODULE, HEALTH_EQUITY_MODULE] as const;
 
 export function getEligibleActionPlanModules(
   lectura: LecturaEstrategicaLocal,
