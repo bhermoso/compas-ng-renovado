@@ -46,8 +46,9 @@ export function DeliberativePrioritySelectionPanel({
   const [rationale, setRationale] = useState(selection?.deliberationRationale ?? "");
   const [citizenInfluence, setCitizenInfluence] = useState(selection?.citizenInfluenceStatement ?? "");
   const [decidedBy, setDecidedBy] = useState(selection?.decidedBy ?? "");
+  // Una decisión que ya no está vigente no presta su fecha a la nueva.
   const [decisionDate, setDecisionDate] = useState(
-    selection?.decidedAt.slice(0, 10) ?? new Date().toISOString().slice(0, 10),
+    selection && !isStale ? selection.decidedAt.slice(0, 10) : new Date().toISOString().slice(0, 10),
   );
   const [violations, setViolations] = useState<readonly string[]>([]);
 

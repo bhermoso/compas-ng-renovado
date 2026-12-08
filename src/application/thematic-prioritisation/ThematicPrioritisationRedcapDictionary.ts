@@ -36,9 +36,9 @@ export function buildThematicPrioritisationRedcapDictionary(): RedcapDictionaryD
         sectionHeader: "Priorización temática ciudadana",
         fieldType: "checkbox",
         fieldLabel:
-          "Seleccione las temáticas que considera prioritarias para el Plan Local de Salud.",
+          `¿Qué temas de salud le parecen más importantes en su municipio? Marque hasta ${MAX_SELECTED_TOPICS}.`,
         choicesOrCalculations: buildTopicChoices(),
-        fieldNote: `Máximo ${MAX_SELECTED_TOPICS} temáticas. La encuesta se ejecuta en REDCap; COMPÁS importa e interpreta el CSV resultante.`,
+        fieldNote: `Puede marcar entre 1 y ${MAX_SELECTED_TOPICS} temas.`,
         required: true,
         questionNumber: "1",
         fieldAnnotation: `@MAXCHECKED=${MAX_SELECTED_TOPICS}`,

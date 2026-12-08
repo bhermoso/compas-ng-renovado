@@ -377,3 +377,38 @@ describe("«<Municipio> elige»: consulta bloqueada en el Gestor", () => {
     expect(approval).toContain("objetivos generales y específicos");
   });
 });
+
+describe("«<Municipio> elige»: procedencia de las líneas y aspecto del cuestionario", () => {
+  const offer = municipalChoiceOffer(catalog, [EMOTIONAL_WELLBEING_MODULE], "prior-1");
+
+  it("dice qué prioridad del Grupo Motor lleva a cada línea", () => {
+    const html = renderToStaticMarkup(createElement(MunicipalChoiceSpace, {
+      municipalityId: "ficticio", municipalityName: "Atarfe", offer, consultations: [], onOpenManager: () => {},
+      lineSources: { [EMOTIONAL_WELLBEING_MODULE.id]: ["R3. Abordar el bienestar emocional"] },
+      decision: { decidedAt: "2026-12-05T12:00:00.000Z", decidedBy: "Grupo Motor de Atarfe" },
+    }));
+    expect(html).toContain("Por qué se ofrece esta línea (decisión registrada por Grupo Motor de Atarfe, sesión del 05/12/2026)");
+    expect(html).toContain("R3. Abordar el bienestar emocional");
+  });
+
+  it("sin decisión explica por qué se ofrece todo el catálogo", () => {
+    const all = municipalChoiceOffer(catalog, [], undefined);
+    const html = renderToStaticMarkup(createElement(MunicipalChoiceSpace, {
+      municipalityId: "ficticio", municipalityName: "Atarfe", offer: all, consultations: [], onOpenManager: () => {},
+    }));
+    expect(html).toContain("no tiene una decisión del Grupo Motor registrada; por eso se ofrecen todas las líneas");
+  });
+
+  it("el diccionario lleva introducción, tarjeta por línea, preguntas destacadas, opciones en columna y cierre sin cambiar las variables", () => {
+    const consultation = createMunicipalChoiceConsultation("ficticio", offer, AT, { municipalityName: "Atarfe" });
+    const csv = municipalChoiceDictionary(consultation);
+    expect(csv).toContain(`${consultation.id}_intro`);
+    expect(csv).toContain("Cómo responder");
+    expect(csv).toContain(`${consultation.id}_le1`);
+    expect(csv).toContain("Línea 1 del Plan de Acción");
+    expect(csv).toContain(`${consultation.id}_fin`);
+    expect(csv).toContain("Gracias por participar en Atarfe elige");
+    expect(csv).toMatch(new RegExp(`${consultation.id}_og1,[^\\n]*,LV,`));
+    expect(csv).not.toMatch(/<script/i);
+  });
+});

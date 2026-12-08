@@ -88,8 +88,9 @@ export function ThematicPrioritisationModal({
             </h2>
             <p className="tp-modal__desc">
               Registra hasta <strong>{MAX_SELECTED_TOPICS} temáticas</strong> procedentes
-              de la encuesta REDCap o de una transcripción técnica validada. Su valor
-              es informativo para la deliberación; no sustituye la votación ciudadana.
+              de la encuesta REDCap o de una transcripción técnica validada. Es el resultado
+              de la priorización ciudadana: forma parte del Perfil y el Grupo Motor lo tiene
+              en cuenta al priorizar, sin que decida por él.
             </p>
           </div>
           <button
@@ -157,8 +158,9 @@ export function ThematicPrioritisationModal({
           </p>
           <p className="tp-modal__import-desc">
             Carga la exportación CSV del formulario{" "}
-            <code>papeleta_pri_tematica</code>. COMPÁS calculará el
-            ranking y propondrá el Top&nbsp;5 como lectura informativa.
+            <code>papeleta_pri_tematica</code>. COMPÁS cuenta las papeletas completas,
+            ordena las temáticas por votos y registra las {MAX_SELECTED_TOPICS} más votadas
+            como resultado de la priorización ciudadana.
           </p>
 
           <div className="tp-import-zone">
@@ -234,7 +236,7 @@ export function ThematicPrioritisationModal({
 
               {topFiveMatchesSelection && (
                 <p className="tp-study__status">
-                  Top 5 incorporado. No hay cambios pendientes que guardar.
+                  Resultado registrado: las {MAX_SELECTED_TOPICS} temáticas más votadas. No hay cambios pendientes que guardar.
                 </p>
               )}
 
@@ -247,10 +249,10 @@ export function ThematicPrioritisationModal({
                 disabled={!canApplyTopFive}
               >
                 {topFiveMatchesSelection
-                  ? "Top 5 incorporado como resultado informativo"
+                  ? "Resultado registrado"
                   : selectedIds.length > 0
-                    ? "Restaurar Top 5 como resultado informativo"
-                    : "Incorporar Top 5 como resultado informativo"}
+                    ? `Volver a las ${MAX_SELECTED_TOPICS} más votadas`
+                    : `Registrar las ${MAX_SELECTED_TOPICS} más votadas como resultado`}
               </button>
             </div>
           )}
