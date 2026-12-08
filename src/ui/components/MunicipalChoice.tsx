@@ -216,6 +216,7 @@ function selectionCounts(lines: readonly MunicipalChoiceLine[]) {
  */
 export function MunicipalChoiceSpace({
   municipalityId, municipalityName, profile, offer, blockedReason, consultations, onSave, onOpenManager, onOpenGroupMotorDecision, approvalSlot,
+  lineSources = {}, decision,
 }: {
   municipalityId: string;
   municipalityName: string;
@@ -230,6 +231,10 @@ export function MunicipalChoiceSpace({
   onOpenGroupMotorDecision?: () => void;
   /** Registro de la aprobación del Perfil por el Grupo Motor, cuando es lo que falta. */
   approvalSlot?: ReactNode;
+  /** Prioridades de la decisión vigente que vinculan cada línea (por identificador de línea). */
+  lineSources?: Record<string, string[]>;
+  /** Decisión vigente del Grupo Motor en que se apoya la oferta. */
+  decision?: { decidedAt: string; decidedBy: string };
 }) {
   const current = currentMunicipalChoice(consultations, municipalityId, offer);
   const [marked, setMarked] = useState<Set<string>>(() =>
@@ -277,6 +282,15 @@ export function MunicipalChoiceSpace({
         </>
         : <>
           <p className="mce-basis">{basisText(offer)}</p>
+          {offer.basis === "grupo-motor"
+            ? <div className="mce-origin">
+              <p>Por qué se ofrece{offer.lines.length === 1 ? " esta línea" : "n estas líneas"}{decision ? ` (decisión registrada por ${decision.decidedBy}, sesión del ${day(decision.decidedAt)})` : ""}:</p>
+              <ul>{offer.lines.map(line => <li key={line.moduleId}><strong>{line.title}</strong>
+                {" ← "}{(lineSources[line.moduleId] ?? []).join("; ") || "sin prioridad vinculada"}</li>)}</ul>
+              {onOpenGroupMotorDecision && <p><button type="button" className="mce-deps__link" onClick={onOpenGroupMotorDecision}>Revisar la decisión del Grupo Motor</button></p>}
+            </div>
+            : <p className="mce-origin">Este expediente no tiene una decisión del Grupo Motor registrada; por eso se ofrecen todas las líneas del catálogo.
+              {onOpenGroupMotorDecision && <> <button type="button" className="mce-deps__link" onClick={onOpenGroupMotorDecision}>Ir a la decisión del Grupo Motor</button></>}</p>}
           {approvalMissing && <div className="mce-approval">
             <p role="status">{profile && !profile.validated
               ? "Primero, el equipo técnico debe validar el Perfil vigente en «Perfil de Salud Local → Gestión y versiones». Después se puede registrar la aprobación del Grupo Motor."
@@ -306,6 +320,7 @@ export function MunicipalChoiceSpace({
     </section>}
     <section className="mce-block" aria-labelledby="mce-collection">
       <h4 id="mce-collection" className="mce-eyebrow">3 · Recogida en REDCap</h4>
+      <RedcapLookHelp />
       {!current
         ? <p>Cuando generes el diccionario, crea con él el instrumento en REDCap. Las respuestas se leen en el Gestor de Encuestas.</p>
         : <>
@@ -319,6 +334,21 @@ export function MunicipalChoiceSpace({
       <p><button type="button" className="tp-panel__open-btn" onClick={onOpenManager}>Abrir en el Gestor de Encuestas</button></p>
     </section>
   </article>;
+}
+
+/** Ajustes de la encuesta en REDCap que no van en el diccionario y dan el aspecto final. */
+export function RedcapLookHelp() {
+  return <details className="mce-help">
+    <summary>Cómo dejar la encuesta con buen aspecto en REDCap</summary>
+    <p>El diccionario ya trae la presentación del Perfil, la introducción, una tarjeta por línea, las preguntas destacadas y el cierre. Lo demás se ajusta en el proyecto:</p>
+    <ol>
+      <li>En <strong>Online Designer</strong>, activa el instrumento como encuesta y desactiva la numeración automática de preguntas.</li>
+      <li>En <strong>Survey Settings</strong>, elige un tema claro con el azul <code>#0074c8</code> como color principal y sube el logo del municipio o de la RELAS.</li>
+      <li>En <strong>Question display format</strong>, elige <em>One section per page</em>: cada línea queda en su página.</li>
+      <li>Activa la barra de progreso y escribe un texto de agradecimiento al terminar.</li>
+    </ol>
+    <p className="mce-note">Los nombres de estas opciones pueden variar con la versión de REDCap.</p>
+  </details>;
 }
 
 /** Instrucciones para exportar de REDCap el CSV que lee COMPÁS. */

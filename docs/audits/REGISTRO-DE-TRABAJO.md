@@ -22,6 +22,45 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-08 · De la decisión del Grupo Motor a «<Municipio> elige»; aspecto del cuestionario en REDCap
+
+GitHub Pages al empezar: `fea2df9`.
+
+**Hecho comunicado por el responsable.** Tras validar el Perfil, elegir
+recomendaciones y asociarlas a líneas, «Atarfe elige» ofrecía todas las
+líneas o más de la única seleccionada. El diccionario REDCap resultaba pobre.
+
+**Comprobación de la cadena (datos sintéticos, navegador).** Expediente de
+prueba de Atarfe con un Perfil validado de tres recomendaciones. En
+Priorización se elige R3 y se vincula a «Bienestar emocional y salud mental»;
+la decisión se guarda con ese único vínculo y «Atarfe elige» ofrece solo esa
+línea. Lo mismo partiendo de una decisión anterior no vigente con dos líneas.
+La oferta solo puede ser el catálogo completo cuando el expediente no tiene
+decisión registrada. No reproducido con el expediente real: sin acceso a
+Firebase en esta sesión.
+
+**Fallo encontrado y corregido.** Al registrar una decisión nueva sobre una
+anterior no vigente, el formulario heredaba la fecha de la anterior (la prueba
+la registró con fecha 01/11/2026). Ahora propone la fecha del día.
+
+**Cambios.**
+- «Atarfe elige» dice por qué se ofrece cada línea: la recomendación o la
+  prioridad propia que la vincula y la decisión (quién la registró, fecha de
+  sesión), con enlace para revisarla. Sin decisión, explica que por eso se
+  ofrece todo el catálogo.
+- Diccionario: introducción «Cómo responder», tarjeta por línea con su objetivo
+  estratégico y fuente, preguntas destacadas, opciones en columna a la
+  izquierda (`LV`), secciones con nombre para paginar y cierre. Las variables,
+  las opciones y la lectura del CSV no cambian.
+- Guía «Cómo dejar la encuesta con buen aspecto en REDCap» (tema, logo, una
+  sección por página, barra de progreso).
+
+**Comprobaciones.** Suite completa y lint con los 3 errores previos. Vista
+simulada del cuestionario a partir del CSV. No verificado en una instancia de
+REDCap.
+
+---
+
 ## 2026-12-08 · Diccionario y lectura de la priorización temática ciudadana
 
 GitHub Pages al empezar: `fea2df9`.

@@ -1109,6 +1109,12 @@ export default function App() {
   const choiceProfile = useMemo(() => municipalChoiceProfile(choiceExternalProfile), [choiceExternalProfile]);
   const choiceApproval = currentProfileApproval(workspace.groupMotorProfileApprovals, choiceExternalProfile?.id);
   const choiceOffer = choiceStale ? undefined : municipalChoiceOffer(choiceCatalog, consultationModules, consultationPriorityId, choiceApproval);
+  // Por qué se ofrece cada línea: las prioridades de la decisión vigente que la vinculan.
+  const choiceLineSources: Record<string, string[]> = Object.fromEntries(runtime.eligibleActionPlanModules.map(({module, sourceScenarioIds}) => [
+    module.id,
+    sourceScenarioIds.map(id => runtime.lectura?.escenarios.find(s => s.id === id)?.tema
+      ?? `Prioridad propia: ${workspace.deliberativePrioritySelection?.ownPriorities?.find(o => o.id === id)?.title ?? id}`),
+  ]));
   const choiceBlockedReason = choiceStale
     ? "La priorización del Grupo Motor no está vigente. Revísala en «Priorización» antes de preparar la consulta."
     : choiceOffer && municipalChoiceBlockedReason(choiceOffer);
@@ -4266,6 +4272,9 @@ export default function App() {
                 profile={choiceProfile} offer={choiceOffer} blockedReason={choiceBlockedReason}
                 consultations={workspace.municipalChoiceConsultations ?? []}
                 onSave={canWriteConsultations ? saveMunicipalChoice : undefined}
+                lineSources={choiceLineSources}
+                decision={consultationPriorityId && workspace.deliberativePrioritySelection
+                  ? { decidedAt: workspace.deliberativePrioritySelection.decidedAt, decidedBy: workspace.deliberativePrioritySelection.decidedBy } : undefined}
                 onOpenManager={() => setView("ges")}
                 onOpenGroupMotorDecision={() => { setFocusGroupMotorDecision(true); setView("priorizacion"); }} />
             ) },

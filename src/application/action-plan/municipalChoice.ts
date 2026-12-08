@@ -16,7 +16,7 @@ import type { ActionPlanCatalogModule } from "../../domain/action-plan-catalog/A
 import type { ExternalHealthProfile } from "../../domain/health-profile/ExternalHealthProfile";
 import { exportRedcapDictionaryToCsv, type RedcapDictionaryDefinition, type RedcapFieldDefinition } from "../questionnaire/redcap";
 import { readCsv } from "./planConsultation";
-import { municipalChoiceInfographicHtml } from "./municipalChoiceInfographic";
+import { municipalChoiceInfographicHtml, surveyClosingHtml, surveyIntroHtml, surveyLineCardHtml, surveyQuestionHtml } from "./municipalChoiceInfographic";
 import { discardedPresentation, omitProposals, profileProposals } from "../health-profile/profileChoices";
 import { parseProfileStructure, type ProfileKeyFigure, type ProfileRecommendationType } from "../health-profile/profileStructure";
 
@@ -325,6 +325,11 @@ export function municipalChoiceDictionary(consultation: MunicipalChoiceConsultat
   const formName = consultation.id;
   const names = fieldNames(consultation);
   const q = MUNICIPAL_CHOICE_QUESTIONS;
+  const literal = consultation.format === "literal";
+  const municipalityName = consultation.presentation?.municipalityName;
+  const total = consultation.lines.length;
+  // Opciones en columna, alineadas a la izquierda bajo la pregunta.
+  const checkbox = { fieldType: "checkbox", customAlignment: "LV" } as const;
   const fields: RedcapFieldDefinition[] = [
     { fieldName: "record_id", formName, fieldType: "text", fieldLabel: "Identificador de registro", required: true },
   ];
@@ -334,37 +339,50 @@ export function municipalChoiceDictionary(consultation: MunicipalChoiceConsultat
       fieldLabel: municipalChoiceInfographicHtml(consultation.presentation.municipalityName, consultation.presentation.profile),
     });
   }
+  if (municipalityName) {
+    fields.push({
+      fieldName: `${formName}_intro`, formName, fieldType: "descriptive", sectionHeader: "Tu propuesta",
+      fieldLabel: surveyIntroHtml(municipalityName, Boolean(names.lines)),
+    });
+  }
   if (names.lines) {
     fields.push({
-      fieldName: names.lines, formName, fieldType: "checkbox", sectionHeader: "Líneas del Plan de Acción",
-      fieldLabel: q.lines, fieldNote: q.linesNote, choicesOrCalculations: choices(consultation.lines.map(l => consultation.format === "literal" ? l.strategicObjective : l.title)),
+      fieldName: names.lines, formName, ...checkbox, sectionHeader: "Líneas del Plan de Acción",
+      fieldLabel: surveyQuestionHtml(q.lines), fieldNote: q.linesNote,
+      choicesOrCalculations: choices(consultation.lines.map(l => literal ? l.strategicObjective : l.title)),
     });
   }
   consultation.lines.forEach((line, i) => {
-    if (consultation.format === "literal") fields.push({
-      fieldName: `${formName}_le${i + 1}`, formName, fieldType: "descriptive", sectionHeader: line.title,
-      fieldLabel: line.strategicObjective, fieldNote: line.strategicSource,
-      ...(names.lines ? { branchingLogic: `[${names.lines}(${i + 1})] = '1'` } : {}),
+    const section = `Línea ${i + 1}${total > 1 ? ` de ${total}` : ""} · ${line.title}`;
+    const shown = names.lines ? { branchingLogic: `[${names.lines}(${i + 1})] = '1'` } : {};
+    if (literal) fields.push({
+      fieldName: `${formName}_le${i + 1}`, formName, fieldType: "descriptive", sectionHeader: section,
+      fieldLabel: surveyLineCardHtml(i + 1, total, line.title, line.strategicObjective, line.strategicSource), ...shown,
     });
-    if (consultation.format === "literal" && !line.generals.length) return;
+    if (literal && !line.generals.length) return;
     fields.push({
-      fieldName: names.generals[i], formName, fieldType: "checkbox",
-      ...(consultation.format === "literal" ? {} : { sectionHeader: line.title }),
-      fieldLabel: q.generals(line.title), fieldNote: q.generalsNote,
-      choicesOrCalculations: choices(line.generals.map(g => g.label)),
-      ...(names.lines ? { branchingLogic: `[${names.lines}(${i + 1})] = '1'` } : {}),
+      fieldName: names.generals[i], formName, ...checkbox,
+      ...(literal ? {} : { sectionHeader: section }),
+      fieldLabel: surveyQuestionHtml(q.generals(line.title)), fieldNote: q.generalsNote,
+      choicesOrCalculations: choices(line.generals.map(g => g.label)), ...shown,
     });
     line.generals.forEach((general, j) => {
       if (!general.specifics.length) return;
       fields.push({
-        fieldName: names.specifics[i][j], formName, fieldType: "checkbox",
-        fieldLabel: q.specifics(general.label), fieldNote: q.specificsNote,
+        fieldName: names.specifics[i][j], formName, ...checkbox,
+        fieldLabel: surveyQuestionHtml(q.specifics(general.label)), fieldNote: q.specificsNote,
         choicesOrCalculations: choices(general.specifics.map(s => s.label)),
         branchingLogic: `[${names.generals[i]}(${j + 1})] = '1'`,
       });
     });
   });
-  fields.push({ fieldName: names.observations, formName, fieldType: "notes", fieldLabel: q.observations });
+  fields.push({
+    fieldName: names.observations, formName, fieldType: "notes", sectionHeader: "Para terminar",
+    fieldLabel: surveyQuestionHtml(q.observations, "Si quieres, explica tu elección o propón algo que no aparezca en la lista."),
+  });
+  if (municipalityName) {
+    fields.push({ fieldName: `${formName}_fin`, formName, fieldType: "descriptive", fieldLabel: surveyClosingHtml(municipalityName) });
+  }
   const dictionary: RedcapDictionaryDefinition = { instrumentName: formName, fields };
   return exportRedcapDictionaryToCsv(dictionary);
 }

@@ -122,3 +122,5 @@
 .mce-previous details { margin: 8px 0 0 12px; }
 .mce-deps { margin: 0 0 14px; padding-left: 22px; display: grid; gap: 6px; line-height: 1.5; max-width: 78ch; }
 .mce-deps__link { margin-left: 4px; padding: 0; border: 0; background: none; color: var(--azul); text-decoration: underline; cursor: pointer; font: inherit; }
+.mce-origin { padding: 10px 14px; border: 1px solid var(--borde); background: var(--blanco); max-width: 62rem; }
+.mce-origin ul { margin: 6px 0; padding-left: 20px; line-height: 1.55; }

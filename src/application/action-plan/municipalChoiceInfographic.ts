@@ -97,3 +97,48 @@ export function municipalChoiceInfographicHtml(municipalityName: string, profile
   }
   return `<div style="font-family:${C.font};color:${C.ink};background:${C.page};padding:24px;max-width:960px;text-align:left">${parts.join("")}</div>`;
 }
+
+/*
+ * Piezas del cuestionario en REDCap. Las etiquetas y los campos descriptivos
+ * admiten HTML con estilos en línea; las opciones se dejan en texto plano para
+ * que las exportaciones con etiquetas sigan siendo legibles.
+ */
+
+/** Pregunta destacada, con una línea de ayuda opcional. */
+export function surveyQuestionHtml(question: string, help?: string): string {
+  return `<div style="font-family:${C.font};font-size:17px;font-weight:600;line-height:1.4;color:${C.ink}">${esc(question)}</div>` +
+    (help ? `<div style="font-family:${C.font};margin-top:4px;font-size:14px;font-weight:400;line-height:1.5;color:${C.muted}">${esc(help)}</div>` : "");
+}
+
+/** Tarjeta de línea: posición, nombre, objetivo estratégico y su fuente. */
+export function surveyLineCardHtml(position: number, total: number, title: string, strategicObjective: string, source?: string): string {
+  return `<div style="font-family:${C.font};background:#fff;border:1px solid ${C.line};border-left:4px solid ${C.blue};padding:14px 18px;margin:6px 0">` +
+    `<div style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${C.muted}">Línea ${position}${total > 1 ? ` de ${total}` : ""} del Plan de Acción</div>` +
+    `<div style="margin:4px 0 8px;font-size:21px;font-weight:700;line-height:1.25;color:${C.deep}">${esc(title)}</div>` +
+    (strategicObjective ? `<div style="font-size:15px;line-height:1.55;color:${C.ink}"><strong>Objetivo estratégico.</strong> ${esc(strategicObjective)}</div>` : "") +
+    (source ? `<div style="margin-top:6px;font-size:12px;color:${C.faint}">${esc(source)}</div>` : "") +
+    `</div>`;
+}
+
+/** Cómo responder: va antes de la primera pregunta. */
+export function surveyIntroHtml(municipalityName: string, asksLines: boolean): string {
+  const steps = [
+    asksLines ? "Marca las líneas del Plan de Acción que te parezcan importantes." : "Te presentamos la línea que el Grupo Motor ha priorizado.",
+    "Dentro de cada línea, marca los objetivos que propones. Puedes marcar varios.",
+    "Al final puedes dejar una observación. No escribas nombres ni datos personales.",
+  ];
+  return `<div style="font-family:${C.font};background:${C.page};border-top:3px solid ${C.blue};padding:16px 20px">` +
+    `<div style="font-size:18px;font-weight:700;color:${C.deep}">Cómo responder</div>` +
+    `<ol style="margin:8px 0 0;padding-left:20px;font-size:15px;line-height:1.6;color:${C.ink}">${steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>` +
+    `<div style="margin-top:10px;font-size:13px;color:${C.muted}">La encuesta es anónima. Lo que respondas se suma a las demás respuestas y se presenta al Grupo Motor de ${esc(municipalityName)}.</div>` +
+    `</div>`;
+}
+
+/** Cierre antes de enviar. */
+export function surveyClosingHtml(municipalityName: string): string {
+  return `<div style="font-family:${C.font};text-align:center;padding:18px 12px">` +
+    `<div style="width:120px;height:3px;background:${C.gradient};margin:0 auto 12px"></div>` +
+    `<div style="font-size:18px;font-weight:700;color:${C.deep}">Gracias por participar en ${esc(municipalityName)} elige</div>` +
+    `<div style="margin-top:6px;font-size:14px;color:${C.muted}">Pulsa «Enviar» para registrar tu respuesta.</div>` +
+    `</div>`;
+}
