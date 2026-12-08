@@ -89,3 +89,22 @@ describe("recomendaciones con la disposición de las conclusiones", () => {
       .toEqual({ body: "Estimar la soledad no deseada con el Gestor de Encuestas" });
   });
 });
+
+describe("«elige»: recomendaciones por su clave y título", () => {
+  it("recommendationLabel reduce una recomendación citada a su clave y título", async () => {
+    const { recommendationLabel } = await import("../src/application/health-profile/profileStructure");
+    expect(recommendationLabel("R1. Bienestar emocional. Tratar el bienestar emocional como asunto del Plan."))
+      .toBe("R1. Bienestar emocional");
+    expect(recommendationLabel("Prioridad propia: Soledad")).toBe("Prioridad propia: Soledad");
+  });
+
+  it("el resumen y la infografía muestran el título de cada recomendación", async () => {
+    const { municipalChoiceInfographicHtml } = await import("../src/application/action-plan/municipalChoiceInfographic");
+    const html = municipalChoiceInfographicHtml("Atarfe", {
+      id: "p", title: "Perfil", validated: true, figures: [], overallReading: [], conclusions: [],
+      recommendations: [{ id: "R1", type: "Abordar", text: "Bienestar emocional. Tratar el bienestar emocional como asunto del Plan." }],
+    });
+    expect(html).toContain("Bienestar emocional");
+    expect(html).not.toContain("Tratar el bienestar emocional");
+  });
+});
