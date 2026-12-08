@@ -374,7 +374,7 @@ export function ExternalProfileDashboard({auditWorkspace,compact=false,municipal
     </p>
     {selected === active && selected.status === 'review' && <>
      <p>{pendingChoices.length
-       ? `Faltan ${pendingChoices.length} decisiones sobre conclusiones o recomendaciones antes de registrar la validación.`
+       ? `Conclusiones y recomendaciones pendientes de seleccionar: ${pendingChoices.length}. Resuelve estas decisiones antes de registrar la validación.`
        : 'La validación se registra expresamente para esta revisión y queda asociada a la cuenta que la registra.'}</p>
      {pendingChoices.length > 0
        ? tab !== 'choice' && <button type="button" className="ea-act" onClick={()=>setTab('choice')}>Ir a Elección del equipo técnico</button>
