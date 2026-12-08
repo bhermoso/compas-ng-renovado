@@ -22,6 +22,17 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-08 · El resumen infográfico de «elige» se muestra abierto
+
+**Hecho observado.** Con la versión `fa7e369` publicada, el responsable no
+encontraba el resumen en Atarfe: la línea «Primera página: resumen del Perfil
+de Salud Local» no parecía un desplegable y el resumen quedaba oculto.
+
+**Cambio.** El desplegable se abre por defecto y su título se marca como
+pulsable. Comprobado en Chromium con el componente real y el Perfil de prueba:
+el resumen se ve (753 px) sin pulsar nada. Suite completa: 3189 pruebas y 2
+omitidas.
+
 ## 2026-12-08 · El resumen infográfico no aparecía en la vista previa de «elige»
 
 **Petición del responsable.** En Atarfe, el resumen infográfico del Perfil no
