@@ -22,6 +22,27 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-08 · Un solo resumen de recomendaciones en Priorización
+
+GitHub Pages al empezar: `dfd2a30`.
+
+**Petición del responsable.** Quitar el panel duplicado de recomendaciones.
+
+**Cambios.**
+- El formulario «Decisión del Grupo Motor» ya no repite la lista de
+  recomendaciones. Remite al desplegable anterior, que ahora se llama
+  «Recomendaciones del Perfil vigente» (antes «Candidaturas técnicas») y
+  conserva la procedencia y los avisos de validación. Al adoptar una línea se
+  siguen pudiendo citar las recomendaciones que la apoyan.
+- `tests/perfil-unico-fundamentos-contract.test.ts` esperaba la versión 3.2.0
+  del contrato metodológico. Fallaba en `master` desde la #344, porque la
+  comprobación de la PR no ejecuta la suite completa. Pasa a 3.3.0.
+
+**Comprobación.** Suite: 3188 pruebas y 2 omitidas. Lint: los 3 errores
+previos.
+
+---
+
 ## 2026-12-08 · La decisión del Grupo Motor adopta líneas; las recomendaciones, resumen previo
 
 GitHub Pages al empezar: `d546020`. Se fusionó antes [#343](https://github.com/bhermoso/compas-ng-renovado/pull/343) (adopción aparte de la relación).

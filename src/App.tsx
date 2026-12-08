@@ -4387,7 +4387,7 @@ export default function App() {
         {/* ── ⑤ Priorizaciones — técnica y participativa ──────── */}
         {view === "priorizacion" && (
           <>
-            <WorkspaceDisclosure title="Candidaturas técnicas">
+            <WorkspaceDisclosure title="Recomendaciones del Perfil vigente">
             <PrioritizationPanel
               prioritization={runtime.prioritization}
               externalSource={(() => {
