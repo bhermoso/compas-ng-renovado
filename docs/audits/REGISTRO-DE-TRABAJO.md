@@ -22,6 +22,29 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-08 · «elige»: recomendaciones por su clave y título
+
+**Petición del responsable.** Acortar las recomendaciones citadas en «Por qué
+se ofrece esta línea» y presentar las recomendaciones de «Lo que dice el
+Perfil» como las conclusiones, con su título.
+
+**Cambios.**
+- «Por qué se ofrece esta línea»: cada recomendación de apoyo se cita por su
+  clave y título («R1. Bienestar emocional; R2. Mujeres y población en edad de
+  trabajar…»), con `recommendationLabel` (`profileStructure.ts`).
+- «Lo que dice el Perfil» y la infografía de REDCap (primera página de la
+  encuesta): de cada recomendación se muestra su título, con el tipo como
+  etiqueta. La nota al pie lo dice. El título es texto literal del Perfil; el
+  texto completo sigue en el Perfil. Las consultas guardadas no cambian: el
+  título se obtiene al mostrarlas.
+- No se tocan «se apoya en» de la decisión del Grupo Motor, del Plan ni del
+  documento del Plan.
+
+**Comprobaciones.** Suite completa: 3191 pruebas y 2 omitidas. `tsc -b` y lint
+sin errores nuevos. No verificado con el expediente de Atarfe; con el texto
+pegado por el responsable, «R1. Bienestar emocional. Tratar…» da «Bienestar
+emocional».
+
 ## 2026-12-08 · El resumen infográfico de «elige» se muestra abierto
 
 **Hecho observado.** Con la versión `fa7e369` publicada, el responsable no

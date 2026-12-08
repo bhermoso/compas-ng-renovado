@@ -1,3 +1,4 @@
+import { recommendationLabel, recommendationParts } from "../../application/health-profile/profileStructure";
 import { useState, type ReactNode } from "react";
 import { CompasCover } from "./HomePortada";
 import { sha256Hex } from "../../application/document-ingestion/sha256";
@@ -73,10 +74,10 @@ function ProfileInfographic({ profile }: { profile?: MunicipalChoiceProfile }) {
       {/* Misma disposición que las conclusiones; el tipo, como etiqueta. */}
       <ol className="mce-list">
         {profile.recommendations.map(r => <li key={r.id}><span className="mce-list__id">{r.id}</span>
-          <span>{r.type && <span className="mce-list__tag">{r.type}</span>}{r.text}</span></li>)}
+          <span>{r.type && <span className="mce-list__tag">{r.type}</span>}{recommendationParts(r).title ?? r.text}</span></li>)}
       </ol>
     </div>}
-    <p className="mce-note">Texto literal del Perfil vigente.{profile.validated && " Las propuestas que el equipo técnico descartó no se muestran."}</p>
+    <p className="mce-note">Texto literal del Perfil vigente; de cada recomendación se muestra su título.{profile.validated && " Las propuestas que el equipo técnico descartó no se muestran."}</p>
   </section>;
 }
 
@@ -288,7 +289,7 @@ export function MunicipalChoiceSpace({
             ? <div className="mce-origin">
               <p>Por qué se ofrece{offer.lines.length === 1 ? " esta línea" : "n estas líneas"}{decision ? ` (decisión registrada por ${decision.decidedBy}, sesión del ${day(decision.decidedAt)})` : ""}:</p>
               <ul>{offer.lines.map(line => <li key={line.moduleId}><strong>{line.title}</strong>
-                {" · adoptada por el Grupo Motor"}{(lineSources[line.moduleId] ?? []).length > 0 && `; se apoya en: ${lineSources[line.moduleId].join("; ")}`}</li>)}</ul>
+                {" · adoptada por el Grupo Motor"}{(lineSources[line.moduleId] ?? []).length > 0 && `; se apoya en: ${lineSources[line.moduleId].map(recommendationLabel).join("; ")}`}</li>)}</ul>
               {onOpenGroupMotorDecision && <p><button type="button" className="mce-deps__link" onClick={onOpenGroupMotorDecision}>Revisar la decisión del Grupo Motor</button></p>}
             </div>
             : <p className="mce-origin">Este expediente no tiene una decisión del Grupo Motor registrada; por eso se ofrecen todas las líneas del catálogo.

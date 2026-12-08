@@ -352,6 +352,18 @@ function overallReadingOf(section: ProfileSection | undefined): string[] {
 }
 
 /**
+ * Clave y título de una recomendación citada con su texto completo
+ * («R1. Bienestar emocional. Tratar…» → «R1. Bienestar emocional»). Un texto
+ * que no empieza por una clave R se devuelve igual.
+ */
+export function recommendationLabel(cited: string): string {
+  const match = /^(R\d+)\.\s+([\s\S]+)$/.exec(cited.trim());
+  if (!match) return cited;
+  const { title } = recommendationParts({ text: match[2] });
+  return `${match[1]}. ${title ?? match[2]}`;
+}
+
+/**
  * Encabezado de una recomendación, para disponerla como una conclusión: si el
  * texto empieza con una frase corta («Bienestar emocional. Tratar…»), esa frase
  * es el título y el resto el cuerpo. No cambia el texto: solo lo reparte.

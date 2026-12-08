@@ -7,6 +7,7 @@
  * ol, li, strong). Las cajas son `inline-block`: en pantallas estrechas pasan a
  * una columna. El texto del Perfil se reproduce literalmente y se escapa.
  */
+import { recommendationParts } from "../health-profile/profileStructure";
 import { COVER_LOGO_IDS, getPublishableLogos } from "../../domain/branding/logoRegistry";
 import type { MunicipalChoiceProfile } from "./municipalChoice";
 
@@ -87,9 +88,9 @@ export function municipalChoiceInfographicHtml(municipalityName: string, profile
     if (profile.recommendations.length) {
       parts.push(eyebrow("Recomendaciones"));
       // Misma disposición que las conclusiones; el tipo, como etiqueta.
-      parts.push(idList(profile.recommendations.map(r => ({ id: r.id, text: r.text, ...(r.type ? { tag: r.type } : {}) }))));
+      parts.push(idList(profile.recommendations.map(r => ({ id: r.id, text: recommendationParts(r).title ?? r.text, ...(r.type ? { tag: r.type } : {}) }))));
     }
-    parts.push(`<div style="margin-top:18px;font-size:12px;color:${C.faint}">Texto literal del Perfil de Salud Local${profile.validated ? " validado por el equipo técnico" : ""}.</div>`);
+    parts.push(`<div style="margin-top:18px;font-size:12px;color:${C.faint}">Texto literal del Perfil de Salud Local${profile.validated ? " validado por el equipo técnico" : ""}; de cada recomendación se muestra su título.</div>`);
   }
   return `<div style="font-family:${C.font};color:${C.ink};background:${C.page};padding:24px;max-width:960px;text-align:left">${parts.join("")}</div>`;
 }
