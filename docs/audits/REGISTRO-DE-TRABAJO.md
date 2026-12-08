@@ -22,6 +22,25 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-08 · El resumen infográfico no aparecía en la vista previa de «elige»
+
+**Petición del responsable.** En Atarfe, el resumen infográfico del Perfil no
+aparece en la vista previa del cuestionario.
+
+**Causa.** La vista previa está dentro del desplegable «Primera página: resumen
+del Perfil de Salud Local». El marco medía su contenido al cargarse, con el
+desplegable cerrado; el navegador no lo dibuja y la medida es 0, así que el
+marco quedaba con 8 px de alto y al abrir el desplegable no se veía nada.
+Reproducido con Chromium: 12 px tras abrir.
+
+**Cambio.** `MunicipalChoice.tsx`: el marco ignora la medida 0 y vuelve a
+medir cuando su contenido cambia de tamaño (también al abrir el desplegable).
+Con la misma lógica en Chromium, el marco pasa a 512 px para un contenido de
+500 px. El diccionario REDCap no cambia: ya incluía la presentación.
+
+**Comprobaciones.** Suite completa: 3189 pruebas y 2 omitidas. Lint sin errores
+nuevos. No verificado en la web publicada con el expediente de Atarfe.
+
 ## 2026-12-08 · Recomendaciones con la disposición de las conclusiones
 
 **Petición del responsable.** Presentar las recomendaciones con la misma

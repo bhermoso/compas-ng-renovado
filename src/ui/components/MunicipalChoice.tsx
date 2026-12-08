@@ -134,8 +134,15 @@ function ProfilePresentationFrame({ municipalityName, profile }: { municipalityN
   return <iframe className="mce-redcap-preview" title="Presentación del Perfil en REDCap" sandbox="allow-same-origin"
     srcDoc={`<!doctype html><meta charset="utf-8"><body style="margin:0;background:#fff">${html}</body>`}
     style={{ height }} onLoad={event => {
-      const doc = event.currentTarget.contentDocument;
-      if (doc) setHeight(doc.documentElement.scrollHeight + 8);
+      const frame = event.currentTarget;
+      const doc = frame.contentDocument;
+      if (!doc) return;
+      // Dentro de un desplegable cerrado el marco no tiene medida (0 px): se vuelve
+      // a medir cuando el contenido cambia de tamaño, también al abrirlo.
+      const measure = () => { const contentHeight = doc.body.scrollHeight; if (contentHeight > 0) setHeight(contentHeight + 8); };
+      measure();
+      const Observer = (frame.contentWindow as (Window & typeof globalThis) | null)?.ResizeObserver;
+      if (Observer) new Observer(measure).observe(doc.body);
     }} />;
 }
 
