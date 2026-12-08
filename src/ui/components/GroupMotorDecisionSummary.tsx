@@ -1,3 +1,4 @@
+import { recommendationLabel } from "../../application/health-profile/profileStructure";
 import type { LecturaEstrategicaLocal } from "../../domain/strategic-scenario";
 import { OWN_PRIORITY_ORIGIN_LABELS, PRIORITISATION_MODALITY_LABELS, selectionNeedsLineAdoption, type DeliberativePrioritySelection } from "../../domain/deliberative-prioritisation";
 import { ACTION_PLAN_CATALOG } from "../../domain/action-plan-catalog";
@@ -32,7 +33,7 @@ export function GroupMotorDecisionSummary({ selection, lectura, isStale, registe
   const lines = ACTION_PLAN_CATALOG.filter((m) => selection.adoptedModuleIds?.includes(m.id)).map((m) => ({
     id: m.id,
     title: m.title,
-    supports: (selection.catalogModuleLinks ?? []).filter((l) => l.moduleId === m.id).map((l) => tema(l.scenarioId)),
+    supports: (selection.catalogModuleLinks ?? []).filter((l) => l.moduleId === m.id).map((l) => recommendationLabel(tema(l.scenarioId))),
   }));
   // Decisiones anteriores al 08/12/2026: recomendaciones elegidas y prioridades propias, tal como se registraron.
   const legacyRecommendations = pendingAdoption ? selection.selectedScenarioIds.map((id) => ({

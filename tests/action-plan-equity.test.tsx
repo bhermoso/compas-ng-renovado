@@ -85,3 +85,13 @@ describe("Equidad en Priorización y Plan de Acción", () => {
     expect(html).toContain("Descargar última versión validada");
   });
 });
+
+describe("Recomendaciones de apoyo citadas por clave y título", () => {
+  it("el resumen de la decisión del Grupo Motor no repite el texto completo", () => {
+    const long = { ...scenario, tema: "R1. Bienestar emocional. Tratar el bienestar emocional como asunto del Plan." };
+    const longLectura = { ...lectura, escenarios: [long] };
+    const html = renderToStaticMarkup(<GroupMotorDecisionSummary selection={decision(true)} lectura={longLectura} isStale={false} />);
+    expect(html).toContain("se apoya en: R1. Bienestar emocional");
+    expect(html).not.toContain("Tratar el bienestar emocional");
+  });
+});

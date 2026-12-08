@@ -1,3 +1,4 @@
+import { recommendationLabel } from "../../application/health-profile/profileStructure";
 import type { AgendaActuation } from "../../domain/agenda/AgendaActuation";
 import { actionPlanElementCode } from "../../domain/action-plan-catalog/ActionPlanNotation";
 import { PlanPreparationPanel, SupportDocumentLink } from "./PlanPreparationPanel";
@@ -200,7 +201,7 @@ function ModuleReview({
         )}
       </div>
       <p className="pcm-trace">
-        Propuesto porque el Grupo Motor seleccionó la prioridad: {eligible.sourceScenarioIds.map((id) => lectura.escenarios.find((scenario) => scenario.id === id)?.tema ?? id).join(", ")}.
+        Propuesto porque el Grupo Motor seleccionó la prioridad: {eligible.sourceScenarioIds.map((id) => recommendationLabel(lectura.escenarios.find((scenario) => scenario.id === id)?.tema ?? id)).join(", ")}.
       </p>
       <p className="pcm-source">Fuente de la propuesta: {eligible.module.sourceLabel} ({eligible.module.sourceDate}).</p>
       {savedIsStale && (
@@ -393,8 +394,8 @@ export function LegacyActionPlanCatalogPanel(props: LegacyActionPlanCatalogPanel
         const adoption = props.eligibleModules.find(item => item.module.id === original.id);
         const editable = adoption !== undefined;
         const priorityTitles = adoption?.sourceScenarioIds.map(id =>
-          props.lectura?.escenarios.find(scenario => scenario.id === id)?.tema ??
-          props.selection?.ownPriorities?.find(priority => priority.id === id)?.title ?? id
+          recommendationLabel(props.lectura?.escenarios.find(scenario => scenario.id === id)?.tema ??
+          props.selection?.ownPriorities?.find(priority => priority.id === id)?.title ?? id)
         ) ?? [];
         const savedDraft = props.drafts?.find(d => d.moduleId === module.id && d.municipalityId === props.municipalityId);
         const incompatible = Boolean(savedDraft && savedDraft.version !== module.version);
