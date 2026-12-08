@@ -141,7 +141,7 @@ function ProfilePresentationFrame({ municipalityName, profile }: { municipalityN
       // a medir cuando el contenido cambia de tamaño, también al abrirlo.
       const measure = () => { const contentHeight = doc.body.scrollHeight; if (contentHeight > 0) setHeight(contentHeight + 8); };
       measure();
-      const Observer = frame.contentWindow?.ResizeObserver;
+      const Observer = (frame.contentWindow as (Window & typeof globalThis) | null)?.ResizeObserver;
       if (Observer) new Observer(measure).observe(doc.body);
     }} />;
 }
