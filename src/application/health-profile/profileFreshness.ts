@@ -3,7 +3,7 @@ import type { MunicipalityWorkspace } from "../../domain/workspace";
 import type { ExternalProfileLibrary } from "../../domain/health-profile/ExternalHealthProfile";
 import type { TerritorialStatisticsSnapshot } from "../../domain/territorial-statistics/TerritorialStatistics";
 import { latestSnapshot } from "../territorial-statistics/snapshots";
-import { buildProfileUpdate, type ProfileUpdateKind } from "./profileUpdater";
+import { buildProfileUpdate, PROFILE_UPDATE_NO_CHANGES, type ProfileUpdateKind } from "./profileUpdater";
 
 export const PROFILE_FRESHNESS_CHECKS = ["rotulos", "paginas-datos", "indicadores", "cifras-conclusiones", "campos-derivados"] as const;
 export interface ProfileFreshness {
@@ -32,11 +32,11 @@ export function inspectProfileFreshness(library: ExternalProfileLibrary, snapsho
     try {
       const r = buildProfileUpdate({ library, snapshots, kinds: [kind], author: "", now: new Date(0), newId: () => "preview-only" });
       if (kind === "cifras-conclusiones") for (const f of r.profile?.reviewFlags ?? []) flags.add(f.target + ": " + f.reason);
-      if (r.blocked && r.blocked !== "Los cambios elegidos no modifican este Perfil.") {
+      if (r.blocked && !r.blocked.startsWith(PROFILE_UPDATE_NO_CHANGES)) {
         return { kind, state: "unavailable", details: [r.blocked, ...r.changes] };
       }
       if (r.profile || r.changes.length) return { kind, state: "changes", details: r.changes };
-      return { kind, state: r.blocked === "Los cambios elegidos no modifican este Perfil." ? "unchanged" : "unavailable", details: r.blocked ? [r.blocked] : [] };
+      return { kind, state: r.blocked?.startsWith(PROFILE_UPDATE_NO_CHANGES) ? "unchanged" : "unavailable", details: r.blocked ? [r.blocked] : [] };
     } catch (e) {
       return { kind, state: "unavailable", details: [e instanceof Error ? e.message : String(e)] };
     }

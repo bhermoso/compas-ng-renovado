@@ -175,6 +175,28 @@ function proposalParagraphIds(text: string): Set<string> {
   return new Set(text.split("\n\n").flatMap(paragraph => /^[CR][1-9]\d*(?=\.\s)/.exec(paragraph.trim())?.[0] ?? []));
 }
 
+/** Primera frase del aviso cuando los cambios elegidos no producen una revisión distinta. */
+export const PROFILE_UPDATE_NO_CHANGES = "Los cambios elegidos no modifican este Perfil.";
+
+/** Explica por qué no hay nada que actualizar y qué hacer para que lo haya. */
+function noChangesReason(baseTitle: string, kinds: ProfileUpdateKind[], snapshot: TerritorialStatisticsSnapshot | undefined, pending: ExternalHealthProfile[]): string {
+  const parts = [PROFILE_UPDATE_NO_CHANGES];
+  const usesData = kinds.some(k => k === "paginas-datos" || k === "indicadores" || k === "cifras-conclusiones");
+  if (usesData && snapshot) {
+    parts.push(`Con la última descarga de estadística territorial guardada, del ${dmy(new Date(snapshot.retrievedAt))}, la revisión vigente («${baseTitle}») no cambia.`,
+      "Para actualizar los datos, guarda antes una descarga nueva en «Diagnóstico territorial» → «Estadística territorial oficial · INE e IECA».");
+  } else if (!usesData) {
+    parts.push(`La revisión vigente («${baseTitle}») ya sigue el modelo actual.`);
+  }
+  if (pending.length) {
+    const latest = pending[pending.length - 1];
+    parts.push(pending.length === 1
+      ? `Ya hay una revisión creada a partir de la vigente y sin establecer como vigente: «${latest.title}». Para revisarla, establécela como vigente en «Gestión y versiones».`
+      : `Ya hay ${pending.length} revisiones creadas a partir de la vigente y sin establecer como vigentes; la última es «${latest.title}». Para revisarlas, establece la que corresponda como vigente en «Gestión y versiones».`);
+  }
+  return parts.join(" ");
+}
+
 export function buildProfileUpdate(input: ProfileUpdateInput): ProfileUpdateResult {
   const { library, kinds } = input;
   const base = library.profiles.find(p => p.id === library.activeId);
@@ -304,7 +326,7 @@ export function buildProfileUpdate(input: ProfileUpdateInput): ProfileUpdateResu
   const resultsChanged = !same(results, base.results);
   const flagsChanged = !same(flags, baseFlags);
   if (text === base.text && !resultsChanged && !linksChanged && !flagsChanged && !derivedChanged) {
-    return { base, changes: indicatorIssues, blocked: "Los cambios elegidos no modifican este Perfil." };
+    return { base, changes: indicatorIssues, blocked: noChangesReason(base.title, kinds, snapshot, pending) };
   }
 
   const { from, to } = nextRevisionNumber(base.title, text === base.text && !resultsChanged && !linksChanged);

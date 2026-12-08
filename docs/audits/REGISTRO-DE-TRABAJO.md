@@ -22,6 +22,35 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-08 · Actualizador: por qué no hay nada que actualizar
+
+**Petición del responsable.** El Actualizador «parece no funcionar» en Loja;
+cuando no hay nada nuevo, debe decir por qué y qué hacer.
+
+**Hechos observados.** La copia del navegador subida por el responsable
+(08/12, 18:24 UTC) no contiene el expediente de Loja de Firebase: su copia
+local es un expediente vacío creado el 06/12. Con las copias locales de Atarfe,
+Alfacar y Padul el Actualizador funciona: Atarfe no cambia con la última
+descarga (18/11), Alfacar produce una revisión y Padul se detiene por una
+correspondencia de indicadores pendiente. El caso de Loja no se ha reproducido.
+
+**Cambio.** `profileUpdater.ts`: el aviso «Los cambios elegidos no modifican
+este Perfil.» sigue con la explicación:
+- con cambios de datos, la fecha de la última descarga guardada, que la
+  revisión vigente no cambia con ella y dónde guardar una nueva («Diagnóstico
+  territorial» → «Estadística territorial oficial · INE e IECA»);
+- sin cambios de datos, que la vigente ya sigue el modelo actual;
+- si hay revisiones derivadas sin establecer como vigentes, cuál es la última y
+  que se establece como vigente en «Gestión y versiones».
+`profileFreshness.ts` reconoce el aviso por su primera frase
+(`PROFILE_UPDATE_NO_CHANGES`).
+
+**Comprobaciones.** Suite completa: 3193 pruebas y 2 omitidas. `tsc -b` y lint
+sin errores nuevos. Con la copia local de Atarfe el aviso dice: «… Con la última
+descarga de estadística territorial guardada, del 18/11/2026, la revisión
+vigente («… revisión 0.11.0 · 03/12/2026») no cambia. Para actualizar los
+datos, guarda antes una descarga nueva …». No verificado con Loja en Firebase.
+
 ## 2026-12-08 · Líneas e indicadores: «Adoptada por el Grupo Motor»
 
 **Petición del responsable.** Cambiar la nota «Propuesto porque el Grupo Motor
