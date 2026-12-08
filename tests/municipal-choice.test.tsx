@@ -239,9 +239,28 @@ describe("«<Municipio> elige»: interfaz", () => {
     }));
     expect(html).toContain("12 respuestas completas");
     expect(html).toContain("Cómo exportar las respuestas de REDCap");
-    expect(html).toMatch(/class="mce-ready">Diccionario vigente generado el 07\/12\/2026\. <button[^>]*>Descargar diccionario REDCap/);
+    expect(html).toMatch(/class="mce-ready">Diccionario vigente generado el 07\/12\/2026 · preselección del Grupo Motor[^<]*<button[^>]*>Descargar diccionario · Alfacar elige/);
+    expect(html).toContain("De qué depende en COMPÁS");
+    expect(html).not.toContain("Consultas anteriores");
     expect(html).toContain(`${saved.id}_complete`);
     expect(html).toContain("CSV / Microsoft Excel (raw data)");
+  });
+});
+
+describe("«<Municipio> elige»: consulta vigente y consultas anteriores en el Gestor", () => {
+  it("separa la vigente de las anteriores, que quedan plegadas y rotuladas", () => {
+    const offer = municipalChoiceOffer(catalog, [EMOTIONAL_WELLBEING_MODULE], "prior-1");
+    const old = createMunicipalChoiceConsultation("ficticio", municipalChoiceOffer(catalog, [HEALTHY_AGING_MODULE], "prior-0"), "2026-12-01T10:00:00.000Z");
+    const current = createMunicipalChoiceConsultation("ficticio", offer, AT);
+    const html = renderToStaticMarkup(createElement(MunicipalChoicePanel, {
+      municipalityId: "ficticio", municipalityName: "Atarfe", offer, consultations: [old, current], onSave: async () => {}, onOpenPlan: () => {},
+      decisionDate: "2026-12-05T12:00:00.000Z",
+    }));
+    expect(html).toContain("Priorización vigente (sesión del 05/12/2026)");
+    expect(html.indexOf("Consulta vigente")).toBeLessThan(html.indexOf("Consultas anteriores, no vigentes (1)"));
+    expect(html).toMatch(/<details class="mce-previous"><summary>Consultas anteriores, no vigentes \(1\)/);
+    expect(html).toContain("Descargar el diccionario de esta consulta anterior (01/12/2026)");
+    expect(html).toContain("Descargar diccionario · Atarfe elige");
   });
 });
 

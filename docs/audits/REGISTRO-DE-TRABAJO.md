@@ -22,6 +22,42 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-08 · Gestor: consulta vigente, consultas anteriores y priorización temática, separadas
+
+GitHub Pages al empezar: `1f61e50`.
+
+**Hecho observado (comunicado por el responsable).** Desde el Gestor se
+descargó el diccionario de una consulta «elige» antigua creyendo que era el
+de la nueva. Las consultas anteriores se listaban junto a la vigente, con el
+mismo botón. El bloque de la priorización temática ciudadana, justo debajo,
+también se confundía con la consulta del Plan.
+
+**Decisión del responsable.** Se conservan las dos consultas, bien
+distinguidas, y la del Plan de Acción se vincula con sus dependencias en
+COMPÁS.
+
+**Cambios.**
+- «<Municipio> elige» en el Gestor muestra «De qué depende en COMPÁS»: Perfil
+  vigente y su validación, decisión del Grupo Motor (fecha de sesión y líneas)
+  o aprobación del Perfil, y oferta del Plan, cada una con enlace a su pestaña.
+- Arriba, solo la consulta vigente, con «Descargar diccionario · <Municipio>
+  elige». Las anteriores quedan plegadas en «Consultas anteriores, no
+  vigentes», y su botón dice «Descargar el diccionario de esta consulta
+  anterior (fecha)».
+- La priorización temática se titula «Priorización ciudadana de temáticas ·
+  Perfil de Salud Local», explica que no es la consulta del Plan y su botón
+  dice «Descargar diccionario · priorización de temáticas».
+
+**Comprobaciones.** Suite: 3179 pruebas y 2 omitidas; lint: los 3 errores
+previos. Vista del Gestor en navegador con un expediente del repositorio, sin
+errores de página. No verificado con el expediente real de Atarfe.
+
+**Pendiente de decisión.** Arreglos de contenido del diccionario de
+priorización temática propuestos el mismo día (marcas por encima de 5,
+redacción de la pregunta, nota técnica visible, «lectura informativa»).
+
+---
+
 ## 2026-12-08 · La decisión del Grupo Motor no se registraba tras cambiar el Perfil (G-DPS-3)
 
 GitHub Pages al empezar: `db95ff1`.

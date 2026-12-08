@@ -361,20 +361,20 @@ export function GESPanel({
 
         <>
           <section className="ges-detail__section">
-            <p className="ges-detail__section-title">Priorización ciudadana REDCap</p>
+            <p className="ges-detail__section-title">Priorización ciudadana de temáticas · Perfil de Salud Local</p>
             <div className="ges-export-card">
               <p className="ges-export-card__name">Diccionario REDCap · papeleta_pri_tematica</p>
               <p className="ges-export-card__desc">
-                Formulario de selección temática para REDCap: {THEMATIC_TOPICS.length} temáticas,
-                límite de {MAX_SELECTED_TOPICS} elecciones mediante @MAXCHECKED y campo exportable
-                como temas___1…temas___10 para su importación posterior en COMPÁS.
+                Pregunta a la ciudadanía por {THEMATIC_TOPICS.length} temáticas de salud, con un máximo
+                de {MAX_SELECTED_TOPICS}. Su resultado forma parte del Perfil y lo tiene en cuenta el Grupo
+                Motor al priorizar. No es la consulta sobre el Plan de Acción{municipalChoice ? <>: esa es «{mun} elige», más arriba</> : null}.
               </p>
               <button
                 type="button"
                 className="ges-btn ges-btn--primary"
                 onClick={downloadPrioritisationREDCap}
               >
-                Descargar diccionario de priorización
+                Descargar diccionario · priorización de temáticas
               </button>
             </div>
           </section>
