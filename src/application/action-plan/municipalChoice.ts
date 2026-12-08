@@ -175,6 +175,9 @@ export function municipalChoiceBlockedReason(offer: MunicipalChoiceOffer): strin
   if (offer.basis === "catalogo" && !offer.profileApproval) {
     return "Sin priorización del Grupo Motor, la consulta es de elección popular: ofrece todas las líneas del Plan con sus objetivos generales y específicos, y requiere que el Grupo Motor haya aprobado antes el Perfil vigente. La aprobación se registra en «Priorización → Decisión del Grupo Motor».";
   }
+  if (offer.format === "literal" && offer.lines.length === 1 && !offer.lines[0].generals.length) {
+    return "Marca al menos un objetivo si el cuestionario ofrece una sola línea.";
+  }
   return undefined;
 }
 
@@ -343,6 +346,7 @@ export function municipalChoiceDictionary(consultation: MunicipalChoiceConsultat
       fieldLabel: line.strategicObjective, fieldNote: line.strategicSource,
       ...(names.lines ? { branchingLogic: `[${names.lines}(${i + 1})] = '1'` } : {}),
     });
+    if (consultation.format === "literal" && !line.generals.length) return;
     fields.push({
       fieldName: names.generals[i], formName, fieldType: "checkbox",
       ...(consultation.format === "literal" ? {} : { sectionHeader: line.title }),

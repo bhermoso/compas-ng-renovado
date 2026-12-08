@@ -41,6 +41,18 @@ describe("Literalidad y consultas en las cinco líneas", () => {
     expect(buildDefinitiveActionPlanProjection("zagra", [module], [migrated])[0].rows).toEqual([]);
   });
 
+  it("en elección popular solo genera campos de objetivos si hay opciones", () => {
+    const offer = municipalChoiceOffer(ACTION_PLAN_CATALOG.slice(0, 2), [], undefined,
+      { id: "aprobacion", profileId: "perfil", profileTitle: "Perfil", sessionDate: "2026-12-08", recordedAt: "2026-12-08T10:00:00Z", recordedBy: "Equipo" });
+    offer.lines[0].generals = [];
+    const saved = createMunicipalChoiceConsultation("loja", offer);
+    const dictionary = municipalChoiceDictionary(saved);
+    expect(dictionary).not.toContain(`${saved.id}_og1`);
+    expect(dictionary).toContain(`${saved.id}_og2`);
+    expect(() => createMunicipalChoiceConsultation("loja", { ...offer, lines: offer.lines.slice(0, 1) }))
+      .toThrow(/Marca al menos un objetivo/);
+  });
+
   it("con preselección ofrece solo objetivos y deriva los votos de línea. La consulta anterior conserva su formato", () => {
     const offer = municipalChoiceOffer(ACTION_PLAN_CATALOG, ACTION_PLAN_CATALOG.slice(0, 2), "decisión");
     expect(municipalChoiceAsksLines(offer)).toBe(false);

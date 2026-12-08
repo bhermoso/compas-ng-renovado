@@ -3,7 +3,7 @@ import { CompasCover } from "./HomePortada";
 import { sha256Hex } from "../../application/document-ingestion/sha256";
 import { municipalChoiceInfographicHtml } from "../../application/action-plan/municipalChoiceInfographic";
 import {
-  createMunicipalChoiceConsultation, currentMunicipalChoice, impliedMarks, municipalChoiceAsksLines, municipalChoiceCodes, municipalChoiceDictionary, municipalChoicePresentationIsStale,
+  createMunicipalChoiceConsultation, currentMunicipalChoice, impliedMarks, municipalChoiceAsksLines, municipalChoiceBlockedReason, municipalChoiceCodes, municipalChoiceDictionary, municipalChoicePresentationIsStale,
   municipalChoiceSelection,
   readMunicipalChoice, unmark, MUNICIPAL_CHOICE_QUESTIONS,
   type MunicipalChoiceConsultation, type MunicipalChoiceLine, type MunicipalChoiceOffer,
@@ -107,7 +107,7 @@ export function MunicipalChoiceBallot({ lines, askLines = lines.length > 1 }: { 
       <legend>{line.title}</legend>
       {askLines ? box(line.moduleId, line.strategicObjective) : <p className="mce-ballot__strategic">{line.strategicObjective}</p>}
       {line.strategicSource && <p className="panel-note">{line.strategicSource}</p>}
-      {(!askLines || implied.has(line.moduleId)) && <>
+      {line.generals.length > 0 && (!askLines || implied.has(line.moduleId)) && <>
         <p className="mce-ballot__question">{q.generals(line.title)} <span>{q.generalsNote}</span></p>
         <ul>{line.generals.map(general => <li key={general.code}>
           {box(general.code, general.label)}
@@ -242,7 +242,7 @@ export function MunicipalChoiceSpace({
     JSON.stringify(current.lines) === JSON.stringify(selection.lines));
   const cannotGenerate = blockedReason ?? (!onSave
     ? "Para generar el diccionario hace falta recuperar el expediente compartido con permiso de edición."
-    : !selection?.lines.length ? "Marca al menos una línea u objetivo." : undefined);
+    : !selection?.lines.length ? "Marca al menos una línea u objetivo." : municipalChoiceBlockedReason(selection));
   async function generate() {
     if (!offer || !selection || !onSave) return;
     setBusy(true);
