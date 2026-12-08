@@ -24,6 +24,8 @@ function validSelection() {
       LECTURA_COMPLEJA.escenarios[1].id,
       LECTURA_COMPLEJA.escenarios[3].id,
     ],
+    modality: "grupo-motor",
+    adoptedModuleIds: ["bem-2027-2030"],
     deliberationRationale: "El Grupo Motor selecciona estas candidaturas tras contrastar pertinencia y capacidad local.",
     citizenInfluenceStatement: "Los temas ciudadanos de bienestar emocional y sueño reforzaron la selección documentada.",
     decidedBy: "Grupo Motor RELAS de prueba",
@@ -48,7 +50,8 @@ describe("PA-RELAS-01 — compuerta deliberativa MTE → PAI", () => {
     expect(result.ok).toBe(false);
     if (!result.ok) {
       expect(result.violations).toEqual(expect.arrayContaining([
-        expect.stringContaining("al menos una recomendación del Perfil o registrar una prioridad propia"),
+        expect.stringContaining("al menos una línea del Plan de Acción"),
+        expect.stringContaining("modalidad"),
         expect.stringContaining("motivación"),
         expect.stringContaining("conocimiento ciudadano"),
         expect.stringContaining("Grupo Motor"),
@@ -77,6 +80,8 @@ describe("PA-RELAS-01 — compuerta deliberativa MTE → PAI", () => {
         scenarioId: LECTURA_COMPLEJA.escenarios[3].id,
         moduleId: "env-2027-2030",
       }],
+      modality: "grupo-motor",
+      adoptedModuleIds: ["env-2027-2030"],
       deliberationRationale: "El Grupo Motor selecciona una candidatura tras deliberación.",
       citizenInfluenceStatement: "Se documenta la influencia del conocimiento ciudadano.",
       decidedBy: "Grupo Motor RELAS de prueba",

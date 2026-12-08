@@ -22,6 +22,61 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-08 · La decisión del Grupo Motor adopta líneas; las recomendaciones, resumen previo
+
+GitHub Pages al empezar: `d546020`. Se fusionó antes [#343](https://github.com/bhermoso/compas-ng-renovado/pull/343) (adopción aparte de la relación).
+
+**Hecho comunicado por el responsable.** En Atarfe seguían apareciendo tres
+líneas. La #343 no estaba publicada todavía.
+
+**Decisión del responsable (08/12/2026).**
+- Se retira la selección de recomendaciones y su vínculo obligatorio con
+  líneas. Las recomendaciones del Perfil quedan como resumen informativo previo
+  al Plan de Acción.
+- El Grupo Motor adopta líneas y registra la modalidad de la priorización:
+  soberana del Grupo Motor, o ampliada con profesionales y ciudadanía.
+- Al adoptar una línea puede citar, de forma opcional, las recomendaciones en
+  que se apoya.
+
+**Cambios.**
+- Contrato metodológico v3.3.0 (Art. 16 bis e I-LHPM-23). También se ajustan
+  CONTRACT-LOCAL-HEALTH-PLAN-COMPILER, CONTRACT-LOCAL-HEALTH-PLAN-DOCUMENT y
+  CLAUDE.md.
+- Dominio:
+  - `modality` es obligatoria (G-DPS-12);
+  - hay que adoptar al menos una línea (G-DPS-2);
+  - un apoyo solo puede citar una línea adoptada (G-DPS-11);
+  - una línea adoptada pasa al Plan y a «elige» aunque no cite
+    recomendaciones;
+  - desaparecen G-DPS-1 y la exigencia de recomendaciones o prioridades
+    propias.
+- Formulario «Decisión del Grupo Motor», en este orden:
+  1. resumen de recomendaciones;
+  2. modalidad;
+  3. líneas, con apoyos opcionales plegados;
+  4. motivación, influencia, quién y fecha;
+  5. «Lo que se registra».
+
+  Ya no se añaden prioridades propias.
+- Resumen de la decisión, Plan Local de Salud inicial, panel de
+  recomendaciones de Priorización, Plan («Se apoya en:») y procedencia de
+  «elige»: adaptados al modelo nuevo.
+- Decisiones anteriores (como la de Atarfe del 26/11): se reproducen como se
+  registraron y piden marcar las líneas adoptadas.
+
+**Comprobación.**
+- Suite: 3188 pruebas y 2 omitidas. Lint: los 3 errores previos.
+- Formulario revisado en una captura con datos sintéticos.
+- Sin probar con el expediente real.
+
+**Pendiente.**
+- En Atarfe: registrar la decisión con la línea Bienestar emocional y salud
+  mental y la modalidad que corresponda.
+- No verificado: si la trazabilidad Perfil → indicador (que exige una
+  recomendación citada) se usa en algún expediente real.
+
+---
+
 ## 2026-12-08 · Relacionar una recomendación con líneas ya no las adopta
 
 GitHub Pages al empezar: `d546020`.

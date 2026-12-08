@@ -287,6 +287,12 @@ h3 {
 .deliberative-selection__catalog-links label { display: flex; align-items: flex-start; gap: 8px; color: #334155; font-size: 0.84rem; }
 .deliberative-selection__own { display: grid; gap: 12px; }
 .deliberative-selection__adoption { display: grid; gap: 8px; }
+.deliberative-selection__summary ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 0.9rem; }
+.deliberative-selection__modality label { display: flex; align-items: center; gap: 8px; }
+.deliberative-selection__line { display: grid; gap: 4px; }
+.deliberative-selection__supports { margin-left: 26px; font-size: 0.86rem; color: #334155; }
+.deliberative-selection__supports summary { cursor: pointer; color: #0f3d68; }
+.deliberative-selection__supports label { display: flex; align-items: flex-start; gap: 8px; margin-top: 6px; }
 .deliberative-selection__adopt { display: flex; align-items: flex-start; gap: 8px; }
 .deliberative-selection__adopt small { color: #475569; }
 .deliberative-selection__result { padding: 12px 14px; border: 1px solid #b6cde3; border-left: 4px solid #0074c8; border-radius: 6px; background: #f3f8fc; }

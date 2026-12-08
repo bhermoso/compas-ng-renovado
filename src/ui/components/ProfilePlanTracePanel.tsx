@@ -68,7 +68,7 @@ export function ProfilePlanTracePanel({ options, links, onSave, onRemove }: {
     {options.recommendations.length === 0 ? <p>El Perfil vigente no tiene recomendaciones elegidas por el equipo técnico: no hay recomendaciones que vincular a un indicador.</p>
       : options.priorities.length === 0 ? <p>{options.selection?.ownPriorities?.length && !options.selection.selectedScenarioIds.length
         ? "Las prioridades del Grupo Motor son propias y no proceden de recomendaciones del Perfil: no se vinculan aquí."
-        : "Para vincular, el Grupo Motor debe adoptar recomendaciones del Perfil en una decisión vigente («Priorización»)."}</p>
+        : "Para vincular, alguna línea adoptada por el Grupo Motor debe citar como apoyo una recomendación del Perfil («Priorización»)."}</p>
       : onSave && <form onSubmit={save}>
         <fieldset disabled={busy}>
           <legend>Vincular una recomendación elegida</legend>

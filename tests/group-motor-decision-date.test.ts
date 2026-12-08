@@ -9,6 +9,7 @@ const CIUDADANA = { selectedTopicIds: ["bienestar-emocional"], updatedAt: "2026-
 const input = {
   lectura: LECTURA, citizenPrioritisation: CIUDADANA, selectedScenarioIds: [],
   ownPriorities: [{ title: "Bienestar emocional y salud mental", origin: "citizen-prioritisation" as const, citizenTopicIds: ["bienestar-emocional"], catalogModuleIds: ["bem-2027-2030"], rationale: "x" }],
+  modality: "grupo-motor" as const, adoptedModuleIds: ["bem-2027-2030"],
   deliberationRationale: "x", citizenInfluenceStatement: "x", decidedBy: "Grupo Motor", now: "2026-11-28T10:00:00.000Z",
 };
 

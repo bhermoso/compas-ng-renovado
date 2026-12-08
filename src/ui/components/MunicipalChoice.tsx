@@ -291,7 +291,7 @@ export function MunicipalChoiceSpace({
             ? <div className="mce-origin">
               <p>Por qué se ofrece{offer.lines.length === 1 ? " esta línea" : "n estas líneas"}{decision ? ` (decisión registrada por ${decision.decidedBy}, sesión del ${day(decision.decidedAt)})` : ""}:</p>
               <ul>{offer.lines.map(line => <li key={line.moduleId}><strong>{line.title}</strong>
-                {" ← "}{(lineSources[line.moduleId] ?? []).join("; ") || "sin prioridad vinculada"}</li>)}</ul>
+                {" · adoptada por el Grupo Motor"}{(lineSources[line.moduleId] ?? []).length > 0 && `; se apoya en: ${lineSources[line.moduleId].join("; ")}`}</li>)}</ul>
               {onOpenGroupMotorDecision && <p><button type="button" className="mce-deps__link" onClick={onOpenGroupMotorDecision}>Revisar la decisión del Grupo Motor</button></p>}
             </div>
             : <p className="mce-origin">Este expediente no tiene una decisión del Grupo Motor registrada; por eso se ofrecen todas las líneas del catálogo.

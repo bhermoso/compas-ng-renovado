@@ -30,7 +30,7 @@ El Plan Local de Salud no produce contenido propio: reúne, en el orden de la ca
 | Eslabón | Autoría | Lo que el Plan recoge | Lo que no hace |
 |---|---|---|---|
 | Perfil de Salud Local | Equipo redactor; elección y validación del equipo técnico | La revisión vigente, con sus conclusiones y recomendaciones elegidas | No resume, no reinterpreta, no completa |
-| Priorización | Grupo Motor | Su decisión registrada en «Priorización»: recomendaciones adoptadas, prioridades propias con su origen y su motivación | No deduce prioridades del Perfil ni de la consulta ciudadana |
+| Priorización | Grupo Motor | Su decisión registrada en «Priorización»: modalidad, líneas adoptadas y, si se citan, las recomendaciones del Perfil en que se apoyan | No deduce prioridades del Perfil ni de la consulta ciudadana |
 | Plan de Acción | Grupo Motor, con el equipo técnico | Líneas, objetivos e indicadores de la versión validada, con su medición, su línea de base y su meta | No incluye actuaciones |
 | Agenda anual | Entidades responsables | Actuaciones con responsable, plazo y recurso, y el indicador al que declaran contribuir | No atribuye el resultado de un indicador a una actuación |
 | Evaluación | Según `CONTRACT-EVALUATION` | El marco de evaluación: preguntas, momentos y responsable | No evalúa |
@@ -72,7 +72,7 @@ Pantalla, Word y PDF son el mismo documento (como el Perfil, Art. 17 bis).
 | — | Resumen ejecutivo | Síntesis para el lector político, primera sección del documento y nunca documento aparte | Redacción humana; el sistema no la genera |
 | 1 | Identidad y alcance | Qué es el documento y qué versiones reúne; criterio de calidad «Perfil validado» | Expediente |
 | 2 | Perfil de Salud Local | La revisión vigente. Lo descartado por el equipo técnico se rotula y no se suprime (custodia §7.3); la versión institucional es la revisión que solo contiene lo elegido | Perfil vigente |
-| 3 | Prioridades del Grupo Motor | Quién decidió y cuándo; recomendaciones del Perfil adoptadas, con su línea; prioridades propias, con su origen y su motivación; motivación de la decisión e influencia ciudadana. Si la decisión es anterior al Perfil vigente, se dice | Decisión del Grupo Motor |
+| 3 | Prioridades del Grupo Motor | Quién decidió y cuándo, y con qué modalidad; líneas adoptadas, con las recomendaciones del Perfil en que se apoyan cuando se citan; motivación de la decisión e influencia de profesionales y ciudadanía. Si la decisión es anterior al Perfil vigente, se dice | Decisión del Grupo Motor |
 | 4 | Plan de Acción | Líneas, objetivos generales y específicos e indicadores con su medición, línea de base y meta | Plan de Acción validado |
 | 5 | Actuaciones y agenda | Actuaciones agrupadas por indicador, con responsable, plazo y recurso | Agenda, en la versión que contenga el Plan de Acción validado |
 | 6 | Seguimiento y evaluación | Marco de evaluación y necesidades identificadas que no se abordan, con su justificación | Plan de Acción validado |

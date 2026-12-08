@@ -789,7 +789,8 @@ export function getEligibleActionPlanModules(
         .filter((own) => own.catalogModuleIds.includes(module.id))
         .map((own) => own.id),
     ];
-    return sourceScenarioIds.length > 0 ? [{ module, sourceScenarioIds }] : [];
+    // Las recomendaciones citadas son apoyo opcional: la línea adoptada pasa aunque no cite ninguna.
+    return [{ module, sourceScenarioIds }];
   });
 }
 

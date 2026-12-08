@@ -9,7 +9,7 @@ import { buildPSLCDocumentModel, type PSLCDocumentModel, type PSLCDocumentSectio
 import { assessProfileValidation, type ProfileValidationCriterion } from "../../domain/quality/ProfileValidationCriterion";
 import { planActionParagraphs, planActuationParagraphs } from "../action-plan/exportPlanDocument";
 import type { LecturaEstrategicaLocal } from "../../domain/strategic-scenario";
-import { OWN_PRIORITY_ORIGIN_LABELS } from "../../domain/deliberative-prioritisation";
+import { OWN_PRIORITY_ORIGIN_LABELS, PRIORITISATION_MODALITY_LABELS } from "../../domain/deliberative-prioritisation";
 import { ACTION_PLAN_CATALOG } from "../../domain/action-plan-catalog";
 import { THEMATIC_TOPICS } from "../../domain/thematic-prioritisation";
 
@@ -33,6 +33,9 @@ export function recommendationTitle(text: string): string {
 export function groupMotorPriorityTitles(workspace: MunicipalityWorkspace, lectura?: LecturaEstrategicaLocal): string[] | undefined {
  const selection = workspace.deliberativePrioritySelection;
  if (!selection || selection.municipalityId !== workspace.municipality.identity.id) return undefined;
+ if (selection.adoptedModuleIds !== undefined) {
+  return ACTION_PLAN_CATALOG.filter(m => selection.adoptedModuleIds!.includes(m.id)).map(m => `${m.title} (línea adoptada)`);
+ }
  return [
   ...selection.selectedScenarioIds.map(id => `${recommendationTitle(lectura?.escenarios.find(e => e.id === id)?.tema ?? id)} (recomendación del Perfil)`),
   ...(selection.ownPriorities ?? []).map(own => `${own.title} (prioridad propia · ${OWN_PRIORITY_ORIGIN_LABELS[own.origin]})`),
@@ -50,25 +53,32 @@ export function groupMotorDecisionParagraphs(workspace: MunicipalityWorkspace, c
   return ["El Grupo Motor no ha registrado su decisión en «Priorización»."];
  }
  const moduleTitle = (id: string) => ACTION_PLAN_CATALOG.find(m => m.id === id)?.title ?? id;
- const out = [`Decisión registrada por ${selection.decidedBy} el ${esDate(selection.decidedAt)}.`];
- const adopted = new Set(selection.adoptedModuleIds ?? []);
- if (selection.adoptedModuleIds === undefined) out.push("La decisión no indica qué líneas del Plan de Acción adopta el Grupo Motor: debe completarse en «Priorización».");
+ const recommendation = (id: string) => recommendationTitle(context.lectura?.escenarios.find(e => e.id === id)?.tema ?? id);
+ const out = [`Decisión registrada por ${selection.decidedBy} el ${esDate(selection.decidedAt)}${selection.modality ? `. ${PRIORITISATION_MODALITY_LABELS[selection.modality]}` : ""}.`];
  if (context.isStale) out.push("La decisión es anterior al Perfil vigente, a sus recomendaciones elegidas o a la priorización ciudadana actual: el Grupo Motor debe renovarla.");
- for (const id of selection.selectedScenarioIds) {
-  const title = recommendationTitle(context.lectura?.escenarios.find(e => e.id === id)?.tema ?? id);
-  const lines = (selection.catalogModuleLinks ?? []).filter(l => l.scenarioId === id && adopted.has(l.moduleId)).map(l => moduleTitle(l.moduleId));
-  out.push(`Recomendación del Perfil adoptada: ${title}${lines.length ? `. Línea del Plan de Acción: ${lines.join(", ")}` : ""}.`);
- }
- for (const own of selection.ownPriorities ?? []) {
-  const topics = own.citizenTopicIds.map(t => THEMATIC_TOPICS.find(x => x.id === t)?.label ?? t);
-  out.push([
-   `Prioridad propia del Grupo Motor, que no procede del Perfil: ${own.title}. Origen: ${OWN_PRIORITY_ORIGIN_LABELS[own.origin]}${topics.length ? ` (${topics.join(", ")})` : ""}.`,
-   own.catalogModuleIds.some(m => adopted.has(m)) ? `Línea del Plan de Acción: ${own.catalogModuleIds.filter(m => adopted.has(m)).map(moduleTitle).join(", ")}.` : "",
-   own.rationale ? `Motivación: ${own.rationale}` : "",
-  ].filter(Boolean).join(" "));
+ if (selection.adoptedModuleIds !== undefined) {
+  for (const module of ACTION_PLAN_CATALOG.filter(m => selection.adoptedModuleIds!.includes(m.id))) {
+   const supports = (selection.catalogModuleLinks ?? []).filter(l => l.moduleId === module.id).map(l => recommendation(l.scenarioId));
+   out.push(`Línea del Plan de Acción adoptada: ${module.title}${supports.length ? `. Se apoya en: ${supports.join("; ")}` : ""}.`);
+  }
+ } else {
+  // Decisión anterior al 08/12/2026: se reproduce tal como se registró.
+  out.push("La decisión no indica qué líneas del Plan de Acción adopta el Grupo Motor: debe completarse en «Priorización».");
+  for (const id of selection.selectedScenarioIds) {
+   const lines = (selection.catalogModuleLinks ?? []).filter(l => l.scenarioId === id).map(l => moduleTitle(l.moduleId));
+   out.push(`Recomendación del Perfil elegida: ${recommendation(id)}${lines.length ? `. Relacionada con: ${lines.join(", ")}` : ""}.`);
+  }
+  for (const own of selection.ownPriorities ?? []) {
+   const topics = own.citizenTopicIds.map(t => THEMATIC_TOPICS.find(x => x.id === t)?.label ?? t);
+   out.push([
+    `Prioridad propia del Grupo Motor, que no procede del Perfil: ${own.title}. Origen: ${OWN_PRIORITY_ORIGIN_LABELS[own.origin]}${topics.length ? ` (${topics.join(", ")})` : ""}.`,
+    own.catalogModuleIds.length ? `Relacionada con: ${own.catalogModuleIds.map(moduleTitle).join(", ")}.` : "",
+    own.rationale ? `Motivación: ${own.rationale}` : "",
+   ].filter(Boolean).join(" "));
+  }
  }
  if (selection.deliberationRationale) out.push(`Motivación de la decisión: ${selection.deliberationRationale}`);
- if (selection.citizenInfluenceStatement) out.push(`Influencia de la priorización ciudadana: ${selection.citizenInfluenceStatement}`);
+ if (selection.citizenInfluenceStatement) out.push(`Influencia de profesionales y ciudadanía: ${selection.citizenInfluenceStatement}`);
  return out;
 }
 

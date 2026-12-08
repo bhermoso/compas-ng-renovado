@@ -1462,6 +1462,7 @@ export default function App() {
     selectedScenarioIds: string[];
     catalogModuleLinks: Array<{ scenarioId: string; moduleId: string }>;
     adoptedModuleIds: string[];
+    modality?: import("./domain/deliberative-prioritisation").PrioritisationModality;
     ownPriorities: Array<Omit<import("./domain/deliberative-prioritisation").GroupMotorOwnPriority, "id">>;
     deliberationRationale: string;
     citizenInfluenceStatement: string;
@@ -4399,7 +4400,7 @@ export default function App() {
               hasInsufficientEvidence={pipelineIsEmpty && !activeExternalProfile(workspace)}
               groupMotorDecision={(() => {
                 const selection = workspace.deliberativePrioritySelection;
-                if (!selection || runtime.prioritySelectionIsStale) return undefined;
+                if (!selection || runtime.prioritySelectionIsStale || selectionNeedsLineAdoption(selection)) return undefined;
                 const prefix = `escenario-${selection.sourcePSLId}-`;
                 return {
                   adoptedAreaIds: selection.selectedScenarioIds.filter((id) => id.startsWith(prefix)).map((id) => id.slice(prefix.length)),

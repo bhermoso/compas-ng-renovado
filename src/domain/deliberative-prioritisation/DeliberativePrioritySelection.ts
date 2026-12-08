@@ -29,6 +29,14 @@ export const OWN_PRIORITY_ORIGIN_LABELS: Record<GroupMotorOwnPriority["origin"],
   "group-motor-deliberation": "Deliberación del Grupo Motor",
 };
 
+/** Quién prioriza: el Grupo Motor solo, o con profesionales y ciudadanía. */
+export type PrioritisationModality = "grupo-motor" | "ampliada";
+
+export const PRIORITISATION_MODALITY_LABELS: Record<PrioritisationModality, string> = {
+  "grupo-motor": "Priorización soberana del Grupo Motor",
+  ampliada: "Priorización ampliada con profesionales y ciudadanía",
+};
+
 export interface DeliberativePrioritySelection {
   id: string;
   municipalityId: string;
@@ -36,11 +44,13 @@ export interface DeliberativePrioritySelection {
   sourcePSLId: string;
   sourcePSLVersion: string;
   candidateScenarioIds: string[];
+  /** Recomendaciones del Perfil citadas como apoyo de alguna línea adoptada. */
   selectedScenarioIds: string[];
   /**
-   * Relación entre una recomendación seleccionada y una línea del catálogo. Es
-   * informativa: una recomendación puede relacionarse con varias líneas sin que
-   * el Grupo Motor las adopte todas.
+   * Apoyo opcional de una línea en una recomendación del Perfil. Desde el
+   * 08/12/2026 el Grupo Motor decide líneas: las recomendaciones son un resumen
+   * informativo previo y citarlas como apoyo no es obligatorio. En decisiones
+   * anteriores puede incluir relaciones con líneas no adoptadas.
    */
   catalogModuleLinks?: Array<{ scenarioId: string; moduleId: string }>;
   /**
@@ -50,6 +60,8 @@ export interface DeliberativePrioritySelection {
    * esas decisiones no tienen líneas adoptadas hasta que se revisen.
    */
   adoptedModuleIds?: string[];
+  /** Modalidad de la priorización (desde el 08/12/2026). */
+  modality?: PrioritisationModality;
   /** Prioridades soberanas del Grupo Motor que no proceden del Perfil. */
   ownPriorities?: GroupMotorOwnPriority[];
   citizenTopicIds: string[];
@@ -71,8 +83,9 @@ export interface CreateDeliberativePrioritySelectionInput {
   citizenPrioritisation?: ThematicPrioritisation;
   selectedScenarioIds: readonly string[];
   catalogModuleLinks?: readonly { scenarioId: string; moduleId: string }[];
-  /** Líneas que adopta el Grupo Motor; cada una debe relacionarse con alguna prioridad elegida. */
+  /** Líneas que adopta el Grupo Motor. */
   adoptedModuleIds?: readonly string[];
+  modality?: PrioritisationModality;
   ownPriorities?: readonly Omit<GroupMotorOwnPriority, "id">[];
   deliberationRationale: string;
   citizenInfluenceStatement: string;
@@ -102,11 +115,12 @@ export function createDeliberativePrioritySelection(
     rationale: own.rationale.trim(),
   }));
 
-  if (ownPriorities.length === 0 && (!input.lectura.hasTranslatableContent || candidateScenarioIds.length === 0)) {
-    violations.push("G-DPS-1: la Lectura Estratégica no contiene candidaturas seleccionables y no se ha registrado ninguna prioridad propia");
+  const adoptedModuleIds = [...new Set(input.adoptedModuleIds ?? [])];
+  if (adoptedModuleIds.length === 0) {
+    violations.push("G-DPS-2: el Grupo Motor debe adoptar al menos una línea del Plan de Acción");
   }
-  if (selectedScenarioIds.length === 0 && ownPriorities.length === 0) {
-    violations.push("G-DPS-2: el Grupo Motor debe seleccionar al menos una recomendación del Perfil o registrar una prioridad propia");
+  if (!input.modality || !(input.modality in PRIORITISATION_MODALITY_LABELS)) {
+    violations.push("G-DPS-12: debe indicarse la modalidad de la priorización");
   }
   if (ownPriorities.some((own) => own.title.length === 0 || own.rationale.length === 0)) {
     violations.push("G-DPS-8: cada prioridad propia necesita un título y su motivación");
@@ -121,13 +135,8 @@ export function createDeliberativePrioritySelection(
   if (catalogModuleLinks.some((link) => !selectedScenarioIds.includes(link.scenarioId))) {
     violations.push("G-DPS-7: todo módulo catalogado debe vincularse a una candidatura seleccionada");
   }
-  const adoptedModuleIds = [...new Set(input.adoptedModuleIds ?? [])];
-  const relatedModuleIds = new Set([
-    ...catalogModuleLinks.filter((link) => selectedScenarioIds.includes(link.scenarioId)).map((link) => link.moduleId),
-    ...ownPriorities.flatMap((own) => own.catalogModuleIds),
-  ]);
-  if (adoptedModuleIds.some((id) => !relatedModuleIds.has(id))) {
-    violations.push("G-DPS-11: toda línea adoptada debe relacionarse con una recomendación elegida o con una prioridad propia");
+  if (catalogModuleLinks.some((link) => !adoptedModuleIds.includes(link.moduleId))) {
+    violations.push("G-DPS-11: una recomendación del Perfil solo puede citarse como apoyo de una línea adoptada");
   }
   if (input.deliberationRationale.trim().length === 0) {
     violations.push("G-DPS-4: debe documentarse la motivación de la deliberación");
@@ -169,6 +178,7 @@ export function createDeliberativePrioritySelection(
       selectedScenarioIds,
       catalogModuleLinks,
       adoptedModuleIds,
+      ...(input.modality ? { modality: input.modality } : {}),
       ...(ownPriorities.length > 0 ? { ownPriorities } : {}),
       citizenTopicIds: [...(input.citizenPrioritisation?.selectedTopicIds ?? [])],
       sourceCitizenPrioritisationUpdatedAt: input.citizenPrioritisation?.updatedAt,
@@ -212,7 +222,7 @@ export function doesDeliberativePrioritySelectionMatchLectura(
     selection.sourcePSLVersion === lectura.sourcePSLVersion &&
     selection.candidateScenarioIds.length === currentCandidateIds.length &&
     selection.candidateScenarioIds.every((id, index) => id === currentCandidateIds[index]) &&
-    (selection.selectedScenarioIds.length > 0 || (selection.ownPriorities?.length ?? 0) > 0) &&
+    (selection.selectedScenarioIds.length > 0 || (selection.ownPriorities?.length ?? 0) > 0 || (selection.adoptedModuleIds?.length ?? 0) > 0) &&
     selection.selectedScenarioIds.every((id) => candidateIds.has(id))
   );
 }

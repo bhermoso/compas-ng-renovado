@@ -27,13 +27,13 @@ describe("Puente Perfil externo → priorización", () => {
     expect(html).toContain("R1. Cuidados comunitarios");
     expect(html).toContain("revision-loja-6");
     expect(html).toContain("En revisión técnica");
-    expect(html).toContain("pendiente de deliberación");
+    expect(html).toContain("pendiente de la decisión del grupo motor");
   });
   it("advierte del estado review y no atribuye una decisión al Grupo Motor", () => {
     const html = render();
     expect(html).toContain("no consta validado técnicamente");
-    expect(html).toContain("no como áreas priorizadas");
-    expect(html).toContain("Pendiente de deliberación");
+    expect(html).toContain("resumen informativo previo al Plan de Acción");
+    expect(html).toContain("Pendiente de la decisión del Grupo Motor");
   });
   it("no transforma ausencia de vínculos estructurados en cero evidencias", () => {
     const html = render();
