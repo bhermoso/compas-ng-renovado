@@ -92,15 +92,14 @@ describe('Compatibilidad territorial y conservación de decisiones',()=>{
   expect(links.find(l=>l.indicatorCode==='ENV-I1.1')?.actionCards[0].name).toBe('Actuación local');
   expect(JSON.stringify(sheet)).toBe(before);
  });
- it('esbozo y exportación comparten el orden editorial completo y la identidad municipal',()=>{
+ it('exporta la revisión histórica en orden y evita que aparezca en el esbozo vigente',()=>{
   const draft=fullDraft();const p=project('zagra',[module],[draft]);
   const doc=buildPlanDocument('zagra',p,'2026-10-30');
   const html=renderToStaticMarkup(<LocalHealthPlanOutline municipalityId="zagra" municipalityName="Zagra" province="Granada" pslStatus="review" pslCompiled drafts={[draft]}/>);
   const expected=module.generalObjectives.flatMap(g=>g.specificObjectives.map(s=>s.displayCode!));
   expect(p[0].rows.map(r=>r.specific.displayCode)).toEqual(expected);
   expect(doc.paragraphs.filter(p=>p.text.startsWith('Objetivo específico')).map(p=>p.text.split(' · ')[1])).toEqual(expected);
-  const positions=expected.map(code=>html.indexOf(code));expect(positions.every(p=>p>=0)).toBe(true);
-  expect(positions).toEqual([...positions].sort((a,b)=>a-b));
+  expect(expected.every(code=>!html.includes(code))).toBe(true);
   expect(html).toContain('Plan Local de Salud de Zagra');expect(html).not.toContain('Distrito Zagra');
  });
  it('Loja conserva el plan de nueve grupos como antecedente y recibe cuatro bloques versionados sin decisión heredada',()=>{

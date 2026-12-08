@@ -1,5 +1,4 @@
-import { municipalActionPlanModule } from "../src/domain/action-plan-catalog/MunicipalActionPlanModule";
-import { HEALTHY_AGING_MODULE } from "../src/domain/action-plan-catalog/ActionPlanCatalog";
+import { LITERAL_AGING_MODULE } from "../src/domain/action-plan-catalog/ActionPlanCatalog";
 import { ACTION_PLAN_CATALOG } from "../src/domain/action-plan-catalog/ActionPlanCatalog";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -71,10 +70,10 @@ describe("PA-RELAS-02 — representación editorial", () => {
     expect(html).toContain("Grupo Motor seleccionó la prioridad");
     expect(html).toContain("Aceptar todo");
     expect(html).toContain("Decisión sobre la línea estratégica");
-    expect(html).toContain("Modificar / adaptar");
+    expect(html).not.toContain("Modificar / adaptar");
     expect(html).toContain("Ver ficha técnica propuesta");
     expect(html).toContain("Pendiente de asignación formal");
-    expect(html).toContain("no genera actuaciones");
+    expect(html).toContain("fuentes citadas");
   });
 
   it("cuando hay edición directa no muestra la revisión formal legacy", () => {
@@ -92,7 +91,7 @@ describe("PA-RELAS-02 — representación editorial", () => {
     }));
 
     expect(html).toContain("Plan de Acción · edición territorial directa");
-    expect(html).toContain("la nueva redacción queda guardada como texto vigente");
+    expect(html).toContain("La redacción procede del catálogo");
     expect(html).not.toContain("Revisión formal y catálogo original");
     expect(html).not.toContain("Guardar revisión del módulo");
     expect(html).not.toContain("Acción administrativa");
@@ -100,7 +99,7 @@ describe("PA-RELAS-02 — representación editorial", () => {
 
   it("muestra un árbol que vincula objetivo, indicador y actuación de la agenda (28/11/2026)", () => {
     // Módulo común de Envejecimiento en un municipio cualquiera, con un borrador explícito.
-    const module = municipalActionPlanModule("alfacar", HEALTHY_AGING_MODULE);
+    const module = LITERAL_AGING_MODULE;
     const general = module.generalObjectives[0];
     const first = general.specificObjectives[0];
     const draft = {

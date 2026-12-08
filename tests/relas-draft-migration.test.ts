@@ -18,8 +18,8 @@ vi.mock('firebase/firestore',()=>({
  },
 }));
 import {readRelasDraft,saveRelasDraft,type RelasClient} from '../src/infrastructure/relas/RelasClient';
-import {HEALTHY_AGING_MODULE as original} from '../src/domain/action-plan-catalog/ActionPlanCatalog';
-import {ZAGRA_AGING_PROPOSAL as module,prepareMunicipalActionPlanDraft} from '../src/domain/action-plan-catalog/MunicipalActionPlanModule';
+import {HEALTHY_AGING_MODULE as original, LITERAL_AGING_MODULE as module} from '../src/domain/action-plan-catalog/ActionPlanCatalog';
+import {prepareMunicipalActionPlanDraft} from '../src/domain/action-plan-catalog/MunicipalActionPlanModule';
 import type {PlanPreparationDraft} from '../src/domain/action-plan-catalog/PlanPreparationDraft';
 const client={auth:{currentUser:{uid:'coordinator'}},db:{}} as unknown as RelasClient;
 const ref=`relas_scopes/zagra/drafts/${module.id}`;

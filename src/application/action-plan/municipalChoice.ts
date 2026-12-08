@@ -23,6 +23,8 @@ import { parseProfileStructure, type ProfileKeyFigure, type ProfileRecommendatio
 export interface MunicipalChoiceItem {
   code: string;
   label: string;
+  source?: string;
+  indicatorSource?: string;
   /** Indicador del catálogo asociado (solo objetivos específicos). Informa; no se pregunta. */
   indicator?: string;
 }
@@ -36,6 +38,7 @@ export interface MunicipalChoiceLine {
   moduleVersion: string;
   title: string;
   strategicObjective: string;
+  strategicSource?: string;
   generals: MunicipalChoiceGeneral[];
 }
 
@@ -44,6 +47,8 @@ export type MunicipalChoiceBasis = "grupo-motor" | "catalogo";
 
 export interface MunicipalChoiceOffer {
   basis: MunicipalChoiceBasis;
+  /** Formato fijado al guardar. Los cuestionarios anteriores conservan sus columnas. */
+  format?: "literal";
   priorityId?: string;
   /** Modalidad de elección popular: aprobación del Perfil por el Grupo Motor en que se apoya. */
   profileApproval?: { id: string; profileId: string; sessionDate: string };
@@ -130,10 +135,16 @@ export function municipalChoiceLine(module: ActionPlanCatalogModule): MunicipalC
     moduleVersion: module.version,
     title: module.title,
     strategicObjective: module.strategicObjective,
+    ...(module.strategicObjectiveProvenance?.repertoire ? { strategicSource: module.strategicObjectiveProvenance.source } : {}),
     generals: module.generalObjectives.map(general => ({
       code: general.code,
       label: general.title,
-      specifics: general.specificObjectives.map(specific => ({ code: specific.code, label: specific.title, indicator: specific.indicator.title })),
+      ...(general.provenance?.repertoire ? { source: general.provenance.source } : {}),
+      specifics: general.specificObjectives.map(specific => ({
+        code: specific.code, label: specific.title, indicator: specific.indicator.title,
+        ...(specific.provenance?.repertoire ? { source: specific.provenance.source } : {}),
+        ...(specific.indicator.provenance?.repertoire ? { indicatorSource: specific.indicator.provenance.source } : {}),
+      })),
     })),
   };
 }
@@ -149,9 +160,10 @@ export function municipalChoiceOffer(
   priorityId: string | undefined,
   profileApproval?: GroupMotorProfileApproval,
 ): MunicipalChoiceOffer {
-  if (priorityId) return { basis: "grupo-motor", priorityId, lines: adopted.map(municipalChoiceLine) };
+  if (priorityId) return { basis: "grupo-motor", format: "literal", priorityId, lines: adopted.map(municipalChoiceLine) };
   return {
     basis: "catalogo",
+    format: "literal",
     ...(profileApproval ? { profileApproval: { id: profileApproval.id, profileId: profileApproval.profileId, sessionDate: profileApproval.sessionDate } } : {}),
     lines: catalog.map(municipalChoiceLine),
   };
@@ -162,6 +174,9 @@ export function municipalChoiceBlockedReason(offer: MunicipalChoiceOffer): strin
   if (offer.basis === "grupo-motor" && !offer.lines.length) return "La priorización vigente del Grupo Motor no adopta líneas del catálogo del Plan de Acción.";
   if (offer.basis === "catalogo" && !offer.profileApproval) {
     return "Sin priorización del Grupo Motor, la consulta es de elección popular: ofrece todas las líneas del Plan con sus objetivos generales y específicos, y requiere que el Grupo Motor haya aprobado antes el Perfil vigente. La aprobación se registra en «Priorización → Decisión del Grupo Motor».";
+  }
+  if (offer.format === "literal" && offer.lines.length === 1 && !offer.lines[0].generals.length) {
+    return "Marca al menos un objetivo si el cuestionario ofrece una sola línea.";
   }
   return undefined;
 }
@@ -251,7 +266,7 @@ export function municipalChoiceSelection(offer: MunicipalChoiceOffer, marked: Re
         ...general,
         specifics: general.specifics.filter(specific => chosen.has(specific.code)),
       })),
-    })),
+    })).filter(line => offer.format !== "literal" || offer.basis !== "grupo-motor" || line.generals.length > 0),
   };
 }
 
@@ -261,7 +276,7 @@ export function municipalChoiceSelection(offer: MunicipalChoiceOffer, marked: Re
  * texto y versión.
  */
 export function municipalChoiceIsCurrent(consultation: MunicipalChoiceConsultation, municipalityId: string, offer: MunicipalChoiceOffer): boolean {
-  return consultation.municipalityId === municipalityId && consultation.basis === offer.basis &&
+  return consultation.municipalityId === municipalityId && consultation.basis === offer.basis && consultation.format === offer.format &&
     consultation.priorityId === offer.priorityId && consultation.profileApproval?.id === offer.profileApproval?.id &&
     JSON.stringify(consultation.lines) === JSON.stringify(municipalChoiceSelection(offer, municipalChoiceCodes(consultation.lines)).lines);
 }
@@ -291,11 +306,14 @@ export const MUNICIPAL_CHOICE_QUESTIONS = {
 
 const choices = (labels: readonly string[]) => labels.map((label, i) => `${i + 1}, ${label.replaceAll("|", " / ")}`).join(" | ");
 
-function fieldNames(consultation: Pick<MunicipalChoiceConsultation, "id" | "lines">) {
+export function municipalChoiceAsksLines(consultation: Pick<MunicipalChoiceOffer, "lines" | "basis" | "format">): boolean {
+  return consultation.lines.length > 1 && (consultation.format !== "literal" || consultation.basis === "catalogo");
+}
+
+function fieldNames(consultation: Pick<MunicipalChoiceConsultation, "id" | "lines" | "basis" | "format">) {
   const { id, lines } = consultation;
-  const single = lines.length === 1;
   return {
-    lines: single ? undefined : `${id}_lin`,
+    lines: municipalChoiceAsksLines(consultation) ? `${id}_lin` : undefined,
     generals: lines.map((_, i) => `${id}_og${i + 1}`),
     specifics: lines.map((line, i) => line.generals.map((_, j) => `${id}_oe${i + 1}_${j + 1}`)),
     observations: `${id}_obs`,
@@ -319,12 +337,19 @@ export function municipalChoiceDictionary(consultation: MunicipalChoiceConsultat
   if (names.lines) {
     fields.push({
       fieldName: names.lines, formName, fieldType: "checkbox", sectionHeader: "Líneas del Plan de Acción",
-      fieldLabel: q.lines, fieldNote: q.linesNote, choicesOrCalculations: choices(consultation.lines.map(l => l.title)),
+      fieldLabel: q.lines, fieldNote: q.linesNote, choicesOrCalculations: choices(consultation.lines.map(l => consultation.format === "literal" ? l.strategicObjective : l.title)),
     });
   }
   consultation.lines.forEach((line, i) => {
+    if (consultation.format === "literal") fields.push({
+      fieldName: `${formName}_le${i + 1}`, formName, fieldType: "descriptive", sectionHeader: line.title,
+      fieldLabel: line.strategicObjective, fieldNote: line.strategicSource,
+      ...(names.lines ? { branchingLogic: `[${names.lines}(${i + 1})] = '1'` } : {}),
+    });
+    if (consultation.format === "literal" && !line.generals.length) return;
     fields.push({
-      fieldName: names.generals[i], formName, fieldType: "checkbox", sectionHeader: line.title,
+      fieldName: names.generals[i], formName, fieldType: "checkbox",
+      ...(consultation.format === "literal" ? {} : { sectionHeader: line.title }),
       fieldLabel: q.generals(line.title), fieldNote: q.generalsNote,
       choicesOrCalculations: choices(line.generals.map(g => g.label)),
       ...(names.lines ? { branchingLogic: `[${names.lines}(${i + 1})] = '1'` } : {}),

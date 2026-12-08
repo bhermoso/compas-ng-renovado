@@ -619,20 +619,20 @@ export const HEALTHY_HABITS_MODULE: ActionPlanCatalogModule = {
   ],
 };
 
-function equityGeneral(position: number, block: string, objective: string, action: string, metric: string,
-  unit: "%" | "Nº", measure: IndicatorMeasureReference
+function literalGeneral(prefix: string, position: number, block: string, objective: string, action: string, metric: string,
+  unit: "%" | "Nº", measure: IndicatorMeasureReference, direction: CatalogIndicatorTemplate["direction"] = "ascending"
 ): CatalogGeneralObjectiveTemplate {
   return {
-    code: `EQ-OG${position}`,
+    code: `${prefix}-OG${position}`,
     thematicBlockName: block,
     title: repertoireText(objective).text,
     provenance: literalProvenance(objective, "general"),
     specificObjectives: [{
-      code: `EQ-OE${position}.1`,
+      code: `${prefix}-OE${position}.1`,
       title: repertoireText(action).text,
       provenance: literalProvenance(action, "especifico"),
       indicator: {
-        ...indicator(`EQ-I${position}.1`, repertoireText(metric).text, measure.instrument, unit, "ascending", {
+        ...indicator(`${prefix}-I${position}.1`, repertoireText(metric).text, measure.instrument, unit, direction, {
           operationalDefinition: measure.population,
           calculationMethod: measure.calculation,
           dataOwner: measure.suggestedCustodian,
@@ -654,7 +654,7 @@ export const HEALTH_EQUITY_MODULE: ActionPlanCatalogModule = {
   sourceLabel: "Estrategia de Salud de Andalucía 2030 (ESA 2030) y Estrategia de Salud Comunitaria de Andalucía 2026–2030 (ESCA).",
   sourceDate: "2026-12-08",
   generalObjectives: [
-    equityGeneral(1, "Diagnóstico con perspectiva de género", "esca:OE2.1", "esca:LA2.1.1", "esca:I2.1.1.3", "%", {
+    literalGeneral("EQ", 1, "Diagnóstico con perspectiva de género", "esca:OE2.1", "esca:LA2.1.1", "esca:I2.1.1.3", "%", {
       correspondence: "parcial",
       measureUnit: "% de UGC",
       instrument: "Estudio de necesidades de la UGC y lista de comprobación de contenidos de la línea 2.1.1 de la ESCA.",
@@ -664,7 +664,7 @@ export const HEALTH_EQUITY_MODULE: ActionPlanCatalogModule = {
       suggestedCustodian: "UGC y Distrito Sanitario.",
       limitation: "Mide si el estudio incorpora la perspectiva de género. En una UGC de varios municipios, el resultado corresponde al conjunto de la UGC.",
     }),
-    equityGeneral(2, "Determinantes sociales en atención primaria", "esca:OE2.2", "esca:LA2.2.2", "esca:I2.2.2.1", "%", {
+    literalGeneral("EQ", 2, "Determinantes sociales en atención primaria", "esca:OE2.2", "esca:LA2.2.2", "esca:I2.2.2.1", "%", {
       correspondence: "directa",
       measureUnit: "% de personas",
       instrument: "Extracción agregada de los registros de determinantes sociales de la salud (DSS) en la historia clínica digital (HCD).",
@@ -674,7 +674,7 @@ export const HEALTH_EQUITY_MODULE: ActionPlanCatalogModule = {
       suggestedCustodian: "Servicio Andaluz de Salud. COMPÁS recoge exclusivamente totales agregados facilitados al municipio.",
       limitation: "Mide cobertura del registro. La ausencia de registro no permite estimar cuántas personas tienen necesidades sociales.",
     }),
-    equityGeneral(3, "Educación grupal con enfoque de determinantes sociales", "esca:OE2.3", "esca:LA2.3.3", "esca:I2.3.3.1", "Nº", {
+    literalGeneral("EQ", 3, "Educación grupal con enfoque de determinantes sociales", "esca:OE2.3", "esca:LA2.3.3", "esca:I2.3.3.1", "Nº", {
       correspondence: "directa",
       measureUnit: "Actividades por equipo de atención primaria (EAP)",
       instrument: "Registro de actividades grupales del EAP con identificación del enfoque de determinantes sociales.",
@@ -692,7 +692,82 @@ export const HEALTH_EQUITY_MODULE: ActionPlanCatalogModule = {
   ],
 };
 
-export const ACTION_PLAN_CATALOG = [HEALTHY_AGING_MODULE, ADDICTIONS_MODULE, EMOTIONAL_WELLBEING_MODULE, HEALTHY_HABITS_MODULE, HEALTH_EQUITY_MODULE] as const;
+export const LITERAL_AGING_MODULE: ActionPlanCatalogModule = {
+  id: HEALTHY_AGING_MODULE.id,
+  title: HEALTHY_AGING_MODULE.title,
+  version: "literal-1.0",
+  strategicObjective: repertoireText("esa-2030:LE1.O3").text,
+  strategicObjectiveProvenance: literalProvenance("esa-2030:LE1.O3", "estrategico"),
+  sourceLabel: "ESA 2030, I Plan Estratégico Integral para personas mayores en Andalucía 2020–2023 y Marco Estratégico Estatal de las Soledades",
+  sourceDate: "2026-12-08",
+  generalObjectives: [
+    literalGeneral("ENV-L", 1, "Edadismo", "mayores:LE4", "mayores:P4.1.O1", "mayores:P4.1.I1", "Nº", {
+      correspondence: "parcial", measureUnit: "Campañas", instrument: "Registro y memoria de las campañas de sensibilización sobre el buen trato.",
+      population: "Campañas realizadas en el ámbito y periodo declarado.",
+      calculation: "Contar cada campaña una sola vez, aunque incluya varias acciones o medios.",
+      timing: "Cierre anual.", suggestedCustodian: "Entidad responsable de las campañas.",
+      limitation: "Mide divulgación realizada. Los cambios de actitudes requieren una medición específica.",
+    }),
+    literalGeneral("ENV-L", 2, "Soledad no deseada", "mayores:LE5", "mayores:OE5.1", "marco-soledades:I-soledad-65", "%", {
+      correspondence: "parcial", measureUnit: "% de personas de 65 y más años", instrument: BEM_SOLEDADES,
+      population: "Personas de 65 y más años con respuesta válida, según el indicador estatal.",
+      calculation: "Respuestas «Siempre» o «Casi siempre» divididas por el total de respuestas válidas del tramo de edad, por 100.",
+      timing: "Línea base y repetición con el mismo instrumento.", suggestedCustodian: "Equipo responsable de la encuesta.",
+      limitation: "El indicador estatal se refiere al sentimiento de soledad y a mayores de 65 años. Una consulta voluntaria describe a sus participantes.",
+    }, "descending"),
+    literalGeneral("ENV-L", 3, "Autonomía", "esa-2030:LE1.O3", "mayores:OE1.1", "mayores:I1", "%", {
+      correspondence: "directa", measureUnit: "% de personas de 55 y más años", instrument: "Encuesta Europea de Salud 2014 o Encuesta Nacional de Salud 2017, según la ficha de impacto del Plan de Mayores. Para el dato municipal se replica el instrumento y su codificación.",
+      population: "Personas de 55 años o más con respuesta válida.",
+      calculation: "Personas con actividad física varias veces al mes o entrenamiento varias veces a la semana, sobre quienes tienen respuesta válida, por 100.",
+      timing: "Primer corte comparable y repetición con el mismo procedimiento.", suggestedCustodian: "Equipo responsable de la encuesta.",
+      limitation: "La actividad física es una dimensión relacionada con la autonomía. Se mantiene la definición propia del Plan de Mayores.",
+    }),
+    literalGeneral("ENV-L", 4, "Participación", "mayores:P5.2.O1", "mayores:P5.2.O2", "mayores:P5.2.I1", "Nº", {
+      correspondence: "parcial", measureUnit: "Programas subvencionados", instrument: "Resoluciones de concesión y registro de programas de voluntariado contra la soledad.",
+      population: "Programas subvencionados del ámbito y del periodo declarado.",
+      calculation: "Contar los programas distintos que actúen sobre la soledad no deseada en el ámbito del programa de voluntariado.",
+      timing: "Cierre anual.", suggestedCustodian: "Órgano gestor de las subvenciones.",
+      limitation: "El recuento refleja oferta apoyada. El aumento de personas voluntarias que viven solas requiere un dato de participación.",
+    }),
+  ],
+  cautions: ["Los cuatro bloques orientan la lectura. Los objetivos e indicadores reproducen las fuentes citadas. Las fichas documentan cualquier correspondencia parcial."],
+};
+
+export const LITERAL_ADDICTIONS_MODULE: ActionPlanCatalogModule = {
+  id: ADDICTIONS_MODULE.id,
+  title: ADDICTIONS_MODULE.title,
+  version: "literal-1.0",
+  strategicObjective: repertoireText("ena-2017-2024:OG2").text,
+  strategicObjectiveProvenance: literalProvenance("ena-2017-2024:OG2", "estrategico"),
+  sourceLabel: "Estrategia Nacional sobre Adicciones 2017–2024 y PESMA-A 2026–2029",
+  sourceDate: "2026-12-08",
+  generalObjectives: [
+    literalGeneral("ADI-L", 1, "Prevención comunitaria", "ena-2017-2024:OG3", "pesma-a:P.01.01.O", "pesma-a:P.01.01.I2", "%", {
+      correspondence: "parcial", measureUnit: "% de población andaluza", instrument: "Memoria de Ciudades ante las Adicciones y padrón de referencia del mismo periodo.",
+      population: "Población de Andalucía, según el indicador original.",
+      calculation: "Personas beneficiarias distintas de acciones del Programa divididas por la población andaluza, por 100. El expediente puede conservar el recuento de beneficiarios que aporta al agregado.",
+      timing: "Cierre anual del Programa.", suggestedCustodian: "Coordinación de prevención de adicciones.",
+      limitation: "Mide cobertura regional del Programa. La contribución municipal no equivale a ese porcentaje ni mide la edad de inicio.",
+    }),
+    literalGeneral("ADI-L", 2, "Detección precoz", "pesma-a:OE02", "pesma-a:P.02.01.O1", "pesma-a:P.02.01.I1", "Nº", {
+      correspondence: "directa", measureUnit: "Evaluaciones", instrument: "Registro agregado del programa P.02.01. El PESMA-A enumera ADITEC, SENA y CUIQ como batería diagnóstica.",
+      population: "Evaluaciones realizadas con adolescentes y jóvenes en entornos educativos, sanitarios y comunitarios en el ámbito del programa.",
+      calculation: "Contar evaluaciones registradas con la batería del programa. Desglosar por sexo y año conforme a la fuente.",
+      timing: "Cierre anual.", suggestedCustodian: "Equipo responsable del programa de prevención indicada.",
+      limitation: "Mide evaluaciones efectuadas. La estimación de prevalencia y el seguimiento de las derivaciones necesitan otros datos.",
+    }),
+    literalGeneral("ADI-L", 3, "Familias y derivación", "pesma-a:P.02.01.O2", "pesma-a:P.01.02.O8", "pesma-a:P.02.01.I3", "Nº", {
+      correspondence: "parcial", measureUnit: "Familias", instrument: "Registro agregado de solicitudes de información y asesoramiento del Programa P.02.01.",
+      population: "Familias que solicitan asesoramiento por conductas adictivas de sus hijos e hijas.",
+      calculation: "Contar una vez cada familia que solicita información y asesoramiento durante el periodo.",
+      timing: "Cierre anual.", suggestedCustodian: "Equipo responsable del registro del Programa.",
+      limitation: "Informa sobre demanda de orientación. La colaboración de las familias en el centro y las derivaciones efectivas requieren evidencia adicional.",
+    }),
+  ],
+  cautions: ["La línea incorpora objetivos e indicadores con fuente explícita. Los registros de los programas se consultan en forma agregada y se conserva su ámbito de origen."],
+};
+
+export const ACTION_PLAN_CATALOG = [LITERAL_AGING_MODULE, LITERAL_ADDICTIONS_MODULE, EMOTIONAL_WELLBEING_MODULE, HEALTHY_HABITS_MODULE, HEALTH_EQUITY_MODULE] as const;
 
 export function getEligibleActionPlanModules(
   lectura: LecturaEstrategicaLocal,
@@ -755,6 +830,9 @@ export function validateModuleReview(
   const violations: string[] = [];
   if (decisionIds.length !== validIds.size || new Set(decisionIds).size !== validIds.size || decisionIds.some((id) => !validIds.has(id))) {
     violations.push("G-PCM-1: la revisión no cubre exactamente los elementos de la versión del módulo");
+  }
+  if (module.strategicObjectiveProvenance?.kind === "literal" && review.decisions.some(decision => decision.status === "adapted")) {
+    violations.push("G-PCM-2: los elementos del catálogo literal solo se pueden aceptar, dejar pendientes o rechazar");
   }
   if (review.decisions.some((decision) => decision.status === "adapted" && !decision.adaptedText?.trim())) {
     violations.push("G-PCM-2: todo elemento adaptado debe conservar una redacción municipal explícita");

@@ -142,7 +142,7 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
  function updateDraftDecision(id: string, source: string, status: PlanPreparationDecision["status"], textOverride?: string, ancestors: string[] = []) {
   if (literal && status === "modified") return;
   const decisions = {...draft?.decisions};
-  const cleanSource = cleanActionPlanProposalText(source);
+  const cleanSource = literal ? source : cleanActionPlanProposalText(source);
   if (status === "included" || status === "modified") {
    for (const ancestorId of ancestors) {
     const previousAncestor = decisions[ancestorId];
@@ -154,7 +154,7 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
    }
   }
   const previous = decisions[id];
-  const next = planDecisionWithStatus(previous, cleanSource, status,
+  const next = literal ? { status, sourceText: source } : planDecisionWithStatus(previous, cleanSource, status,
    status === "modified" ? (textOverride ?? previous?.text ?? cleanSource) : undefined);
   onChange({
    ...draft,
@@ -236,6 +236,7 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
   return <div className="pcm-decision">
    {!literal && alwaysShowEditor && <p className="panel-note"><strong>Propuesta inicial de objetivo general:</strong> {cleanSource}</p>}
    <label><span>{statusLabel}</span><select disabled={!canEditProposal} aria-label={statusAriaLabel} value={literal && decision?.status === "modified" ? "pending" : decision?.status ?? "pending"} onChange={e => updateDraftDecision(id, source, e.target.value as PlanPreparationDecision["status"], undefined, ancestors)}><option value="pending">{directTerritorialEdit ? "Sin incorporar" : "Pendiente"}</option><option value="included">Incluir</option><option value="excluded">Excluir</option>{!literal && <option value="modified">Modificar</option>}</select></label>
+   {literal && decision?.status === "modified" && <p className="panel-note">Hay una redacción anterior guardada. Decide si incorporas el texto literal.</p>}
    {!literal && (decision?.status === "modified" || alwaysShowEditor) && canEditProposal && <label>{textLabel}<textarea aria-label={textLabel} value={textareaText} rows={3} onChange={e => updateDraftDecision(id, source, "modified", e.target.value, ancestors)}/>{alwaysShowEditor && textareaText !== cleanSource && <span className="pcm-save-row"><button type="button" onClick={() => updateDraftDecision(id, source, "modified", cleanSource, ancestors)} aria-label={`Usar propuesta inicial · ${actionPlanElementCode(module,id)}`}>Usar propuesta inicial</button></span>}{!textareaText.trim() && <p role="alert">Completa la redacción.</p>}<span className="panel-note">{alwaysShowEditor && decision?.status !== "modified" ? "Propuesta inicial del objetivo general. Si la editas, tu redacción pasa a ser la vigente y se guarda en el expediente al escribir." : directTerritorialEdit ? "La nueva redacción pasa a ser el texto vigente de este territorio y se guarda en su expediente al escribir." : "La redacción queda registrada en el expediente al escribir."}</span></label>}
    {!literal && decision?.status === "modified" && !canEditProposal && <p className="panel-note"><strong>Redacción territorial:</strong> {proposedTextFor(decision, source)}</p>}
    {excluded && <p className="panel-note">Fuera del Plan porque un elemento superior está excluido. Se conservan la elección individual, la ficha y las actuaciones.</p>}
@@ -251,7 +252,7 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
    // Preserve explicit municipal adaptations when including a complete module.
    const existing = decisions[id];
    if (!literal && status === "included" && existing?.status === "modified") return;
-   decisions[id] = planDecisionWithStatus(existing, cleanActionPlanProposalText(source), status);
+   decisions[id] = literal ? { status, sourceText: source } : planDecisionWithStatus(existing, cleanActionPlanProposalText(source), status);
   };
   select(module.id, module.strategicObjective);
   for (const general of module.generalObjectives) {

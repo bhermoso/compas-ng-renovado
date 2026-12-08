@@ -424,6 +424,36 @@ documentos de apoyo.
   conserva la versión validada para su consulta. Las versiones anteriores
   sin esa referencia siguen disponibles.
 
+### 14.4 Envejecimiento saludable y adicciones. Literalidad del circuito (08/12/2026)
+
+- Envejecimiento y adicciones pasan a `literal-1.0`. Se conservan el
+  identificador y la denominación de navegación de cada línea. Envejecimiento
+  conserva sus cuatro bloques editoriales. La redacción que se selecciona
+  procede del repertorio y se presenta junto a su referencia exacta.
+- Envejecimiento toma el objetivo estratégico de la ESA 2030, LE 1, objetivo 3.
+  Los objetivos de sus bloques proceden de la ESA y del I Plan para personas
+  mayores en Andalucía. Los indicadores proceden de ese plan y del Marco
+  Estatal de las Soledades. Adicciones toma sus objetivos de la ENA
+  2017–2024 y del PESMA-A, con indicadores del PESMA-A. Las fichas explican
+  los límites de las correspondencias parciales y el ámbito de medición.
+- Se usan identificadores nuevos para objetivos e indicadores cuyos textos
+  han cambiado. Los borradores anteriores siguen consultables y el paso al
+  catálogo literal se guarda por decisión expresa. Solo se trasladan
+  elecciones sobre elementos con el mismo código y texto fuente. Se conserva
+  el borrador íntegro, su marco de evaluación y sus necesidades no abordadas.
+  Las fichas históricas y las versiones validadas conservan sus referencias.
+- El Grupo Motor vincula prioridades a líneas en Priorización. La opción
+  muestra el nombre de navegación, el literal estratégico y la fuente.
+  El Plan permite incorporar o excluir los textos del repertorio y conserva
+  las referencias en su versión de pantalla y en el documento.
+- Las consultas nuevas conservan la modalidad y el literal de la línea.
+  Si el Grupo Motor priorizó líneas, se eligen sus objetivos generales y
+  específicos. Cada elección computa como apoyo a la línea correspondiente.
+  En elección popular se pueden marcar líneas y objetivos. Los indicadores
+  documentan la preparación y quedan fuera de las preguntas ciudadanas.
+  La nueva estructura se guarda con el diccionario. Las consultas anteriores
+  quedan como histórico con sus preguntas, columnas y resultados.
+
 ## 15. «<Municipio> elige» — encargo del responsable de 2026-12-07
 
 **Decisión del responsable (07/12/2026).** Cada expediente tiene, dentro del
@@ -450,7 +480,8 @@ Grupo Motor.
   general y la línea; elegir un general implica la línea. Quitar una línea o un
   general quita lo que depende de ellos. El cuestionario REDCap lo refleja con
   lógica de ramificación y el recuento lo aplica a cada respuesta completa.
-  Con una sola línea no se pregunta por la línea.
+  Con una sola línea o con líneas previamente priorizadas por el Grupo Motor,
+  no se pregunta por la línea en las consultas nuevas.
 - **Presentación en REDCap.** Al preparar la consulta se fija lo que se
   presenta del Perfil, y el diccionario lo incluye como campo descriptivo al
   principio del instrumento: la misma portada, cenefa de logos, cifras clave,

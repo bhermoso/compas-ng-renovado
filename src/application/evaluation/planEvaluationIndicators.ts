@@ -5,8 +5,8 @@
 import type { IndicatorWorksheet } from "../../domain/action-plan-catalog/IndicatorWorksheet";
 import type { ActionPlanTraceabilityLink } from "../../domain/action-plan-catalog/ActionPlanTraceability";
 import type { PlanDocument } from "../../domain/action-plan-catalog/PlanDocument";
-import { ACTION_PLAN_CATALOG } from "../../domain/action-plan-catalog/ActionPlanCatalog";
-import { municipalActionPlanModule } from "../../domain/action-plan-catalog/MunicipalActionPlanModule";
+import { ACTION_PLAN_CATALOG, HEALTHY_AGING_MODULE, ADDICTIONS_MODULE } from "../../domain/action-plan-catalog/ActionPlanCatalog";
+import { COMMON_AGING_FOUR_BLOCKS, ZAGRA_AGING_PROPOSAL, municipalActionPlanModule } from "../../domain/action-plan-catalog/MunicipalActionPlanModule";
 import type { EvaluationRound, IndicatorAssessment } from "../../domain/evaluation";
 
 export interface PlanEvaluationIndicator {
@@ -16,10 +16,13 @@ export interface PlanEvaluationIndicator {
   unit: string;
 }
 
-function catalogIndicator(municipalityId: string, moduleId: string, code: string) {
+function catalogIndicator(municipalityId: string, moduleId: string, version: string, code: string) {
   const original = ACTION_PLAN_CATALOG.find(m => m.id === moduleId);
   if (!original) return undefined;
-  const module = municipalActionPlanModule(municipalityId, original);
+  const current = municipalActionPlanModule(municipalityId, original);
+  const versions = [current, HEALTHY_AGING_MODULE, COMMON_AGING_FOUR_BLOCKS, ZAGRA_AGING_PROPOSAL, ADDICTIONS_MODULE];
+  const matched = versions.find(module => module.id === moduleId && module.version === version);
+  const module = matched ?? current;
   for (const og of module.generalObjectives) for (const oe of og.specificObjectives) if (oe.indicator.code === code) return oe.indicator;
   return undefined;
 }
@@ -30,7 +33,7 @@ export function planEvaluationIndicators(
 ): PlanEvaluationIndicator[] {
   const bySheet = new Map(worksheets.map(w => [`${w.context.municipalityId}/${w.context.moduleId}/${w.context.indicatorCode}`, w]));
   return (plan.traceabilityLinks ?? []).map((link) => {
-    const template = catalogIndicator(plan.municipalityId, link.moduleId, link.indicatorCode);
+    const template = catalogIndicator(plan.municipalityId, link.moduleId, link.moduleVersion, link.indicatorCode);
     const worksheet = bySheet.get(link.indicatorWorksheetKey);
     return {
       link,

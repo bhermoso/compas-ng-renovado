@@ -17,7 +17,7 @@ export default function TerritorialWorkspace({client,scope,role,onBack}:{client:
  const [reviewVersion,setReviewVersion]=useState<number|null>(null);
  const [reviewDirty,setReviewDirty]=useState(false);
  const [loadedScope,setLoadedScope]=useState<string>();
- const scopeVersion=`${scope}/${module.version}`;
+ const scopeVersion=`${scope}/${module.id}/${module.version}`;
  const ready=loadedScope===scopeVersion;
  const [busy,setBusy]=useState(true);
  const [message,setMessage]=useState('Recuperando borrador…');
@@ -70,7 +70,7 @@ export default function TerritorialWorkspace({client,scope,role,onBack}:{client:
   setReview(reviewRow?.payload);setReviewVersion(reviewRow?.version??null);setReviewDirty(false);
   setLoadedScope(scopeVersion);
   if(isAdministrator&&reviewRow&&reviewRow.payload.sourceDraftVersion!==(row?.version??0))setMessage('Estado recuperado. La consolidación administrativa existente corresponde a otra versión territorial y debe revisarse de nuevo.');
-  else setMessage(row?'Borrador recuperado.':'No hay propuesta territorial guardada. La administración puede modificar y consolidar directamente el texto vigente.');
+  else setMessage(row?'Borrador recuperado.':'No hay propuesta territorial guardada.');
  }
 
  useEffect(()=>{let cancelled=false;Promise.all([readRelasDraft(client,scope,module.id),readRelasReview(client,scope,module.id)]).then(([row,reviewRow])=>{
@@ -127,9 +127,9 @@ export default function TerritorialWorkspace({client,scope,role,onBack}:{client:
         setSelectedModuleId(candidate.id);
       }}>{candidate.title}</button>)}
   </nav>
-  <p>{isAdministrator?'Edición administrativa del Plan. Puedes modificar directamente objetivos e indicadores y consolidar esos cambios sin generar una propuesta para revisión. Si existe una propuesta territorial, puedes aceptarla, rechazarla o reformularla.':'Preparación del Plan. Guardar una modificación crea una propuesta territorial y no cambia por sí sola el texto consolidado.'}</p>
+  <p>{'Los objetivos e indicadores se leen con su redacción de origen. El territorio guarda las elecciones y el Grupo Motor adopta el Plan.'}</p>
   {actionBar}
-  {ready&&migrationPending&&<p role="status">Borrador reagrupado con el original archivado. El coordinador debe guardar la migración antes de consolidar una revisión administrativa.</p>}
+  {ready&&migrationPending&&<p role="status">El paso al catálogo literal requiere guardar la nueva versión. El borrador anterior se archiva íntegro cuando el coordinador guarda el cambio.</p>}
   {isAdministrator&&ready&&<section className="workspace-panel" aria-label="Propuestas territoriales pendientes">
    <p className="eyebrow">Revisión administrativa</p>
    <h3>Propuestas territoriales de modificación</h3>

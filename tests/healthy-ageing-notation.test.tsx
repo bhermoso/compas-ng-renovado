@@ -54,13 +54,14 @@ describe('Notación jerárquica de los cuatro bloques de envejecimiento saludabl
   expect(draft!.decisions['ENV-OE1.1']).toBeUndefined();
   expect(draft!.decisions['ZAGRA-ENV-OG1'].status).toBe('included');
  });
- it('pantalla, esbozo y documento muestran objetivos e indicadores con la misma numeración',()=>{
+ it('el editor y el documento conservan la notación de la revisión histórica',()=>{
   const module=ZAGRA_AGING_PROPOSAL;const draft=includedDraft('zagra');
   const projection=project('zagra',[module],[draft]);const doc=buildPlanDocument('zagra',projection,'2026-10-30');
   const texts=planActionParagraphs(doc).map(p=>p.text).join('\n');
   const editor=renderToStaticMarkup(<PlanPreparationPanel module={module} municipalityId="zagra" draft={draft} onChange={()=>{}} renderWorksheet={()=>null}/>);
   const outline=renderToStaticMarkup(<LocalHealthPlanOutline municipalityId="zagra" municipalityName="Zagra" province="Granada" pslStatus="review" pslCompiled drafts={[draft]}/>);
-  for(const [,newCode] of correspondence){for(const text of [editor,outline,texts]){expect(text).toContain(`ENV-OE${newCode}`);expect(text).toContain(`ENV-I${newCode}`);}}
+  for(const [,newCode] of correspondence){for(const text of [editor,texts]){expect(text).toContain(`ENV-OE${newCode}`);expect(text).toContain(`ENV-I${newCode}`);}}
+  expect(outline).not.toContain('ENV-OE1.1');
   expect(texts).toContain('Objetivo general · ENV-OG3');
   expect(texts).not.toContain('ENV-OE5.1');expect(texts).not.toContain('ENV-I5.1');
   expect(editor).not.toContain('OE1.1 (ENV-');

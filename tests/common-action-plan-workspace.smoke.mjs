@@ -71,7 +71,7 @@ try{
 
  await page.goto(origin+"?scope=loja");
  const aging=page.locator(".pcm-line-fold > summary");
- await page.getByText("Borrador reagrupado con el original archivado.",{exact:false}).waitFor();
+ await page.getByText("El paso al catálogo literal requiere guardar la nueva versión.",{exact:false}).waitFor();
  assert.equal(await page.getByRole("button",{name:"Guardar propuesta territorial"}).first().isEnabled(),true);
  assert.equal(await page.getByRole("button",{name:"Envejecimiento saludable"}).count(),1);
  assert.equal(await page.getByRole("button",{name:"Prevención y abordaje de las adicciones"}).count(),1);
@@ -83,29 +83,29 @@ try{
  await page.getByText("Propuesta territorial guardada. Pendiente de revisión administrativa.",{exact:true}).waitFor();
  const afterMigration=await page.evaluate(()=>window.mockSaved?.["env-2027-2030"]);
  assert.equal(afterMigration?.version,8);
- assert.equal(afterMigration.payload.version,"comun-cuatro-bloques-2026-11-04");
+ assert.equal(afterMigration.payload.version,"literal-1.0");
  assert.equal(afterMigration.payload.migration.draft.version,"3.1");
- assert.equal(afterMigration.payload.decisions["ENV-OE1.1"].text,"Redacción individual de Loja");
- assert.equal(afterMigration.payload.decisions["ENV-I1.1"].text,"Indicador individual de Loja");
- assert.equal(afterMigration.payload.decisions["COMUN-ENV-OG1"].status,"pending");
+ assert.equal(afterMigration.payload.migration.draft.decisions["ENV-OE1.1"].text,"Redacción individual de Loja");
+ assert.equal(afterMigration.payload.migration.draft.decisions["ENV-I1.1"].text,"Indicador individual de Loja");
+ assert.deepEqual(afterMigration.payload.decisions,{});
  await page.getByRole("button",{name:"Recuperar versión del servidor"}).first().click();
  await page.getByText("Borrador recuperado.",{exact:true}).waitFor();
  assert.equal(await page.getByRole("button",{name:"Guardar propuesta territorial"}).first().isEnabled(),false);
 
  await page.getByRole("button",{name:"Prevención y abordaje de las adicciones"}).click();
  await page.getByText("No hay propuesta territorial guardada.",{exact:true}).waitFor();
- assert.match(await page.locator(".pcm-line-fold > summary").innerText(),/6 objetivos generales/);
+ assert.match(await page.locator(".pcm-line-fold > summary").innerText(),/3 objetivos generales/);
  await page.locator(".pcm-line-fold > summary").click();
  await page.locator(".pcm-general > summary").first().click();
- await page.getByLabel("Estado del Plan ADI-OE1.1",{exact:true}).selectOption("modified");
- await page.getByLabel("Redacción vigente · ADI-OE1.1",{exact:true}).fill("Redacción solo de prueba para adicciones en Loja");
+ await page.getByLabel("Estado del Plan ADI-L-OE1.1",{exact:true}).selectOption("included");
  await page.getByRole("button",{name:"Guardar propuesta territorial"}).first().click();
  await page.getByText("Propuesta territorial guardada. Pendiente de revisión administrativa.",{exact:true}).waitFor();
  const afterAddictions=await page.evaluate(()=>window.mockSaved?.["adi-2027-2030"]);
- assert.equal(afterAddictions.payload.version,"3.1");
+ assert.equal(afterAddictions.payload.version,"literal-1.0");
  assert.equal(afterAddictions.payload.municipalityId,"loja");
- assert.equal(afterAddictions.payload.decisions["ADI-OE1.1"].text,
-   "Redacción solo de prueba para adicciones en Loja");
+ assert.equal(afterAddictions.payload.decisions["ADI-L-OE1.1"].sourceText,
+   "Planificar y coordinar todas las actuaciones que en materia de prevención de adicciones se desarrollen a nivel local");
+ assert.equal(afterAddictions.payload.decisions["ADI-L-OE1.1"].text,undefined);
 
  await page.getByRole("button",{name:"Envejecimiento saludable"}).click();
  await page.getByText("Borrador recuperado.",{exact:true}).waitFor();
@@ -119,7 +119,7 @@ try{
  // Los roles de lectura y administración no escriben automáticamente el borrador migrado.
  for(const role of ["reader","administrator"]){
   await page.goto(origin+"?scope=loja&role="+role);
-  await page.getByText("Borrador reagrupado con el original archivado.",{exact:false}).waitFor();
+  await page.getByText("El paso al catálogo literal requiere guardar la nueva versión.",{exact:false}).waitFor();
   assert.equal(await page.getByRole("button",{name:"Guardar propuesta territorial"}).count(),0);
   assert.equal(await page.getByRole("button",{name:"Envejecimiento saludable"}).count(),1);
   assert.equal(await page.getByRole("button",{name:"Prevención y abordaje de las adicciones"}).count(),1);

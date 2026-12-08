@@ -29,8 +29,12 @@ const excludedPlanDecision = (decision: PlanPreparationDecision | undefined) =>
   decision?.status === "excluded";
 
 export const resolvedPlanDecisionText = (decision: PlanPreparationDecision | undefined, source: string) =>
-  cleanActionPlanProposalText(decision?.status === "modified" && decision.text?.trim() ? decision.text.trim() : source);
+  decision?.status === "modified" && decision.text?.trim() ? cleanActionPlanProposalText(decision.text.trim()) : source;
 
+function pendingDecision(module: ActionPlanCatalogModule, decision: PlanPreparationDecision | undefined) {
+  return !decision || decision.status === "pending" ||
+    (module.strategicObjectiveProvenance?.kind === "literal" && decision.status === "modified");
+}
 function allIds(module: ActionPlanCatalogModule) {
   return [
     module.id,
@@ -76,15 +80,17 @@ function cleanedDraft(draft: PlanPreparationDraft | undefined): PlanPreparationD
 
 export function pendingPreparationDecisionCount(module: ActionPlanCatalogModule, draft: PlanPreparationDraft | undefined) {
   if (!draft || !moduleIsActive(module, draft)) return 0;
-  let count = draft.decisions[module.id]?.status === "pending" || !draft.decisions[module.id] ? 1 : 0;
+  let count = pendingDecision(module, draft.decisions[module.id]) ? 1 : 0;
   for (const general of module.generalObjectives) {
     if (excluded(draft, [module.id])) continue;
-    if (!draft.decisions[general.code] || draft.decisions[general.code].status === "pending") count += 1;
+    if (pendingDecision(module, draft.decisions[general.code])) count += 1;
     for (const specific of general.specificObjectives) {
       if (excluded(draft, [module.id, general.code])) continue;
-      if (!draft.decisions[specific.code] || draft.decisions[specific.code].status === "pending") count += 1;
+      if (pendingDecision(module, draft.decisions[specific.code])) count += 1;
       if (excluded(draft, [module.id, general.code, specific.code])) continue;
-      if (!selectedPlanDecision(draft.decisions[specific.code]) && (!draft.decisions[specific.indicator.code] || draft.decisions[specific.indicator.code].status === "pending")) count += 1;
+      const indicatorDecision = draft.decisions[specific.indicator.code];
+      if (pendingDecision(module, indicatorDecision) &&
+          (!selectedPlanDecision(draft.decisions[specific.code]) || indicatorDecision?.status === "modified")) count += 1;
     }
   }
   return count;
@@ -98,19 +104,24 @@ export function buildDefinitiveActionPlanProjection(
   return modules.flatMap(module => {
     const draft = cleanedDraft(drafts?.find(candidate => candidate.municipalityId === municipalityId && candidate.moduleId === module.id));
     if (draft && draft.version !== module.version) return [];
+    const literal = module.strategicObjectiveProvenance?.kind === "literal";
+    const decisionFor = (id: string) => {
+      const decision = draft?.decisions[id];
+      return literal && decision?.status === "modified" ? { ...decision, status: "pending" as const } : decision;
+    };
     const rows = module.generalObjectives.flatMap(general => {
       if (excluded(draft, [module.id, general.code])) return [];
       return general.specificObjectives.flatMap(specific => {
         if (excluded(draft, [module.id, general.code, specific.code])) return [];
-        const objectiveDecision = cleanedDecision(draft?.decisions[specific.code]);
-        const indicatorDecision = cleanedDecision(draft?.decisions[specific.indicator.code]);
+        const objectiveDecision = decisionFor(specific.code);
+        const indicatorDecision = decisionFor(specific.indicator.code);
         const objectiveIncluded = selectedPlanDecision(objectiveDecision) || selectedPlanDecision(indicatorDecision);
-        const indicatorIncluded = selectedPlanDecision(indicatorDecision) || (selectedPlanDecision(objectiveDecision) && !excludedPlanDecision(indicatorDecision));
+        const indicatorIncluded = selectedPlanDecision(indicatorDecision) || (selectedPlanDecision(objectiveDecision) && !excludedPlanDecision(indicatorDecision) && !(literal && draft?.decisions[specific.indicator.code]?.status === "modified"));
         if (!objectiveIncluded) return [];
         return [{
           general,
           specific,
-          generalDecision: cleanedDecision(draft?.decisions[general.code]),
+          generalDecision: decisionFor(general.code),
           objectiveDecision,
           indicatorDecision,
           indicatorIncluded,
@@ -120,6 +131,6 @@ export function buildDefinitiveActionPlanProjection(
       module.generalObjectives.indexOf(left.general) - module.generalObjectives.indexOf(right.general) ||
       compareActionPlanNotation(left.specific.displayCode ?? left.specific.code, right.specific.displayCode ?? right.specific.code)
     );
-    return [{ module, draft, moduleDecision: cleanedDecision(draft?.decisions[module.id]), rows }];
+    return [{ module, draft, moduleDecision: decisionFor(module.id), rows }];
   }).filter(({ module, draft }) => moduleIsActive(module, draft));
 }
