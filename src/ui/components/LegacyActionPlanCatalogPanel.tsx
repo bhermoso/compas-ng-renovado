@@ -201,7 +201,7 @@ function ModuleReview({
         )}
       </div>
       <p className="pcm-trace">
-        Propuesto porque el Grupo Motor seleccionó la prioridad: {eligible.sourceScenarioIds.map((id) => recommendationLabel(lectura.escenarios.find((scenario) => scenario.id === id)?.tema ?? id)).join(", ")}.
+        Adoptada por el Grupo Motor{eligible.sourceScenarioIds.length > 0 && `; se apoya en: ${eligible.sourceScenarioIds.map((id) => recommendationLabel(lectura.escenarios.find((scenario) => scenario.id === id)?.tema ?? id)).join("; ")}`}.
       </p>
       <p className="pcm-source">Fuente de la propuesta: {eligible.module.sourceLabel} ({eligible.module.sourceDate}).</p>
       {savedIsStale && (

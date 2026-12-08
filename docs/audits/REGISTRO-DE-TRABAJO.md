@@ -22,6 +22,19 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-08 · Líneas e indicadores: «Adoptada por el Grupo Motor»
+
+**Petición del responsable.** Cambiar la nota «Propuesto porque el Grupo Motor
+seleccionó la prioridad: …», que respondía al modelo anterior (el Grupo Motor
+elegía recomendaciones).
+
+**Cambio.** `LegacyActionPlanCatalogPanel.tsx`: la nota dice «Adoptada por el
+Grupo Motor», y «; se apoya en: R1. …» solo cuando la decisión cita
+recomendaciones de apoyo. `tests/pa-relas-02-ui.test.ts` espera el texto nuevo.
+
+**Comprobaciones.** Suite completa: 3192 pruebas y 2 omitidas. `tsc -b` y lint
+sin errores nuevos.
+
 ## 2026-12-08 · «Se apoya en» por clave y título en Priorización y Plan de Acción
 
 **Petición del responsable.** Acortar también las demás citas de las
