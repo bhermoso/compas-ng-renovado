@@ -22,6 +22,32 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-08 · La decisión del Grupo Motor no se registraba tras cambiar el Perfil (G-DPS-3)
+
+GitHub Pages al empezar: `db95ff1`.
+
+**Hecho observado (comunicado por el responsable).** Tras la validación
+técnica del Perfil, registrar la decisión del Grupo Motor fallaba con «G-DPS-3:
+la selección contiene candidaturas ajenas a la Lectura Estratégica».
+
+**Causa, comprobada en el código.** Los identificadores de las recomendaciones
+de la Lectura Estratégica incluyen el identificador del Perfil
+(`escenario-<perfil>-<recomendación>`). El formulario de «Selección de
+prioridades» precargaba las recomendaciones de la decisión anterior aunque ya
+no estuvieran en el Perfil vigente. No se mostraban ni se podían desmarcar, y
+el registro las rechazaba.
+
+**Inferencia, no verificada con el expediente.** La validación cambió el Perfil
+vigente o descartó recomendaciones elegidas antes.
+
+**Cambio.** El formulario solo precarga las recomendaciones y los vínculos con
+líneas del catálogo que siguen en el Perfil vigente, y avisa de cuántas
+elecciones anteriores han quedado sin marcar. La regla G-DPS-3 no cambia.
+Prueba: `tests/priority-selection-stale-candidates.test.tsx`. Suite: 3178
+pruebas y 2 omitidas; lint: los 3 errores previos.
+
+---
+
 ## 2026-12-08 · Fuente de los objetivos en «<Municipio> elige» y puesta al día
 
 GitHub Pages al empezar: `4a305fc`. Al terminar: el commit de fusión de esta PR.
