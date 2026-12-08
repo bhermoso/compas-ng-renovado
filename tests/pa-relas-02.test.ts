@@ -46,14 +46,14 @@ function selection(
 }
 
 describe("PA-RELAS-02 — catálogo temático del Plan de Acción", () => {
-  it("conserva las 2 líneas documentadas (15 OG, 30 OE, 30 indicadores) junto a bienestar emocional y hábitos saludables", () => {
-    expect(ACTION_PLAN_CATALOG).toHaveLength(4);
+  it("conserva las 2 líneas documentadas (15 OG, 30 OE, 30 indicadores) junto a bienestar emocional, hábitos saludables y equidad", () => {
+    expect(ACTION_PLAN_CATALOG).toHaveLength(5);
     expect(HEALTHY_AGING_MODULE.generalObjectives).toHaveLength(9);
     expect(ADDICTIONS_MODULE.generalObjectives).toHaveLength(6);
     expect(HEALTHY_AGING_MODULE.generalObjectives.flatMap((goal) => goal.specificObjectives)).toHaveLength(18);
     expect(ADDICTIONS_MODULE.generalObjectives.flatMap((goal) => goal.specificObjectives)).toHaveLength(12);
     expect(new Set([HEALTHY_AGING_MODULE, ADDICTIONS_MODULE].flatMap(getCatalogElementIds)).size).toBe(77);
-    expect(new Set(ACTION_PLAN_CATALOG.flatMap(getCatalogElementIds)).size).toBe(77 + 40 + 16);
+    expect(new Set(ACTION_PLAN_CATALOG.flatMap(getCatalogElementIds)).size).toBe(77 + 40 + 16 + 10);
   });
 
   it("propone solo módulos vinculados expresamente mediante identificadores estables", () => {

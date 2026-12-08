@@ -57,6 +57,7 @@ export interface GroupMotorPlanState {
   state: "current" | "stale" | "none";
   decidedBy?: string;
   decidedAt?: string;
+  onOpenPrioritization?: () => void;
 }
 
 /** Aviso común a «Líneas e indicadores» y «Plan resultante». */
@@ -66,12 +67,14 @@ export function GroupMotorPlanNotice({ groupMotor, adoptedTitles }: { groupMotor
     const date = groupMotor?.decidedAt ? new Date(groupMotor.decidedAt).toLocaleDateString("es-ES") : undefined;
     return <p className="pcm-group-motor-notice" data-state="current">
       <strong>Líneas adoptadas por el Grupo Motor{date ? ` el ${date}` : ""}:</strong> {adoptedTitles.length > 0 ? adoptedTitles.join(" · ") : "ninguna línea del catálogo"}.
-      {" "}Solo estas se editan; las demás quedan para consulta. La decisión se registra y se modifica en «Priorización».
+      {" "}{adoptedTitles.length > 0 ? "Las líneas adoptadas se pueden editar." : "Las prioridades sin línea vinculada siguen registradas en Priorización."}
+      {groupMotor?.onOpenPrioritization && <> <button type="button" onClick={groupMotor.onOpenPrioritization}>Abrir decisión en Priorización</button></>}
     </p>;
   }
   return <p className="pcm-group-motor-notice" data-state={state}>
     <strong>{state === "stale" ? "La decisión registrada del Grupo Motor no corresponde al Perfil vigente." : "El Grupo Motor no ha registrado su decisión."}</strong>
-    {" "}Las líneas del catálogo quedan para consulta hasta que se registre en «Priorización». El trabajo ya guardado se conserva.
+    {" "}Las líneas quedan para consulta. El trabajo guardado se conserva.
+    {groupMotor?.onOpenPrioritization && <> <button type="button" onClick={groupMotor.onOpenPrioritization}>Abrir decisión en Priorización</button></>}
   </p>;
 }
 
@@ -357,7 +360,7 @@ export function LegacyActionPlanCatalogPanel(props: LegacyActionPlanCatalogPanel
     <div className="pcm-root">
       <section className="workspace-panel pcm-catalog-header">
         <p className="eyebrow hp-cover__chain">Catálogo RELAS de Plan de Acción</p>
-        <h2 className="hp-cover__section-title">Tres líneas reutilizables de Plan de Acción · envejecimiento saludable, adicciones y bienestar emocional y salud mental</h2>
+        <h2 className="hp-cover__section-title">Líneas del catálogo para el Plan de Acción</h2>
         <hr className="home-cover__rule hp-cover__rule" />
         <details className="pcm-help-fold pcm-support-docs" data-support-documents="true"><summary>Documentación de apoyo</summary>
           <p className="panel-note">Estrategias y planes de los que proceden los objetivos e indicadores del catálogo. Cada elemento indica su procedencia: literal, adaptada o propia de COMPÁS.</p>
@@ -376,7 +379,12 @@ export function LegacyActionPlanCatalogPanel(props: LegacyActionPlanCatalogPanel
       {props.onDraftChange && <GroupMotorPlanNotice groupMotor={props.groupMotor} adoptedTitles={ACTION_PLAN_CATALOG.filter(m => adopted.has(m.id)).map(m => m.title)} />}
       {props.onDraftChange && orderedCatalog.map(original => {
         const module = municipalActionPlanModule(props.municipalityId, original);
-        const editable = adopted.has(original.id);
+        const adoption = props.eligibleModules.find(item => item.module.id === original.id);
+        const editable = adoption !== undefined;
+        const priorityTitles = adoption?.sourceScenarioIds.map(id =>
+          props.lectura?.escenarios.find(scenario => scenario.id === id)?.tema ??
+          props.selection?.ownPriorities?.find(priority => priority.id === id)?.title ?? id
+        ) ?? [];
         const savedDraft = props.drafts?.find(d => d.moduleId === module.id && d.municipalityId === props.municipalityId);
         const incompatible = Boolean(savedDraft && savedDraft.version !== module.version);
         const canRegroup = incompatible && original.id === HEALTHY_AGING_MODULE.id && savedDraft?.version === HEALTHY_AGING_MODULE.version;
@@ -414,7 +422,7 @@ export function LegacyActionPlanCatalogPanel(props: LegacyActionPlanCatalogPanel
           </section>}
           <PlanPreparationPanel municipalityId={props.municipalityId} municipalityName={props.municipalityName} module={module}
             draft={savedDraft} onChange={props.onDraftChange!} canEditProposal={editable} adoption={editable ? "adopted" : "consultation"}
-            worksheets={props.worksheets} renderWorksheet={editable ? worksheetRenderer(true) : consultationWorksheet}/>
+            worksheets={props.worksheets} priorityTitles={priorityTitles} renderWorksheet={editable ? worksheetRenderer(true) : consultationWorksheet}/>
         </div>;
       })}
       {!directTerritorialEdit && <>

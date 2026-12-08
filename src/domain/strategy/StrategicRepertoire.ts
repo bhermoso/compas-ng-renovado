@@ -102,7 +102,18 @@ export const STRATEGIC_REPERTOIRE: readonly RepertoireEntry[] = Object.freeze([
   e("epvsa:I1.7.1.a", "epvsa", "Indicador 1.7.1.a", "indicador", "Número de recomendaciones a la ciudadanía sobre activos comunitarios para la salud desde el SSPA"),
   e("epvsa-indicadores:P04.I2", "epvsa-indicadores", "Programa P04, indicador 2", "indicador", "Número acumulativo de activos registrados y validados en el mapa de activos para la salud de Andalucía"),
 
+  // ── ESA 2030, equidad ─────────────────────────────────────────────────────
+  e("esa-2030:LE2", "esa-2030", "Línea estratégica 2, p. 74", "linea-estrategica", "Fortalecer la equidad, reducir las desigualdades en salud y fomentar la participación para conseguir personas y comunidades más resilientes"),
+
   // ── ESCA 2026–2030 ────────────────────────────────────────────────────────
+  e("esca:OE2.1", "esca", "OE 2.1, p. 86", "objetivo-especifico", "Realizar diagnóstico de salud comunitaria en cada UGC"),
+  e("esca:OE2.2", "esca", "OE 2.2, p. 86", "objetivo-especifico", "Fortalecer el nivel individual y familiar de orientación comunitaria"),
+  e("esca:OE2.3", "esca", "OE 2.3, p. 86", "objetivo-especifico", "Potenciar el abordaje grupal con enfoque de Determinantes Sociales de la Salud"),
+  e("esca:LA2.2.2", "esca", "Línea de acción 2.2.2, p. 86", "linea-accion", "Identificar y registrar DSS en la HCD"),
+  e("esca:LA2.3.3", "esca", "Línea de acción 2.3.3, p. 86", "linea-accion", "Realizar actividades grupales de educación para la salud con perspectiva de DSS"),
+  e("esca:I2.1.1.3", "esca", "Tabla 32, indicador 2.1.1.3, p. 100", "indicador", "Porcentaje UGC que incluyen en el estudio la perspectiva de Género"),
+  e("esca:I2.2.2.1", "esca", "Tabla 32, indicador 2.2.2.1, p. 100", "indicador", "Porcentaje de personas con registros de DSS en la HCD"),
+  e("esca:I2.3.3.1", "esca", "Tabla 32, indicador 2.3.3.1, p. 100", "indicador", "Número de actividades de EpS grupal con enfoque de determinantes sociales que ha realizado cada EAP"),
   e("esca:LA2.1.1", "esca", "Línea 2, línea de acción 2.1.1", "linea-accion", "Realizar un estudio de necesidades de salud comunitaria por UGC que incluya: información sobre las estructuras de participación comunitaria, grupos en situación de vulnerabilidad, actores y recursos con la participación de los agentes locales (en coordinación con los Planes Locales de Salud en aquellos municipios adheridos a RELAS)"),
   e("esca:LA2.1.2", "esca", "Línea 2, línea de acción 2.1.2", "linea-accion", "Actualizar anualmente el mapa de activos para la salud de cada UGC"),
   e("esca:LA2.2.3", "esca", "Línea 2, línea de acción 2.2.3", "linea-accion", "Realizar la recomendación de activos para la salud por parte de todos los profesionales de APyC"),

@@ -8,9 +8,10 @@ import { THEMATIC_TOPICS } from "../../domain/thematic-prioritisation";
  * adoptadas, prioridades propias (no proceden del Perfil) y líneas del Plan.
  * Solo muestra lo registrado; no interpreta ni completa.
  */
-export function GroupMotorDecisionSummary({ selection, lectura, isStale, registerHint, onWithdraw }: {
+export function GroupMotorDecisionSummary({ selection, lectura, isStale, registerHint, onOpenPlan, onWithdraw }: {
   /** Retira un registro erróneo (no una decisión que se quiera cambiar: esa se actualiza). */
   onWithdraw?: () => void;
+  onOpenPlan?: () => void;
   selection?: DeliberativePrioritySelection;
   lectura?: LecturaEstrategicaLocal;
   isStale: boolean;
@@ -54,7 +55,7 @@ export function GroupMotorDecisionSummary({ selection, lectura, isStale, registe
       {adopted.length > 0 && (
         <div>
           <p className="deliberative-selection__label">Recomendaciones del Perfil adoptadas</p>
-          <ul>{adopted.map((a) => <li key={a.id}>{a.title}{a.lines.length ? ` → ${a.lines.join(", ")}` : ""}</li>)}</ul>
+          <ul>{adopted.map((a) => <li key={a.id}>{a.title}{a.lines.length ? ` → ${a.lines.join(", ")}` : " · Sin línea vinculada"}</li>)}</ul>
         </div>
       )}
       {(selection.ownPriorities?.length ?? 0) > 0 && (
@@ -66,13 +67,14 @@ export function GroupMotorDecisionSummary({ selection, lectura, isStale, registe
                 <strong>{own.title}</strong>
                 <span className="deliberative-selection__own-badge">No procede del Perfil · {OWN_PRIORITY_ORIGIN_LABELS[own.origin]}</span>
                 {own.citizenTopicIds.length > 0 && <> · temáticas: {own.citizenTopicIds.map((id) => THEMATIC_TOPICS.find((t) => t.id === id)?.label ?? id).join(", ")}</>}
-                {own.catalogModuleIds.length > 0 && <> → {own.catalogModuleIds.map(moduleTitle).join(", ")}</>}
+                {own.catalogModuleIds.length > 0 ? <> → {own.catalogModuleIds.map(moduleTitle).join(", ")}</> : " · Sin línea vinculada"}
                 <br />{own.rationale}
               </li>
             ))}
           </ul>
         </div>
       )}
+      {!isStale && lines.length > 0 && onOpenPlan && <button type="button" onClick={onOpenPlan}>Abrir líneas en el Plan de Acción</button>}
       <details>
         <summary>Motivación e influencia ciudadana</summary>
         <p>{selection.deliberationRationale}</p>

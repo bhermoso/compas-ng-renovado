@@ -23,6 +23,31 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 ---
 
 
+## 2026-12-08 · Equidad en el catálogo, Priorización y Plan de Acción
+
+**Fase.** Delimitación del Plan de Acción y preparación de «<Municipio>
+elige». Al iniciar, Pages servía `3541bf3`, que era la revisión de `master`.
+
+**Realizado.** Quinta línea común «Equidad y reducción de las desigualdades
+en salud», versión 1.0, con objetivo estratégico literal de la ESA 2030 y
+tres parejas de objetivo e indicador de la ESCA con fichas de medida.
+Priorización señala las prioridades sin línea vinculada. El Plan muestra
+qué prioridades motivan cada línea y permite volver a la decisión. Cada
+registro de decisión tiene identidad propia, incluso dentro de la misma
+fecha de sesión. Las versiones nuevas del Plan conservan la referencia
+a esa decisión y muestran un aviso cuando deja de ser la que se aplica.
+
+**Verificación.** Repertorio cotejado con el texto de los PDF oficiales.
+Las pruebas usan datos sintéticos y comprueban un vínculo expreso, su
+ausencia, la oferta de consulta, el diccionario y la advertencia junto
+a una copia validada conservada.
+
+**Bloqueo y próxima actuación.** Los indicadores son de realización; hacen
+falta grupos comparables y denominadores válidos para evaluar brechas. El
+Grupo Motor debe adoptar expresamente la línea en cada expediente donde
+proceda. En esta intervención no se registró una decisión de Atarfe.
+La comprobación con el expediente compartido queda pendiente.
+
 ## 2026-12-08 · Visibilidad de la validación técnica del Perfil
 
 **Fase.** Consulta del Perfil y preparación de «<Municipio> elige».

@@ -138,7 +138,8 @@ export function createDeliberativePrioritySelection(
   return {
     ok: true,
     selection: {
-      id: `priority-selection-${input.lectura.id}-${decidedAt}`,
+      // La fecha de sesión puede repetirse en registros distintos.
+      id: `priority-selection-${input.lectura.id}-${registeredAt}`,
       municipalityId: input.lectura.municipalityId,
       sourceLecturaId: input.lectura.id,
       sourcePSLId: input.lectura.sourcePSLId,
