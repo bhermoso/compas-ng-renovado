@@ -22,6 +22,68 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-08 · Relacionar una recomendación con líneas ya no las adopta
+
+GitHub Pages al empezar: `d546020`.
+
+**Hecho comunicado por el responsable.** El texto de la pestaña Plan de
+Acción del expediente real de Atarfe muestra tres líneas adoptadas el
+26/11/2026 (Envejecimiento saludable, Prevención y abordaje de las adicciones,
+Bienestar emocional y salud mental), y las tres desarrollan la misma
+recomendación, «R1. Bienestar emocional». El Grupo Motor quería una sola.
+
+**Causa, en el código.** En Priorización, al relacionar una recomendación con
+una línea, esa línea quedaba adoptada para el Plan y para «<Municipio> elige».
+Una recomendación puede relacionarse con varias líneas sin que se adopten
+todas. Había además cuatro sitios donde elegir líneas, con instrucciones que
+se contradecían. El Plan ofrecía «Incluir / Excluir la línea del Plan», pero
+también decía que la adopción se decide en Priorización.
+
+**Decisión del responsable (08/12/2026).**
+- La adopción se decide en Priorización, en una lista aparte.
+- Las decisiones ya registradas quedan pendientes de revisión: conservan sus
+  relaciones y no tienen líneas adoptadas hasta que el Grupo Motor las marque.
+
+**Cambios.**
+- La decisión del Grupo Motor guarda `adoptedModuleIds`. Solo esas líneas
+  pasan al Plan, a «<Municipio> elige», al Plan Local de Salud inicial y a la
+  trazabilidad Perfil → indicador. Una línea solo puede adoptarse si se
+  relaciona con una recomendación elegida o con una prioridad propia
+  (G-DPS-11).
+- Formulario de Priorización:
+  - las relaciones son una lista corta de títulos que avisa «Relacionar no
+    adopta»;
+  - un bloque nuevo, «Líneas que adopta el Grupo Motor para el Plan de
+    Acción», enumera las líneas relacionadas y con qué prioridad;
+  - el recuadro «Lo que se registra» dice qué líneas quedan adoptadas.
+- Una decisión anterior sin adopción:
+  - lo avisa en Priorización, en el resumen de la decisión, en el Plan («Falta
+    decidir qué líneas adopta el Grupo Motor») y en «elige», que no genera
+    diccionario;
+  - su revisión propone la fecha del día.
+- Plan de Acción: los botones pasan a «Incluir / Excluir todos sus objetivos e
+  indicadores». La nota aclara que qué líneas entran lo decide el Grupo Motor
+  en Priorización.
+- «<Municipio> elige», «2 · Vista previa del cuestionario»: muestra
+  desplegable la primera página del cuestionario, el resumen infográfico del
+  Perfil.
+  - Hecho: el campo `_perfil` del diccionario no ha cambiado.
+  - No verificado: si el responsable lo echaba en falta en REDCap o en COMPÁS.
+
+**Comprobación.**
+- Pruebas nuevas en `tests/priority-line-adoption.test.tsx`; se actualizan las
+  que creaban decisiones sin adopción.
+- Suite: 3189 pruebas y 2 omitidas. Lint: los 3 errores previos.
+- Formulario revisado en una captura con datos sintéticos (una recomendación
+  relacionada con tres líneas, decisión sin adopción).
+- Sin probar con el expediente real de Atarfe.
+
+**Pendiente.** En Atarfe: abrir Priorización, marcar como adoptada solo
+Bienestar emocional y salud mental y registrar. El Plan y «Atarfe elige» deben
+quedar con esa línea.
+
+---
+
 ## 2026-12-08 · De la decisión del Grupo Motor a «<Municipio> elige»; aspecto del cuestionario en REDCap
 
 GitHub Pages al empezar: `fea2df9`.

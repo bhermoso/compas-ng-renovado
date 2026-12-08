@@ -132,10 +132,15 @@ function Votes({ votes, total }: { votes: number; total: number }) {
 
 /** Vista de la presentación tal como la mostrará REDCap, con los logos de esta instalación. */
 export function RedcapPresentationPreview({ consultation }: { consultation: MunicipalChoiceConsultation }) {
-  const [height, setHeight] = useState(900);
   if (!consultation.presentation) return <p>Esta consulta se preparó sin la presentación del Perfil.</p>;
+  return <ProfilePresentationFrame municipalityName={consultation.presentation.municipalityName} profile={consultation.presentation.profile} />;
+}
+
+/** Resumen infográfico del Perfil: primera página de la encuesta en REDCap. */
+function ProfilePresentationFrame({ municipalityName, profile }: { municipalityName: string; profile?: MunicipalChoiceProfile }) {
+  const [height, setHeight] = useState(900);
   const base = typeof window === "undefined" ? undefined : new URL(`${import.meta.env.BASE_URL}branding/`, window.location.href).href;
-  const html = municipalChoiceInfographicHtml(consultation.presentation.municipalityName, consultation.presentation.profile, base);
+  const html = municipalChoiceInfographicHtml(municipalityName, profile, base);
   return <iframe className="mce-redcap-preview" title="Presentación del Perfil en REDCap" sandbox="allow-same-origin"
     srcDoc={`<!doctype html><meta charset="utf-8"><body style="margin:0;background:#fff">${html}</body>`}
     style={{ height }} onLoad={event => {
@@ -315,6 +320,11 @@ export function MunicipalChoiceSpace({
     </section>
     {selection && selection.lines.length > 0 && <section className="mce-block" aria-labelledby="mce-preview">
       <h4 id="mce-preview" className="mce-eyebrow">2 · Vista previa del cuestionario</h4>
+      <details className="mce-presentation">
+        <summary>Primera página: resumen del Perfil de Salud Local</summary>
+        <p className="mce-note">El diccionario lo incluye al principio del cuestionario, con las cifras clave, la lectura de conjunto, las conclusiones y las recomendaciones elegidas del Perfil vigente. En REDCap los logos se cargan desde la web publicada de COMPÁS.</p>
+        <ProfilePresentationFrame municipalityName={municipalityName} profile={profile} />
+      </details>
       <MunicipalChoiceBallot key={[...municipalChoiceCodes(selection.lines)].join("|")} lines={selection.lines} askLines={municipalChoiceAsksLines(selection)} />
       <p className="mce-note">Así lo verá quien responda en REDCap, después de la presentación del Perfil. Aquí no se guarda ninguna respuesta.</p>
     </section>}

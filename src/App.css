@@ -286,6 +286,11 @@ h3 {
 .deliberative-selection__catalog-links { margin-left: 24px !important; padding: 10px 12px !important; background: var(--fondo-principal); }
 .deliberative-selection__catalog-links label { display: flex; align-items: flex-start; gap: 8px; color: #334155; font-size: 0.84rem; }
 .deliberative-selection__own { display: grid; gap: 12px; }
+.deliberative-selection__adoption { display: grid; gap: 8px; }
+.deliberative-selection__adopt { display: flex; align-items: flex-start; gap: 8px; }
+.deliberative-selection__adopt small { color: #475569; }
+.deliberative-selection__result { padding: 12px 14px; border: 1px solid #b6cde3; border-left: 4px solid #0074c8; border-radius: 6px; background: #f3f8fc; }
+.deliberative-selection__result p { margin: 0 0 6px; }
 .deliberative-selection__own-item { display: grid; gap: 8px; padding: 12px; border-left: 4px solid var(--amarillo, #ffb61b); background: #fffbeb; border-radius: 6px; }
 .deliberative-selection__own-item input:not([type]), .deliberative-selection__own-item textarea { width: 100%; }
 .deliberative-selection__own-origin { display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.88rem; }

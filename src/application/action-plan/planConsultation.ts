@@ -60,6 +60,7 @@ export interface PlanConsultation {
 export function planConsultationPriorityKey(selection: DeliberativePrioritySelection): string {
   return JSON.stringify([selection.id, selection.sourcePSLId, selection.sourcePSLVersion,
     selection.selectedScenarioIds, selection.catalogModuleLinks ?? [],
+    ...(selection.adoptedModuleIds ? [selection.adoptedModuleIds] : []),
     selection.ownPriorities?.map(({id, catalogModuleIds, origin, citizenTopicIds}) =>
       [id, catalogModuleIds, origin, citizenTopicIds]) ?? []]);
 }

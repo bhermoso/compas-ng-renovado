@@ -13,9 +13,11 @@ interface DeliberativePrioritySelectionPanelProps {
   citizenPrioritisation?: ThematicPrioritisation;
   selection?: DeliberativePrioritySelection;
   isStale: boolean;
+  municipalityName?: string;
   onSave: (input: {
     selectedScenarioIds: string[];
     catalogModuleLinks: Array<{ scenarioId: string; moduleId: string }>;
+    adoptedModuleIds: string[];
     ownPriorities: OwnPriorityDraft[];
     deliberationRationale: string;
     citizenInfluenceStatement: string;
@@ -29,6 +31,7 @@ export function DeliberativePrioritySelectionPanel({
   citizenPrioritisation,
   selection,
   isStale,
+  municipalityName,
   onSave,
 }: DeliberativePrioritySelectionPanelProps) {
   // Una decisión anterior puede citar recomendaciones que ya no están en el Perfil vigente
@@ -40,15 +43,18 @@ export function DeliberativePrioritySelectionPanel({
   const [selectedIds, setSelectedIds] = useState<string[]>(() => previousIds.filter((id) => candidateIds.has(id)));
   const [catalogModuleLinks, setCatalogModuleLinks] = useState(() =>
     (selection?.catalogModuleLinks ?? []).filter((link) => candidateIds.has(link.scenarioId)));
+  // Una decisión anterior al 08/12/2026 no distinguía relación y adopción: no trae líneas adoptadas.
+  const [adoptedIds, setAdoptedIds] = useState<string[]>(() => [...(selection?.adoptedModuleIds ?? [])]);
   const [ownPriorities, setOwnPriorities] = useState<OwnPriorityDraft[]>(
     (selection?.ownPriorities ?? []).map(({ id: _id, ...rest }) => rest)
   );
   const [rationale, setRationale] = useState(selection?.deliberationRationale ?? "");
   const [citizenInfluence, setCitizenInfluence] = useState(selection?.citizenInfluenceStatement ?? "");
   const [decidedBy, setDecidedBy] = useState(selection?.decidedBy ?? "");
-  // Una decisión que ya no está vigente no presta su fecha a la nueva.
+  const legacyDecision = selection != null && selection.adoptedModuleIds === undefined;
+  // Una decisión que ya no está vigente, o a la que le falta la adopción de líneas, no presta su fecha a la nueva.
   const [decisionDate, setDecisionDate] = useState(
-    selection && !isStale ? selection.decidedAt.slice(0, 10) : new Date().toISOString().slice(0, 10),
+    selection && !isStale && !legacyDecision ? selection.decidedAt.slice(0, 10) : new Date().toISOString().slice(0, 10),
   );
   const [violations, setViolations] = useState<readonly string[]>([]);
 
@@ -79,11 +85,30 @@ export function DeliberativePrioritySelectionPanel({
     return list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
   }
 
+  // Prioridades elegidas con las que se relaciona cada línea, en el orden del catálogo.
+  const relatedLines = ACTION_PLAN_CATALOG.map((module) => ({
+    id: module.id,
+    title: module.title,
+    sources: [
+      ...lectura.escenarios
+        .filter((scenario) => selectedIds.includes(scenario.id) &&
+          catalogModuleLinks.some((link) => link.scenarioId === scenario.id && link.moduleId === module.id))
+        .map((scenario) => scenario.tema),
+      ...ownPriorities.filter((own) => own.catalogModuleIds.includes(module.id))
+        .map((own) => `Prioridad propia: ${own.title.trim() || "sin título"}`),
+    ],
+  })).filter((line) => line.sources.length > 0);
+  const relatedIds = new Set(relatedLines.map((line) => line.id));
+  const adoptedLines = relatedLines.filter((line) => adoptedIds.includes(line.id));
+  const choiceName = municipalityName ? `«${municipalityName} elige»` : "la consulta «elige»";
+
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setViolations(onSave({
       selectedScenarioIds: selectedIds,
       catalogModuleLinks,
+      // Una línea que ya no se relaciona con ninguna prioridad elegida deja de estar adoptada.
+      adoptedModuleIds: adoptedIds.filter((id) => relatedIds.has(id)),
       ownPriorities,
       deliberationRationale: rationale,
       citizenInfluenceStatement: citizenInfluence,
@@ -108,6 +133,7 @@ export function DeliberativePrioritySelectionPanel({
         <p className="deliberative-selection__status">
           Selección vigente adoptada por {selection.decidedBy} el{" "}
           {new Date(selection.decidedAt).toLocaleDateString("es-ES")}.
+          {legacyDecision && " Falta decidir qué líneas adopta para el Plan de Acción."}
         </p>
       )}
       {isStale && (
@@ -145,15 +171,16 @@ export function DeliberativePrioritySelectionPanel({
                 </label>
                 {selected && (
                   <fieldset className="deliberative-selection__catalog-links">
-                    <legend>Relacionar esta prioridad con líneas disponibles del catálogo</legend>
+                    <legend>Líneas del catálogo con las que se relaciona</legend>
+                    <p className="panel-note">Puede relacionarse con varias. Relacionar no adopta: la adopción se decide más abajo.</p>
                     {ACTION_PLAN_CATALOG.map((module) => (
-                      <label key={module.id}>
+                      <label key={module.id} title={module.strategicObjective}>
                         <input
                           type="checkbox"
                           checked={catalogModuleLinks.some((link) => link.scenarioId === scenario.id && link.moduleId === module.id)}
                           onChange={() => toggleCatalogModule(scenario.id, module.id)}
                         />
-                        <span><strong>{module.title}</strong><br />{module.strategicObjective}<br /><small>{module.strategicObjectiveProvenance?.source}</small></span>
+                        <span>{module.title}</span>
                       </label>
                     ))}
                   </fieldset>
@@ -201,11 +228,11 @@ export function DeliberativePrioritySelectionPanel({
                 </fieldset>
               )}
               <fieldset className="deliberative-selection__catalog-links">
-                <legend>Líneas del catálogo que la desarrollan</legend>
+                <legend>Líneas del catálogo con las que se relaciona</legend>
                 {ACTION_PLAN_CATALOG.map((module) => (
-                  <label key={module.id}>
+                  <label key={module.id} title={module.strategicObjective}>
                     <input type="checkbox" checked={own.catalogModuleIds.includes(module.id)} onChange={() => updateOwn(index, { catalogModuleIds: toggleIn(own.catalogModuleIds, module.id) })} />
-                    <span><strong>{module.title}</strong><br />{module.strategicObjective}<br /><small>{module.strategicObjectiveProvenance?.source}</small></span>
+                    <span>{module.title}</span>
                   </label>
                 ))}
               </fieldset>
@@ -221,6 +248,29 @@ export function DeliberativePrioritySelectionPanel({
           <button type="button" className="deliberative-selection__own-add" onClick={() => setOwnPriorities((current) => [...current, { ...EMPTY_OWN }])}>
             Añadir prioridad propia
           </button>
+        </fieldset>
+
+        <fieldset className="deliberative-selection__adoption">
+          <legend>Líneas que adopta el Grupo Motor para el Plan de Acción</legend>
+          <p className="panel-note">
+            Solo las líneas adoptadas pasan al Plan de Acción y a {choiceName}. Aquí aparecen las líneas relacionadas
+            con alguna recomendación o prioridad propia elegida.
+          </p>
+          {legacyDecision && (
+            <p className="phase-blocked-notice" role="status">
+              La decisión del {new Date(selection!.decidedAt).toLocaleDateString("es-ES")} no distinguía entre relacionar y
+              adoptar líneas, así que no consta ninguna línea adoptada. Las relaciones se conservan. Marca las líneas que
+              adopta el Grupo Motor y registra la decisión.
+            </p>
+          )}
+          {relatedLines.length === 0 ? (
+            <p className="empty-state">Ninguna línea relacionada todavía. Relaciona antes una recomendación o una prioridad propia con alguna línea.</p>
+          ) : relatedLines.map((line) => (
+            <label key={line.id} className="deliberative-selection__adopt">
+              <input type="checkbox" checked={adoptedIds.includes(line.id)} onChange={() => setAdoptedIds((current) => toggleIn(current, line.id))} />
+              <span><strong>{line.title}</strong><br /><small>Relacionada con: {line.sources.join(" · ")}</small></span>
+            </label>
+          ))}
         </fieldset>
 
         <div>
@@ -264,6 +314,18 @@ export function DeliberativePrioritySelectionPanel({
             onChange={(event) => setDecisionDate(event.target.value)}
           />
         </label>
+
+        <div className="deliberative-selection__result" role="status">
+          <p className="deliberative-selection__label">Lo que se registra</p>
+          {adoptedLines.length === 0 ? (
+            <p>Ninguna línea adoptada. El Plan de Acción no tendrá líneas y {choiceName} no tendrá qué ofrecer.</p>
+          ) : (
+            <p>
+              {adoptedLines.length === 1 ? "Línea adoptada, con la que" : `${adoptedLines.length} líneas adoptadas, con las que`}
+              {" "}trabajarán el Plan de Acción y {choiceName}: {adoptedLines.map((line) => line.title).join(" · ")}.
+            </p>
+          )}
+        </div>
 
         {violations.length > 0 && (
           <ul className="deliberative-selection__violations">

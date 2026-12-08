@@ -56,7 +56,8 @@ export function profilePlanOptions(
 export type ProfilePlanOptions = ReturnType<typeof profilePlanOptions>;
 
 export function eligibleProfilePlanTargets(options: ProfilePlanOptions, scenarioId: string) {
-  const modules = options.selection?.catalogModuleLinks?.filter(l => l.scenarioId === scenarioId).map(l => l.moduleId) ?? [];
+  const adopted = new Set(options.selection?.adoptedModuleIds ?? []);
+  const modules = options.selection?.catalogModuleLinks?.filter(l => l.scenarioId === scenarioId && adopted.has(l.moduleId)).map(l => l.moduleId) ?? [];
   return options.targets.filter(t => modules.includes(t.moduleId));
 }
 

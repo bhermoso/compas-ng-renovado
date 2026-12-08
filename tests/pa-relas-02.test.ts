@@ -36,6 +36,7 @@ function selection(
     candidateScenarioIds: lectura.escenarios.map((scenario) => scenario.id),
     selectedScenarioIds,
     catalogModuleLinks,
+    adoptedModuleIds: [...new Set(catalogModuleLinks.map((link) => link.moduleId))],
     citizenTopicIds: [],
     deliberationRationale: "Selección acordada por el Grupo Motor.",
     citizenInfluenceStatement: "No consta aportación ciudadana específica para esta decisión.",
@@ -74,6 +75,7 @@ describe("PA-RELAS-02 — catálogo temático del Plan de Acción", () => {
     const withLink = {
       ...withoutLink,
       catalogModuleLinks: [{ scenarioId: "renamed", moduleId: HEALTHY_AGING_MODULE.id }],
+      adoptedModuleIds: [HEALTHY_AGING_MODULE.id],
     };
     expect(getEligibleActionPlanModules(renamed, withoutLink)).toEqual([]);
     expect(getEligibleActionPlanModules(renamed, withLink).map(({ module }) => module.id)).toEqual([HEALTHY_AGING_MODULE.id]);

@@ -18,14 +18,14 @@ describe("Plan de Acción · las líneas siguen la decisión del Grupo Motor (F2
     expect(order[0]).toBeLessThan(order[4]);
     expect(html.match(/Adoptada por el Grupo Motor/g)).toHaveLength(1);
     expect(html.match(/Solo consulta/g)).toHaveLength(4);
-    expect(html.match(/Incluir la línea completa en el Plan/g)).toHaveLength(1);
+    expect(html.match(/Incluir todos sus objetivos e indicadores/g)).toHaveLength(1);
     expect(html).toContain("Líneas adoptadas por el Grupo Motor el 26/11/2026:</strong> Bienestar emocional y salud mental");
   });
 
   it("sin decisión vigente, todas las líneas quedan para consulta", () => {
     const none = renderToStaticMarkup(<ActionPlanCatalogPanel {...base} section="lineas" eligibleModules={[]} groupMotor={{ state: "none" }} />);
     expect(none).toContain("El Grupo Motor no ha registrado su decisión.");
-    expect(none).not.toContain("Incluir la línea completa en el Plan");
+    expect(none).not.toContain("Incluir todos sus objetivos e indicadores");
     const stale = renderToStaticMarkup(<ActionPlanCatalogPanel {...base} section="lineas" eligibleModules={[]} groupMotor={{ state: "stale" }} />);
     expect(stale).toContain("no corresponde al Perfil vigente");
   });

@@ -1,5 +1,5 @@
 import type { LecturaEstrategicaLocal } from "../../domain/strategic-scenario";
-import { OWN_PRIORITY_ORIGIN_LABELS, type DeliberativePrioritySelection } from "../../domain/deliberative-prioritisation";
+import { OWN_PRIORITY_ORIGIN_LABELS, selectionNeedsLineAdoption, type DeliberativePrioritySelection } from "../../domain/deliberative-prioritisation";
 import { ACTION_PLAN_CATALOG } from "../../domain/action-plan-catalog";
 import { THEMATIC_TOPICS } from "../../domain/thematic-prioritisation";
 
@@ -32,10 +32,8 @@ export function GroupMotorDecisionSummary({ selection, lectura, isStale, registe
     const lines = (selection.catalogModuleLinks ?? []).filter((l) => l.scenarioId === id).map((l) => moduleTitle(l.moduleId));
     return { id, title: scenario?.tema ?? id, lines };
   });
-  const lines = [...new Set([
-    ...(selection.catalogModuleLinks ?? []).map((l) => l.moduleId),
-    ...(selection.ownPriorities ?? []).flatMap((o) => o.catalogModuleIds),
-  ])].map(moduleTitle);
+  const pendingAdoption = selectionNeedsLineAdoption(selection);
+  const lines = ACTION_PLAN_CATALOG.filter((m) => selection.adoptedModuleIds?.includes(m.id)).map((m) => m.title);
 
   return (
     <section className="workspace-panel priority-decision">
@@ -51,11 +49,19 @@ export function GroupMotorDecisionSummary({ selection, lectura, isStale, registe
           <p>El Perfil vigente, sus recomendaciones elegidas o la priorización ciudadana han cambiado desde que se registró.</p>
         </div>
       )}
-      {lines.length > 0 && <p><strong>Líneas del Plan de Acción:</strong> {lines.join(" · ")}</p>}
+      {pendingAdoption ? (
+        <p className="phase-blocked-notice">
+          <strong>Falta decidir qué líneas adopta el Grupo Motor.</strong> Esta decisión se registró cuando relacionar
+          una recomendación con una línea equivalía a adoptarla. Las relaciones se conservan; marca las líneas adoptadas y
+          vuelve a registrar la decisión.
+        </p>
+      ) : (
+        <p><strong>Líneas adoptadas para el Plan de Acción:</strong> {lines.length > 0 ? lines.join(" · ") : "ninguna"}</p>
+      )}
       {adopted.length > 0 && (
         <div>
           <p className="deliberative-selection__label">Recomendaciones del Perfil adoptadas</p>
-          <ul>{adopted.map((a) => <li key={a.id}>{a.title}{a.lines.length ? ` → ${a.lines.join(", ")}` : " · Sin línea vinculada"}</li>)}</ul>
+          <ul>{adopted.map((a) => <li key={a.id}>{a.title}{a.lines.length ? ` · relacionada con: ${a.lines.join(", ")}` : " · sin línea relacionada"}</li>)}</ul>
         </div>
       )}
       {(selection.ownPriorities?.length ?? 0) > 0 && (
@@ -67,7 +73,7 @@ export function GroupMotorDecisionSummary({ selection, lectura, isStale, registe
                 <strong>{own.title}</strong>
                 <span className="deliberative-selection__own-badge">No procede del Perfil · {OWN_PRIORITY_ORIGIN_LABELS[own.origin]}</span>
                 {own.citizenTopicIds.length > 0 && <> · temáticas: {own.citizenTopicIds.map((id) => THEMATIC_TOPICS.find((t) => t.id === id)?.label ?? id).join(", ")}</>}
-                {own.catalogModuleIds.length > 0 ? <> → {own.catalogModuleIds.map(moduleTitle).join(", ")}</> : " · Sin línea vinculada"}
+                {own.catalogModuleIds.length > 0 ? <> · relacionada con: {own.catalogModuleIds.map(moduleTitle).join(", ")}</> : " · sin línea relacionada"}
                 <br />{own.rationale}
               </li>
             ))}

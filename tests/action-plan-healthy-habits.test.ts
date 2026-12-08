@@ -33,6 +33,7 @@ describe("Línea de hábitos saludables", () => {
       decidedBy: "Grupo Motor de prueba",
       ownPriorities: [{ title: "Hábitos saludables", origin: "group-motor-deliberation", citizenTopicIds: [],
         catalogModuleIds: [module.id], rationale: "Actualizar los hábitos en el ejercicio de prueba." }],
+      adoptedModuleIds: [module.id],
     });
     expect(result.ok).toBe(true);
     if (!result.ok) throw new Error("No se pudo preparar la priorización de prueba.");

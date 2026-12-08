@@ -171,7 +171,7 @@ import { syncRemoteCatalog } from "./application/remote-catalog/syncRemoteCatalo
 import { loadLocalWorkspaces } from "./infrastructure/persistence/local-workspaces";
 import { listTerritorialSpaces } from "./infrastructure/relas/AdminAccounts";
 import { readAccessProfile, readMembership } from "./infrastructure/relas/RelasClient";
-import { createDeliberativePrioritySelection } from "./domain/deliberative-prioritisation";
+import { createDeliberativePrioritySelection, selectionNeedsLineAdoption } from "./domain/deliberative-prioritisation";
 import {
   validateModuleReview,
   isModuleReviewStale,
@@ -1115,9 +1115,13 @@ export default function App() {
     sourceScenarioIds.map(id => runtime.lectura?.escenarios.find(s => s.id === id)?.tema
       ?? `Prioridad propia: ${workspace.deliberativePrioritySelection?.ownPriorities?.find(o => o.id === id)?.title ?? id}`),
   ]));
+  const choicePendingAdoption = Boolean(consultationPriorityId && workspace.deliberativePrioritySelection &&
+    selectionNeedsLineAdoption(workspace.deliberativePrioritySelection));
   const choiceBlockedReason = choiceStale
     ? "La priorización del Grupo Motor no está vigente. Revísala en «Priorización» antes de preparar la consulta."
-    : choiceOffer && municipalChoiceBlockedReason(choiceOffer);
+    : choicePendingAdoption
+      ? "La decisión del Grupo Motor no indica qué líneas adopta: se registró cuando relacionar una recomendación con una línea equivalía a adoptarla. Revísala en «Priorización», marca las líneas que adopta y vuelve a registrarla."
+      : choiceOffer && municipalChoiceBlockedReason(choiceOffer);
   const canWriteConsultations = documentWriteAllowed && Boolean(remoteClient.auth.currentUser) &&
     remoteHydratedMunicipalityId === consultationMunicipalityId && !pendingIndexedDbHydrationId;
 
@@ -1457,6 +1461,7 @@ export default function App() {
   const handleSaveDeliberativePrioritySelection = useCallback((input: {
     selectedScenarioIds: string[];
     catalogModuleLinks: Array<{ scenarioId: string; moduleId: string }>;
+    adoptedModuleIds: string[];
     ownPriorities: Array<Omit<import("./domain/deliberative-prioritisation").GroupMotorOwnPriority, "id">>;
     deliberationRationale: string;
     citizenInfluenceStatement: string;
@@ -4231,7 +4236,7 @@ export default function App() {
                 const onOpenPrioritization = () => { setFocusGroupMotorDecision(true); setView("priorizacion"); };
                 if (!selection) return { state: "none" as const, onOpenPrioritization };
                 if (!runtime.lectura || runtime.prioritySelectionIsStale) return { state: "stale" as const, onOpenPrioritization };
-                return { state: "current" as const, decidedAt: selection.decidedAt, onOpenPrioritization };
+                return { state: "current" as const, decidedAt: selection.decidedAt, pendingAdoption: selectionNeedsLineAdoption(selection), onOpenPrioritization };
               })()}
             />
           );
@@ -4432,6 +4437,7 @@ export default function App() {
                   citizenPrioritisation={workspace.thematicPrioritisation}
                   selection={workspace.deliberativePrioritySelection}
                   isStale={runtime.prioritySelectionIsStale}
+                  municipalityName={municipality.name}
                   onSave={handleSaveDeliberativePrioritySelection}
                 />
               ) : (

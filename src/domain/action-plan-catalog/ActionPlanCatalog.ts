@@ -776,7 +776,10 @@ export function getEligibleActionPlanModules(
   if (selection.sourceLecturaId !== lectura.id) return [];
   const selectedIds = new Set(selection.selectedScenarioIds);
   const links = selection.catalogModuleLinks ?? [];
+  // Solo las líneas adoptadas. Relacionar una recomendación con una línea no la adopta.
+  const adopted = new Set(selection.adoptedModuleIds ?? []);
   return ACTION_PLAN_CATALOG.flatMap((module) => {
+    if (!adopted.has(module.id)) return [];
     const sourceScenarioIds = [
       ...links
         .filter((link) => link.moduleId === module.id && selectedIds.has(link.scenarioId))

@@ -51,17 +51,19 @@ export function groupMotorDecisionParagraphs(workspace: MunicipalityWorkspace, c
  }
  const moduleTitle = (id: string) => ACTION_PLAN_CATALOG.find(m => m.id === id)?.title ?? id;
  const out = [`Decisión registrada por ${selection.decidedBy} el ${esDate(selection.decidedAt)}.`];
+ const adopted = new Set(selection.adoptedModuleIds ?? []);
+ if (selection.adoptedModuleIds === undefined) out.push("La decisión no indica qué líneas del Plan de Acción adopta el Grupo Motor: debe completarse en «Priorización».");
  if (context.isStale) out.push("La decisión es anterior al Perfil vigente, a sus recomendaciones elegidas o a la priorización ciudadana actual: el Grupo Motor debe renovarla.");
  for (const id of selection.selectedScenarioIds) {
   const title = recommendationTitle(context.lectura?.escenarios.find(e => e.id === id)?.tema ?? id);
-  const lines = (selection.catalogModuleLinks ?? []).filter(l => l.scenarioId === id).map(l => moduleTitle(l.moduleId));
+  const lines = (selection.catalogModuleLinks ?? []).filter(l => l.scenarioId === id && adopted.has(l.moduleId)).map(l => moduleTitle(l.moduleId));
   out.push(`Recomendación del Perfil adoptada: ${title}${lines.length ? `. Línea del Plan de Acción: ${lines.join(", ")}` : ""}.`);
  }
  for (const own of selection.ownPriorities ?? []) {
   const topics = own.citizenTopicIds.map(t => THEMATIC_TOPICS.find(x => x.id === t)?.label ?? t);
   out.push([
    `Prioridad propia del Grupo Motor, que no procede del Perfil: ${own.title}. Origen: ${OWN_PRIORITY_ORIGIN_LABELS[own.origin]}${topics.length ? ` (${topics.join(", ")})` : ""}.`,
-   own.catalogModuleIds.length ? `Línea del Plan de Acción: ${own.catalogModuleIds.map(moduleTitle).join(", ")}.` : "",
+   own.catalogModuleIds.some(m => adopted.has(m)) ? `Línea del Plan de Acción: ${own.catalogModuleIds.filter(m => adopted.has(m)).map(moduleTitle).join(", ")}.` : "",
    own.rationale ? `Motivación: ${own.rationale}` : "",
   ].filter(Boolean).join(" "));
  }
