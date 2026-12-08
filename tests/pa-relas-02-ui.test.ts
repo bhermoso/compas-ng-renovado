@@ -68,7 +68,8 @@ describe("PA-RELAS-02 — representación editorial", () => {
     }));
 
     expect(html).toContain("Módulo propuesto");
-    expect(html).toContain("Grupo Motor seleccionó la prioridad");
+    expect(html).toContain("Adoptada por el Grupo Motor");
+    expect(html).not.toContain("seleccionó la prioridad");
     expect(html).toContain("Aceptar todo");
     expect(html).toContain("Decisión sobre la línea estratégica");
     expect(html).not.toContain("Modificar / adaptar");
