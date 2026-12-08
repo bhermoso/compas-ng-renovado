@@ -79,3 +79,13 @@ describe("el Grupo Motor adopta líneas; las recomendaciones son un resumen prev
     expect(summary).toContain("Recomendaciones elegidas en la decisión anterior");
   });
 });
+
+describe("recomendaciones con la disposición de las conclusiones", () => {
+  it("separa el título de la recomendación sin cambiar el texto", async () => {
+    const { recommendationParts } = await import("../src/application/health-profile/profileStructure");
+    expect(recommendationParts({ text: "Bienestar emocional. Tratar el bienestar emocional como asunto del Plan." }))
+      .toEqual({ title: "Bienestar emocional", body: "Tratar el bienestar emocional como asunto del Plan." });
+    expect(recommendationParts({ text: "Estimar la soledad no deseada con el Gestor de Encuestas" }))
+      .toEqual({ body: "Estimar la soledad no deseada con el Gestor de Encuestas" });
+  });
+});

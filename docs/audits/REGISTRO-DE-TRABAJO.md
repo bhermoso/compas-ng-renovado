@@ -22,6 +22,31 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-08 · Recomendaciones con la disposición de las conclusiones
+
+**Petición del responsable.** Presentar las recomendaciones con la misma
+disposición que las conclusiones en cualquier sitio donde aparezcan juntas.
+
+**Cambios.**
+- Lector del Perfil (pantalla e impresión): cada recomendación es una tarjeta
+  como las conclusiones, con la clave (R1), el título y, debajo, el tipo en
+  negrita («Conocer.», «Contrastar.», «Abordar.») seguido del texto y «Deriva de».
+- Word y PDF del Perfil: la misma estructura que las conclusiones (clave y
+  título como encabezado; tipo y texto como párrafo).
+- «Lo que dice el Perfil» en «elige» y la infografía de REDCap: una sola lista
+  numerada, como la de conclusiones, con el tipo como etiqueta; ya no se
+  agrupan por tipo.
+- `profileStructure.ts`: el analizador conserva el título de la recomendación
+  cuando el texto empieza por él (`title`) y `recommendationParts` separa título
+  y cuerpo. El texto del Perfil no cambia: solo se divide para mostrarlo.
+- No se tocan la presentación del proceso (conclusiones y recomendaciones en
+  diapositivas distintas) ni las listas de elección y evaluación, que ya
+  coincidían.
+
+**Comprobaciones.** Suite completa: 3189 pruebas y 2 omitidas. Lint: los 3
+errores previos. Capturas del lector y de la infografía con fixtures de prueba.
+No verificado con los expedientes reales.
+
 ## 2026-12-08 · Un solo resumen de recomendaciones en Priorización
 
 GitHub Pages al empezar: `dfd2a30`.

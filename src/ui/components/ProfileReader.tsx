@@ -1,6 +1,6 @@
 import { Fragment, useMemo, useState, type ReactNode } from "react";
 import type { ProfileStructure, ProfileSection } from "../../application/health-profile/profileStructure";
-import { DATA_PAGE_HEADINGS } from "../../application/health-profile/profileStructure";
+import { DATA_PAGE_HEADINGS, recommendationParts } from "../../application/health-profile/profileStructure";
 
 import { ProfileText } from "./ProfileText";
 import { omitProposals, omitProposalParagraphs } from "../../application/health-profile/profileChoices";
@@ -67,17 +67,19 @@ function SectionBody({ section, structure, chapters, discarded, omitted }: {
     return (
       <>
         {intro.map((p, i) => <p key={`i${i}`}>{withCitations(p)}</p>)}
-        <ol className="epr-recommendations">
-          {structure.recommendations.map((r) => (
-            <li key={r.id} id={`epr-${r.id}`} className={discarded?.has(r.id) ? "epr-discarded" : undefined}>
-              <span className="epr-badge">{r.id}</span>
-              <div>
-                <p>{r.type && <strong>{r.type}. </strong>}{withCitations(r.text)}</p>
-                {r.derivesFrom && <p className="epr-leads">Deriva de {proposalLinks(r.derivesFrom, conclusionIds)}</p>}
+        {/* Misma disposición que las conclusiones: tarjeta con identificador y título. */}
+        <ol className="epr-conclusions epr-recommendations">
+          {structure.recommendations.map((r) => {
+            const { title, body } = recommendationParts(r);
+            return (
+              <li key={r.id} id={`epr-${r.id}`} className={discarded?.has(r.id) ? "epr-discarded" : undefined}>
+                <h3><span className="epr-badge">{r.id}</span>{title ?? r.type ?? "Recomendación"}</h3>
                 {discarded?.has(r.id) && <p className="epr-discarded__label">Descartada por el equipo técnico</p>}
-              </div>
-            </li>
-          ))}
+                <p>{r.type && title && <strong>{r.type}. </strong>}{withCitations(body)}</p>
+                {r.derivesFrom && <p className="epr-leads">Deriva de {proposalLinks(r.derivesFrom, conclusionIds)}</p>}
+              </li>
+            );
+          })}
         </ol>
       </>
     );

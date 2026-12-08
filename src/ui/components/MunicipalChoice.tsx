@@ -17,7 +17,6 @@ import "./MunicipalChoice.css";
  * - MunicipalChoicePanel: proyecto de consulta en el Gestor de Encuestas.
  */
 
-const RECOMMENDATION_TYPES = ["Conocer", "Contrastar", "Abordar"] as const;
 
 function downloadDictionary(consultation: MunicipalChoiceConsultation) {
   const url = URL.createObjectURL(new Blob([municipalChoiceDictionary(consultation)], { type: "text/csv;charset=utf-8" }));
@@ -47,7 +46,6 @@ function ProfileInfographic({ profile }: { profile?: MunicipalChoiceProfile }) {
       <p>No hay un Perfil de Salud Local vigente en este expediente. Se incorpora en «Perfil de Salud Local».</p>
     </section>;
   }
-  const untyped = profile.recommendations.filter(r => !RECOMMENDATION_TYPES.includes(r.type as typeof RECOMMENDATION_TYPES[number]));
   return <section className="mce-block" aria-labelledby="mce-profile">
     <h4 id="mce-profile" className="mce-eyebrow">Lo que dice el Perfil de Salud Local</h4>
     <p className="mce-source">{profile.title}{profile.period && ` · ${profile.period}`} · {profile.validated
@@ -72,19 +70,11 @@ function ProfileInfographic({ profile }: { profile?: MunicipalChoiceProfile }) {
     </div>}
     {profile.recommendations.length > 0 && <div>
       <h5>Recomendaciones</h5>
-      <div className="mce-recommendations">
-        {RECOMMENDATION_TYPES.map(type => {
-          const items = profile.recommendations.filter(r => r.type === type);
-          return items.length > 0 && <div key={type} className="mce-recommendations__group">
-            <h6>{type}</h6>
-            <ul className="mce-list">{items.map(r => <li key={r.id}><span className="mce-list__id">{r.id}</span><span>{r.text}</span></li>)}</ul>
-          </div>;
-        })}
-        {untyped.length > 0 && <div className="mce-recommendations__group">
-          <h6>Sin tipo declarado</h6>
-          <ul className="mce-list">{untyped.map(r => <li key={r.id}><span className="mce-list__id">{r.id}</span><span>{r.text}</span></li>)}</ul>
-        </div>}
-      </div>
+      {/* Misma disposición que las conclusiones; el tipo, como etiqueta. */}
+      <ol className="mce-list">
+        {profile.recommendations.map(r => <li key={r.id}><span className="mce-list__id">{r.id}</span>
+          <span>{r.type && <span className="mce-list__tag">{r.type}</span>}{r.text}</span></li>)}
+      </ol>
     </div>}
     <p className="mce-note">Texto literal del Perfil vigente.{profile.validated && " Las propuestas que el equipo técnico descartó no se muestran."}</p>
   </section>;
