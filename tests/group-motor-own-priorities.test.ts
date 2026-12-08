@@ -17,7 +17,7 @@ describe("prioridades propias del Grupo Motor (excepción a I-LHPM-23, 28/11/202
         { title: "Bienestar emocional y salud mental", origin: "citizen-prioritisation", citizenTopicIds: ["bienestar-emocional"], catalogModuleIds: ["bem-2027-2030"], rationale: "Primera temática ciudadana." },
         { title: "Envejecimiento saludable", origin: "group-motor-deliberation", citizenTopicIds: ["ignorado"], catalogModuleIds: ["env-2027-2030"], rationale: "Población envejecida." },
       ],
-      adoptedModuleIds: ["bem-2027-2030", "env-2027-2030"],
+      adoptedModuleIds: ["bem-2027-2030", "env-2027-2030"], modality: "ampliada",
     });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
@@ -44,10 +44,10 @@ describe("prioridades propias del Grupo Motor (excepción a I-LHPM-23, 28/11/202
     expect(result.violations.some((v) => v.startsWith("G-DPS-9"))).toBe(true);
   });
 
-  it("sin recomendaciones ni prioridades propias no hay decisión", () => {
+  it("sin líneas adoptadas no hay decisión", () => {
     const result = createDeliberativePrioritySelection({ ...base, lectura: SIN_RECOMENDACIONES, selectedScenarioIds: [] });
     expect(result.ok).toBe(false);
     if (result.ok) return;
-    expect(result.violations.some((v) => v.startsWith("G-DPS-1"))).toBe(true);
+    expect(result.violations.some((v) => v.startsWith("G-DPS-2:"))).toBe(true);
   });
 });

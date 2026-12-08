@@ -21,7 +21,7 @@ function decision(linked: boolean, registeredAt = now) {
   const result = createDeliberativePrioritySelection({
     lectura, selectedScenarioIds: [scenario.id],
     catalogModuleLinks: linked ? [{ scenarioId: scenario.id, moduleId: equity.id }] : [],
-    adoptedModuleIds: linked ? [equity.id] : [],
+    adoptedModuleIds: [equity.id], modality: "grupo-motor",
     deliberationRationale: "Decisión de prueba.",
     citizenInfluenceStatement: "Consulta de prueba.",
     decidedBy: "Grupo Motor de prueba",
@@ -46,11 +46,11 @@ describe("Equidad en Priorización y Plan de Acción", () => {
       .toEqual(["% de UGC", "% de personas", "Actividades por equipo de atención primaria (EAP)"]);
   });
 
-  it("muestra la prioridad sin línea, y abre la línea en el Plan al registrar el vínculo", () => {
+  it("abre la línea adoptada en el Plan, cite o no una recomendación del Perfil", () => {
     const unlinked = decision(false);
-    expect(getEligibleActionPlanModules(lectura, unlinked)).toEqual([]);
+    expect(getEligibleActionPlanModules(lectura, unlinked)).toEqual([{ module: equity, sourceScenarioIds: [] }]);
     expect(renderToStaticMarkup(<GroupMotorDecisionSummary selection={unlinked} lectura={lectura} isStale={false} />))
-      .toContain("sin línea relacionada");
+      .toContain(`<strong>${equity.title}</strong></li>`);
 
     const selection = decision(true);
     const eligibleModules = getEligibleActionPlanModules(lectura, selection);
@@ -58,7 +58,7 @@ describe("Equidad en Priorización y Plan de Acción", () => {
     const html = renderToStaticMarkup(<ActionPlanCatalogPanel section="lineas" municipalityId={municipality}
       lectura={lectura} selection={selection} eligibleModules={eligibleModules} reviews={[]} worksheets={[]}
       onDraftChange={() => {}} onWorksheetChange={() => {}} onSave={() => []} />);
-    expect(html).toContain("Prioridades que desarrolla:");
+    expect(html).toContain("Se apoya en:");
     expect(html).toContain(scenario.tema);
     expect(html.match(/data-adoption="adopted"/g)).toHaveLength(1);
     expect(html.match(/data-adoption="consultation"/g)).toHaveLength(4);

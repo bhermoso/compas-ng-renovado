@@ -295,7 +295,7 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
   <header className="pcm-editorial-header">
    <p className="eyebrow">{consultation ? "Plan de Acción · solo consulta" : directTerritorialEdit ? "Plan de Acción · edición territorial directa" : "Preparación del Plan · borrador editable"}</p>
    <h2>{module.title}</h2>
-   {priorityTitles.length > 0 && <p className="pcm-trace"><strong>Prioridades que desarrolla:</strong> {priorityTitles.join(" · ")}</p>}
+   {priorityTitles.length > 0 && <p className="pcm-trace"><strong>Se apoya en:</strong> {priorityTitles.join(" · ")}</p>}
    <p className="pcm-provenance">{module.sourceLabel}<br /><span>Versión de referencia · {module.sourceDate}</span></p>
    {module.cautions.length > 0 && <details className="pcm-guidance-fold"><summary>Alcance de la línea</summary><ul>{module.cautions.map(caution => <li key={caution}>{caution}</li>)}</ul></details>}
    {supportDocs.length > 0 && <p className="pcm-element-provenance">Documentos de apoyo: {supportDocs.map((doc, i) => <span key={doc.id} className="pcm-support-doc">{i > 0 && " · "}<SupportDocumentLink doc={doc}/></span>)}</p>}

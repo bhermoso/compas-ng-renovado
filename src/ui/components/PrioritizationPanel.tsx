@@ -8,7 +8,7 @@ interface PrioritizationPanelProps {
   hasInsufficientEvidence?: boolean;
   /** Referencia exacta de la versión externa que alimenta esta proyección. */
   externalSource?: { id: string; title: string; status: "review" | "validated"; limitations: string[] };
-  /** Decisión vigente del Grupo Motor: qué recomendaciones adoptó como prioridad. */
+  /** Decisión vigente del Grupo Motor: recomendaciones citadas como apoyo de alguna línea adoptada. */
   groupMotorDecision?: { adoptedAreaIds: string[]; decidedBy: string; decidedAt: string };
 }
 
@@ -36,9 +36,8 @@ export function PrioritizationPanel({
           <h2>Propuestas del Perfil para examinar en la deliberación</h2>
         </div>
         <p className="panel-note">
-          Las recomendaciones del Perfil se muestran aquí como asuntos para examinar,
-          no como áreas priorizadas. Solo el Grupo Motor puede seleccionar y justificar
-          prioridades mediante su proceso de deliberación.
+          Las recomendaciones del Perfil se muestran aquí como resumen informativo previo al Plan de Acción.
+          No se seleccionan: el Grupo Motor decide qué líneas adopta y puede citar en cuáles se apoya cada una.
         </p>
       </div>
 
@@ -82,14 +81,14 @@ export function PrioritizationPanel({
             <div className="document-list">
               {candidates.map((priority) => {
                 const adopted = groupMotorDecision?.adoptedAreaIds.includes(priority.sourceAreaId);
-                const state = groupMotorDecision == null ? "Pendiente de deliberación" : adopted ? "Adoptada por el Grupo Motor" : "No adoptada por el Grupo Motor";
+                const state = groupMotorDecision == null ? "Pendiente de la decisión del Grupo Motor" : adopted ? "Citada como apoyo de una línea adoptada" : "No citada en la decisión";
                 return (
                 <article className="document-row" key={priority.id}>
                   <div>
                     <p className="document-kind">{externalSource ? `Recomendación del Perfil · ${state.toLowerCase()}` : "Área candidata para deliberación"}</p>
                     <h3>{priority.title}</h3>
                     <p>{externalSource
-                      ? "El Perfil formula esta recomendación. Su posible conversión en prioridad requiere decisión y fundamento del Grupo Motor."
+                      ? "El Perfil formula esta recomendación. La decisión del Grupo Motor adopta líneas del Plan de Acción y puede citarla como apoyo."
                       : priority.rationale}</p>
                     <p className="panel-note">
                       {externalSource
