@@ -22,6 +22,22 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-08 · «Se apoya en» por clave y título en Priorización y Plan de Acción
+
+**Petición del responsable.** Acortar también las demás citas de las
+recomendaciones de apoyo.
+
+**Cambios.** Con `recommendationLabel`, citan las recomendaciones por clave y
+título:
+- el resumen de la decisión del Grupo Motor (`GroupMotorDecisionSummary`);
+- «Se apoya en» de cada línea en Líneas e indicadores (`PlanPreparationPanel`,
+  vía `LegacyActionPlanCatalogPanel`), y la nota «Propuesto porque…» del mismo
+  panel.
+El documento del Plan ya usaba `recommendationTitle` y no cambia.
+
+**Comprobaciones.** Suite completa: 3192 pruebas y 2 omitidas. `tsc -b` y lint
+sin errores nuevos. No verificado con el expediente de Atarfe.
+
 ## 2026-12-08 · «elige»: recomendaciones por su clave y título
 
 **Petición del responsable.** Acortar las recomendaciones citadas en «Por qué
