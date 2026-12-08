@@ -114,3 +114,6 @@
   .mce-select__line, .mce-generate { padding: 10px 12px; }
 }
 .mce-generate button:disabled { opacity: .45; cursor: not-allowed; }
+
+/* Fuente de cada objetivo: en su propio renglón, bajo el texto. */
+.mce-select li > .panel-note { display: block; margin: 0 0 2px 24px; font-size: .8rem; line-height: 1.4; color: var(--texto-terciario); }

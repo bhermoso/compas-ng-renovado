@@ -22,6 +22,31 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-08 · Fuente de los objetivos en «<Municipio> elige» y puesta al día
+
+GitHub Pages al empezar: `4a305fc`. Al terminar: el commit de fusión de esta PR.
+
+**Revisión del trabajo del día.** Las PR #336, #337 y #338 están fusionadas
+y publicadas. Compilación correcta; suite: 3176 pruebas y 2 omitidas; lint:
+los 3 errores previos. Prueba de humo con un expediente del repositorio:
+5 líneas y 57 casillas en el árbol, sin errores de página. Diccionarios de
+ejemplo generados con datos sintéticos en las dos modalidades; estructura
+coherente.
+
+**Corrección.** En el árbol de selección, la fuente de cada objetivo
+aparecía pegada a su texto («…en cada UGCESCA, OE 2.1…»). Ahora va en su
+propio renglón. `CLAUDE.md` recoge el recuento actual de la suite y los
+3 errores de lint existentes.
+
+**Hecho observado, para decisión del responsable.** En Envejecimiento, el
+objetivo estratégico literal («Mejorar la autonomía personal y el
+autocuidado») coincide con uno de sus objetivos generales; el cuestionario
+muestra el mismo texto dos veces seguidas.
+
+**No verificado.** Que REDCap acepte la nota de campo en los campos
+descriptivos del diccionario literal.
+
+---
 
 ## 2026-12-08 · Redacción literal en todo el catálogo y en «Municipio elige»
 
@@ -46,6 +71,10 @@ histórico. Si hay una consulta en curso, su expediente conserva el instrumento 
 de los documentos oficiales conservados. Migración, vista y lectura CSV
 se prueban con datos sintéticos. Pendiente el cotejo con expedientes reales
 y una importación del nuevo diccionario en REDCap.
+
+Al terminar, Pages servía `4a305fc` (fusión de la PR #338).
+
+---
 
 ## 2026-12-08 · Equidad en el catálogo, Priorización y Plan de Acción
 
@@ -72,6 +101,10 @@ Grupo Motor debe adoptar expresamente la línea en cada expediente donde
 proceda. En esta intervención no se registró una decisión de Atarfe.
 La comprobación con el expediente compartido queda pendiente.
 
+Al terminar, Pages servía `2951e46` (fusión de la PR #337).
+
+---
+
 ## 2026-12-08 · Visibilidad de la validación técnica del Perfil
 
 **Fase.** Consulta del Perfil y preparación de «<Municipio> elige».
@@ -85,6 +118,9 @@ en la modalidad de elección popular.
 **Verificación.** Las pruebas de interfaz usan revisiones sintéticas en los
 estados pendiente y validado.
 
+Al terminar, Pages servía `3541bf3` (fusión de la PR #336).
+
+---
 
 ## 2026-12-07 · «<Municipio> elige»: elegir qué se pregunta y generar el diccionario en el Plan
 
