@@ -372,7 +372,9 @@ function ConsultationEntry({ consultation, current, profileChanged, busy, onSave
       <p className="mce-note">El diccionario la incluye como campo descriptivo al principio del instrumento. En REDCap los logos se cargan desde la web publicada de COMPÁS.</p>
       <RedcapPresentationPreview consultation={consultation} />
     </details>
-    <button type="button" onClick={() => downloadDictionary(consultation)}>Descargar diccionario REDCap</button>
+    <button type="button" onClick={() => downloadDictionary(consultation)}>{current
+      ? "Descargar diccionario REDCap"
+      : `Descargar el diccionario de esta consulta anterior (${day(consultation.createdAt)})`}</button>
     {onSave && current && <form onSubmit={async event => {
       event.preventDefault();
       const value = String(new FormData(event.currentTarget).get("redcap-url") ?? "").trim();
@@ -422,7 +424,7 @@ function ConsultationEntry({ consultation, current, profileChanged, busy, onSave
 }
 
 /** Proyecto de consulta «<Municipio> elige» en el Gestor de Encuestas. */
-export function MunicipalChoicePanel({ municipalityId, municipalityName, profile, offer, blockedReason, consultations, onSave, onOpenPlan, onOpenPrioritization }: {
+export function MunicipalChoicePanel({ municipalityId, municipalityName, profile, offer, blockedReason, consultations, onSave, onOpenPlan, onOpenPrioritization, onOpenProfile, decisionDate }: {
   municipalityId: string;
   municipalityName: string;
   profile?: MunicipalChoiceProfile;
@@ -433,10 +435,15 @@ export function MunicipalChoicePanel({ municipalityId, municipalityName, profile
   onOpenPlan: () => void;
   /** Lleva a «Priorización», donde se resuelve lo que bloquea la consulta. */
   onOpenPrioritization?: () => void;
+  onOpenProfile?: () => void;
+  /** Fecha de sesión de la decisión vigente del Grupo Motor. */
+  decisionDate?: string;
 }) {
   const [busy, setBusy] = useState(false);
   const latest = currentMunicipalChoice(consultations, municipalityId, offer);
-  const isCurrent = (c: MunicipalChoiceConsultation) => c === latest;
+  const previous = [...consultations].reverse().filter(c => c !== latest);
+  const summaryOf = (c: MunicipalChoiceConsultation) => `${c.basis === "grupo-motor" ? "preselección del Grupo Motor" : "elección popular"} · ${c.lines.map(l => l.title).join(", ")} · ${c.result
+    ? `${c.result.completed} respuestas leídas` : "sin respuestas leídas"}`;
   const profileChanged = (c: MunicipalChoiceConsultation) => municipalChoicePresentationIsStale(c, profile);
   const currentConsultation = latest && !profileChanged(latest) ? latest : undefined;
   async function save(consultation: MunicipalChoiceConsultation) {
@@ -444,8 +451,27 @@ export function MunicipalChoicePanel({ municipalityId, municipalityName, profile
     setBusy(true);
     try { await onSave(consultation); } finally { setBusy(false); }
   }
+  const link = (label: string, onClick?: () => void) => onClick && <button type="button" className="mce-deps__link" onClick={onClick}>{label}</button>;
   return <section className="workspace-panel" aria-label={`${municipalityName} elige`}>
     <p>Consulta ciudadana sobre las líneas, los objetivos generales y los específicos del Plan de Acción. Se recoge en REDCap y su recuento informa al Grupo Motor; no modifica el Plan.</p>
+    <h4 className="mce-eyebrow">De qué depende en COMPÁS</h4>
+    <ol className="mce-deps">
+      <li><strong>Perfil de Salud Local vigente.</strong>{" "}
+        {profile ? `${profile.title} · ${profile.validated ? "validado por el equipo técnico" : "pendiente de validación técnica"}.` : "No hay Perfil vigente."}{" "}
+        {link("Ver el Perfil", onOpenProfile)}</li>
+      <li><strong>Decisión del Grupo Motor.</strong>{" "}
+        {offer?.basis === "grupo-motor"
+          ? `Priorización vigente${decisionDate ? ` (sesión del ${day(decisionDate)})` : ""}: ${offer.lines.length ? offer.lines.map(l => l.title).join(", ") : "sin líneas del catálogo"}.`
+          : offer?.basis === "catalogo"
+            ? offer.profileApproval
+              ? `Sin priorización. El Grupo Motor aprobó el Perfil en su sesión del ${day(offer.profileApproval.sessionDate)}.`
+              : "Sin priorización y sin aprobación del Perfil registrada."
+            : "La priorización registrada ya no está vigente."}{" "}
+        {link("Ver en Priorización", onOpenPrioritization)}</li>
+      <li><strong>Plan de Acción.</strong>{" "}
+        {offer ? `Se ofrece${offer.lines.length === 1 ? " 1 línea" : `n ${offer.lines.length} líneas`}; qué se pregunta se elige en «${municipalityName} elige».` : "No hay oferta."}{" "}
+        {link("Abrir en el Plan", onOpenPlan)}</li>
+    </ol>
     {blockedReason || !offer
       ? <>
         <p role="status">{blockedReason ?? "No hay líneas que ofrecer."}</p>
@@ -455,21 +481,25 @@ export function MunicipalChoicePanel({ municipalityId, municipalityName, profile
       </>
       : <>
         <p>{basisText(offer)}</p>
-        <p>Qué se pregunta (líneas, objetivos generales y específicos) se elige en el Plan de Acción, que genera el diccionario REDCap.</p>
         <p><button type="button" className="tp-panel__open-btn" onClick={onOpenPlan}>Elegir qué se pregunta y generar el diccionario</button></p>
       </>}
-    {currentConsultation && <p className="mce-ready">
-      Diccionario vigente generado el {day(currentConsultation.createdAt)}.{" "}
-      <button type="button" onClick={() => downloadDictionary(currentConsultation)}>Descargar diccionario REDCap</button>
-    </p>}
-    {consultations.length > 0 && <h4 className="mce-eyebrow">Consultas preparadas</h4>}
-    {[...consultations].reverse().map(consultation => {
-      const current = isCurrent(consultation);
-      return <details key={consultation.id} open={current || undefined}>
-        <summary>{day(consultation.createdAt)} · {consultation.lines.length === 1 ? "1 línea" : `${consultation.lines.length} líneas`} · {consultation.result
-          ? `${consultation.result.completed} respuestas leídas` : "sin respuestas leídas"}{current ? "" : " · no vigente"}</summary>
-        <ConsultationEntry consultation={consultation} current={current} profileChanged={profileChanged(consultation)} busy={busy} onSave={onSave && save} />
-      </details>;
-    })}
+    <h4 className="mce-eyebrow">Consulta vigente</h4>
+    {latest
+      ? <>
+        <p className="mce-ready">
+          {currentConsultation ? "Diccionario vigente" : "Diccionario"} generado el {day(latest.createdAt)} · {summaryOf(latest)}.{" "}
+          {currentConsultation && <button type="button" onClick={() => downloadDictionary(currentConsultation)}>Descargar diccionario · {municipalityName} elige</button>}
+        </p>
+        <ConsultationEntry consultation={latest} current profileChanged={profileChanged(latest)} busy={busy} onSave={onSave && save} />
+      </>
+      : <p>No hay ninguna consulta preparada para {offer?.basis === "grupo-motor" ? "la priorización vigente del Grupo Motor" : "la oferta actual"}. Se genera en el Plan de Acción.</p>}
+    {previous.length > 0 && <details className="mce-previous">
+      <summary>Consultas anteriores, no vigentes ({previous.length})</summary>
+      <p className="mce-note">Se prepararon con otra priorización, otra oferta u otro formato. Se conservan como registro: no sirven para la consulta actual.</p>
+      {previous.map(consultation => <details key={consultation.id}>
+        <summary>Anterior · {day(consultation.createdAt)} · {summaryOf(consultation)}</summary>
+        <ConsultationEntry consultation={consultation} current={false} profileChanged={profileChanged(consultation)} busy={busy} onSave={onSave && save} />
+      </details>)}
+    </details>}
   </section>;
 }

@@ -117,3 +117,8 @@
 
 /* Fuente de cada objetivo: en su propio renglón, bajo el texto. */
 .mce-select li > .panel-note { display: block; margin: 0 0 2px 24px; font-size: .8rem; line-height: 1.4; color: var(--texto-terciario); }
+.mce-previous { margin-top: 18px; padding-top: 10px; border-top: 1px solid var(--borde); color: var(--texto-secundario); }
+.mce-previous > summary { cursor: pointer; font-weight: 600; }
+.mce-previous details { margin: 8px 0 0 12px; }
+.mce-deps { margin: 0 0 14px; padding-left: 22px; display: grid; gap: 6px; line-height: 1.5; max-width: 78ch; }
+.mce-deps__link { margin-left: 4px; padding: 0; border: 0; background: none; color: var(--azul); text-decoration: underline; cursor: pointer; font: inherit; }

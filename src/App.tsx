@@ -4563,7 +4563,9 @@ export default function App() {
                 consultations={workspace.municipalChoiceConsultations ?? []}
                 onSave={canWriteConsultations ? saveMunicipalChoice : undefined}
                 onOpenPlan={() => {setPlanTab("eleccion"); setView("plan");}}
-                onOpenPrioritization={() => { setFocusGroupMotorDecision(true); setView("priorizacion"); }} />
+                onOpenPrioritization={() => { setFocusGroupMotorDecision(true); setView("priorizacion"); }}
+                onOpenProfile={() => setView("psl")}
+                decisionDate={consultationPriorityId ? workspace.deliberativePrioritySelection?.decidedAt : undefined} />
             }
           />
           </WorkspaceDisclosure>
