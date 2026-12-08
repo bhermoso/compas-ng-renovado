@@ -3,6 +3,7 @@
   ThematicTopicVoteResult,
 } from "../../domain/thematic-prioritisation";
 import { splitRow } from "../csv-utils/splitRow";
+import { MAX_SELECTED_TOPICS } from "../../domain/thematic-prioritisation";
 import {
   buildAgeSexObserved,
   type AgeBand,
@@ -60,7 +61,14 @@ export function parseThematicPrioritisationCSV(
 
   const completeIdx = header.indexOf(COMPLETE_COL);
   if (completeIdx === -1) {
-    warnings.push(`Columna '${COMPLETE_COL}' no encontrada. No se pueden filtrar registros completos.`);
+    // Sin la columna de completado no se distinguen las papeletas a medias de las completas.
+    return {
+      partialStudy: emptyPartialStudy(sourceFileName),
+      warnings: [
+        `Falta la columna '${COMPLETE_COL}'. Exporta de nuevo desde REDCap todas las columnas ` +
+          "del formulario, incluida la de estado, para contar solo las papeletas completas.",
+      ],
+    };
   }
 
   const colIndices = COLUMN_MAP.map(({ column, topicId, label }) => ({
@@ -93,6 +101,7 @@ export function parseThematicPrioritisationCSV(
 
   let total = 0;
   let complete = 0;
+  let overLimit = 0;
   const voteCounts: Record<string, number> = {};
   for (const { column } of COLUMN_MAP) voteCounts[column] = 0;
 
@@ -100,8 +109,13 @@ export function parseThematicPrioritisationCSV(
     const row = splitRow(lines[i]);
     total++;
 
-    const isComplete = completeIdx === -1 || row[completeIdx] === COMPLETE_VAL;
-    if (!isComplete) continue;
+    if (row[completeIdx] !== COMPLETE_VAL) continue;
+    const marks = colIndices.filter(({ index }) => index !== -1 && row[index] === "1").length;
+    if (marks > MAX_SELECTED_TOPICS) {
+      // REDCap lo impide con @MAXCHECKED; si llega, la papeleta no es válida y no se cuenta.
+      overLimit++;
+      continue;
+    }
     complete++;
 
     if (hasDemographics && options?.ageBands) {
@@ -141,6 +155,11 @@ export function parseThematicPrioritisationCSV(
   const topFiveTopicIds = ranking.slice(0, 5).map((r) => r.topicId);
 
   const cautions: string[] = [];
+  if (overLimit > 0) {
+    const text = `${overLimit} ${overLimit === 1 ? "papeleta completa marca" : "papeletas completas marcan"} más de ${MAX_SELECTED_TOPICS} temáticas y no se ${overLimit === 1 ? "cuenta" : "cuentan"}.`;
+    warnings.push(text);
+    cautions.push(text);
+  }
   if (complete === 0) {
     cautions.push("No se encontraron papeletas completas. Verifica el formato del CSV.");
   } else {

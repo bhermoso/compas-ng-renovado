@@ -3225,7 +3225,7 @@ export default function App() {
       const warnText = warnings.length > 0 ? ` Avisos: ${warnings.join(" ")}` : "";
       setTpImportMessage(
         study.completeRecords > 0
-          ? `CSV importado: ${study.completeRecords} papeletas completas de ${study.totalRecords} registros. Top 5 aplicado automáticamente como selección temática.${warnText}`
+          ? `CSV importado: ${study.completeRecords} papeletas completas de ${study.totalRecords} registros. Las ${MAX_SELECTED_TOPICS} temáticas más votadas quedan registradas como resultado de la priorización ciudadana.${warnText}`
           : `CSV procesado sin papeletas completas. No se ha aplicado selección temática.${warnText}`
       );
     } catch {

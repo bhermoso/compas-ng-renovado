@@ -22,6 +22,37 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 ---
 
+## 2026-12-08 · Diccionario y lectura de la priorización temática ciudadana
+
+GitHub Pages al empezar: `fea2df9`.
+
+**Decisión del responsable.** Aplicar los arreglos propuestos al diccionario
+`papeleta_pri_tematica` y a su lectura.
+
+**Cambios.**
+- Pregunta: «¿Qué temas de salud le parecen más importantes en su municipio?
+  Marque hasta 5.» Antes pedía temáticas «prioritarias para el Plan Local de
+  Salud»; la priorización ciudadana forma parte del Perfil (regla N+1).
+- Nota del campo: «Puede marcar entre 1 y 5 temas.» Se retira el texto técnico
+  que veía la ciudadanía.
+- Lectura del CSV: sin la columna `papeleta_pri_tematica_complete` no se cuenta
+  nada y se pide exportar de nuevo; antes contaba como completas también las
+  papeletas a medias. Una papeleta completa con más de 5 marcas no se cuenta y
+  se avisa; antes se contaba.
+- COMPÁS deja de llamar «lectura informativa» al Top 5: lo registra como
+  resultado de la priorización ciudadana, que es lo que hace.
+
+**Compatibilidad.** Los nombres de variables no cambian: los proyectos REDCap
+ya creados (Zagra) se siguen leyendo. Las encuestas existentes conservan su
+redacción anterior hasta que se cargue el diccionario nuevo.
+
+**Comprobaciones.** Pruebas nuevas en
+`tests/thematic-prioritisation-redcap-dictionary.test.ts`. Suite: 3182 pruebas
+y 2 omitidas; lint: los 3 errores previos. No verificado con una exportación
+real de REDCap.
+
+---
+
 ## 2026-12-08 · Gestor: consulta vigente, consultas anteriores y priorización temática, separadas
 
 GitHub Pages al empezar: `1f61e50`.
@@ -53,8 +84,8 @@ previos. Vista del Gestor en navegador con un expediente del repositorio, sin
 errores de página. No verificado con el expediente real de Atarfe.
 
 **Pendiente de decisión.** Arreglos de contenido del diccionario de
-priorización temática propuestos el mismo día (marcas por encima de 5,
-redacción de la pregunta, nota técnica visible, «lectura informativa»).
+priorización temática propuestos el mismo día. Aplicados en la entrada
+siguiente.
 
 ---
 
