@@ -25,7 +25,6 @@ const C = {
   font: "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif",
 };
 
-const TYPES = ["Conocer", "Contrastar", "Abordar"] as const;
 
 function esc(text: string): string {
   return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
@@ -39,10 +38,11 @@ const grid = (items: string[]) => `<div style="display:flex;flex-wrap:wrap;gap:1
 const box = (minWidth: number, inner: string, extra = "") =>
   `<div style="flex:1 1 ${minWidth}px;min-width:0;box-sizing:border-box;${extra}">${inner}</div>`;
 
-function idList(items: readonly { id: string; text: string }[]): string {
+function idList(items: readonly { id: string; text: string; tag?: string }[]): string {
   return items.map(item =>
     `<div style="padding:10px 0;border-top:1px solid ${C.line};line-height:1.5">` +
     `<span style="display:inline-block;min-width:38px;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:${C.blue}">${esc(item.id)}</span>` +
+    (item.tag ? `<span style="display:inline-block;margin-right:8px;padding:0 8px;border-radius:999px;background:${C.page};color:${C.blue};font-size:12px;font-weight:700">${esc(item.tag)}</span>` : "") +
     `<span style="color:${C.ink}">${esc(item.text)}</span></div>`).join("");
 }
 
@@ -86,12 +86,8 @@ export function municipalChoiceInfographicHtml(municipalityName: string, profile
     }
     if (profile.recommendations.length) {
       parts.push(eyebrow("Recomendaciones"));
-      const groups = TYPES.map(type => [type, profile.recommendations.filter(r => r.type === type)] as const)
-        .filter(([, items]) => items.length);
-      const untyped = profile.recommendations.filter(r => !TYPES.includes(r.type as typeof TYPES[number]));
-      const all = untyped.length ? [...groups, ["Otras", untyped] as const] : groups;
-      parts.push(grid(all.map(([type, items]) => box(220,
-        `<div style="font-size:14px;font-weight:700;color:${C.deep};padding-bottom:6px">${esc(type)}</div>${idList(items)}`))));
+      // Misma disposición que las conclusiones; el tipo, como etiqueta.
+      parts.push(idList(profile.recommendations.map(r => ({ id: r.id, text: r.text, ...(r.type ? { tag: r.type } : {}) }))));
     }
     parts.push(`<div style="margin-top:18px;font-size:12px;color:${C.faint}">Texto literal del Perfil de Salud Local${profile.validated ? " validado por el equipo técnico" : ""}.</div>`);
   }

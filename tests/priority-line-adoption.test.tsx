@@ -40,7 +40,7 @@ describe("el Grupo Motor adopta líneas; las recomendaciones son un resumen prev
     });
     if (!result.ok) throw new Error(result.violations.join("; "));
     const html = render({ selection: result.selection });
-    expect(html).toContain("Recomendaciones del Perfil vigente · resumen");
+    expect(html).not.toContain("deliberative-selection__summary");
     expect(html).toContain("Priorización ampliada con profesionales y ciudadanía");
     expect(html).toContain("Recomendaciones del Perfil en las que se apoya (opcional) · 1 citada");
     expect(html).toContain("Línea adoptada, con la que trabajarán el Plan de Acción y «Atarfe elige»: Bienestar emocional y salud mental.");
@@ -77,5 +77,15 @@ describe("el Grupo Motor adopta líneas; las recomendaciones son un resumen prev
     const summary = renderToStaticMarkup(createElement(GroupMotorDecisionSummary, { selection: legacy, lectura: LECTURA_COMPLEJA, isStale: false }));
     expect(summary).toContain("Falta decidir qué líneas adopta el Grupo Motor.");
     expect(summary).toContain("Recomendaciones elegidas en la decisión anterior");
+  });
+});
+
+describe("recomendaciones con la disposición de las conclusiones", () => {
+  it("separa el título de la recomendación sin cambiar el texto", async () => {
+    const { recommendationParts } = await import("../src/application/health-profile/profileStructure");
+    expect(recommendationParts({ text: "Bienestar emocional. Tratar el bienestar emocional como asunto del Plan." }))
+      .toEqual({ title: "Bienestar emocional", body: "Tratar el bienestar emocional como asunto del Plan." });
+    expect(recommendationParts({ text: "Estimar la soledad no deseada con el Gestor de Encuestas" }))
+      .toEqual({ body: "Estimar la soledad no deseada con el Gestor de Encuestas" });
   });
 });

@@ -106,7 +106,8 @@ export function DeliberativePrioritySelectionPanel({
       <h2>Líneas del Plan de Acción</h2>
       <p className="panel-note">
         El Grupo Motor decide qué líneas del catálogo trabaja el Plan de Acción. Las recomendaciones del Perfil
-        se muestran como resumen previo; COMPÁS no selecciona nada por su cuenta.
+        están resumidas más arriba, en «Recomendaciones del Perfil vigente»; al adoptar una línea se pueden citar las
+        que la apoyan. COMPÁS no selecciona nada por su cuenta.
       </p>
 
       {selection != null && !isStale && (
@@ -130,16 +131,6 @@ export function DeliberativePrioritySelectionPanel({
       )}
 
       <form className="deliberative-selection__form" onSubmit={submit}>
-        <fieldset className="deliberative-selection__summary">
-          <legend>Recomendaciones del Perfil vigente · resumen</legend>
-          {lectura.escenarios.length === 0 ? (
-            <p className="empty-state">El Perfil vigente no tiene recomendaciones elegidas por el equipo técnico.</p>
-          ) : (
-            <ul>{lectura.escenarios.map((scenario) => <li key={scenario.id}>{scenario.tema}</li>)}</ul>
-          )}
-          <p className="panel-note">Informativo: no se marcan. Si una línea se apoya en alguna, puede citarse al adoptarla.</p>
-        </fieldset>
-
         <fieldset className="deliberative-selection__modality" role="radiogroup" aria-label="Modalidad de la priorización">
           <legend>Cómo se ha priorizado</legend>
           {(Object.keys(PRIORITISATION_MODALITY_LABELS) as PrioritisationModality[]).map((value) => (

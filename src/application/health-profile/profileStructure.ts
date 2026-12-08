@@ -30,6 +30,8 @@ export interface ProfileConclusion {
 export interface ProfileRecommendation {
   id: string;
   type?: ProfileRecommendationType;
+  /** Encabezado propio («R1. Conocer la soledad no deseada»), si el texto lo separa en su línea. */
+  title?: string;
   text: string;
   derivesFrom?: string;
 }
@@ -223,6 +225,8 @@ function parseRecommendations(paragraphs: string[]): ProfileRecommendation[] {
         text: declaredType ? declaredType[2] : body,
         ...(trailing ? { derivesFrom: trailing[2] } : {}),
       };
+      // Provisional: es título solo si le sigue texto en otro párrafo.
+      if (!declaredType && body && !trailing) current.title = body;
       out.push(current);
       continue;
     }
@@ -239,7 +243,8 @@ function parseRecommendations(paragraphs: string[]): ProfileRecommendation[] {
     if (inlineDerives && inlineDerives[1] && !current.derivesFrom) { current.text = clean(`${current.text} ${inlineDerives[1]}`); current.derivesFrom = inlineDerives[2]; current = undefined; continue; }
     current.text = clean(`${current.text} ${p}`);
   }
-  return out.filter((r) => r.text.length > 5);
+  return out.filter((r) => r.text.length > 5).map(({ title, ...r }) =>
+    title && r.text !== title && r.text.startsWith(title) && title.length <= 140 ? { ...r, title } : r);
 }
 
 const FIGURE = /(?<![\d[,])(\d{1,3}(?:\.\d{3})+|\d+(?:,\d+)?)\s?(%|euros?|€|habitantes|personas|vecinas y vecinos|hogares|años|km²|metros)?/g;
@@ -344,6 +349,18 @@ function overallReadingOf(section: ProfileSection | undefined): string[] {
   const intro = first >= 0 ? section.paragraphs.slice(0, first) : [];
   if (!intro.some((p) => /^una lectura de conjunto$/i.test(p.trim()))) return [];
   return intro.filter((p) => !/^una lectura de conjunto$/i.test(p.trim()));
+}
+
+/**
+ * Encabezado de una recomendación, para disponerla como una conclusión: si el
+ * texto empieza con una frase corta («Bienestar emocional. Tratar…»), esa frase
+ * es el título y el resto el cuerpo. No cambia el texto: solo lo reparte.
+ */
+export function recommendationParts(recommendation: Pick<ProfileRecommendation, "text" | "title">): { title?: string; body: string } {
+  const { title, text } = recommendation;
+  if (title && text.startsWith(title) && text.length > title.length) return { title, body: text.slice(title.length).trim() };
+  const match = /^([^.]{3,100})\.\s+(\S[\s\S]*)$/.exec(recommendation.text.trim());
+  return match ? { title: match[1], body: match[2] } : { body: recommendation.text };
 }
 
 export function parseProfileStructure(text: string): ProfileStructure {

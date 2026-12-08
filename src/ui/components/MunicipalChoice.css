@@ -36,7 +36,7 @@
 .mce-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
 .mce-list li { display: flex; gap: 12px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--borde); line-height: 1.5; }
 .mce-list__id { flex: 0 0 auto; min-width: 3.2em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .8rem; color: var(--azul); }
-.mce-recommendations { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px 28px; }
+.mce-list__tag { display: inline-block; margin-right: 8px; padding: 0 8px; border-radius: 999px; background: var(--fondo-principal); color: var(--azul); font-size: .75rem; font-weight: 700; }
 
 .mce-ballot { display: grid; gap: 12px; max-width: 58rem; }
 .mce-ballot__line { margin: 0; padding: 12px 16px; border: 1px solid var(--borde); background: var(--blanco); min-inline-size: 0; }

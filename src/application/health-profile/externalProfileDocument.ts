@@ -1,6 +1,6 @@
 import type { ExternalHealthProfile } from '../../domain/health-profile/ExternalHealthProfile';
 import type { PSLCDocumentModel, PSLCDocumentSection } from '../psl-c-export/pslcDocumentModel';
-import { parseProfileStructure } from './profileStructure';
+import { parseProfileStructure, recommendationParts } from './profileStructure';
 import { comparatorsOf, comparisonUnit, formatComparisonValue } from './profileDashboard';
 import { discardedPresentation, omitProposalParagraphs, omitProposals } from './profileChoices';
 
@@ -39,7 +39,7 @@ export function externalProfileDocument(profile: ExternalHealthProfile, municipa
     const isRecommendations = s===recommendationChapter && !!stored?.recommendations.length;
     const first = s.paragraphs.findIndex(p=>isConclusions?/^C\d+[.\s]/.test(p):/^R\d+\b/.test(p));
     const intro = first>0 ? s.paragraphs.slice(0,first) : [];
-    const paragraphs = isConclusions ? [...intro,...structure.conclusions.flatMap(c=>[mark(c.id+'. '+c.title),...c.body,...(c.leadsTo?['Lleva a '+c.leadsTo]:[])])] : isRecommendations ? [...intro,...structure.recommendations.flatMap(r=>[mark(r.id+'. '+[r.type,r.text].filter(Boolean).join(' · ')),...(r.derivesFrom?['Deriva de '+r.derivesFrom]:[])])] : body(s.paragraphs);
+    const paragraphs = isConclusions ? [...intro,...structure.conclusions.flatMap(c=>[mark(c.id+'. '+c.title),...c.body,...(c.leadsTo?['Lleva a '+c.leadsTo]:[])])] : isRecommendations ? [...intro,...structure.recommendations.flatMap(r=>{const {title,body:text}=recommendationParts(r);return [mark(r.id+'. '+(title??r.type??'Recomendación')),(r.type&&title?r.type+'. ':'')+text,...(r.derivesFrom?['Deriva de '+r.derivesFrom]:[])];})] : body(s.paragraphs);
     sections.push({title:s.title,level:2,paragraphs});
    }
   } else sections.push({title:'Texto del perfil · esta revisión',level:1,paragraphs:body(profile.text.split(/\n\s*\n/).filter(Boolean))});
