@@ -1,4 +1,6 @@
 import { readLocalizaAssets, recordParticipationCheck } from "./application/localiza-assets";
+import { LocalizaParticipationBatchPanel } from "./ui/components/LocalizaParticipationBatchPanel";
+import { applyParticipationBatch } from "./application/localiza-assets/localizaParticipationBatch";
 import { inspectProfileFreshness } from "./application/health-profile/profileFreshness";
 import { buildProfileUpdate, type ProfileUpdateKind } from "./application/health-profile/profileUpdater";
 import { compareProfileUpdate, profileUpdateBaseline, canApplyProfilePreview } from "./application/health-profile/profileUpdateDelta";
@@ -4183,6 +4185,13 @@ export default function App() {
                   setWorkspace(next);
                 } } : {})}
               />
+              <LocalizaParticipationBatchPanel key={municipality.id} workspace={workspace}
+                author={remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || ""}
+                {...(documentWriteAllowed ? {onApply: (raw: unknown) => {
+                  const next = applyParticipationBatch(workspace, raw, remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || "");
+                  if (!saveWorkspaceToLocalStorage(next)) throw new Error("No se pudo guardar el cotejo. El expediente se conserva.");
+                  setWorkspace(next);
+                }} : {})} />
               {(() => {
                 const localizaRecords = readLocalizaAssets(
                   runtime.workspace.evidenceStore.atoms.filter((a) => runtime.workspace.repository.documents.some((d) =>
