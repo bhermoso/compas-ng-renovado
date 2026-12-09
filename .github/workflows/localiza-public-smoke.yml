@@ -51,3 +51,38 @@ jobs:
             console.log("PUBLIC_FORM "+JSON.stringify(controls));
           }finally{await b.close();}
           JS
+      - name: Comprobar autocompletado y listado municipal de Zagra
+        run: |
+          node --input-type=module <<'JS'
+          import {chromium} from "playwright";
+          const b=await chromium.launch();
+          try{
+            const p=await b.newPage({locale:"es-ES"});
+            const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+            const r=await p.goto("https://localizasalud.sanidad.gob.es/maparecursos/main/ResourcesSearch%2Caction",{waitUntil:"domcontentloaded",timeout:30000});
+            if(!r?.ok()) throw Error("No se pudo consultar la búsqueda pública");
+            await p.locator("#recAct").selectOption({label:"Recursos/activos"});
+            await p.locator("#region").selectOption({label:"Andalucía"});
+            await p.locator("#province").selectOption({label:"Granada"});
+            await p.locator("#town").fill("");
+            await p.locator("#town").pressSequentially("Zagra",{delay:100});
+            const candidates=p.locator(".ui-autocomplete:visible li, .autocomplete-suggestions:visible .autocomplete-suggestion, [role=listbox]:visible [role=option], .tt-menu:visible .tt-suggestion");
+            try{await candidates.first().waitFor({state:"visible",timeout:10000});}catch{}
+            console.log("PUBLIC_SUGGESTIONS "+JSON.stringify(await candidates.allTextContents()));
+            console.log("PUBLIC_TOWN_CONTROL "+JSON.stringify(await p.locator("#town").evaluate(e=>({outer:e.outerHTML,parent:e.parentElement.outerHTML.slice(0,3500)}))));
+            let exact=candidates.filter({hasText:/^\s*Zagra\s*$/i});
+            if(await exact.count()!==1) {
+              exact=p.getByText("Zagra",{exact:true}).filter({visible:true});
+            }
+            if(await exact.count()!==1) throw Error("No se ha podido identificar una opción municipal inequívoca");
+            await exact.click();
+            console.log("PUBLIC_TERRITORY "+JSON.stringify(await p.locator("input").evaluateAll(els=>els.filter(e=>/town|municip/i.test(e.name+" "+e.id)).map(e=>({id:e.id,name:e.name,value:e.value})))));
+            await p.locator("#searchButton").click();
+            await p.waitForLoadState("domcontentloaded");
+            await p.locator("body").waitFor();
+            await p.waitForTimeout(1500);
+            for(const q of p.context().pages()){
+              console.log("PUBLIC_LIST "+JSON.stringify({url:q.url(),text:(await q.locator("body").innerText()).slice(0,5500),tables:await q.locator("table").evaluateAll(ts=>ts.map(t=>({id:t.id,head:Array.from(t.querySelectorAll("th")).map(e=>e.innerText),rows:t.rows.length}))),links:await q.locator("a").evaluateAll(as=>as.filter(a=>/ResourcesSearchDetail|pagin|siguiente|next|anterior/i.test(a.href+" "+a.innerText+" "+a.title)).slice(0,30).map(a=>({href:a.href,text:a.innerText,title:a.title,onclick:a.getAttribute("onclick")})))}));
+            }
+          }finally{await b.close();}
+          JS
