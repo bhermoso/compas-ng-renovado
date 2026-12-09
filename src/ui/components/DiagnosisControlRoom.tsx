@@ -71,8 +71,8 @@ export function DiagnosisControlRoom({ municipalityName, province, ineCode, summ
           <dl className="diagnosis-home__metrics" aria-label="Resumen del expediente">
             <div><dt>Documentos activos</dt><dd>{metrics.activeDocuments}</dd></div>
             <div><dt>Instrumentos cargados</dt><dd>{metrics.studiesLoaded} de {metrics.totalStudies}</dd></div>
-            <div><dt>Recursos de activos</dt><dd>{metrics.assets}</dd></div>
-            {metrics.validatedAssets !== undefined && <div><dt>Activos validados</dt><dd>{metrics.validatedAssets} de {metrics.assets}</dd></div>}
+            <div><dt>Registros de recursos</dt><dd>{metrics.assets}</dd></div>
+            {metrics.validatedAssets !== undefined && <div><dt>Activos con identificación participativa acreditada</dt><dd>{metrics.validatedAssets} de {metrics.assets}</dd></div>}
             <div><dt>Evidencias</dt><dd>{metrics.evidence}</dd></div>
             <div><dt>Sin alcance temporal</dt><dd>{metrics.withoutTemporalDeclaration}</dd></div>
             <div><dt>Pendientes de validación</dt><dd>{metrics.pendingValidation}</dd></div>
