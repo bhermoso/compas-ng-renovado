@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { MunicipalityWorkspace } from "../../domain/workspace";
 import { compareAssetMappings, mappingPlan, type MappingInput } from "../../application/localiza-assets/assetMapping";
 import { profileAssetCapacity } from "../../application/localiza-assets/profileAssetCapacity";
+import { PARTICIPATION_LABELS } from "../../application/localiza-assets/localizaAssetRecord";
 import type { CandidateRow } from "../../application/localiza-assets/assetCandidates";
 
 const toggle = (ids: string[], id: string) => ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id];
@@ -62,7 +63,7 @@ export function AssetMappingPanel({ workspace, decisionCurrent, authorName, onRe
         <fieldset><legend>Recursos de Localiza conectados a esta línea, según lo declarado en la sesión</legend>
           {capacity.records.length === 0 && <p>No hay registros estructurados de Localiza Salud disponibles.</p>}
           {capacity.records.map(r => <label key={r.atomId}><input type="checkbox" checked={resourceIds.includes(r.atomId)}
-            onChange={() => setResourceIds(prev => toggle(prev, r.atomId))} /> {r.nombre} · {r.estado}</label>)}
+            onChange={() => setResourceIds(prev => toggle(prev, r.atomId))} /> {r.nombre} · {PARTICIPATION_LABELS[r.identificacionParticipativa]}</label>)}
         </fieldset>
         <fieldset><legend>Candidatos pendientes que se han revisado en la sesión (no cambia su estado)</legend>
           {capacity.pendingCandidates.length === 0 && <p>No hay candidatos pendientes.</p>}
