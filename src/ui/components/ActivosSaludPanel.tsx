@@ -103,6 +103,10 @@ export function ActivosSaludPanel({ repository, onDeleteDocument, onRenameDocume
                       {r.validacion && <> · Declaración documental conservada: {r.validacion.criterios}</>}
                       {r.enlace && /^https:\/\//.test(r.enlace) && <> · <a href={r.enlace} target="_blank" rel="noreferrer">Ficha de origen</a></>}
                       {r.cotejoParticipativo && <> · Cotejado el {r.cotejoParticipativo.checkedOn} por {r.cotejoParticipativo.declaredBy}</>}
+                      {r.actividadesCotejadas && <details><summary>Actividades de la ficha ({r.actividadesCotejadas.actividades?.length ?? 0}) · consulta {r.actividadesCotejadas.checkedOn}</summary>
+                        <ul>{r.actividadesCotejadas.actividades?.map(a=><li key={a.orden_en_ficha}>{a.nombre} · {PARTICIPATION_LABELS[a.identificacion_participativa]}</li>)}</ul>
+                        <p className="panel-note">La identificación de una actividad no modifica la del recurso. La posición en esta consulta no es un identificador estable.</p>
+                      </details>}
                       {r.tematicas.length > 0 && <> · Temáticas: {r.tematicas.join(", ")}</>}
                       {r.poblacionDestinataria.length > 0 && <> · Población: {r.poblacionDestinataria.join(", ")}</>}
                       {onParticipationCheck && <AssetParticipationCheckForm record={r} documentId={doc.id} authorName={authorName} onSave={onParticipationCheck} />}
