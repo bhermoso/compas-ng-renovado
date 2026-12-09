@@ -46,6 +46,8 @@ export interface LocalizaAssetRecord {
   identificacionParticipativa: ParticipatoryIdentification;
   /** Cotejo posterior de la ficha; conserva la declaración y su procedencia. */
   cotejoParticipativo?: AssetParticipationCheck;
+  /** Última consulta que realmente leyó actividades; no se pierde al cotejar solo el recurso. */
+  actividadesCotejadas?: Pick<AssetParticipationCheck,"sourceUrl"|"checkedOn"|"actividades">;
   enlace: string;
   descripcion: string;
   /** Requisito de acceso tal como consta (p. ej. «Cualquiera»). */
@@ -124,8 +126,11 @@ export function readLocalizaAssets(
     if (atom.kind !== "asset") continue;
     const parsed = parseLocalizaAssetAtom(atom);
     if (isRecord(parsed)) {
-      const latest = checks.filter(c => c.atomId === atom.id && evidenceHasDocument(atom, c.documentId))
-        .sort((a,b) => b.checkedOn.localeCompare(a.checkedOn) || b.declaredAt.localeCompare(a.declaredAt))[0];
+      const orderedChecks = checks.filter(c => c.atomId === atom.id && evidenceHasDocument(atom, c.documentId))
+        .sort((a,b) => b.checkedOn.localeCompare(a.checkedOn) || b.declaredAt.localeCompare(a.declaredAt));
+      const latest = orderedChecks[0];
+      const activityCheck = orderedChecks.find(c=>Array.isArray(c.actividades));
+      if(activityCheck) parsed.actividadesCotejadas = {sourceUrl:activityCheck.sourceUrl,checkedOn:activityCheck.checkedOn,actividades:activityCheck.actividades};
       if (latest) {
         parsed.identificacionParticipativa = latest.value;
         parsed.cotejoParticipativo = latest;
