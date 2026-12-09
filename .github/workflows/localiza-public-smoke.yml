@@ -64,15 +64,16 @@ jobs:
             await p.locator("#recAct").selectOption({label:"Recursos/activos"});
             await p.locator("#region").selectOption({label:"Andalucía"});
             await p.locator("#province").selectOption({label:"Granada"});
+            await p.locator("#town").click();
             await p.locator("#town").fill("");
             await p.locator("#town").pressSequentially("Zagra",{delay:100});
-            const candidates=p.locator(".ui-autocomplete:visible li, .autocomplete-suggestions:visible .autocomplete-suggestion, [role=listbox]:visible [role=option], .tt-menu:visible .tt-suggestion");
-            try{await candidates.first().waitFor({state:"visible",timeout:10000});}catch{}
+            const candidates=p.locator(".ui-autocomplete:visible li, .autocomplete-suggestions:visible .autocomplete-suggestion, [role=listbox]:visible [role=option], .tt-menu:visible .tt-suggestion, .tt-dropdown-menu:visible .tt-suggestion");
+            try{await candidates.first().waitFor({state:"visible",timeout:5000});}catch{await p.locator("#town").focus();await p.locator("#town").press("ArrowDown");await candidates.first().waitFor({state:"visible",timeout:5000});}
             console.log("PUBLIC_SUGGESTIONS "+JSON.stringify(await candidates.allTextContents()));
             console.log("PUBLIC_TOWN_CONTROL "+JSON.stringify(await p.locator("#town").evaluate(e=>({outer:e.outerHTML,parent:e.parentElement.outerHTML.slice(0,3500)}))));
             let exact=candidates.filter({hasText:/^\s*Zagra\s*$/i});
             if(await exact.count()!==1) {
-              exact=p.getByText("Zagra",{exact:true}).filter({visible:true});
+              throw Error("No hay una coincidencia exacta de Zagra entre las sugerencias");
             }
             if(await exact.count()!==1) throw Error("No se ha podido identificar una opción municipal inequívoca");
             await exact.click();
