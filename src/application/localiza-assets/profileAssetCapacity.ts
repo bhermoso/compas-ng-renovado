@@ -13,7 +13,7 @@ export function profileAssetCapacity(workspace: MunicipalityWorkspace) {
   const documentIds = new Set(activeLocaliza.map(d => d.id));
   const atoms = workspace.evidenceStore.atoms.filter(a => a.provenance?.documentId &&
     documentIds.has(a.provenance.documentId));
-  const reading = readLocalizaAssets(atoms, workspace.repository.assetValidations);
+  const reading = readLocalizaAssets(atoms, workspace.repository.assetValidations, workspace.repository.assetParticipationChecks);
   const records = reading.records.map(r => ({
     ...r,
     documentId: atoms.find(a => a.id === r.atomId)?.provenance?.documentId,
