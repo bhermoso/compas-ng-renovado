@@ -96,4 +96,15 @@ describe("Tabla de correspondencias recomendación → línea (§15 bis)", () =>
     expect(html).toContain("<strong>R1</strong>. Bienestar emocional");
     expect(html).toContain("hace falta recuperar el expediente compartido");
   });
+
+  it("con líneas adoptadas por el Grupo Motor, una tabla solo de líneas no da propuesta y lo explica", () => {
+    const offer = municipalChoiceOffer(ACTION_PLAN_CATALOG, [EMOTIONAL_WELLBEING_MODULE], "prior-1");
+    const onlyLines = createCorrespondence({ municipalityId: "ficticio", profileId: "perfil-1", lines, recordedBy: "A", validate: true,
+      rows: [{ recommendationId: "R1", moduleId: emotional.moduleId, specificCodes: [] }] });
+    const html = renderToStaticMarkup(createElement(MunicipalChoiceSpace, {
+      municipalityId: "ficticio", municipalityName: "Atarfe", offer, consultations: [], onOpenManager: () => {},
+      proposal: proposedMarks(offer.lines, onlyLines, ["R1"]), proposalBasis: { validatedBy: "A", validatedAt: "2026-12-09T18:00:00.000Z" },
+    }));
+    expect(html).toContain("la propuesta necesita que la tabla relacione objetivos específicos");
+  });
 });
