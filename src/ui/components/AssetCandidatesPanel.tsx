@@ -67,7 +67,7 @@ export function AssetCandidatesPanel({ municipalityId, candidates, documents, lo
 
     {!readOnly && <details className="asset-candidates__load">
       <summary>Cargar candidatos desde una tabla</summary>
-      <p>Una fila por recurso: nombre, descripción y localizador (página, fila o apartado del documento), separados por tabulador, punto y coma o coma. Todos entran como pendientes.</p>
+      <p>Una fila por recurso: nombre, descripción y localizador (página, fila o apartado del documento), separados por tabulador, punto y coma o coma. El localizador es obligatorio en cada fila; si falta alguno no se carga el lote. Todos entran como pendientes.</p>
       <label>Documento de origen{" "}
         <select value={documentId} onChange={event => setDocumentId(event.currentTarget.value)}>
           <option value="">Elige un documento del expediente</option>
@@ -91,7 +91,7 @@ export function AssetCandidatesPanel({ municipalityId, candidates, documents, lo
         const last = candidate.history.at(-1);
         return <li key={candidate.id}>
           <p><strong>{candidate.name}</strong>{candidate.description && <> · {candidate.description}</>}</p>
-          <p className="panel-note">{candidate.origin.documentTitle}{candidate.origin.locator && ` · ${candidate.origin.locator}`}
+          <p className="panel-note">{candidate.origin.documentTitle}{candidate.origin.locator ? ` · ${candidate.origin.locator}` : " · falta localizador documental (registro anterior; requiere cotejo)"}
             {last && ` · ${ASSET_CANDIDATE_STATUS_LABEL[candidate.status].toLowerCase()} por ${last.by} el ${day(last.at)}`}
             {candidate.localizaRecord && ` · registro: ${candidate.localizaRecord.nombre}`}
             {candidate.discardReason && ` · motivo: ${candidate.discardReason}`}</p>

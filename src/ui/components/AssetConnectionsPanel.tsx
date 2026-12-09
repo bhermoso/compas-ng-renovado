@@ -56,6 +56,7 @@ export function AssetConnectionsPanel({ municipalityId, connections, localizaRec
       <p className="panel-note">El equipo técnico declara qué puede sostener cada recurso de Localiza Salud frente a un determinante o un tema. COMPÁS no deduce ninguna conexión. Sin evidencia citada, su efecto es una hipótesis. Solo las validadas cuentan.</p>
     </div>
 
+    {patterns.unavailableConnections.length > 0 && <p role="status">{patterns.unavailableConnections.length} conexiones validadas no se cuentan porque su recurso no figura en el listado actual de Localiza Salud. Se conservan en el historial; requieren cotejo.</p>}
     {localizaRecords.length === 0
       ? <p>El expediente no tiene recursos de Localiza Salud: no hay nada que conectar. Es una laguna que el Perfil declara (Art. 9).</p>
       : <>
@@ -98,14 +99,14 @@ export function AssetConnectionsPanel({ municipalityId, connections, localizaRec
         {mine.length > 0 && <>
           <h4>Conexiones registradas</h4>
           <ul className="asset-connections__list">{mine.map(c => <li key={c.id}>
-            <p><strong>{c.asset.nombre}</strong> → {c.target.label} · {STATUS_LABEL[c.status]}</p>
+            <p><strong>{c.asset.nombre}</strong> → {c.target.label} · {STATUS_LABEL[c.status]}{!localizaRecords.some(r => r.atomId === c.asset.atomId) && " · recurso ausente del listado actual"}</p>
             <p>{c.justification}</p>
             <p className="panel-note">{[c.population && `Llega a: ${c.population}`, c.gender && `Género: ${c.gender}`,
               c.evidence ? `Evidencia: ${c.evidence}` : "Sin evidencia citada: hipótesis",
               `registrada por ${c.recordedBy} el ${day(c.recordedAt)}`,
               c.validatedBy && c.validatedAt && `validada por ${c.validatedBy} el ${day(c.validatedAt)}`,
               c.withdrawnBy && c.withdrawnAt && `retirada por ${c.withdrawnBy} el ${day(c.withdrawnAt)}`].filter(Boolean).join(" · ")}</p>
-            {!readOnly && c.status === "propuesta" && <button type="button" onClick={() => act(() => validateConnection(c, author))}>Validar</button>}{" "}
+            {!readOnly && c.status === "propuesta" && localizaRecords.some(r => r.atomId === c.asset.atomId) && <button type="button" onClick={() => act(() => validateConnection(c, author))}>Validar</button>}{" "}
             {!readOnly && c.status !== "retirada" && <button type="button" onClick={() => act(() => withdrawConnection(c, author))}>Retirar</button>}
           </li>)}</ul>
         </>}
