@@ -1,5 +1,6 @@
 import {describe,it,expect} from "vitest";
 import type {MunicipalityWorkspace} from "../src/domain/workspace";
+import {readLocalizaAssets,recordParticipationCheck} from "../src/application/localiza-assets/localizaAssetRecord";
 import {previewParticipationBatch,applyParticipationBatch} from "../src/application/localiza-assets/localizaParticipationBatch";
 
 const url="https://localizasalud.sanidad.gob.es/maparecursos/main/ResourcesSearchDetail.action?id=1234";
@@ -17,6 +18,14 @@ describe("Cotejos masivos de Localiza Salud",()=>{
   expect(next.evidenceStore).toBe(workspace.evidenceStore);
   expect(next.repository.documents).toBe(workspace.repository.documents);
   expect(workspace.repository.assetParticipationChecks).toBeUndefined();
+ });
+ it("un cotejo manual posterior del recurso no borra el resultado de actividades",()=>{
+  const next=applyParticipationBatch(workspace,batch,"Equipo",now);
+  const repo=recordParticipationCheck(next.repository,next.evidenceStore.atoms,{atomId:"a",documentId:"d",value:"si",sourceUrl:url,checkedOn:"2026-12-10",declaredBy:"Equipo"},"2026-12-10T10:00:00Z");
+  const [record]=readLocalizaAssets(next.evidenceStore.atoms,[],repo.assetParticipationChecks).records;
+  expect(record.identificacionParticipativa).toBe("si");
+  expect(record.actividadesCotejadas?.checkedOn).toBe("2026-12-09");
+  expect(record.actividadesCotejadas?.actividades).toEqual(row.actividades);
  });
  it("no cambia coincidencias dudosas ni cotejos de la misma fecha o posteriores",()=>{
   expect(previewParticipationBatch(workspace,{...batch,registros:[{...row,nombre:"Otro centro"}]},"Equipo",now)[0].input).toBeUndefined();
