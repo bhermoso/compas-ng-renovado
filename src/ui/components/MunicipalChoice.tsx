@@ -315,7 +315,9 @@ export function MunicipalChoiceSpace({
           </div>}
           {offer.lines.length > 0 && <>
             <p>Marca lo que quieres preguntar. Elegir un objetivo específico incluye su objetivo general y su línea. Los indicadores acompañan a cada objetivo específico; no se preguntan.</p>
-            <p className="mce-note">{proposal && proposal.marked.size > 0 && proposalBasis
+            <p className="mce-note">{proposal && offer && municipalChoiceSelection(offer, proposal.marked).lines.length === 0 && proposal.marked.size > 0
+              ? "La tabla de correspondencias solo relaciona las recomendaciones con líneas. Con líneas ya adoptadas por el Grupo Motor, la consulta pregunta por objetivos: la propuesta necesita que la tabla relacione objetivos específicos."
+              : proposal && proposal.marked.size > 0 && proposalBasis
               ? `Propuesta de partida: lo que la tabla de correspondencias, validada por ${proposalBasis.validatedBy} el ${day(proposalBasis.validatedAt)}, relaciona con las recomendaciones del Perfil vigente. Cada marca propuesta indica de qué recomendación procede. Puedes cambiarla antes de generar el diccionario.`
               : "No hay propuesta de partida: falta una tabla de correspondencias validada para el Perfil vigente, o la tabla no relaciona sus recomendaciones con las líneas ofrecidas."}</p>
             {correspondenceSlot && <details className="mce-presentation">
