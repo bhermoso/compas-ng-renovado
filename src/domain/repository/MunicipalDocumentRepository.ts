@@ -285,6 +285,9 @@ export interface AssetParticipationCheck {
   checkedOn: string;
   declaredBy: string;
   declaredAt: string;
+  /** Lectura literal de actividades de la ficha en la misma consulta; la posición no es un ID. */
+  actividades?: { nombre: string; identificacion_participativa: "si" | "no" | "no-consta"; orden_en_ficha: number }[];
+  metodo?: "manual" | "lectura-ficha-publica";
 }
 
 export interface MunicipalDocumentRepository {
