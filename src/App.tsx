@@ -56,6 +56,8 @@ import { municipalActionPlanModule } from "./domain/action-plan-catalog/Municipa
 import { consultationIsCurrent, planConsultationPriorityKey, prepareConsultationDraft, type ConsultationResult, type PlanConsultation } from "./application/action-plan/planConsultation";
 import { PlanConsultationPanel } from "./ui/components/PlanConsultationPanel";
 import { CorrespondenceTablePanel } from "./ui/components/CorrespondenceTablePanel";
+import { AssetCandidatesPanel } from "./ui/components/AssetCandidatesPanel";
+import type { AssetCandidate } from "./application/localiza-assets/assetCandidates";
 import {
   appliedCorrespondence, latestCorrespondence, proposedMarks, type RecommendationLineCorrespondence,
 } from "./application/action-plan/recommendationLineCorrespondence";
@@ -4157,6 +4159,22 @@ export default function App() {
                 atoms={runtime.workspace.evidenceStore.atoms}
                 onDeleteDocument={handleDeleteDocument}
                 onRenameDocument={handleRenameDocument}
+              />
+              <AssetCandidatesPanel
+                municipalityId={municipality.id}
+                candidates={workspace.assetCandidates ?? []}
+                documents={runtime.workspace.repository.documents
+                  .filter((d) => d.status !== "archived" && d.status !== "rejected" && d.kind !== "localiza-salud")
+                  .map((d) => ({ id: d.id, title: d.title }))}
+                localizaRecords={readLocalizaAssets(
+                  runtime.workspace.evidenceStore.atoms.filter((a) => runtime.workspace.repository.documents.some((d) =>
+                    d.kind === "localiza-salud" && d.status !== "archived" && d.status !== "rejected" && d.id === a.provenance?.documentId)),
+                  runtime.workspace.repository.assetValidations,
+                ).records.map((r) => ({ atomId: r.atomId, nombre: r.nombre }))}
+                authorName={remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || ""}
+                {...(documentWriteAllowed ? { onChange: (next: AssetCandidate[]) => setWorkspace((prev) => ({
+                  ...prev, assetCandidates: next, updatedAt: new Date().toISOString(),
+                })) } : {})}
               />
             </DiagnosisModuleSection>
             <DiagnosisModuleSection id="diag-mod-documents" title="Validaciones documentales y biblioteca" description="Conciliaciones, validación de activos y referencias transversales; el catálogo de archivos se consulta arriba" open={openDiagModules.has("documents")} onToggle={(open) => toggleDiagnosisModule("documents", open)}>
