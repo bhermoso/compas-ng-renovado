@@ -40,6 +40,23 @@ describe("Conexiones entre activo y determinante (CONTRACT-ASSET-CAPACITY §4)",
     expect(capacityPatterns([withdrawn], "zagra", assets).assetsWithoutConnection).toHaveLength(2);
   });
 
+  it("excluye las conexiones de recursos ausentes sin borrar la declaración", () => {
+    const valid = connect("a1", "determinante:convivencia");
+    const patterns = capacityPatterns([valid], "zagra", [assets[1]]);
+    expect(patterns.connected).toEqual([]);
+    expect(patterns.unavailableConnections).toEqual([valid]);
+    expect(patterns.determinantsWithoutAsset.map(d => d.id)).toContain("convivencia");
+    expect(valid.status).toBe("validada");
+    expect(capacityPatterns([valid], "zagra", assets).unavailableConnections).toEqual([]);
+  });
+
+  it("avisa de las conexiones excluidas incluso cuando no quedan recursos", () => {
+    const html = renderToStaticMarkup(createElement(AssetConnectionsPanel, {
+      municipalityId: "zagra", connections: [connect("a1", "determinante:convivencia")], localizaRecords: [], authorName: "Técnico",
+    }));
+    expect(html).toContain("1 conexiones validadas no se cuentan");
+  });
+
   it("el panel muestra la lectura de capacidad y marca las hipótesis", () => {
     const html = renderToStaticMarkup(createElement(AssetConnectionsPanel, {
       municipalityId: "zagra", connections: [connect("a1", "determinante:convivencia")], localizaRecords: assets, authorName: "Técnico",
