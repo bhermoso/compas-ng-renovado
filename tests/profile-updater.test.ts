@@ -218,7 +218,15 @@ describe("campos del paquete derivados del texto (CONTRACT-PROFILE-UPDATER §8)"
   it("no crea revisión si los campos ya siguen al texto", () => {
     const p = fix().profile!;
     const r = buildProfileUpdate({ library: { profiles: [p], attachments: [], activeId: p.id }, kinds: ["campos-derivados"], author: "B", now: new Date("2026-11-18T16:00:00Z"), newId: () => "otra" });
-    expect(r.blocked).toBe("Los cambios elegidos no modifican este Perfil.");
+    expect(r.blocked).toMatch(/^Los cambios elegidos no modifican este Perfil\. La revisión vigente \(«.+»\) ya sigue el modelo actual\.$/);
+  });
+
+  it("explica que la última descarga ya no cambia nada y avisa de la revisión pendiente", () => {
+    const p = fix().profile!;
+    const pending = { ...p, id: "derivada", title: "Perfil derivado · revisión 0.8.0", status: "review" as const, revisionOf: p.id };
+    const r = buildProfileUpdate({ library: { profiles: [p, pending], attachments: [], activeId: p.id }, kinds: ["campos-derivados"], author: "B", now: new Date("2026-11-18T16:00:00Z"), newId: () => "otra" });
+    expect(r.blocked).toContain("Ya hay una revisión creada a partir de la vigente y sin establecer como vigente: «Perfil derivado · revisión 0.8.0».");
+    expect(r.blocked).toContain("«Gestión y versiones»");
   });
 });
 

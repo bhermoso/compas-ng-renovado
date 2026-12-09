@@ -148,7 +148,9 @@ describe("capa 3: paquete de texto", () => {
       legacy, { target: "C14", check: { kind: "condition" } },
       { target: "R1", check: { kind: "recommendation" } }, { target: "R7", check: { kind: "recommendation" } },
     ]);
-    expect(update(failed, snap(33.1, 31.5)).blocked).toBe("Los cambios elegidos no modifican este Perfil.");
+    const unchanged = update(failed, snap(33.1, 31.5)).blocked;
+    expect(unchanged).toMatch(/^Los cambios elegidos no modifican este Perfil\. Con la última descarga de estadística territorial guardada, del \d{2}\/\d{2}\/\d{4}, la revisión vigente \(«.+»\) no cambia\./);
+    expect(unchanged).toContain("guarda antes una descarga nueva en «Diagnóstico territorial» → «Estadística territorial oficial · INE e IECA»");
     const resolved = update(failed, snap(27.9, 31.5)).profile!;
     expect(resolved.reviewFlags?.map(f => f.target)).toEqual(["C1", "R1", "R7"]);
     expect(resolved.reviewFlags!.find(f => f.target === "R7")?.reason).toBe("Se apoya en C1, marcada para revisar.");
