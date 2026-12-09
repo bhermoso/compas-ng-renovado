@@ -21,3 +21,26 @@ export function isTerritorialStatisticsSnapshot(x: unknown, municipalityId: stri
 export function latestSnapshot(list: TerritorialStatisticsSnapshot[] | undefined): TerritorialStatisticsSnapshot | undefined {
   return [...(list ?? [])].sort((a, b) => a.retrievedAt.localeCompare(b.retrievedAt)).at(-1);
 }
+
+/** Observaciones con valor publicado: lo que una descarga aporta de hecho. */
+const publishedCount = (s: TerritorialStatisticsSnapshot) => s.observations.filter(o => o.value !== null).length;
+
+/**
+ * Motivo por el que una descarga no debe sustituir a la guardada (CONTRACT-TERRITORIAL-STATISTICS §9.5):
+ * con copia única, guardar una descarga con más fuentes fallidas o menos valores publicados
+ * borraría datos que la guardada sí tiene. Sin descarga guardada, no hay nada que perder.
+ */
+export function replacementLossReason(
+  current: TerritorialStatisticsSnapshot | undefined,
+  next: TerritorialStatisticsSnapshot,
+): string | undefined {
+  if (!current) return undefined;
+  const lostSources = next.failures.length - current.failures.length;
+  const lostValues = publishedCount(current) - publishedCount(next);
+  if (lostSources <= 0 && lostValues <= 0) return undefined;
+  const parts = [
+    lostSources > 0 && `${next.failures.length} fuentes sin respuesta, frente a ${current.failures.length} en la guardada`,
+    lostValues > 0 && `${publishedCount(next)} valores publicados, frente a ${publishedCount(current)}`,
+  ].filter(Boolean);
+  return `La descarga nueva no sustituye a la guardada porque es menos completa: ${parts.join("; ")}. Repite la descarga cuando las fuentes respondan.`;
+}

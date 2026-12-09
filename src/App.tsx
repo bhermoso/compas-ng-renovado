@@ -10,7 +10,7 @@ import { ActionPlanProposalPanel } from "./ui/components/ActionPlanProposalPanel
 import { buildProcessPresentation } from "./application/process/processPresentation";
 import type { ProcessPresentationPackage } from "./domain/process/ProcessPresentationPackage";
 import type { ProcessMilestone } from "./domain/process/ProcessMilestone";
-import { isTerritorialStatisticsSnapshot } from "./application/territorial-statistics/snapshots";
+import { isTerritorialStatisticsSnapshot, latestSnapshot, replacementLossReason } from "./application/territorial-statistics/snapshots";
 import { parseDeclaredDate, withDocumentDate } from "./application/document-files/documentDate";
 import type { TerritorialStatisticsSnapshot } from "./domain/territorial-statistics/TerritorialStatistics";
 import { readProfileMonitor } from "./infrastructure/relas/ProfileMonitorRemote";
@@ -1449,6 +1449,9 @@ export default function App() {
     if (pendingIndexedDbHydrationId || remoteHydratedMunicipalityId !== municipalityId) throw new Error("Espera a que termine la recuperación del expediente compartido.");
     if (!snapshots.every(s => isTerritorialStatisticsSnapshot(s, municipalityId))) throw new Error("La descarga no supera la comprobación de integridad.");
     if (profileSaveInFlightRef.current) throw new Error("Ya hay un guardado del perfil en curso.");
+    const incoming = latestSnapshot(snapshots);
+    const loss = incoming && replacementLossReason(latestSnapshot(workspace.territorialStatistics), incoming);
+    if (loss) throw new Error(loss);
     const now = new Date().toISOString();
     const next = { ...workspace, territorialStatistics: snapshots, updatedAt: now };
     profileSaveInFlightRef.current = true;

@@ -138,6 +138,11 @@ Una fuente nueva entra por reforma de este contrato y nueva versión del catálo
    se realiza desde el panel de Estadística territorial al guardar otra descarga.
 4. La evolución entre ciclos se obtiene pidiendo más periodos a la fuente (§12.3),
    no conservando descargas anteriores.
+5. Una descarga no sustituye a la guardada si es menos completa: con más fuentes
+   sin respuesta o con menos valores publicados. COMPÁS no la guarda y dice por
+   qué. Con copia única, sustituirla borraría datos que la guardada tiene. Motivo:
+   el 9/12/2026, con la API del INE caída (error 503), las descargas guardadas
+   sustituyeron a otras completas sin ninguna tabla del INE.
 
 ## 10. Paquete para la revisión
 
@@ -247,6 +252,7 @@ Las tablas por provincia de las otras siete provincias andaluzas figuran en `cat
 
 | Fecha | Versión | Cambio | Responsable |
 |---|---|---|---|
+| 2026-12-09 | 1.3.2 | §9.5: una descarga menos completa no sustituye a la guardada. Decisión del responsable: «aplica también el resto de lo pendiente», tras perderse con el INE caído las tablas del INE de seis expedientes | COMPÁS |
 | 2026-11-24 | 1.3.1 | §9: la estadística territorial oficial queda fuera del borrado manual del Archivo. Se consulta, se exporta o se renueva con otra descarga. | COMPÁS NG |
 | 2026-11-23 | 1.3.0 | §9: copia única (la descarga guardada sustituye a las anteriores) y eliminación desde el Archivo del expediente, con bloqueo de la única descarga si el Perfil tiene cifras enlazadas. I-TS-9. Sustituye a «se conservan las seis más recientes» y a la conservación de la evolución entre descargas. Decisión del responsable: «prepárala», sobre la propuesta de aplicar a la estadística la regla de las demás fuentes | COMPÁS NG |
 | 2026-11-21 | 1.2.1 | Ejemplos de ámbito inframunicipal sin nombre propio tras la retirada de Granada-Zaidín de COMPÁS. Sin cambios de regla. | COMPÁS NG |
