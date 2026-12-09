@@ -60,7 +60,7 @@ import { AssetCandidatesPanel } from "./ui/components/AssetCandidatesPanel";
 import type { AssetCandidate } from "./application/localiza-assets/assetCandidates";
 import { AssetConnectionsPanel } from "./ui/components/AssetConnectionsPanel";
 import { AssetMappingPanel } from "./ui/components/AssetMappingPanel";
-import { recordAssetMapping } from "./application/localiza-assets/assetMapping";
+import { recordAssetMapping, type MappingInput } from "./application/localiza-assets/assetMapping";
 import type { AssetConnection } from "./application/localiza-assets/assetConnections";
 import {
   appliedCorrespondence, latestCorrespondence, proposedMarks, type RecommendationLineCorrespondence,
@@ -4340,7 +4340,7 @@ export default function App() {
               <AssetMappingPanel key={`${municipality.id}-${workspace.deliberativePrioritySelection?.id ?? "sin-decision"}-${workspace.validatedActionPlans?.length ?? 0}`}
                 workspace={workspace} decisionCurrent={!!consultationPriorityId}
                 authorName={remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || ""}
-                {...(documentWriteAllowed ? { onRecord: (input) => {
+                {...(documentWriteAllowed ? { onRecord: (input: MappingInput) => {
                   const next = recordAssetMapping(workspace, !!consultationPriorityId, input);
                   if (!saveWorkspaceToLocalStorage(next)) throw new Error("No se pudo guardar el mapeo. El expediente se conserva sin cambios.");
                   setWorkspace(next);
