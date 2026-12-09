@@ -5,7 +5,7 @@
  * separados por tabulador. Este módulo la lee por posición (estructura
  * observada: nombre, descripción, acceso, población destinataria, temáticas,
  * municipio, localidad, enlace) y solo cuando la fila tiene exactamente esa
- * forma. No infiere ningún campo a partir del texto libre: lo que no encaja se
+ * forma, o la ampliación explícita de COMPÁS. No infiere ningún campo a partir del texto libre: lo que no encaja se
  * devuelve como no estructurado, con su motivo.
  *
  * Contrato: Art. 9 y 9 bis de CONTRACT-LOCAL-HEALTH-PROFILE-METHODOLOGY.
@@ -18,9 +18,33 @@ import type { AssetValidationDeclaration } from "../../domain/repository/Municip
 
 export const LOCALIZA_ASSET_FIELD_COUNT = 8;
 
+export type ParticipatoryIdentification = "si" | "no" | "no-consta";
+export const PARTICIPATION_LABELS: Record<ParticipatoryIdentification, string> = {
+  si: "Activo identificado participativamente", no: "Recurso · identificación participativa: no",
+  "no-consta": "Recurso · identificación participativa no consta",
+};
+
+/** Novena columna normalizada por COMPÁS tras cotejar la ficha de recurso.
+ * No se presupone que el exportador oficial entregue esa columna. */
+export function parseParticipatoryIdentification(field: string | undefined): ParticipatoryIdentification {
+  const value = field?.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  if (value === "participativa: si") return "si";
+  if (value === "participativa: no") return "no";
+  return "no-consta";
+}
+
+export function participationCounts(records: readonly LocalizaAssetRecord[]) {
+  return { total: records.length, activos: records.filter(r=>r.identificacionParticipativa === "si").length,
+    recursos: records.filter(r=>r.identificacionParticipativa === "no").length,
+    sinConstancia: records.filter(r=>r.identificacionParticipativa === "no-consta").length };
+}
+
 export interface LocalizaAssetRecord {
   atomId: string;
   nombre: string;
+  /** Campo literal de la ficha del recurso, no de sus actividades. */
+  identificacionParticipativa: ParticipatoryIdentification;
+  enlace: string;
   descripcion: string;
   /** Requisito de acceso tal como consta (p. ej. «Cualquiera»). */
   acceso: string;
@@ -58,18 +82,20 @@ export function parseLocalizaAssetAtom(
   atom: Pick<EvidenceAtom, "id" | "title" | "content">
 ): LocalizaAssetRecord | UnstructuredAsset {
   const fields = atom.content.split("\t");
-  if (fields.length !== LOCALIZA_ASSET_FIELD_COUNT) {
+  if (fields.length !== LOCALIZA_ASSET_FIELD_COUNT && !(fields.length === LOCALIZA_ASSET_FIELD_COUNT + 1 && /^participativa:\s*(s[ií]|no|no consta)$/i.test(fields[8].trim()))) {
     return {
       atomId: atom.id,
       title: atom.title,
-      motivo: `La fila tiene ${fields.length} campos y se esperaban ${LOCALIZA_ASSET_FIELD_COUNT}.`,
+      motivo: `La fila tiene ${fields.length} campos y se esperaban ${LOCALIZA_ASSET_FIELD_COUNT} o nueve con identificación participativa explícita.`,
     };
   }
-  const [nombre, descripcion, acceso, poblacion, tematicas, municipio, localidad] =
+  const [nombre, descripcion, acceso, poblacion, tematicas, municipio, localidad, enlace] =
     fields.map((f) => f.trim());
   return {
     atomId: atom.id,
     nombre,
+    enlace,
+    identificacionParticipativa: parseParticipatoryIdentification(fields[8]),
     descripcion,
     acceso,
     poblacionDestinataria: splitList(poblacion),
