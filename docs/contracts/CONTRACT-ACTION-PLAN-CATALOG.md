@@ -499,11 +499,8 @@ Grupo Motor.
   priorización, la consulta ofrece todas las líneas y objetivos, con la
   presentación del Perfil y una propuesta realista para un primer Plan Local
   de Salud estratégico, ajustada a la información disponible; marcarlo todo
-  de entrada no lo es. Pendiente de decidir quién formula la propuesta y con
-  qué regla: el expediente no contiene hoy, sin decisión del Grupo Motor, una
-  correspondencia declarada entre recomendaciones del Perfil y líneas, y
-  COMPÁS no infiere emparejamientos (CONTRACT-LOCAL-HEALTH-PROFILE-METHODOLOGY,
-  Art. 4 bis.4). El botón «Generar el
+  de entrada no lo es. La propuesta procede de la tabla de correspondencias
+  del §15 bis (decisión del responsable, 09/12/2026). El botón «Generar el
   diccionario REDCap» guarda la consulta con lo elegido y descarga el CSV. Los
   indicadores acompañan a los específicos y no se preguntan. Una consulta sobre
   parte de la oferta sigue vigente mientras sus textos coincidan con los de la
@@ -539,6 +536,33 @@ Grupo Motor.
 - **Estética.** Portada como la de inicio, con la cenefa de logos y el contrato
   visual: blanco y grises, separadores finos, el azul institucional como único
   acento.
+
+## 15 bis. Tabla de correspondencias entre recomendaciones y líneas — decisión del responsable de 2026-12-09
+
+La propuesta de partida de «<Municipio> elige» se apoya en una tabla de
+correspondencias declarada por una persona. COMPÁS no infiere emparejamientos
+entre recomendaciones y líneas (CONTRACT-LOCAL-HEALTH-PROFILE-METHODOLOGY,
+Art. 4 bis.4): aplica la tabla.
+
+- **Qué relaciona.** Cada fila une una recomendación del Perfil vigente con una
+  línea del catálogo y, si procede, con objetivos específicos de esa línea.
+  Una fila sin objetivos propone solo la línea.
+- **A qué se refiere.** La tabla pertenece a una revisión concreta del Perfil.
+  Una revisión nueva necesita su propia tabla.
+- **Estado y autoría.** Se guarda como borrador o validada, con quién la
+  registra y cuándo. Cada cambio añade una tabla nueva al historial del
+  expediente; las anteriores se conservan.
+- **Aplicación.** Solo se aplica la última tabla de la revisión vigente, y solo
+  si está validada. Se aplica a las recomendaciones que muestra el Perfil
+  vigente (en una revisión validada, las elegidas por el equipo técnico) y
+  dentro de las líneas que se ofrecen: todas sin priorización, las adoptadas
+  con priorización vigente.
+- **Propuesta, no decisión.** Una consulta nueva parte de la propuesta. Cada
+  marca propuesta indica de qué recomendación procede. El equipo técnico la
+  cambia antes de generar el diccionario, y la ciudadanía elige con libertad.
+  Sin tabla validada, la consulta parte sin marcas y lo dice.
+- **Pendiente.** Indicar en la presentación de REDCap de qué recomendación
+  procede cada elemento propuesto.
 
 ## Consultas de objetivos del Plan en el Gestor de Encuestas
 

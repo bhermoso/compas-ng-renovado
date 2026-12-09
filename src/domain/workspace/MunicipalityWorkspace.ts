@@ -132,6 +132,8 @@ export interface MunicipalityWorkspace {
   municipalChoiceConsultations?: import("../../application/action-plan/municipalChoice").MunicipalChoiceConsultation[];
   /** Aprobaciones del Perfil por el Grupo Motor, con historial (CONTRACT-ACTION-PLAN-CATALOG §15). */
   groupMotorProfileApprovals?: import("../../application/action-plan/municipalChoice").GroupMotorProfileApproval[];
+  /** Tablas de correspondencias entre recomendaciones del Perfil y líneas del catálogo, con historial (CONTRACT-ACTION-PLAN-CATALOG §15 bis). */
+  recommendationLineCorrespondences?: import("../../application/action-plan/recommendationLineCorrespondence").RecommendationLineCorrespondence[];
   indicatorWorksheets?: IndicatorWorksheet[];
   /** Hitos del proceso local de salud registrados por el equipo (fase 00, Proceso). */
   processMilestones?: import("../process/ProcessMilestone").ProcessMilestone[];

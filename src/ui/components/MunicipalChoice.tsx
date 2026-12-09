@@ -10,6 +10,7 @@ import {
   type MunicipalChoiceConsultation, type MunicipalChoiceLine, type MunicipalChoiceOffer,
   type MunicipalChoiceProfile, type MunicipalChoiceResult,
 } from "../../application/action-plan/municipalChoice";
+import type { ProposedMarks } from "../../application/action-plan/recommendationLineCorrespondence";
 import "./MunicipalChoice.css";
 
 /**
@@ -172,20 +173,24 @@ export function MunicipalChoiceResults({ consultation, result }: { consultation:
 }
 
 /** Árbol de lo que se puede preguntar: líneas, objetivo estratégico, generales y específicos con su indicador. */
-export function MunicipalChoiceSelector({ lines, marked, onChange, disabled }: {
+export function MunicipalChoiceSelector({ lines, marked, onChange, disabled, proposal }: {
   lines: readonly MunicipalChoiceLine[];
   marked: ReadonlySet<string>;
   onChange: (marked: Set<string>) => void;
   disabled?: boolean;
+  /** Propuesta de partida según la tabla de correspondencias validada (§15 bis). */
+  proposal?: ProposedMarks;
 }) {
   const implied = impliedMarks(lines, marked);
   const toggle = (code: string, checked: boolean) =>
     onChange(checked ? new Set([...implied, code]) : unmark(lines, implied, code));
   const box = (code: string, label: string, className = "") => <label className={`mce-select__choice ${className}`}>
     <input type="checkbox" checked={implied.has(code)} disabled={disabled} onChange={event => toggle(code, event.currentTarget.checked)} /> <span>{label}</span>
+    {proposal?.marked.has(code) && <small className="mce-select__reason">Propuesta: {(proposal.reasons.get(code) ?? []).join(", ")}</small>}
   </label>;
   return <div className="mce-select">
     <p className="mce-select__tools">
+      {proposal && proposal.marked.size > 0 && <button type="button" disabled={disabled} onClick={() => onChange(new Set(proposal.marked))}>Aplicar la propuesta</button>}
       <button type="button" disabled={disabled} onClick={() => onChange(municipalChoiceCodes(lines))}>Marcar todo</button>
       <button type="button" disabled={disabled} onClick={() => onChange(new Set())}>Desmarcar todo</button>
     </p>
@@ -219,7 +224,7 @@ function selectionCounts(lines: readonly MunicipalChoiceLine[]) {
  */
 export function MunicipalChoiceSpace({
   municipalityId, municipalityName, profile, offer, blockedReason, consultations, onSave, onOpenManager, onOpenGroupMotorDecision, approvalSlot,
-  lineSources = {}, decision,
+  lineSources = {}, decision, proposal, proposalBasis, correspondenceSlot,
 }: {
   municipalityId: string;
   municipalityName: string;
@@ -238,12 +243,18 @@ export function MunicipalChoiceSpace({
   lineSources?: Record<string, string[]>;
   /** Decisión vigente del Grupo Motor en que se apoya la oferta. */
   decision?: { decidedAt: string; decidedBy: string };
+  /** Propuesta de partida: lo que la tabla de correspondencias validada relaciona con el Perfil vigente (§15 bis). */
+  proposal?: ProposedMarks;
+  /** Quién validó la tabla que sostiene la propuesta y cuándo. */
+  proposalBasis?: { validatedBy: string; validatedAt: string };
+  /** Edición de la tabla de correspondencias. */
+  correspondenceSlot?: ReactNode;
 }) {
   const current = currentMunicipalChoice(consultations, municipalityId, offer);
-  // Una consulta nueva parte sin marcas: marcarlo todo de entrada no se ajusta a la
-  // información disponible (decisión del responsable, 09/12/2026; CONTRACT-ACTION-PLAN-CATALOG §15).
+  // Una consulta nueva no parte con todo marcado (decisión del responsable, 09/12/2026): parte
+  // de la propuesta de la tabla de correspondencias validada, o sin marcas si no la hay (§15 bis).
   const [marked, setMarked] = useState<Set<string>>(() =>
-    current ? municipalChoiceCodes(current.lines) : new Set<string>());
+    current ? municipalChoiceCodes(current.lines) : new Set(proposal?.marked ?? []));
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const selection = offer ? municipalChoiceSelection(offer, marked) : undefined;
@@ -304,7 +315,14 @@ export function MunicipalChoiceSpace({
           </div>}
           {offer.lines.length > 0 && <>
             <p>Marca lo que quieres preguntar. Elegir un objetivo específico incluye su objetivo general y su línea. Los indicadores acompañan a cada objetivo específico; no se preguntan.</p>
-            <MunicipalChoiceSelector lines={offer.lines} marked={marked} onChange={setMarked} disabled={busy} />
+            <p className="mce-note">{proposal && proposal.marked.size > 0 && proposalBasis
+              ? `Propuesta de partida: lo que la tabla de correspondencias, validada por ${proposalBasis.validatedBy} el ${day(proposalBasis.validatedAt)}, relaciona con las recomendaciones del Perfil vigente. Cada marca propuesta indica de qué recomendación procede. Puedes cambiarla antes de generar el diccionario.`
+              : "No hay propuesta de partida: falta una tabla de correspondencias validada para el Perfil vigente, o la tabla no relaciona sus recomendaciones con las líneas ofrecidas."}</p>
+            {correspondenceSlot && <details className="mce-presentation">
+              <summary>Tabla de correspondencias entre recomendaciones del Perfil y líneas</summary>
+              {correspondenceSlot}
+            </details>}
+            <MunicipalChoiceSelector lines={offer.lines} marked={marked} onChange={setMarked} disabled={busy} {...(proposal ? { proposal } : {})} />
           </>}
           <div className="mce-generate">
             <p>{selection?.lines.length ? <>Se preguntará por <strong>{selectionCounts(selection.lines)}</strong>.</> : "No hay nada marcado."}</p>

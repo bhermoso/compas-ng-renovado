@@ -55,8 +55,12 @@ import type { PlanPreparationDraft } from "./domain/action-plan-catalog/PlanPrep
 import { municipalActionPlanModule } from "./domain/action-plan-catalog/MunicipalActionPlanModule";
 import { consultationIsCurrent, planConsultationPriorityKey, prepareConsultationDraft, type ConsultationResult, type PlanConsultation } from "./application/action-plan/planConsultation";
 import { PlanConsultationPanel } from "./ui/components/PlanConsultationPanel";
+import { CorrespondenceTablePanel } from "./ui/components/CorrespondenceTablePanel";
+import {
+  appliedCorrespondence, latestCorrespondence, proposedMarks, type RecommendationLineCorrespondence,
+} from "./application/action-plan/recommendationLineCorrespondence";
 import { MunicipalChoicePanel, MunicipalChoiceSpace } from "./ui/components/MunicipalChoice";
-import { currentProfileApproval, currentMunicipalChoice, municipalChoiceBlockedReason, municipalChoiceIsCurrent, municipalChoiceOffer, municipalChoiceProfile, type GroupMotorProfileApproval, type MunicipalChoiceConsultation } from "./application/action-plan/municipalChoice";
+import { currentProfileApproval, currentMunicipalChoice, municipalChoiceBlockedReason, municipalChoiceIsCurrent, municipalChoiceLine, municipalChoiceOffer, municipalChoiceProfile, type GroupMotorProfileApproval, type MunicipalChoiceConsultation } from "./application/action-plan/municipalChoice";
 import { GroupMotorProfileApprovalPanel } from "./ui/components/GroupMotorProfileApprovalPanel";
 import { AppVersionLabel, AppVersionNotice } from "./ui/components/AppVersionNotice";
 import { PlanConsultationPreview, type PlanConsultationTarget } from "./ui/components/PlanConsultationPreview";
@@ -1110,6 +1114,13 @@ export default function App() {
   const choiceProfile = useMemo(() => municipalChoiceProfile(choiceExternalProfile), [choiceExternalProfile]);
   const choiceApproval = currentProfileApproval(workspace.groupMotorProfileApprovals, choiceExternalProfile?.id);
   const choiceOffer = choiceStale ? undefined : municipalChoiceOffer(choiceCatalog, consultationModules, consultationPriorityId, choiceApproval);
+  // Tabla de correspondencias recomendación → línea (§15 bis): la declara y valida una persona; COMPÁS solo la aplica.
+  const choiceCatalogLines = useMemo(() => choiceCatalog.map(municipalChoiceLine), [choiceCatalog]);
+  const correspondenceLatest = latestCorrespondence(workspace.recommendationLineCorrespondences, consultationMunicipalityId, choiceExternalProfile?.id);
+  const correspondenceApplied = appliedCorrespondence(workspace.recommendationLineCorrespondences, consultationMunicipalityId, choiceExternalProfile?.id);
+  const choiceProposal = choiceOffer && correspondenceApplied
+    ? proposedMarks(choiceOffer.lines, correspondenceApplied, (choiceProfile?.recommendations ?? []).map(r => r.id))
+    : undefined;
   // Por qué se ofrece cada línea: las prioridades de la decisión vigente que la vinculan.
   const choiceLineSources: Record<string, string[]> = Object.fromEntries(runtime.eligibleActionPlanModules.map(({module, sourceScenarioIds}) => [
     module.id,
@@ -4277,7 +4288,7 @@ export default function App() {
               if (!current) return "Elegir qué se pregunta y generar el diccionario REDCap";
               return current.result ? `Consulta en REDCap · ${current.result.completed} respuestas leídas` : "Diccionario REDCap generado";
             })(), body: () => (
-              <MunicipalChoiceSpace key={consultationMunicipalityId} municipalityId={consultationMunicipalityId}
+              <MunicipalChoiceSpace key={`${consultationMunicipalityId}-${correspondenceApplied?.id ?? "sin-tabla"}`} municipalityId={consultationMunicipalityId}
                 municipalityName={municipality.name}
                 profile={choiceProfile} offer={choiceOffer} blockedReason={choiceBlockedReason}
                 consultations={workspace.municipalChoiceConsultations ?? []}
@@ -4286,7 +4297,25 @@ export default function App() {
                 decision={consultationPriorityId && workspace.deliberativePrioritySelection
                   ? { decidedAt: workspace.deliberativePrioritySelection.decidedAt, decidedBy: workspace.deliberativePrioritySelection.decidedBy } : undefined}
                 onOpenManager={() => setView("ges")}
-                onOpenGroupMotorDecision={() => { setFocusGroupMotorDecision(true); setView("priorizacion"); }} />
+                onOpenGroupMotorDecision={() => { setFocusGroupMotorDecision(true); setView("priorizacion"); }}
+                {...(choiceProposal ? { proposal: choiceProposal } : {})}
+                {...(correspondenceApplied?.validatedBy && correspondenceApplied.validatedAt
+                  ? { proposalBasis: { validatedBy: correspondenceApplied.validatedBy, validatedAt: correspondenceApplied.validatedAt } } : {})}
+                correspondenceSlot={<CorrespondenceTablePanel
+                  key={`${consultationMunicipalityId}-${choiceExternalProfile?.id ?? "sin-perfil"}-${correspondenceLatest?.id ?? "nueva"}`}
+                  municipalityId={consultationMunicipalityId}
+                  {...(choiceExternalProfile ? { profileId: choiceExternalProfile.id } : {})}
+                  profileValidated={choiceExternalProfile?.status === "validated"}
+                  recommendations={choiceProfile?.recommendations ?? []}
+                  lines={choiceCatalogLines}
+                  {...(correspondenceLatest ? { latest: correspondenceLatest } : {})}
+                  authorName={remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || ""}
+                  {...(canWriteConsultations ? { onSave: (table: RecommendationLineCorrespondence) => setWorkspace((prev) => ({
+                    ...prev,
+                    recommendationLineCorrespondences: [...(prev.recommendationLineCorrespondences ?? []), table],
+                    updatedAt: new Date().toISOString(),
+                  })) } : {})}
+                />} />
             ) },
           );
           return (

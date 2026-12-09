@@ -30,10 +30,11 @@ la exige. El aviso de las consultas por línea explica la vía de la consulta
 «elige» sin priorización. Una consulta «elige» nueva parte sin marcas (§15,
 decisión del responsable del 09/12/2026).
 
-**Pendiente de decisión del responsable.** Quién formula la propuesta de
-partida de «<Municipio> elige» y con qué regla. Sin decisión del Grupo Motor no
-hay correspondencia declarada entre recomendaciones y líneas, y COMPÁS no la
-infiere.
+**Propuesta de partida de «<Municipio> elige».** Decisión del responsable:
+tabla de correspondencias entre recomendaciones del Perfil y líneas, declarada
+y validada por una persona (CONTRACT-ACTION-PLAN-CATALOG §15 bis). Se edita en
+el propio espacio «elige» y se guarda con historial en el expediente. No
+comprobada todavía con expedientes reales: ninguno tiene tabla.
 
 ## 2026-12-09 · Propuesta deliberativa del Plan de Acción
 
