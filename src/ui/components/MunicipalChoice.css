@@ -107,6 +107,8 @@
 .mce-select__choice { display: inline-flex; gap: 6px; align-items: baseline; line-height: 1.45; cursor: pointer; }
 .mce-select__choice--line { font-weight: 700; color: var(--azul-profundo); }
 .mce-select__choice--general { font-weight: 600; }
+.mce-select__reason { color: var(--texto-secundario); font-size: .8rem; font-weight: 400; }
+.mce-correspondence { display: grid; gap: 12px; }
 .mce-select__indicator { margin: 0 0 4px 24px !important; font-size: .82rem; color: var(--texto-terciario); }
 .mce-generate { display: grid; gap: 10px; justify-items: start; padding: 14px 18px; border-top: 3px solid var(--azul); background: var(--blanco); }
 @media (max-width: 600px) {

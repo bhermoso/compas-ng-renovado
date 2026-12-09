@@ -39,11 +39,22 @@ describe("Estados trazables del ciclo de planificación", () => {
     expect(html).toContain("Plan de Acción validado en el expediente");
     expect(html).toContain('aria-valuenow="2"');
   });
-  it("la evaluación no se anuncia como disponible mientras su módulo sea informativo", () => {
+  it("sin Plan de Acción validado, la evaluación queda pendiente y dice por qué", () => {
+    const html = render({ prioritySelectionDone: true });
+    expect(html).toContain("Requiere un Plan de Acción validado");
+    expect(html).not.toContain("aún no implementado");
+  });
+  it("con Plan validado y sin rondas, no hay evaluaciones registradas", () => {
     const html = render({ prioritySelectionDone: true, validatedPlanPresent: true });
-    expect(html).toContain("Módulo de evaluación aún no implementado");
-    expect(html).toContain("Evaluación");
-    expect(html).not.toContain('title="Ir a: Evaluación"');
+    expect(html).toContain("Sin evaluaciones registradas");
     expect(html).toContain('aria-valuenow="1"');
+  });
+  it("una ronda en borrador pone la fase en curso; solo la final validada la completa", () => {
+    const draft = render({ validatedPlanPresent: true, evaluationRounds: [{ moment: "intermediate", status: "validated" }] });
+    expect(draft).toContain("1 evaluación registrada");
+    expect(draft).toContain('aria-valuenow="1"');
+    const done = render({ validatedPlanPresent: true, evaluationRounds: [{ moment: "final", status: "validated" }] });
+    expect(done).toContain("Evaluación final validada");
+    expect(done).toContain('aria-valuenow="2"');
   });
 });

@@ -57,8 +57,9 @@ export function DeliberativePrioritySelectionPanel({
   const [citizenInfluence, setCitizenInfluence] = useState(selection?.citizenInfluenceStatement ?? "");
   const [decidedBy, setDecidedBy] = useState(selection?.decidedBy ?? "");
   // Una decisión que ya no está vigente, o anterior a este modelo, no presta su fecha a la nueva.
+  // Una decisión nueva no propone la fecha del día: la sesión del Grupo Motor suele ser anterior al registro.
   const [decisionDate, setDecisionDate] = useState(
-    selection && !isStale && !legacyDecision ? selection.decidedAt.slice(0, 10) : new Date().toISOString().slice(0, 10),
+    selection && !isStale && !legacyDecision ? selection.decidedAt.slice(0, 10) : "",
   );
   const [violations, setViolations] = useState<readonly string[]>([]);
 
@@ -84,6 +85,10 @@ export function DeliberativePrioritySelectionPanel({
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!decisionDate) {
+      setViolations(["Indica la fecha de la sesión en que el Grupo Motor adoptó la decisión."]);
+      return;
+    }
     const links = supports.filter((link) => adoptedIds.includes(link.moduleId));
     setViolations(onSave({
       selectedScenarioIds: lectura.escenarios.map((s) => s.id).filter((id) => links.some((link) => link.scenarioId === id)),
@@ -209,6 +214,7 @@ export function DeliberativePrioritySelectionPanel({
           <span className="deliberative-selection__label">Fecha de la decisión</span>
           <input
             type="date"
+            required
             value={decisionDate}
             max={new Date().toISOString().slice(0, 10)}
             onChange={(event) => setDecisionDate(event.target.value)}
