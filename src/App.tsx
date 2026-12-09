@@ -6,6 +6,7 @@ import type { ProfileTextPackage } from "./application/health-profile/profileTex
 import type { ProfileUpdateOutcome } from "./ui/components/ProfileUpdaterPanel";
 import { appendExternalProfile, deleteExternalProfileVersion } from "./application/health-profile/externalProfiles";
 import { activeExternalProfile } from "./application/health-profile/selectExternalProfile";
+import { ActionPlanProposalPanel } from "./ui/components/ActionPlanProposalPanel";
 import { buildProcessPresentation } from "./application/process/processPresentation";
 import type { ProcessPresentationPackage } from "./domain/process/ProcessPresentationPackage";
 import type { ProcessMilestone } from "./domain/process/ProcessMilestone";
@@ -4244,6 +4245,8 @@ export default function App() {
           const validated = (workspace.validatedActionPlans ?? []).length;
           const sections: { id: PlanSection; title: string; summary: string; body: () => ReactNode }[] = [
             { id: "lineas", title: "Líneas e indicadores", summary: "Catálogo RELAS · selección y redacción del territorio", body: () => <>
+              <ActionPlanProposalPanel presentation={workspace.processPresentation} profile={choiceExternalProfile}
+                onOpenProcess={() => setView("proceso")} />
               <PlanConsultationPreview key={consultationMunicipalityId} municipalityId={consultationMunicipalityId}
                 priorityId={consultationPriorityId} modules={consultationModules} consultations={workspace.planConsultations ?? []}
                 onOpenManager={target => {
