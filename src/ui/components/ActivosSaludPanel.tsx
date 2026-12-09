@@ -3,7 +3,7 @@ import { DocumentReference } from "./Documentation";
 import { LocalizaAssetPreview } from "./LocalizaAssetPreview";
 import type { MunicipalDocumentRepository } from "../../domain/repository";
 import type { EvidenceAtom } from "../../domain/evidence";
-import { readLocalizaAssets } from "../../application/localiza-assets";
+import { readLocalizaAssets, participationCounts, PARTICIPATION_LABELS } from "../../application/localiza-assets";
 import { assetEntriesOfDocument } from "../../application/evidence-pipeline/DocumentToEvidencePipeline";
 
 interface ActivosSaludPanelProps {
@@ -23,23 +23,19 @@ export function ActivosSaludPanel({ repository, onDeleteDocument, onRenameDocume
     (d) => (d.kind === "community-asset" || d.kind === "localiza-salud") && d.status !== "archived" && d.status !== "rejected"
   );
   const assetNames = assetDocs.flatMap(assetEntriesOfDocument);
-  const hasValidations = (repository.assetValidations ?? []).some((v) => assetDocs.some((d) => d.id === v.documentId));
-  const validatedCount = hasValidations
-    ? readLocalizaAssets(
-        atoms.filter((a) => assetDocs.some((d) => d.id === a.provenance?.documentId)),
-        repository.assetValidations
-      ).records.filter((r) => r.estado === "validado").length
-    : undefined;
+  const localizaDocs = assetDocs.filter(d => d.kind === "localiza-salud");
+  const reading = readLocalizaAssets(atoms.filter(a => localizaDocs.some(d => d.id === a.provenance?.documentId)), repository.assetValidations);
+  const counts = participationCounts(reading.records);
 
   return (
     <section className="workspace-panel activos-panel">
       <div className="panel-header">
         <div>
           <p className="eyebrow">Diagnóstico territorial</p>
-          <h2>Activos para la salud</h2>
+          <h2>Recursos y activos para la salud</h2>
         </div>
         <p className="panel-note">
-          Activos para la salud seleccionados e incorporados por la persona responsable del expediente. La identificación y el control de duplicidades se realizan antes de su incorporación.
+          La identificación participativa acreditada en la ficha distingue el activo comunitario del recurso. La validación documental y la validación de conexiones son independientes.
         </p>
       </div>
 
@@ -47,7 +43,7 @@ export function ActivosSaludPanel({ repository, onDeleteDocument, onRenameDocume
 
       {assetDocs.some((d) => d.kind === "localiza-salud") && (
         <p className="study-institutional-note">
-          Los activos incorporados deliberadamente desde Localiza Salud se consideran seleccionados por la persona responsable. Las declaraciones formales de validación, cuando constan, se conservan por separado.
+          Cargar un listado de Localiza Salud no acredita por sí mismo la identificación participativa. Las declaraciones anteriores se conservan como antecedentes y requieren cotejo con las fichas.
           En ámbitos inframunicipales —distritos o barrios—, los recursos identificados pueden pertenecer
           al ámbito o a su entorno funcional y requieren validación territorial antes de ser
           interpretados como activos propios del ámbito.
@@ -62,9 +58,7 @@ export function ActivosSaludPanel({ repository, onDeleteDocument, onRenameDocume
         <div className="activos-body">
           <div className="activos-summary">
             <span className="activos-summary__count">
-              {validatedCount !== undefined
-                ? <><strong>{assetNames.length}</strong> recursos incorporados · <strong>{validatedCount}</strong> validados como activos</>
-                : <><strong>{assetNames.length}</strong> activos incorporados</>}
+              <strong>{counts.total}</strong> registros estructurados de Localiza · <strong>{counts.activos}</strong> activos identificados participativamente · {counts.recursos} recursos no identificados participativamente · {counts.sinConstancia} sin constancia · {reading.unstructured.length} filas sin estructura reconocida
             </span>
             <button
               type="button"
@@ -72,7 +66,7 @@ export function ActivosSaludPanel({ repository, onDeleteDocument, onRenameDocume
               onClick={() => setShowList((v) => !v)}
               aria-expanded={showList}
             >
-              {showList ? "Ocultar activos ▲" : "Ver activos ▾"}
+              {showList ? "Ocultar recursos ▲" : "Ver recursos ▾"}
             </button>
           </div>
 
@@ -90,10 +84,10 @@ export function ActivosSaludPanel({ repository, onDeleteDocument, onRenameDocume
           )}
 
           {assetDocs.map((doc) => {
-            const structured = readLocalizaAssets(
+            const structured = doc.kind === "localiza-salud" ? readLocalizaAssets(
               atoms.filter((a) => a.provenance?.documentId === doc.id),
               repository.assetValidations
-            ).records;
+            ).records : [];
             return (
             <div key={doc.id} className="activos-source">
               {structured.length > 0 && (
@@ -102,7 +96,9 @@ export function ActivosSaludPanel({ repository, onDeleteDocument, onRenameDocume
                     <li key={r.atomId} className="activos-list__item">
                       <strong>{r.nombre}</strong>
                       {" · "}
-                      {r.estado === "validado" ? "Validado (declarado por el equipo técnico)" : "Incorporado desde Localiza Salud"}
+                      {PARTICIPATION_LABELS[r.identificacionParticipativa]}
+                      {r.validacion && <> · Declaración documental conservada: {r.validacion.criterios}</>}
+                      {r.enlace && /^https:\/\//.test(r.enlace) && <> · <a href={r.enlace} target="_blank" rel="noreferrer">Ficha de origen</a></>}
                       {r.tematicas.length > 0 && <> · Temáticas: {r.tematicas.join(", ")}</>}
                       {r.poblacionDestinataria.length > 0 && <> · Población: {r.poblacionDestinataria.join(", ")}</>}
                     </li>
