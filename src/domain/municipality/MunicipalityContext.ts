@@ -11,6 +11,8 @@ export interface MunicipalityIdentity {
   autonomousCommunity: AutonomousCommunity;
   ineCode?: string;
   territorialType?: string;
+  /** Municipios que forman una mancomunidad, con su código INE. */
+  memberMunicipalities?: readonly { name: string; ineCode: string }[];
 }
 
 export interface MunicipalityMetadata {
@@ -33,6 +35,8 @@ export interface CreateMunicipalityContextInput {
   ineCode?: string;
   territorialType?: string;
   createdBy?: string;
+  /** Municipios que forman una mancomunidad, con su código INE. */
+  memberMunicipalities?: readonly { name: string; ineCode: string }[];
 }
 
 export function createMunicipalityContext(
@@ -48,6 +52,7 @@ export function createMunicipalityContext(
       autonomousCommunity: "Andalucía",
       ineCode: input.ineCode,
       territorialType: input.territorialType,
+      ...(input.memberMunicipalities ? { memberMunicipalities: input.memberMunicipalities } : {}),
     },
     status: "draft",
     metadata: {

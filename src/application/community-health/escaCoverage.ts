@@ -12,7 +12,8 @@ const ZAGRA_RELAS = "https://www.juntadeandalucia.es/organismos/presidenciasanid
 const atarfe = { name: "Atarfe", municipalities: ["Atarfe"], assignmentPage: 8 };
 const alfacar = { name: "Alfacar", municipalities: ["Alfacar", "Cogollos Vega", "Güevéjar", "Nívar", "Víznar"], assignmentPage: 8 };
 const loja = { name: "Loja", municipalities: ["Loja", "Zagra"], assignmentPage: 9, recentSource: ZAGRA_RELAS };
-const alhama = { name: "Alhama de Granada", municipalities: ["Alhama de Granada", "Arenas del Rey", "Cacín", "Jayena", "Santa Cruz del Comercio", "Zafarraya"], assignmentPage: 8 };
+// Játar (2015) y Fornes (2018) se segregaron de Arenas del Rey: la resolución de 2017 los lista como núcleos.
+const alhama = { name: "Alhama de Granada", municipalities: ["Alhama de Granada", "Arenas del Rey", "Cacín", "Fornes", "Játar", "Jayena", "Santa Cruz del Comercio", "Zafarraya"], assignmentPage: 8 };
 const churriana = { name: "Churriana de la Vega", municipalities: ["Churriana de la Vega", "Cúllar Vega", "Escúzar", "Las Gabias", "La Malahá", "Vegas del Genil", "Ventas de Huelma", "Agrón"], assignmentPage: 8 };
 const laZubia = { name: "La Zubia", municipalities: ["La Zubia", "Cájar", "Monachil"], assignmentPage: 9 };
 const santaFe = { name: "Santa Fe", municipalities: ["Santa Fe", "Chauchina", "Chimeneas", "Cijuela", "Fuente Vaqueros", "Láchar"], assignmentPage: 10 };

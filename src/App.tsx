@@ -222,7 +222,14 @@ const DEMO_MUNICIPALITIES: CreateMunicipalityContextInput[] = [
   { id: "loja",            name: "Loja",                  province: "Granada", ineCode: "18122", createdBy: "COMPÁS" },
   { id: "zagra",          name: "Zagra",               province: "Granada", ineCode: "18913", createdBy: "COMPÁS" },
   // Expedientes creados por el responsable e incorporados al catálogo común el 9/12/2026.
-  { id: "alhama-de-granada", name: "Alhama de Granada",   province: "Granada", territorialType: "mancomunidad", createdBy: "COMPÁS" },
+  // Composición declarada por el responsable el 9/12/2026. Ventas de Zafarraya (ELA de Alhama de Granada) y
+  // El Turro (ELA de Cacín) no son municipios: su estadística es la de su municipio.
+  { id: "alhama-de-granada", name: "Alhama de Granada",   province: "Granada", territorialType: "mancomunidad", createdBy: "COMPÁS",
+    memberMunicipalities: [
+      { name: "Alhama de Granada", ineCode: "18013" }, { name: "Arenas del Rey", ineCode: "18020" }, { name: "Cacín", ineCode: "18034" },
+      { name: "Játar", ineCode: "18106" }, { name: "Jayena", ineCode: "18107" }, { name: "Santa Cruz del Comercio", ineCode: "18174" },
+      { name: "Zafarraya", ineCode: "18192" },
+    ] },
   { id: "la-zubia",        name: "La Zubia",              province: "Granada", ineCode: "18193", createdBy: "COMPÁS" },
   { id: "lachar",          name: "Láchar",                province: "Granada", ineCode: "18115", createdBy: "COMPÁS" },
   { id: "padul",           name: "Padul",                 province: "Granada", ineCode: "18150", createdBy: "COMPÁS" },
@@ -1721,13 +1728,21 @@ export default function App() {
     (runtime.oit.opportunities.length === 1 &&
       runtime.oit.opportunities[0].id === "oit-expand-evidence-base");
 
-  const municipality = runtime.workspace.municipality.identity;
-
   const allMunicipalities = useMemo(
     () => mergeMunicipalityCatalog(DEMO_MUNICIPALITIES, customMunicipalities)
       .filter((municipality) => !readDeletedMunicipalityIds().includes(municipality.id) && !RETIRED_MUNICIPALITY_IDS.includes(municipality.id)),
     [customMunicipalities]
   );
+
+  // La identidad guardada en el expediente manda; el catálogo común completa lo que un expediente
+  // creado antes no registró (código INE, composición de una mancomunidad).
+  const identity = runtime.workspace.municipality.identity;
+  const catalogEntry = allMunicipalities.find((entry) => entry.id === identity.id);
+  const municipality = {
+    ...identity,
+    ...(identity.ineCode || !catalogEntry?.ineCode ? {} : { ineCode: catalogEntry.ineCode }),
+    ...(identity.memberMunicipalities || !catalogEntry?.memberMunicipalities ? {} : { memberMunicipalities: catalogEntry.memberMunicipalities }),
+  };
 
   /**
    * Actualizador de perfiles (CONTRACT-PROFILE-UPDATER): aplica los cambios elegidos
@@ -3727,6 +3742,14 @@ export default function App() {
                 <span className="app-nav__secondary-context">INE {municipality.ineCode}</span>
               </>
             )}
+            {municipality.memberMunicipalities && municipality.memberMunicipalities.length > 0 && (
+              <>
+                <span className="app-nav__municipality-sep">·</span>
+                <span className="app-nav__secondary-context" title={municipality.memberMunicipalities.map((m) => `${m.name} (INE ${m.ineCode})`).join(", ")}>
+                  Mancomunidad de {municipality.memberMunicipalities.length} municipios
+                </span>
+              </>
+            )}
             </>}
             {municipalityChosen && workspace.municipality.identity.id === municipality.id && <ExpedienteFreshness key={municipality.id} municipalityId={municipality.id} municipalityName={municipality.name} ineCode={municipality.territorialType && municipality.territorialType !== "municipio" ? undefined : municipality.ineCode} library={workspace.externalProfileLibrary ?? EMPTY_PROFILE_LIBRARY} snapshots={workspace.territorialStatistics} onReadShared={()=>readRemoteWorkspaceVersion(remoteClient,municipality.id)} onReadMonitor={()=>readProfileMonitor(remoteClient,municipality.id)} onOpenStatistics={()=>setView("repositorio")} onOpenUpdater={kinds=>{if(!canLeavePreparation())return;setProfileArchiveRequest(undefined);setProfileMaintenanceRequest({municipalityId:municipality.id,kinds,nonce:Date.now()});setViewState("psl");}}/>}
             <button
@@ -3934,7 +3957,7 @@ export default function App() {
                 <DiagnosisControlRoom
                   municipalityName={municipality.name}
                   province={workspace.municipality.identity.province}
-                  ineCode={workspace.municipality.identity.ineCode ?? municipality.ineCode}
+                  ineCode={municipality.ineCode}
                   summary={summary}
                 />
               );
@@ -4014,7 +4037,7 @@ export default function App() {
                 key={workspace.municipality.identity.id}
                 municipalityId={workspace.municipality.identity.id}
                 municipalityName={municipality.name}
-                ineCode={workspace.municipality.identity.ineCode ?? municipality.ineCode}
+                ineCode={municipality.ineCode}
                 province={workspace.municipality.identity.province}
                 snapshots={workspace.territorialStatistics}
                 activeProfile={workspace.externalProfileLibrary?.profiles.find(p => p.id === workspace.externalProfileLibrary?.activeId)}
