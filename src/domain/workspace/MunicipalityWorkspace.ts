@@ -136,6 +136,8 @@ export interface MunicipalityWorkspace {
   recommendationLineCorrespondences?: import("../../application/action-plan/recommendationLineCorrespondence").RecommendationLineCorrespondence[];
   /** Candidatos pendientes de registro en Localiza Salud, con su historial de decisiones (CONTRACT-ASSET-CAPACITY §3). */
   assetCandidates?: import("../../application/localiza-assets/assetCandidates").AssetCandidate[];
+  /** Conexiones declaradas entre recursos de Localiza Salud y determinantes o temas (CONTRACT-ASSET-CAPACITY §4). */
+  assetConnections?: import("../../application/localiza-assets/assetConnections").AssetConnection[];
   indicatorWorksheets?: IndicatorWorksheet[];
   /** Hitos del proceso local de salud registrados por el equipo (fase 00, Proceso). */
   processMilestones?: import("../process/ProcessMilestone").ProcessMilestone[];

@@ -58,6 +58,7 @@ export function isEmptyWorkspaceForPersistenceGuard(
     (workspace.groupMotorProfileApprovals?.length ?? 0) === 0 &&
     (workspace.recommendationLineCorrespondences?.length ?? 0) === 0 &&
     (workspace.assetCandidates?.length ?? 0) === 0 &&
+    (workspace.assetConnections?.length ?? 0) === 0 &&
     (workspace.indicatorWorksheets?.length ?? 0) === 0 &&
     (workspace.agendaActuations?.length ?? 0) === 0 &&
     (workspace.processMilestones?.length ?? 0) === 0 &&
