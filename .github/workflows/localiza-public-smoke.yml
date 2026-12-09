@@ -1,0 +1,34 @@
+name: Localiza public smoke
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - 'scripts/localiza/read-details.mjs'
+      - 'src/application/localiza-assets/localizaDetailText.ts'
+      - '.github/workflows/localiza-public-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Leer dos fichas públicas (Loja y Salamanca)
+        run: node --experimental-strip-types scripts/localiza/read-details.mjs --ids 11201,2022 --out "$RUNNER_TEMP/localiza-smoke.json"
+      - name: Cotejar estructura y campos sin publicar fichas
+        run: |
+          node --input-type=module -e '
+            import {readFileSync} from "node:fs";
+            const result=JSON.parse(readFileSync(process.env.RUNNER_TEMP+"/localiza-smoke.json","utf8"));
+            if(!result.completo || result.registros.length!==2) throw Error("Lectura incompleta");
+            if(result.registros.some(r=>r.identificacion_participativa==="no-consta"||!r.actividades.length||r.actividades.every(a=>a.identificacion_participativa==="no-consta"))) throw Error("No se han reconocido las casillas de recurso y actividad");
+            console.log("Estructura y casillas reconocidas en ambas fichas.");
+          '
