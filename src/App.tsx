@@ -4185,7 +4185,7 @@ export default function App() {
                   setWorkspace(next);
                 } } : {})}
               />
-              <LocalizaParticipationBatchPanel key={municipality.id} workspace={workspace}
+              <LocalizaParticipationBatchPanel key={municipality.id} workspace={workspace} identity={municipality}
                 author={remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || ""}
                 {...(documentWriteAllowed ? {onApply: (raw: unknown) => {
                   const next = applyParticipationBatch(workspace, raw, remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || "");
