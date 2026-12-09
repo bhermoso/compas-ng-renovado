@@ -14,7 +14,7 @@
  */
 
 import { evidenceHasDocument, type EvidenceAtom } from "../../domain/evidence";
-import type { AssetValidationDeclaration } from "../../domain/repository/MunicipalDocumentRepository";
+import type { AssetValidationDeclaration, AssetParticipationCheck, MunicipalDocumentRepository } from "../../domain/repository/MunicipalDocumentRepository";
 
 export const LOCALIZA_ASSET_FIELD_COUNT = 8;
 
@@ -28,8 +28,8 @@ export const PARTICIPATION_LABELS: Record<ParticipatoryIdentification, string> =
  * No se presupone que el exportador oficial entregue esa columna. */
 export function parseParticipatoryIdentification(field: string | undefined): ParticipatoryIdentification {
   const value = field?.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  if (value === "participativa: si") return "si";
-  if (value === "participativa: no") return "no";
+  if (/^participativa:\s*si$/.test(value ?? "")) return "si";
+  if (/^participativa:\s*no$/.test(value ?? "")) return "no";
   return "no-consta";
 }
 
@@ -44,6 +44,8 @@ export interface LocalizaAssetRecord {
   nombre: string;
   /** Campo literal de la ficha del recurso, no de sus actividades. */
   identificacionParticipativa: ParticipatoryIdentification;
+  /** Cotejo posterior de la ficha; conserva la declaración y su procedencia. */
+  cotejoParticipativo?: AssetParticipationCheck;
   enlace: string;
   descripcion: string;
   /** Requisito de acceso tal como consta (p. ej. «Cualquiera»). */
@@ -54,7 +56,7 @@ export interface LocalizaAssetRecord {
   tematicas: string[];
   municipio: string;
   localidad: string;
-  /** Estado en la cadena del Art. 9 bis: consta en Localiza Salud. */
+  /** Estado de la declaración documental histórica. No acredita por sí solo identificación participativa. */
   estado: "registrado-en-localiza" | "validado";
   /** Presente solo si el equipo técnico declaró la validación. */
   validacion?: { criterios: string; declaradaPor: string; fecha?: string };
@@ -113,7 +115,8 @@ function isRecord(x: LocalizaAssetRecord | UnstructuredAsset): x is LocalizaAsse
 /** Lee los átomos de tipo activo; los que no tienen la forma esperada quedan aparte. */
 export function readLocalizaAssets(
   atoms: ReadonlyArray<Pick<EvidenceAtom, "id" | "kind" | "title" | "content" | "provenance">>,
-  validations: ReadonlyArray<AssetValidationDeclaration> = []
+  validations: ReadonlyArray<AssetValidationDeclaration> = [],
+  checks: ReadonlyArray<AssetParticipationCheck> = []
 ): LocalizaAssetReading {
   const records: LocalizaAssetRecord[] = [];
   const unstructured: UnstructuredAsset[] = [];
@@ -121,6 +124,12 @@ export function readLocalizaAssets(
     if (atom.kind !== "asset") continue;
     const parsed = parseLocalizaAssetAtom(atom);
     if (isRecord(parsed)) {
+      const latest = checks.filter(c => c.atomId === atom.id && evidenceHasDocument(atom, c.documentId))
+        .sort((a,b) => b.checkedOn.localeCompare(a.checkedOn) || b.declaredAt.localeCompare(a.declaredAt))[0];
+      if (latest) {
+        parsed.identificacionParticipativa = latest.value;
+        parsed.cotejoParticipativo = latest;
+      }
       const v = validations.find(
         (d) =>
           evidenceHasDocument(atom, d.documentId) &&
@@ -158,4 +167,38 @@ export function countAssetsByTematica(
   return [...counts.entries()]
     .map(([tematica, count]) => ({ tematica, count }))
     .sort((a, b) => b.count - a.count || a.tematica.localeCompare(b.tematica, "es"));
+}
+
+/** Acepta exclusivamente enlaces oficiales de ficha de recurso con identificador. */
+export function localizaResourceId(link: string): string | undefined {
+  try {
+    const url = new URL(link);
+    const id = url.searchParams.get("id") ?? "";
+    return url.protocol === "https:" && url.hostname === "localizasalud.sanidad.gob.es" &&
+      url.pathname.endsWith("/ResourcesSearchDetail.action") && /^\d+$/.test(id) ? id : undefined;
+  } catch { return undefined; }
+}
+
+export function recordParticipationCheck(
+  repository: MunicipalDocumentRepository,
+  atoms: readonly EvidenceAtom[],
+  input: Omit<AssetParticipationCheck, "declaredAt">,
+  now = new Date().toISOString(),
+): MunicipalDocumentRepository {
+  const document = repository.documents.find(d => d.id === input.documentId && d.kind === "localiza-salud" &&
+    d.status !== "archived" && d.status !== "rejected" && d.municipalityId === repository.municipalityId);
+  const atom = atoms.find(a => a.id === input.atomId && a.municipalityId === repository.municipalityId &&
+    a.kind === "asset" && evidenceHasDocument(a, input.documentId));
+  if (!document || !atom) throw new Error("La ficha ya no pertenece al listado activo de este expediente.");
+  const record = parseLocalizaAssetAtom(atom);
+  if (!isRecord(record)) throw new Error("La fila no tiene estructura reconocida; coteja primero el inventario.");
+  const id = localizaResourceId(input.sourceUrl);
+  const previousId = localizaResourceId(record.enlace);
+  if (!id || (previousId && previousId !== id)) throw new Error("Indica el enlace oficial de la misma ficha de Localiza Salud.");
+  if (!["si","no","no-consta"].includes(input.value) || !input.declaredBy.trim() ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(input.checkedOn) || !Number.isFinite(Date.parse(input.checkedOn)) ||
+      new Date(input.checkedOn).toISOString().slice(0,10) !== input.checkedOn ||
+      input.checkedOn > now.slice(0,10)) throw new Error("Indica el resultado, autoría y fecha real del cotejo.");
+  const next = { ...input, sourceUrl: input.sourceUrl.trim(), declaredBy: input.declaredBy.trim(), declaredAt: now };
+  return {...repository, assetParticipationChecks: [...(repository.assetParticipationChecks ?? []), next], updatedAt: now};
 }
