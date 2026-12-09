@@ -221,6 +221,11 @@ const DEMO_MUNICIPALITIES: CreateMunicipalityContextInput[] = [
   { id: "fuente-vaqueros", name: "Fuente Vaqueros",      province: "Granada", ineCode: "18079", createdBy: "COMPÁS" },
   { id: "loja",            name: "Loja",                  province: "Granada", ineCode: "18122", createdBy: "COMPÁS" },
   { id: "zagra",          name: "Zagra",               province: "Granada", ineCode: "18913", createdBy: "COMPÁS" },
+  // Expedientes creados por el responsable e incorporados al catálogo común el 9/12/2026.
+  { id: "alhama-de-granada", name: "Alhama de Granada",   province: "Granada", territorialType: "mancomunidad", createdBy: "COMPÁS" },
+  { id: "la-zubia",        name: "La Zubia",              province: "Granada", ineCode: "18193", createdBy: "COMPÁS" },
+  { id: "lachar",          name: "Láchar",                province: "Granada", ineCode: "18115", createdBy: "COMPÁS" },
+  { id: "padul",           name: "Padul",                 province: "Granada", ineCode: "18150", createdBy: "COMPÁS" },
 ];
 const DEMO_MUNICIPALITY_IDS = DEMO_MUNICIPALITIES.map((municipality) => municipality.id);
 /** Expedientes retirados de COMPÁS: no se ofrecen ni se abren, aunque quede una copia en el navegador o en Firebase. */
@@ -3929,7 +3934,7 @@ export default function App() {
                 <DiagnosisControlRoom
                   municipalityName={municipality.name}
                   province={workspace.municipality.identity.province}
-                  ineCode={workspace.municipality.identity.ineCode}
+                  ineCode={workspace.municipality.identity.ineCode ?? municipality.ineCode}
                   summary={summary}
                 />
               );
@@ -4009,7 +4014,7 @@ export default function App() {
                 key={workspace.municipality.identity.id}
                 municipalityId={workspace.municipality.identity.id}
                 municipalityName={municipality.name}
-                ineCode={workspace.municipality.identity.ineCode}
+                ineCode={workspace.municipality.identity.ineCode ?? municipality.ineCode}
                 province={workspace.municipality.identity.province}
                 snapshots={workspace.territorialStatistics}
                 activeProfile={workspace.externalProfileLibrary?.profiles.find(p => p.id === workspace.externalProfileLibrary?.activeId)}

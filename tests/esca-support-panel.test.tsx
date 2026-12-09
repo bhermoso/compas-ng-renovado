@@ -14,6 +14,9 @@ describe("Apoyo documental ESCA en Diagnóstico territorial", () => {
     ["alfacar", "18011", "Alfacar", ["Alfacar", "Cogollos Vega", "Güevéjar", "Nívar", "Víznar"]],
     ["loja", "18122", "Loja", ["Loja", "Zagra"]],
     ["zagra", "18913", "Loja", ["Loja", "Zagra"]],
+    ["fuente-vaqueros", "18079", "Santa Fe", ["Santa Fe", "Chauchina", "Chimeneas", "Cijuela", "Fuente Vaqueros", "Láchar"]],
+    ["padul", "18150", "Valle de Lecrín", ["Dúrcal", "Padul", "Albuñuelas", "Nigüelas", "Villamena", "El Pinar", "El Valle", "Lecrín"]],
+    ["la-zubia", "18193", "La Zubia", ["La Zubia", "Cájar", "Monachil"]],
   ])("muestra la adscripción municipal de %s", (id, ineCode, name, municipalities) => {
     expect(readEscaCoverage(workspace(id, ineCode))).toMatchObject({
       name, municipalities, isSingleMunicipality: municipalities.length === 1,
@@ -26,7 +29,14 @@ describe("Apoyo documental ESCA en Diagnóstico territorial", () => {
     expect(single).toContain("presenta ese documento al equipo");
     expect(shared).toContain("Si ninguno cumple el criterio, elabora un estudio para toda la UGC");
     expect(shared).toContain("el anexo del checklist permite remitir");
-    expect(renderToStaticMarkup(<EscaSupportPanel workspace={workspace("churriana", "18062")} />)).toBe("");
+    expect(renderToStaticMarkup(<EscaSupportPanel workspace={workspace("otro", "18999")} />)).toBe("");
+  });
+
+  it("reconoce por su identificador los expedientes sin código INE en la identidad", () => {
+    const lachar = createCompleteMunicipalityWorkspace({ id: "lachar", name: "Láchar", province: "Granada" });
+    const alhama = createCompleteMunicipalityWorkspace({ id: "alhama-de-granada", name: "Alhama de Granada", province: "Granada", territorialType: "mancomunidad" });
+    expect(readEscaCoverage(lachar)?.name).toBe("Santa Fe");
+    expect(readEscaCoverage(alhama)?.municipalities).toContain("Zafarraya");
   });
 
   it("consulta solo documentación vigente o disponible en el propio expediente", () => {

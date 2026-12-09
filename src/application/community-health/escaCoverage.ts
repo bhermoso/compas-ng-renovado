@@ -8,9 +8,16 @@ const DISTRICT_DIRECTORY = "https://www.sspa.juntadeandalucia.es/servicioandaluz
 const DISTRICT_ASSIGNMENTS = "https://simeg.org/wp/wp-content/uploads/2017/07/CONVOCATORIA-ACOPLAMIENTOS-DA-METROPOLITANO-MEDICOS-FAMILIA-2017.pdf";
 const ZAGRA_RELAS = "https://www.juntadeandalucia.es/organismos/presidenciasanidadyemergencias/servicios/actualidad/noticias/detalle/667171.html";
 
+// Adscripción de la resolución del Distrito de 2017 (Anexo IV), con municipios, no núcleos.
 const atarfe = { name: "Atarfe", municipalities: ["Atarfe"], assignmentPage: 8 };
 const alfacar = { name: "Alfacar", municipalities: ["Alfacar", "Cogollos Vega", "Güevéjar", "Nívar", "Víznar"], assignmentPage: 8 };
 const loja = { name: "Loja", municipalities: ["Loja", "Zagra"], assignmentPage: 9, recentSource: ZAGRA_RELAS };
+const alhama = { name: "Alhama de Granada", municipalities: ["Alhama de Granada", "Arenas del Rey", "Cacín", "Jayena", "Santa Cruz del Comercio", "Zafarraya"], assignmentPage: 8 };
+const churriana = { name: "Churriana de la Vega", municipalities: ["Churriana de la Vega", "Cúllar Vega", "Escúzar", "Las Gabias", "La Malahá", "Vegas del Genil", "Ventas de Huelma", "Agrón"], assignmentPage: 8 };
+const laZubia = { name: "La Zubia", municipalities: ["La Zubia", "Cájar", "Monachil"], assignmentPage: 9 };
+const santaFe = { name: "Santa Fe", municipalities: ["Santa Fe", "Chauchina", "Chimeneas", "Cijuela", "Fuente Vaqueros", "Láchar"], assignmentPage: 10 };
+const valleLecrin = { name: "Valle de Lecrín", municipalities: ["Dúrcal", "Padul", "Albuñuelas", "Nigüelas", "Villamena", "El Pinar", "El Valle", "Lecrín"], assignmentPage: 10 };
+/** Clave: código INE del municipio o, si el expediente no lo tiene (mancomunidad), su identificador. */
 const scopes = new Map<string, {
   name: string;
   municipalities: readonly string[];
@@ -21,11 +28,22 @@ const scopes = new Map<string, {
   ["18011", alfacar],
   ["18122", loja],
   ["18913", loja],
+  ["18013", alhama],
+  ["alhama-de-granada", alhama],
+  ["18062", churriana],
+  ["18193", laZubia],
+  ["18079", santaFe],
+  ["18115", santaFe],
+  ["18150", valleLecrin],
+  // Expedientes creados sin código INE en su identidad.
+  ["la-zubia", laZubia],
+  ["lachar", santaFe],
+  ["padul", valleLecrin],
 ]);
 
 export function readEscaCoverage(workspace: MunicipalityWorkspace) {
   const identity = workspace.municipality.identity;
-  const scope = scopes.get(identity.ineCode ?? "");
+  const scope = scopes.get(identity.ineCode ?? "") ?? scopes.get(identity.id);
   if (!scope) return undefined;
 
   const library = workspace.externalProfileLibrary;
