@@ -3,8 +3,10 @@ import type { MunicipalityWorkspace } from "../../domain/workspace";
 import { parseProfileStructure } from "./profileStructure";
 import { pendingProposals,profileProposals } from "./profileChoices";
 import { auditProfileCustody } from "./profileCustodyAudit";
+import { profileAssetCapacity } from "../localiza-assets/profileAssetCapacity";
+import { auditAssetCapacity } from "./auditAssetCapacity";
 
-export const METHODOLOGY_VERSION="3.2.0";
+export const METHODOLOGY_VERSION="3.3.0";
 export type AuditState="checked"|"issue"|"partial"|"not-applicable"|"technical";
 export interface AuditItem {id:string;article:string;title:string;state:AuditState;evidence:string;action:string}
 export function auditMethodology(p:ExternalHealthProfile,library:ExternalProfileLibrary,workspace?:MunicipalityWorkspace):AuditItem[]{
@@ -34,7 +36,22 @@ export function auditMethodology(p:ExternalHealthProfile,library:ExternalProfile
  manual("11","4 bis","Unidades derivadas del expediente","Contrastar unidades con fuentes.");
  manual("12","9 bis","Activos, recursos y candidatos","Cotejar Localiza Salud y validaciones.");
  manual("13","8 bis","Relaciones con sustento declarado","Contrastar evidencia, escala, año y grado.");
- manual("14","9 ter","Conexión activo-determinante","Verificar declaración técnica y autoría.");
+ if(current&&workspace){
+  const capacity=profileAssetCapacity(workspace);
+  const review=auditAssetCapacity(p,s.conclusions,capacity);
+  const evidence=[
+   "Cotejo literal con el listado actual del expediente, no con un corte histórico acreditado.",
+   "Conexiones validadas utilizables: "+capacity.validatedConnections.length+"; excluidas por recurso no localizado: "+capacity.unavailableValidatedConnectionCount+".",
+   "Conclusiones reconocidas y no descartadas en la edición validada: "+review.rows.length+".",
+   ...review.rows.flatMap(r=>r.checks.map(c=>r.conclusionId+" · "+c.target.label+": "+
+    (c.noConnection?(c.possibleGapDeclaration?"posible declaración de laguna localizada":"no se localiza declaración de laguna"):
+     "menciones literales: "+(c.mentioned.map(a=>a.nombre).join(", ")||"ninguna")+"; sin mención literal: "+(c.notMentioned.map(a=>a.nombre).join(", ")||"ninguno"))+".")),
+   "Conclusiones sin correspondencia literal o tema enlazado reconocido: "+(review.unclassified.join(", ")||"ninguna")+".",
+   "Pares conclusión–determinante o tema pendientes de cotejo por posible omisión: "+review.needsReview.length+".",
+   "No se determina automáticamente qué conclusiones tratan problemas ni si la explicación de una omisión es suficiente."
+  ].join(" ");
+  add("14","9 ter","Conexión activo-determinante","partial",evidence,"Cotejar cada conclusión con los recursos conectados, las razones de no mencionarlos y la declaración de lagunas. Confirmar las correspondencias no reconocidas, autoría y sustento; una mención no acredita integración.");
+ }else manual("14","9 ter","Conexión activo-determinante","Cotejar el expediente de fuentes correspondiente a esta revisión; no usar el mapa actual como prueba de una revisión histórica.");
  const ids=new Set(s.conclusions.map(c=>c.id));
  const invalid=s.recommendations.filter(x=>!x.derivesFrom||!(x.derivesFrom.match(/C\d+/g)??[]).length||(x.derivesFrom.match(/C\d+/g)??[]).some(id=>!ids.has(id)));
  add("15","8 quater","Autoría y derivación","partial","Fundamentos ausentes o no reconocidos: "+invalid.map(x=>x.id).join(", ")+". No se verifica sustento científico.","Cotejar fundamentos y autoría en anexo.");
