@@ -1,5 +1,6 @@
 import methodology from "../../../docs/contracts/CONTRACT-LOCAL-HEALTH-PROFILE-METHODOLOGY.md?raw";
 import custody from "../../../docs/contracts/CONTRACT-PROFILE-PRODUCTION-AND-CUSTODY.md?raw";
+import assetCapacity from "../../../docs/contracts/CONTRACT-ASSET-CAPACITY.md?raw";
 import updater from "../../../docs/contracts/CONTRACT-PROFILE-UPDATER.md?raw";
 import guide from "../../../docs/guides/GUIA-ESCRITURA-PERFIL.md?raw";
 import type {MunicipalityWorkspace} from "../../domain/workspace";
@@ -14,6 +15,7 @@ export const externalBriefContracts=[
  {path:"docs/contracts/CONTRACT-PROFILE-PRODUCTION-AND-CUSTODY.md",text:custody},
  {path:"docs/contracts/CONTRACT-PROFILE-UPDATER.md",text:updater},
  {path:"docs/guides/GUIA-ESCRITURA-PERFIL.md",text:guide},
+ {path:"docs/contracts/CONTRACT-ASSET-CAPACITY.md",text:assetCapacity},
 ];
 
 /** Exportación local explícita, sin envío a terceros ni escritura en Firebase. */
