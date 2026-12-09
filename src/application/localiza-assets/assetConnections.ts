@@ -115,6 +115,8 @@ export interface CapacityPatterns {
   connected: { target: ConnectionTarget; assets: { atomId: string; nombre: string }[] }[];
   /** Determinantes sin recurso conectado: una laguna del mapa declarado, no un hallazgo. */
   determinantsWithoutAsset: ConnectionTarget[];
+  /** Conexiones validadas cuyo recurso no figura en el listado actual; conservadas, no contabilizadas. */
+  unavailableConnections: AssetConnection[];
   /** Recursos de Localiza sin ninguna conexión validada. */
   assetsWithoutConnection: { atomId: string; nombre: string }[];
 }
@@ -130,18 +132,22 @@ export function capacityPatterns(
   municipalityId: string,
   assets: readonly { atomId: string; nombre: string }[],
 ): CapacityPatterns {
-  const valid = connections.filter(c => c.municipalityId === municipalityId && c.status === "validada");
+  const assetById = new Map(assets.map(asset => [asset.atomId, asset]));
+  const validated = connections.filter(c => c.municipalityId === municipalityId && c.status === "validada");
+  const valid = validated.filter(c => assetById.has(c.asset.atomId));
+  const unavailableConnections = validated.filter(c => !assetById.has(c.asset.atomId));
   const connected = CONNECTION_TARGETS
     .map(target => ({
       target,
       assets: valid.filter(c => c.target.kind === target.kind && c.target.id === target.id)
-        .map(c => c.asset)
+        .map(c => assetById.get(c.asset.atomId)!)
         .filter((asset, i, list) => list.findIndex(a => a.atomId === asset.atomId) === i),
     }))
     .filter(entry => entry.assets.length > 0);
   const withAsset = new Set(connected.map(entry => `${entry.target.kind}:${entry.target.id}`));
   return {
     connected,
+    unavailableConnections,
     determinantsWithoutAsset: DETERMINANTS.filter(d => !withAsset.has(`determinante:${d.id}`)),
     assetsWithoutConnection: assets.filter(a => !valid.some(c => c.asset.atomId === a.atomId)),
   };

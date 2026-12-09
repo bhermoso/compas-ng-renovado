@@ -138,6 +138,8 @@ export interface MunicipalityWorkspace {
   assetCandidates?: import("../../application/localiza-assets/assetCandidates").AssetCandidate[];
   /** Conexiones declaradas entre recursos de Localiza Salud y determinantes o temas (CONTRACT-ASSET-CAPACITY §4). */
   assetConnections?: import("../../application/localiza-assets/assetConnections").AssetConnection[];
+  /** Sesiones de mapeo por línea del Plan validado (CONTRACT-ASSET-CAPACITY §6). */
+  assetMappings?: import("../../application/localiza-assets/assetMapping").AssetMapping[];
   indicatorWorksheets?: IndicatorWorksheet[];
   /** Hitos del proceso local de salud registrados por el equipo (fase 00, Proceso). */
   processMilestones?: import("../process/ProcessMilestone").ProcessMilestone[];

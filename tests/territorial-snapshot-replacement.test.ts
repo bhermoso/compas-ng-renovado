@@ -27,4 +27,44 @@ describe("Copia única sin pérdida de datos (CONTRACT-TERRITORIAL-STATISTICS §
   it("tampoco si pierde valores aunque no falle ninguna fuente", () => {
     expect(replacementLossReason(snap(0, 46), snap(0, 40))).toMatch(/40 valores publicados, frente a 46/);
   });
+  it("rechaza perder un indicador aunque se añadan otros y crezca el total", () => {
+    const current = snap(0, 3);
+    const next = snap(0, 5);
+    next.observations[0] = { ...next.observations[0], indicatorId: "otro" };
+    expect(replacementLossReason(current, next)).toMatch(/1 series con valor publicado/);
+  });
+  it("distingue secciones, escalas y fuentes de un mismo indicador", () => {
+    const current = snap(0, 1);
+    current.observations[0] = {
+      ...current.observations[0], level: "seccion", territoryCode: "1801101001", unit: "%", sourceId: "ine",
+    };
+    for (const change of [
+      { territoryCode: "1801101002" },
+      { level: "municipio" as const },
+      { sourceId: "ieca" },
+      { unit: "personas" },
+    ]) {
+      const next = { ...current, observations: [{ ...current.observations[0], ...change }] };
+      expect(replacementLossReason(current, next)).toMatch(/1 series con valor publicado/);
+    }
+  });
+  it("no compensa un dato que pasa a null con otra serie publicada", () => {
+    const current = snap(0, 2);
+    const next = snap(0, 3);
+    next.observations[0].value = null;
+    expect(replacementLossReason(current, next)).toMatch(/1 series con valor publicado/);
+  });
+  it("admite un periodo nuevo y una rectificación del valor de la misma serie", () => {
+    const current = snap(0, 1);
+    current.observations[0].period = "2024";
+    const next = { ...current, observations: [{ ...current.observations[0], period: "2025", value: 8 }] };
+    expect(replacementLossReason(current, next)).toBeUndefined();
+  });
+  it("protege la malla aunque no disminuyan los valores tabulares", () => {
+    const grid = { year: "2024", sourceId: "wfs", cellCount: 20, geojson: "{}", totals: [] };
+    const current = { ...snap(0, 2), grid };
+    expect(replacementLossReason(current, snap(0, 3))).toMatch(/malla de población/);
+    expect(replacementLossReason(current, { ...snap(0, 3), grid: { ...grid, cellCount: 19 } })).toMatch(/malla de población/);
+    expect(replacementLossReason(current, { ...snap(0, 3), grid: { ...grid, year: "2025", cellCount: 20 } })).toBeUndefined();
+  });
 });

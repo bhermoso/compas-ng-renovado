@@ -19,11 +19,28 @@ describe("Candidatos pendientes de Localiza Salud (CONTRACT-ASSET-CAPACITY §3)"
     ]);
   });
 
+  it("conserva separadores, saltos y comillas dentro de campos entrecomillados", () => {
+    expect(parseCandidateRows('Nombre,Descripción,Localizador\r\n"Centro, norte","Atención; ""diurna""\nMayores","p. 3"')).toEqual([
+      { name: "Centro, norte", description: 'Atención; "diurna"\nMayores', locator: "p. 3" },
+    ]);
+    expect(parseCandidateRows('Nombre;Descripción;Localizador\nCentro;"A, B; C";p. 2')).toEqual([
+      { name: "Centro", description: "A, B; C", locator: "p. 2" },
+    ]);
+    expect(() => parseCandidateRows('Centro,"sin cerrar')).toThrow(/sin cerrar/);
+    expect(() => parseCandidateRows('A,B,C,D')).toThrow(/tres columnas/);
+  });
+
+  it("no carga un lote que contiene candidatos sin localizador documental", () => {
+    expect(() => createCandidates({ municipalityId: "loja", origin, rows: [
+      { name: "Centro", locator: "p. 3" }, { name: "Piscina", locator: " " },
+    ], existing: [], by: "Técnico" })).toThrow(/localizador documental.*Piscina/);
+  });
+
   it("carga todos como pendientes, con origen, y omite repetidos del mismo documento", () => {
-    const first = createCandidates({ municipalityId: "loja", origin, rows: parseCandidateRows("Centro de día\nPiscina"), existing: [], by: "Técnico", now: NOW });
+    const first = createCandidates({ municipalityId: "loja", origin, rows: parseCandidateRows("Centro de día;;fila 1\nPiscina;;fila 2"), existing: [], by: "Técnico", now: NOW });
     expect(first.created.map(c => c.status)).toEqual(["pendiente", "pendiente"]);
-    expect(first.created[0].origin).toEqual(origin);
-    const again = createCandidates({ municipalityId: "loja", origin, rows: parseCandidateRows("centro  de día\nBiblioteca"), existing: first.created, by: "Técnico", now: NOW });
+    expect(first.created[0].origin).toEqual({ ...origin, locator: "fila 1" });
+    const again = createCandidates({ municipalityId: "loja", origin, rows: parseCandidateRows("centro  de día;;fila 1\nBiblioteca;;fila 3"), existing: first.created, by: "Técnico", now: NOW });
     expect(again.created.map(c => c.name)).toEqual(["Biblioteca"]);
     expect(again.skipped).toBe(1);
   });
@@ -34,7 +51,7 @@ describe("Candidatos pendientes de Localiza Salud (CONTRACT-ASSET-CAPACITY §3)"
   });
 
   it("la coincidencia y el descarte se declaran, se registran y se pueden deshacer", () => {
-    const [candidate] = createCandidates({ municipalityId: "loja", origin, rows: [{ name: "Centro de día" }], existing: [], by: "Técnico", now: NOW }).created;
+    const [candidate] = createCandidates({ municipalityId: "loja", origin, rows: [{ name: "Centro de día", locator: "fila 1" }], existing: [], by: "Técnico", now: NOW }).created;
     const matched = declareMatch(candidate, { atomId: "atom-1", nombre: "Centro de Participación Activa" }, "Técnico", NOW);
     expect(matched.status).toBe("coincide");
     expect(matched.localizaRecord?.atomId).toBe("atom-1");
