@@ -18,11 +18,13 @@ export function localizaTerritoryScope(identity: MunicipalityIdentity): Localiza
     throw new Error("Falta identificar el ámbito territorial del expediente.");
   if (identity.autonomousCommunity !== "Andalucía")
     throw new Error("El circuito territorial está definido para Andalucía.");
-  const members = identity.territorialType === "mancomunidad"
+  const isMancomunidad = identity.territorialType === "mancomunidad" || (!identity.territorialType && !!identity.memberMunicipalities?.length);
+  const members = isMancomunidad
     ? [...(identity.memberMunicipalities ?? [])]
     : !identity.territorialType || identity.territorialType === "municipio"
       ? [{name: identity.name, ineCode: identity.ineCode ?? ""}]
       : [];
+  if (!isMancomunidad && identity.memberMunicipalities?.length) throw new Error("La composición del expediente contradice su tipo territorial.");
   if (!members.length || members.some(m => !m.name.trim() || !/^\d{5}$/.test(m.ineCode)))
     throw new Error("Falta definir la relación de municipios y sus códigos INE. No se amplía el ámbito automáticamente.");
   if (new Set(members.map(m => m.ineCode)).size !== members.length)
