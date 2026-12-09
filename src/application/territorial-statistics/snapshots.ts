@@ -25,10 +25,22 @@ export function latestSnapshot(list: TerritorialStatisticsSnapshot[] | undefined
 /** Observaciones con valor publicado: lo que una descarga aporta de hecho. */
 const publishedCount = (s: TerritorialStatisticsSnapshot) => s.observations.filter(o => o.value !== null).length;
 
+/** Identidad de la cobertura estadística, independiente del valor y del periodo.
+ * El catálogo toma el último periodo publicado (§12.3): cambiarlo no es perder
+ * una serie. Se distingue cada indicador, ámbito, unidad y fuente.
+ */
+const observationKey = (o: TerritorialStatisticsSnapshot["observations"][number]) =>
+  JSON.stringify([o.indicatorId, o.level, o.territoryCode, o.unit, o.sourceId]);
+
+const publishedKeys = (s: TerritorialStatisticsSnapshot) =>
+  new Set(s.observations.filter(o => o.value !== null).map(observationKey));
+
 /**
  * Motivo por el que una descarga no debe sustituir a la guardada (CONTRACT-TERRITORIAL-STATISTICS §9.5):
  * con copia única, guardar una descarga con más fuentes fallidas o menos valores publicados
- * borraría datos que la guardada sí tiene. Sin descarga guardada, no hay nada que perder.
+ * borraría datos que la guardada sí tiene. Igualar los totales tampoco basta:
+ * se comprueba la cobertura de cada serie publicada y la presencia de la malla.
+ * Sin descarga guardada, no hay nada que perder.
  */
 export function replacementLossReason(
   current: TerritorialStatisticsSnapshot | undefined,
@@ -37,10 +49,15 @@ export function replacementLossReason(
   if (!current) return undefined;
   const lostSources = next.failures.length - current.failures.length;
   const lostValues = publishedCount(current) - publishedCount(next);
-  if (lostSources <= 0 && lostValues <= 0) return undefined;
+  const nextKeys = publishedKeys(next);
+  const missingKeys = [...publishedKeys(current)].filter(key => !nextKeys.has(key));
+  const lostGrid = !!current.grid && (!next.grid || next.grid.cellCount < current.grid.cellCount);
+  if (lostSources <= 0 && lostValues <= 0 && missingKeys.length === 0 && !lostGrid) return undefined;
   const parts = [
     lostSources > 0 && `${next.failures.length} fuentes sin respuesta, frente a ${current.failures.length} en la guardada`,
     lostValues > 0 && `${publishedCount(next)} valores publicados, frente a ${publishedCount(current)}`,
+    missingKeys.length > 0 && `${missingKeys.length} series con valor publicado en la guardada ya no tienen valor en la nueva`,
+    lostGrid && "la malla de población falta o tiene menos celdas que la guardada",
   ].filter(Boolean);
   return `La descarga nueva no sustituye a la guardada porque es menos completa: ${parts.join("; ")}. Repite la descarga cuando las fuentes respondan.`;
 }
