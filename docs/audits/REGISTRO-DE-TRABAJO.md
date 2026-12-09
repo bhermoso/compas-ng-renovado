@@ -6,6 +6,25 @@ puede retomar cualquier sesión de trabajo, sea quien sea el asistente o la
 persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
+
+## 2026-12-09 · Propuesta deliberativa del Plan de Acción
+
+Fase de preparación del Grupo Motor. En el expediente real de Zagra se
+comprobó el acuerdo del 28/10/2026 sobre Bienestar emocional y salud mental
+y Envejecimiento saludable. La aplicación pide renovarlo para el Perfil
+0.8.0, vigente y pendiente de validación técnica. El borrador anterior de
+Envejecimiento queda sujeto a su migración, una vez ratificada la línea.
+
+La presentación admite una propuesta opcional identificada por códigos y
+versión de catálogo. Líneas e indicadores permite cotejarla antes de tomar
+decisiones, con los literales del catálogo y el motivo local. El flujo y sus
+comprobaciones se aplican a cualquier municipio con una propuesta propia.
+La decisión sobre líneas, objetivos y modalidad de consulta corresponde al
+Grupo Motor. Siguiente actuación en Zagra: revisión técnica y deliberación
+del 17/12/2026. La preparación no acredita acuerdos de esa sesión.
+
+---
+
 ## Cómo se escribe una entrada
 
 - La entrada más reciente va arriba.

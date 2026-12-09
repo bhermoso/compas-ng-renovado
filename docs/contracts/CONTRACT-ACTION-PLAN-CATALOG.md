@@ -539,3 +539,32 @@ Grupo Motor.
 - La vista previa muestra votos, observaciones y propuestas por nivel. Un cambio de prioridades o del catálogo impide incorporar ese retorno. Los resultados se incorporan al borrador tras revisión humana. Un general propuesto sin específicos queda pendiente de concretar. Se pueden dejar fuera en el mismo paso los demás objetivos pendientes de esa línea. Una decisión anterior de exclusión o un borrador de versión incompatible requieren revisión separada.
 - La consulta, el resultado agregado y la huella SHA-256 del CSV se conservan con el expediente. El CSV original y los identificadores de los registros quedan en la custodia del proyecto de encuesta. Los resultados se aplican una vez y el Plan conserva su validación por separado.
 - El marco de evaluación se presenta después de los objetivos. Ofrece preguntas y momentos editables y permite recuperar valores de partida ya registrados en fichas municipales compatibles. Un texto de partida expresa una propuesta al equipo. Su elección queda registrada en el borrador mediante una acción explícita.
+
+## 16. Preparación de la deliberación sobre objetivos
+
+Antes de solicitar la decisión al Grupo Motor, el equipo técnico puede preparar
+una propuesta breve para las líneas que se van a deliberar. Se parte del Perfil
+identificado, la decisión anterior y su vigencia, la participación disponible
+y los activos contrastados. Cada candidatura indica su justificación local,
+la versión del catálogo y el objetivo específico. La pantalla resuelve el
+general del que depende y muestra ambos textos literales. Un objetivo
+condicionado identifica qué recurso, compromiso o medida falta confirmar.
+
+La propuesta se conserva con la presentación de Proceso y se consulta también
+en Plan de Acción → Líneas e indicadores. Es material de deliberación. La
+adopción de líneas, la selección de objetivos y la consulta ampliada se
+registran por sus procedimientos ordinarios. Los indicadores y su medición
+se cierran técnicamente. Tras un cambio de Perfil se pide cotejar la propuesta
+completa; tras un cambio de versión del catálogo se señala el objetivo afectado.
+
+La sesión comprueba a quién representan los participantes y qué perspectivas
+faltan. El Grupo Motor puede decidir en sesión con una motivación explícita,
+recabar aportaciones de colectivos concretos o ampliar la consulta a la
+ciudadanía y profesionales. En los tres casos se documenta qué objetivos se
+eligen o aplazan y por qué. La decisión municipal puede diferir en cada
+expediente. Las herramientas de preparación y comprobación son comunes.
+
+Cuando un expediente requiere un ajuste del procedimiento, se comprueba en un
+segundo expediente si el mismo ajuste debe estar disponible. Las mejoras de
+método se incorporan al flujo común y se prueban sin copiar los datos ni las
+decisiones de un municipio a otro.

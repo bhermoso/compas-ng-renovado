@@ -9,11 +9,20 @@ export type ProcessPresentationPage = PresentationPage & (
   | { kind: "table"; columns: string[]; rows: string[][] }
 );
 
+export interface ActionPlanProposalEntry {
+  moduleId: string;
+  moduleVersion: string;
+  objectiveCode: string;
+  status: "propuesto" | "condicionado";
+  reason: string;
+}
+
 export interface ProcessPresentationPackage {
   schema: "compas-process-presentation/v1";
   municipalityId: string;
   profileTitle: string;
   pages: ProcessPresentationPage[];
+  actionPlanProposal?: ActionPlanProposalEntry[];
 }
 
 export interface StoredProcessPresentation extends ProcessPresentationPackage {
@@ -50,11 +59,20 @@ function isPage(value: unknown): value is ProcessPresentationPage {
   return false;
 }
 
+function isActionPlanProposal(value: unknown): value is ActionPlanProposalEntry[] {
+  return Array.isArray(value) && value.length > 0 && value.length <= 20 &&
+    value.every(entry => object(entry) && isText(entry.moduleId, 100) &&
+      isText(entry.moduleVersion, 46) && isText(entry.objectiveCode, 100) &&
+      (entry.status === "propuesto" || entry.status === "condicionado") && isText(entry.reason, 500)) &&
+    new Set(value.map(entry => JSON.stringify([entry.moduleId, entry.objectiveCode]))).size === value.length;
+}
+
 export function isProcessPresentationPackage(value: unknown): value is ProcessPresentationPackage {
   return object(value) && value.schema === "compas-process-presentation/v1" &&
     isText(value.municipalityId, 100) && isText(value.profileTitle, 240) &&
     Array.isArray(value.pages) && value.pages.length > 0 && value.pages.length <= 12 &&
-    value.pages.every(isPage);
+    value.pages.every(isPage) &&
+    (value.actionPlanProposal === undefined || isActionPlanProposal(value.actionPlanProposal));
 }
 
 export function isStoredProcessPresentation(value: unknown): value is StoredProcessPresentation {
@@ -71,9 +89,12 @@ export function readProcessPresentationPackage(raw: string): ProcessPresentation
   if (!isProcessPresentationPackage(value)) {
     throw new Error("El archivo no tiene el formato de presentación de Proceso de COMPÁS.");
   }
-  const { schema, municipalityId, profileTitle, pages } = value;
+  const { schema, municipalityId, profileTitle, pages, actionPlanProposal } = value;
   return {
     schema, municipalityId, profileTitle,
+    ...(actionPlanProposal && { actionPlanProposal: actionPlanProposal.map(
+      ({ moduleId, moduleVersion, objectiveCode, status, reason }) => ({ moduleId, moduleVersion, objectiveCode, status, reason })
+    ) }),
     pages: pages.map(page => {
       const { title, source, introduction } = page;
       const common = { title, source, ...(introduction ? { introduction } : {}) };
