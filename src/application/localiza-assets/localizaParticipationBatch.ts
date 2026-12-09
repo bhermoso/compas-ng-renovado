@@ -6,6 +6,7 @@ import type { DetailActivity, DetailParticipation } from "./localizaDetailText";
 
 type Row={id_localiza_salud:string;url_origen:string;nombre:string;consultado_en:string;identificacion_participativa:DetailParticipation;actividades:DetailActivity[]};
 type Input=Omit<AssetParticipationCheck,"declaredAt">;
+export interface ParticipationBatchPreviewRow { row: Row; estadoAnterior?: DetailParticipation; motivo: string; input?: Input }
 const isObject=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==="object"&&!Array.isArray(v);
 const isStatus=(v:unknown):v is DetailParticipation=>v==="si"||v==="no"||v==="no-consta";
 const norm=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
@@ -29,7 +30,7 @@ export function previewParticipationBatch(workspace:MunicipalityWorkspace,raw:un
  });
  if(new Set(rows.map(r=>r.id_localiza_salud)).size!==rows.length)throw new Error("El lote contiene identificadores repetidos.");
  const records=profileAssetCapacity(workspace).records;
- const results=rows.map(row=>{
+ const results=rows.map<ParticipationBatchPreviewRow>(row=>{
   const matches=records.filter(r=>localizaResourceId(r.cotejoParticipativo?.sourceUrl??r.enlace)===row.id_localiza_salud);
   const base={row,estadoAnterior:matches.length===1?matches[0].identificacionParticipativa:undefined};
   if(matches.length!==1)return {...base,motivo:matches.length?"ID ambiguo en el expediente":"No localizado en este expediente"};
