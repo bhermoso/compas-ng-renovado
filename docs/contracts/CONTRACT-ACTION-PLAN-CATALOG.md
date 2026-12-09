@@ -492,8 +492,18 @@ Grupo Motor.
 - **Selección y diccionario (precisión del responsable, 07/12/2026).** En el
   Plan de Acción, «<Municipio> elige» presenta la oferta como un árbol: líneas,
   objetivo estratégico, objetivos generales y objetivos específicos con su
-  indicador. Todo viene marcado y el equipo desmarca lo que no quiere
-  preguntar; la implicación se aplica también aquí. El botón «Generar el
+  indicador. Una consulta nueva parte sin marcas: el equipo técnico marca lo
+  que se pregunta, y la implicación se aplica también aquí. Rectifica la
+  precisión del 07/12/2026, que lo traía todo marcado.
+- **Propuesta de partida (decisión del responsable, 09/12/2026).** Sin
+  priorización, la consulta ofrece todas las líneas y objetivos, con la
+  presentación del Perfil y una propuesta realista para un primer Plan Local
+  de Salud estratégico, ajustada a la información disponible; marcarlo todo
+  de entrada no lo es. Pendiente de decidir quién formula la propuesta y con
+  qué regla: el expediente no contiene hoy, sin decisión del Grupo Motor, una
+  correspondencia declarada entre recomendaciones del Perfil y líneas, y
+  COMPÁS no infiere emparejamientos (CONTRACT-LOCAL-HEALTH-PROFILE-METHODOLOGY,
+  Art. 4 bis.4). El botón «Generar el
   diccionario REDCap» guarda la consulta con lo elegido y descarga el CSV. Los
   indicadores acompañan a los específicos y no se preguntan. Una consulta sobre
   parte de la oferta sigue vigente mientras sus textos coincidan con los de la

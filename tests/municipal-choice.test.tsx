@@ -172,7 +172,9 @@ describe("«<Municipio> elige»: interfaz", () => {
     const specific = EMOTIONAL_WELLBEING_MODULE.generalObjectives[0].specificObjectives[0];
     expect(html).toContain(specific.title);
     expect(html).toContain(`Indicador: ${specific.indicator.title.replaceAll(">", "&gt;")}`);
-    expect(html).toContain("Vista previa del cuestionario");
+    // Una consulta nueva parte sin marcas (§15, 09/12/2026): la vista previa aparece al marcar.
+    expect(html).toContain("No hay nada marcado.");
+    expect(html).not.toContain('aria-label="Vista previa del cuestionario"');
   });
 
   it("sin permiso de edición explica por qué no se genera el diccionario", () => {

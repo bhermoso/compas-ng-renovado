@@ -52,6 +52,8 @@ export interface LocalHealthPlanningCycleProps {
   validatedPlanPresent?: boolean;
   /** Existen borradores o revisiones de planificación aún no validados. */
   planWorkInProgress?: boolean;
+  /** Rondas de evaluación del expediente (CONTRACT-EVALUATION §7): momento y estado. */
+  evaluationRounds?: ReadonlyArray<{ moment: "intermediate" | "final"; status: "draft" | "validated" }>;
   onNavigate?: (view: AppViewId) => void;
   /** Vista seleccionada: solo presentación, no altera los estados del expediente. */
   currentView?: AppViewId;
@@ -84,6 +86,7 @@ function derivePhases({
   agendaCount = 0,
   validatedPlanPresent = false,
   planWorkInProgress = false,
+  evaluationRounds = [],
 }: LocalHealthPlanningCycleProps): CyclePhase[] {
   const external = externalProfileStatus !== undefined;
   const pslReady = external
@@ -161,10 +164,17 @@ function derivePhases({
     ? `${agendaCount} ${agendaCount === 1 ? "actuación registrada" : "actuaciones registradas"} en la agenda`
     : "Registra actuaciones en la agenda";
 
-  // 6 - Evaluación: la pantalla actual es informativa y no guarda una
-  // evaluación. No anunciarla como disponible por existir prioridades.
-  const evaluationPhase: PhaseStatus = "blocked";
-  const evaluationNote = "Módulo de evaluación aún no implementado";
+  // 6 - Evaluación (CONTRACT-EVALUATION): exige un Plan de Acción validado.
+  // Solo una evaluación final validada cierra la fase.
+  const finalValidated = evaluationRounds.some((round) => round.moment === "final" && round.status === "validated");
+  const evaluationPhase: PhaseStatus = !validatedPlanPresent ? "pending"
+    : finalValidated ? "completed"
+    : evaluationRounds.length > 0 ? "current" : "pending";
+  const evaluationNote = !validatedPlanPresent ? "Requiere un Plan de Acción validado"
+    : finalValidated ? "Evaluación final validada"
+    : evaluationRounds.length > 0
+      ? `${evaluationRounds.length} ${evaluationRounds.length === 1 ? "evaluación registrada" : "evaluaciones registradas"}`
+      : "Sin evaluaciones registradas";
 
   return [
     {

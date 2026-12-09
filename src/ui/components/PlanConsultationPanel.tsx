@@ -272,7 +272,7 @@ export function PlanConsultationPanel({municipalityId, priorityId, modules, cons
             setMessage(error instanceof Error ? error.message : "No se pudo guardar la consulta.");
           }
         }} />}
-    </> : <p>{onSave ? "Para preparar la consulta, el expediente necesita una priorización vigente con líneas adoptadas."
+    </> : <p>{onSave ? "Las consultas por línea se preparan sobre las líneas que adopta una priorización vigente del Grupo Motor, y este expediente no la tiene. Sin priorización, la consulta «elige» del Plan de Acción ofrece todo el catálogo una vez que el Grupo Motor aprueba el Perfil vigente."
       : "La preparación de consultas requiere permiso de edición sobre el expediente."}</p>}
     {message && <p role="status">{message}</p>}
     {[...consultations].reverse().map(consultation => <details key={consultation.id} open={consultation.id === newConsultationId || undefined}>

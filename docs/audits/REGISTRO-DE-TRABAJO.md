@@ -7,6 +7,34 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-09 · Auditoría frente a la ESCA y RELAS, y fase 1 de mejora
+
+Web publicada al empezar: commit 97a18b1 (fusión de la PR #352). Comprobación
+en el expediente real de Firestore, con la sesión del responsable, en Atarfe,
+Loja y Zagra.
+
+**Hechos observados.** La barra de estado decía «Módulo de evaluación aún no
+implementado» aunque la evaluación está implementada desde el 29/11/2026. La
+decisión del Grupo Motor de Atarfe constaba con fecha 08/12/2026 porque el
+formulario proponía la fecha del día; la sesión fue el 26/11/2026 (dato del
+responsable). «<Municipio> elige» traía todo marcado de entrada.
+
+**Dato corregido en Firestore.** Decisión del Grupo Motor de Atarfe,
+actualizada con fecha 26/11/2026 y sin otros cambios. La actualización crea
+un registro nuevo, por lo que la consulta «Atarfe elige» del 09/12/2026 deja
+de estar vigente y debe generarse de nuevo.
+
+**Cambios de código.** La fase 6 del ciclo lee las rondas de evaluación del
+expediente. Una decisión nueva del Grupo Motor no propone la fecha del día y
+la exige. El aviso de las consultas por línea explica la vía de la consulta
+«elige» sin priorización. Una consulta «elige» nueva parte sin marcas (§15,
+decisión del responsable del 09/12/2026).
+
+**Pendiente de decisión del responsable.** Quién formula la propuesta de
+partida de «<Municipio> elige» y con qué regla. Sin decisión del Grupo Motor no
+hay correspondencia declarada entre recomendaciones y líneas, y COMPÁS no la
+infiere.
+
 ## 2026-12-09 · Propuesta deliberativa del Plan de Acción
 
 Fase de preparación del Grupo Motor. En el expediente real de Zagra se

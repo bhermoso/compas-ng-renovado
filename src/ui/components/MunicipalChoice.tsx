@@ -240,8 +240,10 @@ export function MunicipalChoiceSpace({
   decision?: { decidedAt: string; decidedBy: string };
 }) {
   const current = currentMunicipalChoice(consultations, municipalityId, offer);
+  // Una consulta nueva parte sin marcas: marcarlo todo de entrada no se ajusta a la
+  // información disponible (decisión del responsable, 09/12/2026; CONTRACT-ACTION-PLAN-CATALOG §15).
   const [marked, setMarked] = useState<Set<string>>(() =>
-    current ? municipalChoiceCodes(current.lines) : municipalChoiceCodes(offer?.lines ?? []));
+    current ? municipalChoiceCodes(current.lines) : new Set<string>());
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const selection = offer ? municipalChoiceSelection(offer, marked) : undefined;
