@@ -1,6 +1,6 @@
 # CONTRACT-ASSET-CAPACITY — Activos del expediente: candidatos, conexiones y mapeo
 
-> Versión 0.1 — 2026-12-09. Estado: CONCEPTUAL, pendiente de certificación del responsable.
+> Versión 1.0 — 2026-12-09. Estado: VIGENTE. Certificado por el responsable el 9/12/2026; implementación por partes (§9).
 >
 > Desarrolla en COMPÁS los Art. 9, 9 bis y 9 ter de
 > `CONTRACT-LOCAL-HEALTH-PROFILE-METHODOLOGY` (v3.3.0). No modifica esa doctrina:
@@ -130,4 +130,5 @@ Por partes, cada una con su PR y su verificación en expedientes reales:
 
 | Fecha | Versión | Cambio | Origen |
 |---|---|---|---|
+| 2026-12-09 | 1.0 | Certificación del responsable: «certifico el contrato, sigamos» | Responsable |
 | 2026-12-09 | 0.1 | Borrador tras la auditoría frente a la ESCA y RELAS | Plan de mejora, fase 3 |

@@ -213,7 +213,7 @@ Qué es el Perfil de Salud Local, qué puede afirmar, cómo se estructura y cuá
 
 
 ### CONTRACT-ASSET-CAPACITY
-**Estado:** CONCEPTUAL — versión 0.1 (2026-12-09), pendiente de certificación.
+**Estado:** VIGENTE — versión 1.0 (2026-12-09), certificado por el responsable; implementación por partes.
 
 Desarrolla en COMPÁS los Art. 9, 9 bis y 9 ter del contrato metodológico: registro de candidatos pendientes de alta en Localiza Salud, conexión declarada entre activo y determinante o tema, su paso al encargo externo y a la auditoría del Perfil, y mapeo de activos sobre las líneas priorizadas. No registra ni valida recursos en Localiza ni infiere conexiones.
 ### CONTRACT-PROFILE-PRODUCTION-AND-CUSTODY
