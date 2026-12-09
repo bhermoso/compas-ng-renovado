@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { DocumentReference } from "./Documentation";
+import { AssetParticipationCheckForm, type ParticipationCheckInput } from "./AssetParticipationCheckForm";
 import { LocalizaAssetPreview } from "./LocalizaAssetPreview";
 import type { MunicipalDocumentRepository } from "../../domain/repository";
 import type { EvidenceAtom } from "../../domain/evidence";
@@ -13,9 +14,11 @@ interface ActivosSaludPanelProps {
   onRenameDocument?: (documentId: string, title: string) => void;
   /** Átomos del expediente: permiten leer cada activo de Localiza por separado. */
   atoms?: ReadonlyArray<EvidenceAtom>;
+  authorName?: string;
+  onParticipationCheck?: (input: ParticipationCheckInput) => void;
 }
 
-export function ActivosSaludPanel({ repository, onDeleteDocument, onRenameDocument, atoms = [] }: ActivosSaludPanelProps) {
+export function ActivosSaludPanel({ repository, onDeleteDocument, onRenameDocument, atoms = [], authorName = "", onParticipationCheck }: ActivosSaludPanelProps) {
   const [showList, setShowList] = useState(false);
   const [renaming, setRenaming] = useState<{ id: string; title: string } | null>(null);
 
@@ -24,7 +27,7 @@ export function ActivosSaludPanel({ repository, onDeleteDocument, onRenameDocume
   );
   const assetNames = assetDocs.flatMap(assetEntriesOfDocument);
   const localizaDocs = assetDocs.filter(d => d.kind === "localiza-salud");
-  const reading = readLocalizaAssets(atoms.filter(a => localizaDocs.some(d => d.id === a.provenance?.documentId)), repository.assetValidations);
+  const reading = readLocalizaAssets(atoms.filter(a => localizaDocs.some(d => d.id === a.provenance?.documentId)), repository.assetValidations, repository.assetParticipationChecks);
   const counts = participationCounts(reading.records);
 
   return (
@@ -86,7 +89,7 @@ export function ActivosSaludPanel({ repository, onDeleteDocument, onRenameDocume
           {assetDocs.map((doc) => {
             const structured = doc.kind === "localiza-salud" ? readLocalizaAssets(
               atoms.filter((a) => a.provenance?.documentId === doc.id),
-              repository.assetValidations
+              repository.assetValidations, repository.assetParticipationChecks
             ).records : [];
             return (
             <div key={doc.id} className="activos-source">
@@ -99,8 +102,10 @@ export function ActivosSaludPanel({ repository, onDeleteDocument, onRenameDocume
                       {PARTICIPATION_LABELS[r.identificacionParticipativa]}
                       {r.validacion && <> · Declaración documental conservada: {r.validacion.criterios}</>}
                       {r.enlace && /^https:\/\//.test(r.enlace) && <> · <a href={r.enlace} target="_blank" rel="noreferrer">Ficha de origen</a></>}
+                      {r.cotejoParticipativo && <> · Cotejado el {r.cotejoParticipativo.checkedOn} por {r.cotejoParticipativo.declaredBy}</>}
                       {r.tematicas.length > 0 && <> · Temáticas: {r.tematicas.join(", ")}</>}
                       {r.poblacionDestinataria.length > 0 && <> · Población: {r.poblacionDestinataria.join(", ")}</>}
+                      {onParticipationCheck && <AssetParticipationCheckForm record={r} documentId={doc.id} authorName={authorName} onSave={onParticipationCheck} />}
                     </li>
                   ))}
                 </ul>
