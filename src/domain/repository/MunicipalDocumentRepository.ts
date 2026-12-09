@@ -274,7 +274,21 @@ export interface MunicipalDocument {
   updatedAt: string;
 }
 
+/** Cotejo humano de la casilla de la ficha del recurso, no de una actividad.
+ * Registro acumulativo, independiente de las antiguas declaraciones de validación.
+ */
+export interface AssetParticipationCheck {
+  atomId: string;
+  documentId: DocumentId;
+  value: "si" | "no" | "no-consta";
+  sourceUrl: string;
+  checkedOn: string;
+  declaredBy: string;
+  declaredAt: string;
+}
+
 export interface MunicipalDocumentRepository {
+  assetParticipationChecks?: AssetParticipationCheck[];
   municipalityId: MunicipalityId;
   documents: MunicipalDocument[];
   /** Ausente mientras el equipo técnico no declare ninguna conciliación. */
