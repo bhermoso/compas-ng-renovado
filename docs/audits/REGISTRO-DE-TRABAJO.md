@@ -37,6 +37,19 @@ Localiza Salud. No se modificaron expedientes reales. Validación de esta
 rama pendiente; no se acredita cumplimiento profesional por la sola presencia
 de una casilla.
 
+**Avance de extracción automática (PR #367).** Lector público por ID de ficha,
+con bloques de recurso y actividad separados. Prueba real de GitHub Actions
+48415172791: dos fichas leídas, cero fallos, dos recursos con casilla «No»,
+16 actividades (seis con «Sí»). La prueba usa dos IDs públicos (11201, 2022),
+no acredita cobertura de un municipio. El lote devuelve JSON con fecha de
+consulta, enlaces y resultados independientes; no accede a Firebase. El panel
+exporta IDs existentes y admite el JSON completo, con coincidencia inequívoca
+por ID y nombre, revisión explícita y autoría. No aplica lotes incompletos,
+no cambia cotejos del mismo día o posteriores y no sustituye inventarios. Las
+actividades se conservan como observaciones fechadas, no como identificadores
+estables. La búsqueda de nuevos IDs y la reconciliación entre versiones siguen
+pendientes (#366).
+
 ## 2026-12-09 · Auditoría frente a la ESCA y RELAS, y fase 1 de mejora
 
 Web publicada al empezar: commit 97a18b1 (fusión de la PR #352). Comprobación
