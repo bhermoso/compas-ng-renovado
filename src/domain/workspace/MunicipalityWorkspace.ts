@@ -134,6 +134,8 @@ export interface MunicipalityWorkspace {
   groupMotorProfileApprovals?: import("../../application/action-plan/municipalChoice").GroupMotorProfileApproval[];
   /** Tablas de correspondencias entre recomendaciones del Perfil y líneas del catálogo, con historial (CONTRACT-ACTION-PLAN-CATALOG §15 bis). */
   recommendationLineCorrespondences?: import("../../application/action-plan/recommendationLineCorrespondence").RecommendationLineCorrespondence[];
+  /** Candidatos pendientes de registro en Localiza Salud, con su historial de decisiones (CONTRACT-ASSET-CAPACITY §3). */
+  assetCandidates?: import("../../application/localiza-assets/assetCandidates").AssetCandidate[];
   indicatorWorksheets?: IndicatorWorksheet[];
   /** Hitos del proceso local de salud registrados por el equipo (fase 00, Proceso). */
   processMilestones?: import("../process/ProcessMilestone").ProcessMilestone[];
