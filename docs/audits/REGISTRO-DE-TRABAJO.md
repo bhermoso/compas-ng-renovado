@@ -7,6 +7,36 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-09 · Consolidación y distinción entre recursos y activos
+
+**Consolidación publicada.** PR #365, commit 7b19f4a, despliegue de Pages
+48409298274 completado correctamente. Integra #360–#364. La validación
+conjunta 48408746311 acreditó 3.243 pruebas superadas, dos omitidas y
+compilación correcta. No se comprobó Firebase desde esta sesión.
+
+**Criterio del responsable.** Distinguir recursos potencialmente salutogénicos
+de activos reconocidos participativamente y aprovechar ambos en el discurso del
+Perfil. La casilla «Ha sido identificado de forma participativa» de la ficha
+de Localiza Salud permite acreditar el reconocimiento; una casilla de una
+actividad no acredita el del recurso completo. La formación aportada sobre
+identificación y mapeo distingue inventario y reconocimiento comunitario.
+Referencia oficial: https://www.miguiadesalud.es/es/registro-de-activos-para-la-salud-de-andalucia-localiza-salud
+
+**Propuesta de código en rama.** Campo sí/no/no consta; historial de cotejos
+individuales con enlace de la ficha, autoría y fecha, sin recargar la fuente.
+Elimina la creación automática de una validación general por el hecho de
+importar. Conserva declaraciones documentales anteriores sin convertirlas en
+reconocimiento participativo. Presenta la distinción en Diagnóstico, encargo
+externo, conexiones y mapeo. La novena columna etiquetada de la tabla es una
+normalización de COMPÁS, no un formato oficial comprobado. El cotejo previo
+JSON admite el campo opcional `identificacion_participativa` (si/no/no-consta).
+La lectura de fichas de actividades individuales y la búsqueda, descarga,
+reconciliación estable entre versiones y actualización de listados de todos
+los expedientes quedan pendientes (#366). El cotejo individual no modifica
+Localiza Salud. No se modificaron expedientes reales. Validación de esta
+rama pendiente; no se acredita cumplimiento profesional por la sola presencia
+de una casilla.
+
 ## 2026-12-09 · Auditoría frente a la ESCA y RELAS, y fase 1 de mejora
 
 Web publicada al empezar: commit 97a18b1 (fusión de la PR #352). Comprobación
