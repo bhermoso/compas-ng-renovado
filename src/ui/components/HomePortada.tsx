@@ -7,8 +7,7 @@ import "./HomePortada.css";
  * Portada de COMPÁS en una sola pantalla.
  *
  * Todo el contenido de la portada (identidad, logos, finalidad, ciclo de
- * planificación con los documentos que entran y salen en cada fase, y nota
- * sobre las decisiones) cabe en el alto de la ventana sin desplazamiento,
+ * planificación desplegado y nota sobre las decisiones) cabe en el alto de la ventana sin desplazamiento,
  * desde 1280 × 720. Las fases explican el proceso sin duplicar la navegación principal; el estado
  * del expediente se consulta en el resumen desplegable de la cabecera.
  */
@@ -19,18 +18,16 @@ interface Phase {
   n: string;
   verb: string;
   desc: string;
-  docLabel: "Entra" | "Decide" | "Sale";
-  doc: string;
   target: HomeTarget;
 }
 
 const PHASES: Phase[] = [
-  { n: "01", verb: "Diagnosticar", desc: "Informe de salud, estudios y activos, organizados y analizados.", docLabel: "Entra", doc: "Informe de salud y estudios", target: "repositorio" },
-  { n: "02", verb: "Perfilar", desc: "Perfil hecho fuera de COMPÁS, incorporado y revisado por el equipo.", docLabel: "Entra", doc: "Perfil de Salud Local", target: "psl" },
-  { n: "03", verb: "Priorizar", desc: "Selección técnica y participativa de las áreas de actuación.", docLabel: "Decide", doc: "Grupo Motor y ciudadanía", target: "priorizacion" },
-  { n: "04", verb: "Planificar", desc: "Líneas estratégicas, objetivos e indicadores trazados al diagnóstico.", docLabel: "Sale", doc: "Plan de Acción", target: "plan" },
-  { n: "05", verb: "Implantar", desc: "Actuaciones por entorno con responsable, plazo y recurso.", docLabel: "Sale", doc: "Agendas anuales", target: "agenda" },
-  { n: "06", verb: "Evaluar", desc: "Cumplimiento, resultados y recomendaciones para el ciclo siguiente.", docLabel: "Sale", doc: "Informe de evaluación", target: "evaluacion" },
+  { n: "01", verb: "Diagnosticar", desc: "Informe de salud, estudios y activos, organizados y analizados.", target: "repositorio" },
+  { n: "02", verb: "Perfilar", desc: "Perfil hecho fuera de COMPÁS, incorporado y revisado por el equipo.", target: "psl" },
+  { n: "03", verb: "Priorizar", desc: "Selección técnica y participativa de las áreas de actuación.", target: "priorizacion" },
+  { n: "04", verb: "Planificar", desc: "Líneas estratégicas, objetivos e indicadores trazados al diagnóstico.", target: "plan" },
+  { n: "05", verb: "Implantar", desc: "Actuaciones por entorno con responsable, plazo y recurso.", target: "agenda" },
+  { n: "06", verb: "Evaluar", desc: "Cumplimiento, resultados y recomendaciones para el ciclo siguiente.", target: "evaluacion" },
 ];
 
 interface HomePortadaProps {
@@ -88,7 +85,7 @@ export function HomePortada(_props: HomePortadaProps) {
         side={<p className="hp-cover__mission">Prototipo para elaborar Planes Locales de Salud municipales con la metodología RELAS y la experiencia de COMPÁS. No está desplegado oficialmente.</p>}
       />
 
-      <details className="hp-cycle workspace-disclosure">
+      <details className="hp-cycle workspace-disclosure" open>
         <summary><strong>El ciclo de planificación local en salud</strong></summary>
         <ol className="hp-cycle__phases">
           {PHASES.map((p, i) => (
@@ -99,9 +96,6 @@ export function HomePortada(_props: HomePortadaProps) {
                   <span className="hp-phase__verb">{p.verb}</span>
                 </span>
                 <span className="hp-phase__desc">{p.desc}</span>
-                <span className="hp-phase__doc">
-                  <span className="hp-phase__doc-label">{p.docLabel}</span> {p.doc}
-                </span>
               </div>
             </li>
           ))}
