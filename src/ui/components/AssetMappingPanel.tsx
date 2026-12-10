@@ -10,7 +10,7 @@ export function AssetMappingPanel({ workspace, decisionCurrent, authorName, onRe
   workspace: MunicipalityWorkspace;
   decisionCurrent: boolean;
   authorName: string;
-  onRecord?: (input: MappingInput) => void;
+  onRecord?: (input: MappingInput) => void | Promise<void>;
 }) {
   const basis = mappingPlan(workspace, decisionCurrent);
   const capacity = profileAssetCapacity(workspace);
@@ -30,10 +30,10 @@ export function AssetMappingPanel({ workspace, decisionCurrent, authorName, onRe
   const documents = workspace.repository.documents.filter(d =>
     d.municipalityId === workspace.municipality.identity.id && d.kind !== "localiza-salud" &&
     d.status !== "archived" && d.status !== "rejected");
-  function save() {
+  async function save() {
     try {
       if (!basis || !onRecord) return;
-      onRecord({ planGeneratedAt: basis.plan.generatedAt, moduleId, sessionDate, instrument,
+      await onRecord({ planGeneratedAt: basis.plan.generatedAt, moduleId, sessionDate, instrument,
         documentId, locator, recordedBy: author, resourceIds, reviewedCandidateIds, identified, note });
       setResourceIds([]); setReviewed([]); setIdentified([]); setNote(""); setMessage("Mapeo registrado en el expediente. Comprueba el estado de sincronización.");
     } catch (error) {

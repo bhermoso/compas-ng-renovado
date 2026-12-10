@@ -18,7 +18,7 @@ export function PlanDocumentActions({municipalityId,active,versions=[],worksheet
  currentPrioritySelectionId?:string;
  currentModuleVersions?: PlanDocument["moduleVersions"];
  evaluationRounds?:readonly EvaluationRound[];
- onValidate?:(document:PlanDocument)=>boolean;
+ onValidate?:(document:PlanDocument)=>boolean|Promise<boolean>;
  onDeleteVersion?:(document:PlanDocument)=>Promise<boolean>;
 }){
  const [name,setName]=useState("");
@@ -39,12 +39,15 @@ export function PlanDocumentActions({municipalityId,active,versions=[],worksheet
   finally{setBusy(false);}
  }
 
- function validate(){
+ async function validate(){
+  if(busy)return;
+  setBusy(true);setMessage("");
   try{
    const version=validatePlanDocument(municipalityId,active,name,new Date().toISOString(),{worksheets,agendaActuations,profilePlanLinks});
-   if(!onValidate?.(version))throw new Error("No se pudo guardar la versión validada. Conserva una copia del expediente y vuelve a intentarlo.");
+   if(!(await onValidate?.(version)))throw new Error("No se pudo guardar la versión validada. Conserva una copia del expediente y vuelve a intentarlo.");
    setMessage("Versión validada añadida al expediente. Comprueba la confirmación de Firebase en la barra de sincronización.");
   }catch(e){setMessage((e as Error).message);}
+  finally{setBusy(false);}
  }
 
  async function remove(document:PlanDocument){

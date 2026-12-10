@@ -210,7 +210,7 @@ export function DefinitiveActionPlanPreview({municipalityId, municipalityName: v
   /** Muestra la ficha del indicador, que está en otra sección del Plan. */
   onOpenIndicatorFicha?: (indicatorCode: string) => void;
   validatedActionPlans?: import("../../domain/action-plan-catalog/PlanDocument").PlanDocument[];
-  onValidatePlan?: (document: import("../../domain/action-plan-catalog/PlanDocument").PlanDocument) => boolean;
+  onValidatePlan?: (document: import("../../domain/action-plan-catalog/PlanDocument").PlanDocument) => boolean | Promise<boolean>;
   onDeletePlanVersion?: (document: import("../../domain/action-plan-catalog/PlanDocument").PlanDocument) => Promise<boolean>;
   onDraftChange?: (draft: PlanPreparationDraft) => void;
   municipalityId: string;
