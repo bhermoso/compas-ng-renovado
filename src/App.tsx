@@ -179,7 +179,7 @@ import { CurrentSourcesPanel } from "./ui/components/CurrentSourcesPanel";
 import { WorkspacePersistenceIndicator } from "./ui/components/WorkspacePersistenceIndicator";
 import { profileSaveErrorMessage, profileSaveProgressMessage } from "./application/health-profile/profileSaveFeedback";
 import { syncRemoteCatalog } from "./application/remote-catalog/syncRemoteCatalog";
-import { loadLocalWorkspaces } from "./infrastructure/persistence/local-workspaces";
+import { loadLocalWorkspaces, persistWorkspaceInBrowser } from "./infrastructure/persistence/local-workspaces";
 import { listTerritorialSpaces } from "./infrastructure/relas/AdminAccounts";
 import { readAccessProfile, readMembership } from "./infrastructure/relas/RelasClient";
 import { createDeliberativePrioritySelection, selectionNeedsLineAdoption } from "./domain/deliberative-prioritisation";
@@ -4296,14 +4296,16 @@ export default function App() {
               reviews={workspace.actionPlanModuleReviews ?? []}
               validatedActionPlans={workspace.validatedActionPlans ?? []}
               onDeletePlanVersion={documentWriteAllowed ? handleDeleteValidatedPlanVersion : undefined}
-              onValidatePlan={(document) => {
+              onValidatePlan={async (document) => {
                 const decision = workspace.deliberativePrioritySelection;
                 if (document.municipalityId !== workspace.municipality.identity.id || !consultationPriorityId || !decision) return false;
                 const validatedDocument = { ...document, prioritySelectionId: decision.id };
                 const next = {...workspace, validatedActionPlans: [...(workspace.validatedActionPlans ?? []), validatedDocument], updatedAt: new Date().toISOString()};
-                if (!saveWorkspaceToLocalStorage(next)) return false;
-                setWorkspace(next);
-                return true;
+                return persistWorkspaceInBrowser(next).then((stored) => {
+                  if (stored === "failed") return false;
+                  setWorkspace(next);
+                  return true;
+                });
               }}
               drafts={workspace.planPreparationDrafts ?? []}
               onDraftChange={handlePlanPreparationChange}
@@ -4340,9 +4342,9 @@ export default function App() {
               <AssetMappingPanel key={`${municipality.id}-${workspace.deliberativePrioritySelection?.id ?? "sin-decision"}-${workspace.validatedActionPlans?.length ?? 0}`}
                 workspace={workspace} decisionCurrent={!!consultationPriorityId}
                 authorName={remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || ""}
-                {...(documentWriteAllowed ? { onRecord: (input: MappingInput) => {
+                {...(documentWriteAllowed ? { onRecord: async (input: MappingInput) => {
                   const next = recordAssetMapping(workspace, !!consultationPriorityId, input);
-                  if (!saveWorkspaceToLocalStorage(next)) throw new Error("No se pudo guardar el mapeo. El expediente se conserva sin cambios.");
+                  if (await persistWorkspaceInBrowser(next) === "failed") throw new Error("No se pudo guardar el mapeo. El expediente se conserva sin cambios.");
                   setWorkspace(next);
                 } } : {})} />
             </> },

@@ -28,7 +28,7 @@ export interface LegacyActionPlanCatalogPanelProps {
   /** Nombre visible del ámbito; si falta, se muestra su identificador. */
   municipalityName?: string;
   validatedActionPlans?: import("../../domain/action-plan-catalog/PlanDocument").PlanDocument[];
-  onValidatePlan?: (document: import("../../domain/action-plan-catalog/PlanDocument").PlanDocument) => boolean;
+  onValidatePlan?: (document: import("../../domain/action-plan-catalog/PlanDocument").PlanDocument) => boolean | Promise<boolean>;
   onDeletePlanVersion?: (document: import("../../domain/action-plan-catalog/PlanDocument").PlanDocument) => Promise<boolean>;
   municipalityId: string;
   drafts?: PlanPreparationDraft[];
