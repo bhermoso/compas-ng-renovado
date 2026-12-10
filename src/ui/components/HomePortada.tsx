@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { InstitutionalLogoBand } from "./InstitutionalLogoBand";
 import { COVER_LOGO_IDS } from "../../domain/branding/logoRegistry";
+import { PLANNING_CYCLE_PLAN, PLANNING_CYCLE_STEPS, type PlanningCycleTarget } from "./planningCycleSteps";
 import "./HomePortada.css";
 
 /**
@@ -12,23 +13,7 @@ import "./HomePortada.css";
  * del expediente se consulta en el resumen desplegable de la cabecera.
  */
 
-type HomeTarget = "repositorio" | "psl" | "priorizacion" | "plan" | "plan-local" | "agenda" | "evaluacion";
-
-interface Phase {
-  n: string;
-  verb: string;
-  desc: string;
-  target: HomeTarget;
-}
-
-const PHASES: Phase[] = [
-  { n: "01", verb: "Diagnosticar", desc: "Informe de salud, estudios y activos, organizados y analizados.", target: "repositorio" },
-  { n: "02", verb: "Perfilar", desc: "Perfil hecho fuera de COMPÁS, incorporado y revisado por el equipo.", target: "psl" },
-  { n: "03", verb: "Priorizar", desc: "Selección técnica y participativa de las áreas de actuación.", target: "priorizacion" },
-  { n: "04", verb: "Planificar", desc: "Líneas estratégicas, objetivos e indicadores trazados al diagnóstico.", target: "plan" },
-  { n: "05", verb: "Implantar", desc: "Actuaciones por entorno con responsable, plazo y recurso.", target: "agenda" },
-  { n: "06", verb: "Evaluar", desc: "Cumplimiento, resultados y recomendaciones para el ciclo siguiente.", target: "evaluacion" },
-];
+type HomeTarget = PlanningCycleTarget;
 
 interface HomePortadaProps {
   onNavigate: (view: HomeTarget) => void;
@@ -88,7 +73,7 @@ export function HomePortada(_props: HomePortadaProps) {
       <details className="hp-cycle workspace-disclosure" open>
         <summary><strong>El ciclo de planificación local en salud</strong></summary>
         <ol className="hp-cycle__phases">
-          {PHASES.map((p, i) => (
+          {PLANNING_CYCLE_STEPS.map((p, i) => (
             <li key={p.n} className={`hp-phase hp-phase--${i + 1}`}>
               <div className="hp-phase__btn">
                 <span className="hp-phase__head">
@@ -102,8 +87,8 @@ export function HomePortada(_props: HomePortadaProps) {
         </ol>
         <div className="hp-cycle__plan">
           <div className="hp-cycle__plan-btn">
-            <strong>Plan Local de Salud</strong>
-            <span>compila el Perfil, el Plan de Acción y las agendas anuales</span>
+            <strong>{PLANNING_CYCLE_PLAN.title}</strong>
+            <span>{PLANNING_CYCLE_PLAN.desc}</span>
           </div>
         </div>
       </details>

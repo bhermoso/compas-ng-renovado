@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { PLANNING_CYCLE_PLAN, PLANNING_CYCLE_STEPS } from "./planningCycleSteps";
 import { slideSteps, type Figure, type Slide } from "../../application/process/processPresentation";
 import { IBSE_FIELDS, type IBSEYouthAnalysis } from "../../application/ibse/analyzeIBSEYouth";
 import type { SampleQualityAssessment } from "../../domain/sam";
@@ -185,13 +186,13 @@ function SlideView({ slide, onGoToCycle, step }: { slide: Slide; onGoToCycle: ()
     case "cover":
       return (
         <section className="pp-slide pp-cover">
+          <div className="pp-logos"><InstitutionalLogoBand variant="cover" ids={LOGOS} /></div>
           <p className="pp-chain">Marco estratégico · Estrategia de Promoción de una Vida Saludable en Andalucía</p>
           <p className="pp-wordmark">COMPÁS</p>
           <hr className="pp-rule" />
           <h1>{slide.municipality}</h1>
           <p className="pp-cover__sub">Proceso local de salud{slide.province ? ` · ${slide.province}` : ""}</p>
           {slide.profileTitle && <p className="pp-cover__profile">{slide.profileTitle}{slide.validatedAt ? ` · validado el ${longDate(slide.validatedAt)}` : ""}{slide.inReview && " · En revisión"}</p>}
-          <div className="pp-logos"><InstitutionalLogoBand variant="cover" ids={LOGOS} /></div>
         </section>
       );
     case "timeline":
@@ -393,11 +394,20 @@ function SlideView({ slide, onGoToCycle, step }: { slide: Slide; onGoToCycle: ()
     }
     case "closing":
       return (
-        <section className="pp-slide pp-cover pp-closing">
-          <p className="pp-wordmark">COMPÁS</p>
-          <hr className="pp-rule" />
-          <h1>Del Perfil a la acción</h1>
-          <p className="pp-cover__sub">{slide.municipality} · priorizar y planificar</p>
+        <section className="pp-slide pp-closing">
+          <p className="pp-wordmark pp-wordmark--small">COMPÁS</p>
+          <hr className="pp-rule pp-rule--small" />
+          <h2>Del Perfil a la acción</h2>
+          <p className="pp-cover__sub">{slide.municipality} · el ciclo de planificación local en salud</p>
+          <ol className="pp-cycle">
+            {PLANNING_CYCLE_STEPS.map((p, i) => (
+              <li key={p.n} className={`pp-cycle__step pp-cycle__step--${i + 1}`}>
+                <span className="pp-cycle__head"><span className="pp-cycle__n">{p.n}</span><span className="pp-cycle__verb">{p.verb}</span></span>
+                <span className="pp-cycle__desc">{p.desc}</span>
+              </li>
+            ))}
+          </ol>
+          <div className="pp-cycle__plan"><strong>{PLANNING_CYCLE_PLAN.title}</strong> <span>{PLANNING_CYCLE_PLAN.desc}</span></div>
           {!!slide.pendingChoices && <p className="pp-cover__profile">Conclusiones y recomendaciones pendientes de seleccionar · {slide.pendingChoices}</p>}
           <button type="button" className="pp-cta" onClick={onGoToCycle}>{slide.goToPrioritization ? "Ir a Priorización" : "Ir al ciclo de planificación →"}</button>
         </section>
