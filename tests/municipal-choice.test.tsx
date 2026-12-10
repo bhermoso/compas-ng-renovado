@@ -215,6 +215,9 @@ describe("«<Municipio> elige»: interfaz", () => {
     expect(html).toContain("con esta misma selección");
     expect(html).toContain("Descargar de nuevo");
     expect(html).not.toContain("Generar un diccionario nuevo");
+    // Siempre visible, arriba y junto a la selección (decisión del responsable, 10/12/2026).
+    expect(html.match(/>Generar el diccionario REDCap</g)?.length).toBe(2);
+    expect(html.indexOf("mce-generate--top")).toBeLessThan(html.indexOf("mce-generate--bottom"));
   });
 
   it("con priorización no vigente no ofrece líneas", () => {
