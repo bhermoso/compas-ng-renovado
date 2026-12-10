@@ -279,6 +279,17 @@ export function MunicipalChoiceSpace({
       setBusy(false);
     }
   }
+  // El botón de generar se ve siempre (decisión del responsable, 10/12/2026), arriba y junto a la selección.
+  const generateControls = (where: "top" | "bottom") => offer && <div className={`mce-generate mce-generate--${where}`}>
+    <p>{selection?.lines.length ? <>Se preguntará por <strong>{selectionCounts(selection.lines)}</strong>.</> : "No hay nada marcado."}</p>
+    {current && <p>Diccionario generado el {day(current.createdAt)}{sameAsCurrent ? " con esta misma selección" : ""}.{" "}
+      <button type="button" onClick={() => downloadDictionary(current)}>Descargar de nuevo</button></p>}
+    <button type="button" className="tp-panel__open-btn" disabled={busy || Boolean(cannotGenerate)} onClick={() => void generate()}>
+      {current && !sameAsCurrent ? "Generar un diccionario nuevo con esta selección" : "Generar el diccionario REDCap"}
+    </button>
+    {cannotGenerate && <p className="mce-note">{cannotGenerate}</p>}
+    {where === "bottom" && message && <p role="status">{message}</p>}
+  </div>;
   return <article className="hp mce" aria-labelledby="mce-title">
     <CompasCover
       title={`${municipalityName} elige`}
@@ -288,6 +299,7 @@ export function MunicipalChoiceSpace({
       subtitle="Resultados del Perfil de Salud Local y consulta sobre las líneas y objetivos del Plan de Acción"
       side={<p className="hp-cover__mission">Presenta el Perfil vigente con su texto literal y la consulta que se recoge en REDCap. El resultado informa al Grupo Motor; no modifica el Plan.</p>}
     />
+    {generateControls("top")}
     <ProfileInfographic profile={profile} />
     <section className="mce-block" aria-labelledby="mce-question">
       <h4 id="mce-question" className="mce-eyebrow">1 · Qué se pregunta</h4>
@@ -326,16 +338,7 @@ export function MunicipalChoiceSpace({
             </details>}
             <MunicipalChoiceSelector lines={offer.lines} marked={marked} onChange={setMarked} disabled={busy} {...(proposal ? { proposal } : {})} />
           </>}
-          <div className="mce-generate">
-            <p>{selection?.lines.length ? <>Se preguntará por <strong>{selectionCounts(selection.lines)}</strong>.</> : "No hay nada marcado."}</p>
-            {current && <p>Diccionario generado el {day(current.createdAt)}{sameAsCurrent ? " con esta misma selección" : ""}.{" "}
-              <button type="button" onClick={() => downloadDictionary(current)}>Descargar de nuevo</button></p>}
-            {!sameAsCurrent && <button type="button" className="tp-panel__open-btn" disabled={busy || Boolean(cannotGenerate)} onClick={() => void generate()}>
-              {current ? "Generar un diccionario nuevo con esta selección" : "Generar el diccionario REDCap"}
-            </button>}
-            {cannotGenerate && !sameAsCurrent && <p className="mce-note">{cannotGenerate}</p>}
-            {message && <p role="status">{message}</p>}
-          </div>
+          {generateControls("bottom")}
         </>}
     </section>
     {selection && selection.lines.length > 0 && <section className="mce-block" aria-labelledby="mce-preview">
