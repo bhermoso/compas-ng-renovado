@@ -20,7 +20,11 @@ interface ProcessPanelProps {
   savedPresentation?: StoredProcessPresentation;
   onSavePresentation?: (presentation: ProcessPresentationPackage | undefined) => Promise<void>;
   onGoToCycle: () => void;
+  /** Sección de la página de Proceso que se muestra. */
+  section: ProcessSection;
 }
+
+export type ProcessSection = "presentacion" | "hitos" | "registrar";
 
 const EMPTY = { kind: "impulso" as ProcessMilestoneKind, date: "", title: "", place: "", note: "" };
 
@@ -29,7 +33,7 @@ function shortDate(iso: string): string {
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric" });
 }
 
-export function ProcessPanel({ municipalityName, milestones, slides, authorName, onChange, savedPresentation, onSavePresentation, onGoToCycle }: ProcessPanelProps) {
+export function ProcessPanel({ milestones, slides, authorName, onChange, savedPresentation, onSavePresentation, onGoToCycle, section }: ProcessPanelProps) {
   const [draft, setDraft] = useState(EMPTY);
   const [error, setError] = useState<string | null>(null);
   const [presenting, setPresenting] = useState(false);
@@ -77,28 +81,22 @@ export function ProcessPanel({ municipalityName, milestones, slides, authorName,
     }
   }
 
-  return (
-    <section className="workspace-panel process-panel">
-      <div className="panel-header">
-        <div>
-          <p className="eyebrow">Proceso local de salud · {municipalityName}</p>
-          <h2>Hitos del proceso</h2>
-        </div>
-        <button type="button" className="primary-button" onClick={() => setPresenting(true)}>Presentar el proceso y el Perfil</button>
-      </div>
+  if (section === "presentacion") return (
+    <div className="process-panel process-panel--presentation">
+      <button type="button" className="primary-button" onClick={() => setPresenting(true)}>Presentar el proceso y el Perfil</button>
       <p className="panel-note">
-        Talleres y sesiones con fecha: el impulso, la presentación del Perfil, la priorización y el Plan de Acción.
-        La presentación reúne estos hitos y las conclusiones y recomendaciones elegidas del Perfil vigente.
-        Incluye las fuentes que se han preparado para el expediente.
+        {slides.length} diapositivas: los hitos del proceso, los resultados del Perfil vigente y sus conclusiones y
+        recomendaciones elegidas{slides.some(slide => slide.type === "documentary-page") ? ", con las páginas preparadas para el expediente" : ""}.
+        Termina en el ciclo de planificación.
       </p>
-
-      {(onSavePresentation || savedPresentation) && <details className="process-deck">
-        <summary>Presentación del expediente</summary>
+      {(onSavePresentation || savedPresentation) && <div className="process-deck">
+        <h3>Presentación del expediente</h3>
         {savedPresentation && <p className="panel-note">
           {slides.some(slide => slide.type === "documentary-page")
             ? `Asociada a «${savedPresentation.profileTitle}».`
             : `La presentación guardada corresponde a «${savedPresentation.profileTitle}». Para volver a proyectarla, recupera esa revisión o carga una presentación de la revisión vigente.`}
         </p>}
+        {!savedPresentation && <p className="panel-note">Sin presentación propia: se proyecta la que COMPÁS compone con el expediente.</p>}
         {onSavePresentation && <div className="process-deck__actions">
           <label>{savedPresentation ? "Reemplazar presentación (JSON)" : "Cargar presentación (JSON)"}
             <input type="file" accept=".json,application/json" disabled={savingPresentation} onChange={event => {
@@ -113,8 +111,19 @@ export function ProcessPanel({ municipalityName, milestones, slides, authorName,
         </div>}
         {presentationMessage && <p role="status">{presentationMessage}</p>}
         {presentationError && <p role="alert" className="process-form__error">{presentationError}</p>}
-      </details>}
+      </div>}
+      {presenting && (
+        <ProcessPresentation
+          slides={slides}
+          onClose={() => setPresenting(false)}
+          onGoToCycle={() => { setPresenting(false); onGoToCycle(); }}
+        />
+      )}
+    </div>
+  );
 
+  if (section === "hitos") return (
+    <div className="process-panel">
       {ordered.length === 0
         ? <p className="empty-state">Todavía no hay hitos registrados.</p>
         : (
@@ -133,31 +142,26 @@ export function ProcessPanel({ municipalityName, milestones, slides, authorName,
             ))}
           </ol>
         )}
+    </div>
+  );
 
-      {onChange && (
-        <fieldset className="process-form">
-          <legend>Registrar un hito</legend>
-          <label>Tipo
-            <select value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value as ProcessMilestoneKind })}>
-              {PROCESS_MILESTONE_KINDS.map((k) => <option key={k.id} value={k.id}>{k.label}</option>)}
-            </select>
-          </label>
-          <label>Fecha<input type="date" value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} /></label>
-          <label className="process-form__wide">Título<input type="text" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} /></label>
-          <label className="process-form__wide">Lugar (opcional)<input type="text" value={draft.place} onChange={(e) => setDraft({ ...draft, place: e.target.value })} /></label>
-          <label className="process-form__full">Nota (opcional)<textarea rows={2} value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} /></label>
-          {error && <p className="process-form__error" role="alert">{error}</p>}
-          <button type="button" className="primary-button" onClick={add}>Añadir hito</button>
-        </fieldset>
-      )}
-
-      {presenting && (
-        <ProcessPresentation
-          slides={slides}
-          onClose={() => setPresenting(false)}
-          onGoToCycle={() => { setPresenting(false); onGoToCycle(); }}
-        />
-      )}
-    </section>
+  if (!onChange) return <p className="panel-note">Hace falta permiso de edición del expediente para registrar hitos.</p>;
+  return (
+    <div className="process-panel">
+      <fieldset className="process-form">
+        <legend>Registrar un hito</legend>
+        <label>Tipo
+          <select value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value as ProcessMilestoneKind })}>
+            {PROCESS_MILESTONE_KINDS.map((k) => <option key={k.id} value={k.id}>{k.label}</option>)}
+          </select>
+        </label>
+        <label>Fecha<input type="date" value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} /></label>
+        <label className="process-form__wide">Título<input type="text" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} /></label>
+        <label className="process-form__wide">Lugar (opcional)<input type="text" value={draft.place} onChange={(e) => setDraft({ ...draft, place: e.target.value })} /></label>
+        <label className="process-form__full">Nota (opcional)<textarea rows={2} value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} /></label>
+        {error && <p className="process-form__error" role="alert">{error}</p>}
+        <button type="button" className="primary-button" onClick={add}>Añadir hito</button>
+      </fieldset>
+    </div>
   );
 }

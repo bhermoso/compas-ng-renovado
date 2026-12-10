@@ -189,7 +189,8 @@ import {
   type MunicipalActionPlanModuleReview,
   ACTION_PLAN_CATALOG,
 } from "./domain/action-plan-catalog";
-import { LocalHealthPlanningCycle, DocumentIngestionPanel, DocumentRepositoryPanel, EvidenceStorePanel, HealthReportViewer, EstudiosComplementariosPanel, ActivosSaludPanel, ThematicPrioritisationPanel, CitizenParticipationSummary, ThematicPrioritisationModal, PipelineTracePanel, LT1Panel, OITPanel, ReconciliacionPanel, PrioritizationPanel, LecturaEstrategicaView, PAIView, DeliberativePrioritySelectionPanel, ActionPlanCatalogPanel, GESPanel, LocalHealthPlanOutline, AgendaBoard, ProcessPanel, GroupMotorDecisionSummary } from "./ui/components";
+import { LocalHealthPlanningCycle, DocumentIngestionPanel, DocumentRepositoryPanel, EvidenceStorePanel, HealthReportViewer, EstudiosComplementariosPanel, ActivosSaludPanel, ThematicPrioritisationPanel, CitizenParticipationSummary, ThematicPrioritisationModal, PipelineTracePanel, LT1Panel, OITPanel, ReconciliacionPanel, PrioritizationPanel, LecturaEstrategicaView, PAIView, DeliberativePrioritySelectionPanel, ActionPlanCatalogPanel, GESPanel, LocalHealthPlanOutline, AgendaBoard, ProcessPanel, GroupMotorDecisionSummary, type ProcessSection } from "./ui/components";
+import { sortMilestones } from "./domain/process/ProcessMilestone";
 import type { AgendaActuation } from "./domain/agenda/AgendaActuation";
 import { removeSupersededValidatedPlan, type PlanDocument } from "./domain/action-plan-catalog/PlanDocument";
 import type { ProfilePlanLink } from "./application/action-plan/profilePlanLinks";
@@ -441,6 +442,7 @@ export default function App() {
   const [profileMaintenanceRequest,setProfileMaintenanceRequest] = useState<{municipalityId:string;kinds:ProfileUpdateKind[];nonce:number}>();
   const [agendaFocusId, setAgendaFocusId] = useState<string | undefined>(undefined);
   const [planTab, setPlanTab] = useState<PlanSection | null>(null);
+  const [processTab, setProcessTab] = useState<ProcessSection | null>(null);
   // Desde «<Municipio> elige»: abrir «Decisión del Grupo Motor» y llevar a la aprobación del Perfil.
   const [focusGroupMotorDecision, setFocusGroupMotorDecision] = useState(false);
   useEffect(() => {
@@ -4466,27 +4468,64 @@ export default function App() {
           );
         })()}
 
-        {view !== "inicio" && view !== "repositorio" && view !== "plan" && view !== "psl" && (
+        {/* ── 00 Proceso: portada común y una columna por sección, como Diagnóstico ── */}
+        {view === "proceso" && (() => {
+          const milestones = sortMilestones(workspace.processMilestones ?? []);
+          const yearSpan = milestones.length ? `${milestones[0].date.slice(0, 4)}${milestones[milestones.length - 1].date.slice(0, 4) !== milestones[0].date.slice(0, 4) ? `–${milestones[milestones.length - 1].date.slice(0, 4)}` : ""}` : "";
+          const hasOwnPresentation = processSlides.some(slide => slide.type === "documentary-page");
+          const sections: { id: ProcessSection; title: string; summary: string }[] = [
+            { id: "presentacion", title: "Presentación", summary: `${processSlides.length} diapositivas${hasOwnPresentation ? " · con páginas del expediente" : ""}` },
+            { id: "hitos", title: "Hitos del proceso", summary: milestones.length ? `${milestones.length} ${milestones.length === 1 ? "hito" : "hitos"} · ${yearSpan}` : "Sin hitos registrados" },
+            { id: "registrar", title: "Registrar un hito", summary: documentWriteAllowed ? "Fecha, tipo, título, lugar y nota" : "Requiere permiso de edición" },
+          ];
+          const panel = (section: ProcessSection) => (
+            <ProcessPanel
+              key={`${workspace.municipality.identity.id}-${section}`}
+              municipalityName={municipality.name}
+              milestones={workspace.processMilestones ?? []}
+              slides={processSlides}
+              authorName={remoteClient.auth.currentUser?.email || remoteClient.auth.currentUser?.displayName || ""}
+              onChange={documentWriteAllowed ? handleProcessMilestonesChange : undefined}
+              savedPresentation={workspace.processPresentation}
+              onSavePresentation={documentWriteAllowed ? handleSaveProcessPresentation : undefined}
+              onGoToCycle={() => setView(hasOwnPresentation ? "priorizacion" : "inicio")}
+              section={section}
+            />
+          );
+          return (
+            <section key="proceso" className="hp plan-page process-page workspace-page" aria-labelledby="workspace-cover-title" style={{"--plan-cols": sections.length} as CSSProperties}>
+              <CompasCover
+                title="Proceso"
+                context="00 · Proceso"
+                subtitle={<><strong>{municipality.name}</strong>{municipality.province && ` · ${municipality.province}`}{municipality.ineCode && ` · INE ${municipality.ineCode}`}</>}
+                side={<p className="hp-cover__mission">Talleres, sesiones y decisiones con fecha del proceso local de salud, y la presentación del proceso y del Perfil vigente.</p>}
+              />
+              {sections.map((section, index) => (
+                <details
+                  key={section.id}
+                  className={`plan-page__section hp-phase hp-phase--${index + 1}`}
+                  data-plan-section={section.id}
+                  open={processTab === section.id}
+                  onToggle={event => {
+                    const isOpen = event.currentTarget.open;
+                    setProcessTab(current => isOpen ? section.id : current === section.id ? null : current);
+                  }}
+                >
+                  <summary><strong>{section.title}</strong><span>{section.summary}</span></summary>
+                  {processTab === section.id && <div className="plan-page__body">{panel(section.id)}</div>}
+                </details>
+              ))}
+            </section>
+          );
+        })()}
+
+        {view !== "inicio" && view !== "repositorio" && view !== "plan" && view !== "psl" && view !== "proceso" && (
           <section key={view} className="hp workspace-page" aria-labelledby="workspace-cover-title">
             <CompasCover
               title={NAV_ITEMS.find(item => item.id === view)?.label ?? (view === "analisis" ? "Análisis territorial" : "Lectura Estratégica Local")}
               context="COMPÁS · Planificación Local de Salud"
               subtitle={<><strong>{municipality.name}</strong>{municipality.province && ` · ${municipality.province}`}{municipality.ineCode && ` · INE ${municipality.ineCode}`}</>}
             />
-        {/* ── 00 Proceso — hitos del proceso local y presentación del Perfil ── */}
-        {view === "proceso" && (
-          <ProcessPanel
-            key={workspace.municipality.identity.id}
-            municipalityName={municipality.name}
-            milestones={workspace.processMilestones ?? []}
-            slides={processSlides}
-            authorName={remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || ""}
-            onChange={documentWriteAllowed ? handleProcessMilestonesChange : undefined}
-            savedPresentation={workspace.processPresentation}
-            onSavePresentation={documentWriteAllowed ? handleSaveProcessPresentation : undefined}
-            onGoToCycle={() => setView(processSlides.some(slide => slide.type === "documentary-page") ? "priorizacion" : "inicio")}
-          />
-        )}
         {/* ── ③ Análisis territorial — interpretación territorial (Nivel 2) ── */}
         {/* Orden: resultados (B) → explicabilidad (C) → estado del proceso (A) */}
         {view === "analisis" && (
