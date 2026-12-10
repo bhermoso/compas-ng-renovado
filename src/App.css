@@ -12195,3 +12195,36 @@ h3 {
   box-shadow: 0 1px 2px rgba(15, 23, 42, .08); font-size: .88rem; color: var(--texto-principal);
 }
 .app-version-notice p { margin: 0; flex: 1 1 280px; line-height: 1.5; }
+
+/* ── Botones sin relleno, como la portada (VISUAL-CONTRACT §2) ─────────────
+   Decisión del responsable, 10/12/2026: ningún botón con fondo de color relleno.
+   Fondo blanco, borde fino y acento izquierdo de 3 px en azul institucional.
+   `#root` da a esta regla prioridad sobre las hojas de cada componente. */
+#root :is(
+  .document-form button, .compas-landing__workspace-btn, .municipality-add__btn, .diag-continue__btn,
+  .docx-upload__button, .tp-save-btn, .tp-apply-btn, .tp-modal__btn-save, .tp-panel__open-btn,
+  .psl-validate-action__btn, .psl-chapter-editor__save-btn, .exp-card__next-btn, .fval-form__btn,
+  .psl-approve-action__btn, .psl-doc-compile-action__btn, .ges-btn--primary, .ekc-interp-form__submit,
+  .plan-document-actions > button, .agenda-toolbar .agenda-primary, .backup-panel button,
+  .diagnosis-timeline__filters button[aria-pressed="true"]
+) {
+  background: var(--blanco);
+  color: var(--texto-principal);
+  border: 1px solid var(--borde);
+  border-left: 3px solid var(--azul);
+  box-shadow: none;
+}
+#root :is(
+  .document-form button, .compas-landing__workspace-btn, .municipality-add__btn, .diag-continue__btn,
+  .docx-upload__button, .tp-save-btn, .tp-apply-btn, .tp-modal__btn-save, .tp-panel__open-btn,
+  .psl-validate-action__btn, .psl-chapter-editor__save-btn, .exp-card__next-btn, .fval-form__btn,
+  .psl-approve-action__btn, .psl-doc-compile-action__btn, .ges-btn--primary, .ekc-interp-form__submit,
+  .plan-document-actions > button, .agenda-toolbar .agenda-primary, .backup-panel button,
+  .diagnosis-timeline__filters button[aria-pressed="true"]
+):hover:not(:disabled) {
+  background: var(--blanco);
+  color: var(--azul);
+  border-color: var(--azul);
+}
+/* El filtro activo se distingue por el texto y el borde azules, sin relleno. */
+#root .diagnosis-timeline__filters button[aria-pressed="true"] { color: var(--azul); border-color: var(--azul); font-weight: 700; }
