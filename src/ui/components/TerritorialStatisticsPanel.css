@@ -8,7 +8,7 @@
 .tsp-progress progress{width:220px}
 .tsp-history{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size: var(--fs-xs)}
 .external-profile .tsp-history button{min-height:32px;padding:4px 10px;font-size: var(--fs-2xs);border:1px solid var(--ep-line)}
-.external-profile .tsp-history button[aria-pressed="true"]{background:var(--ep-blue);color:white}
+.external-profile .tsp-history button[aria-pressed="true"]{background:var(--blanco);border-color:var(--azul);color:var(--azul);font-weight:700}
 .tsp-meta{font-size: var(--fs-xs);color:var(--ep-muted);margin:0}
 .tsp-empty{background:white;border:1px solid var(--ep-line);padding:20px;color:var(--ep-muted)}
 .tsp-downloads{display:flex;flex-wrap:wrap;gap:10px}
@@ -54,11 +54,14 @@
   color: var(--azul-profundo);
   cursor: pointer;
 }
+/* Sin relleno (decisión del 10/12/2026): el elegido se distingue por texto y borde azules. */
 .diagnosis-page .tsp button.ep-primary,
 .diagnosis-page .tsp button[aria-pressed="true"] {
-  border-color: var(--azul-profundo);
-  background: var(--azul-profundo);
-  color: var(--blanco);
+  border-color: var(--azul);
+  border-left: 3px solid var(--azul);
+  background: var(--blanco);
+  color: var(--azul);
+  font-weight: 700;
 }
 .diagnosis-page .tsp button:disabled { opacity: .55; cursor: default; }
 .diagnosis-page .tsp button:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; }
