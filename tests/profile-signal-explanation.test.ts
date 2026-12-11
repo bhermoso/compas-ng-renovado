@@ -35,3 +35,27 @@ describe("explicación del indicador Perfil", () => {
     expect(e.steps).toEqual([]);
   });
 });
+
+describe("resumen de las marcas de la comprobación", () => {
+  const zagraFlags = [
+    "LECTURA: La descarga no trae un valor publicado e inequívoco para adrh-edad-media (municipio); se conserva 46,4.",
+    "C5: La descarga no trae un valor publicado e inequívoco para adrh-gini (municipio); se conserva 26,9.",
+    "C10: La descarga no trae un valor publicado e inequívoco para censo-ocupados (municipio); se conserva 39,2.",
+    "C10: La descarga no trae un valor publicado e inequívoco para ieca-paro-registrado (municipio); se conserva 34.",
+    "C5: No se puede comprobar que el índice de Gini municipal es inferior al provincial: falta un valor inequívoco en la descarga.",
+    "C10: No se puede comprobar que la proporción de ocupadas es inferior a la provincial: falta un valor inequívoco en la descarga.",
+    "LECTURA: No se puede comprobar que la edad media de Zagra supera a la provincial: falta un valor inequívoco en la descarga.",
+    "R6: Se apoya en C5, C10, marcada para revisar.",
+  ];
+  it("las resume en frases y conserva la lista para consultarla", () => {
+    const d = diag({ flags: zagraFlags, state: "review", stored: { flags: [] } as never });
+    const e = explainProfileSignal(lib([{ id: "v1", title: "Z", status: "review" }]), d, "2026-12-09T00:00:00Z");
+    expect(e.why).toEqual([
+      "La consulta de hoy al INE y al IECA, que es ligera, no trae un valor inequívoco para 4 indicadores que cita el Perfil (2 de renta del Atlas de distribución de renta de los hogares (INE), 1 de Censo de población (INE) y 1 de estadísticas del IECA). El Perfil conserva sus cifras, pero no se pueden contrastar.",
+      "Por esa falta de valores, 3 afirmaciones de las conclusiones C5 y C10 y la lectura de conjunto no se pueden comprobar.",
+      "La recomendación R6 se apoya en conclusiones marcadas.",
+      "Con la descarga guardada no hay marcas: estas salen solo de la consulta de hoy. Una descarga completa en Diagnóstico territorial dirá si los valores existen.",
+    ]);
+    expect(e.flagDetails).toHaveLength(8);
+  });
+});
