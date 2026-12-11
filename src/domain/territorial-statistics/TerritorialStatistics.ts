@@ -31,6 +31,12 @@ export interface TerritorialSource {
   url: string;
   /** Notas originales de la fuente, si las publica. */
   notes?: string;
+  /**
+   * Fecha en que se consultó esta fuente, si difiere de la de la descarga: una
+   * descarga se actualiza fuente a fuente y conserva lo que hoy no respondió
+   * (CONTRACT-TERRITORIAL-STATISTICS §9.5). Sin ella, vale la de la descarga.
+   */
+  retrievedAt?: string;
 }
 
 export interface TerritorialObservation {

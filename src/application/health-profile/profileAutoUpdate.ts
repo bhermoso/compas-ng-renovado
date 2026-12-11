@@ -11,7 +11,7 @@
  */
 import type { MunicipalityWorkspace } from "../../domain/workspace";
 import type { TerritorialStatisticsSnapshot } from "../../domain/territorial-statistics/TerritorialStatistics";
-import { blockingFailures, latestSnapshot, replacementLossReason } from "../territorial-statistics/snapshots";
+import { blockingFailures, consolidateTerritorialSnapshot, latestSnapshot, replacementLossReason } from "../territorial-statistics/snapshots";
 import { replaceTerritorialSnapshots } from "../document-files/expedienteArchive";
 import { appendExternalProfile } from "./externalProfiles";
 import { inspectProfileFreshness } from "./profileFreshness";
@@ -31,19 +31,23 @@ export interface AutoUpdatePlan {
   actions: string[];
 }
 
-/** La descarga nueva se guarda solo si está completa y aporta algo a la conservada. */
+/**
+ * La descarga nueva se une a la guardada fuente a fuente (CONTRACT-TERRITORIAL-STATISTICS
+ * §9.5) y se guarda si la unión aporta algo: fuentes recuperadas, valores nuevos o
+ * distintos, o un catálogo nuevo. Nunca si la unión pierde algo de la guardada.
+ */
 export function shouldSaveDownload(saved: TerritorialStatisticsSnapshot | undefined, fresh: TerritorialStatisticsSnapshot | undefined, ineCode: string | undefined, municipalityId: string): string | true {
   if (!fresh) return "Sin consulta oficial.";
   if (fresh.municipalityId !== municipalityId || fresh.ineCode !== ineCode) return "La consulta no corresponde al municipio del expediente.";
-  const blocking = blockingFailures(fresh);
-  if (blocking.length) return `Consulta oficial con ${blocking.length} incidencias: no se guarda.`;
-  if (!fresh.observations.some(o => o.value !== null)) return "La consulta oficial no trae valores.";
+  const merged = consolidateTerritorialSnapshot(saved, fresh).snapshot;
+  if (!merged.observations.some(o => o.value !== null)) return "La consulta oficial no trae valores.";
   if (!saved) return true;
   if (fresh.retrievedAt <= saved.retrievedAt) return "La descarga guardada es posterior a la consulta.";
-  const loss = replacementLossReason(saved, fresh);
+  const loss = replacementLossReason(saved, merged);
   if (loss) return `No sustituye a la guardada (CONTRACT-TERRITORIAL-STATISTICS §9.5): ${loss}`;
-  if (blockingFailures(saved).length || saved.catalogVersion !== fresh.catalogVersion) return true;
-  return compareMonitorSources(saved, fresh) === "changed" ? true : "La descarga guardada sigue al día.";
+  const published = (x: TerritorialStatisticsSnapshot) => x.observations.filter(o => o.value !== null).length;
+  if (blockingFailures(merged).length < blockingFailures(saved).length || saved.catalogVersion !== fresh.catalogVersion || published(merged) > published(saved)) return true;
+  return compareMonitorSources(saved, merged) === "changed" ? true : "La descarga guardada sigue al día.";
 }
 
 export function planAutoUpdate(ws: MunicipalityWorkspace, fresh: TerritorialStatisticsSnapshot | undefined, now: Date, newId: () => string): AutoUpdatePlan {
@@ -53,8 +57,10 @@ export function planAutoUpdate(ws: MunicipalityWorkspace, fresh: TerritorialStat
   const save = shouldSaveDownload(saved, fresh, identity.ineCode, identity.id);
   let snapshots = ws.territorialStatistics;
   if (save === true && fresh) {
-    snapshots = replaceTerritorialSnapshots({ ...fresh, retrievedBy: AUTO_UPDATE_AUTHOR });
-    actions.push(`Descarga guardada: ${fresh.observations.filter(o => o.value !== null).length} valores de ${fresh.sources.length} tablas y consultas; sustituye a la del ${saved ? saved.retrievedAt.slice(0, 10) : "—"}.`);
+    const { snapshot, carried } = consolidateTerritorialSnapshot(saved, fresh);
+    snapshots = replaceTerritorialSnapshots({ ...snapshot, retrievedBy: AUTO_UPDATE_AUTHOR });
+    const kept = carried.length ? ` Conserva ${carried.length} ${carried.length === 1 ? "fuente" : "fuentes"} que hoy no respondieron, con su fecha anterior.` : "";
+    actions.push(`Descarga guardada: ${snapshot.observations.filter(o => o.value !== null).length} valores de ${snapshot.sources.length} tablas y consultas; actualiza la del ${saved ? saved.retrievedAt.slice(0, 10) : "—"}.${kept}`);
   } else if (save !== true) {
     actions.push(save);
   }

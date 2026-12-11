@@ -25,7 +25,7 @@ function sourceLine(snapshot: TerritorialStatisticsSnapshot, sourceId: string): 
   const s = snapshot.sources.find(x => x.id === sourceId);
   if (!s) return { text: "Fuente no registrada", locator: "" };
   const kind = s.provider === "INE" ? "tabla" : s.id.startsWith("ieca-grid") ? "capa" : "consulta";
-  return { text: `${s.provider} · ${s.product} · ${s.title}`, locator: `${kind} ${s.table} · consultado ${snapshot.retrievedAt.slice(0, 10)}` };
+  return { text: `${s.provider} · ${s.product} · ${s.title}`, locator: `${kind} ${s.table} · consultado ${(s.retrievedAt ?? snapshot.retrievedAt).slice(0, 10)}` };
 }
 
 export function municipalObservation(snapshot: TerritorialStatisticsSnapshot, indicatorId: string): TerritorialObservation | undefined {
@@ -324,7 +324,7 @@ export function provenanceCsv(snapshot: TerritorialStatisticsSnapshot): string {
   const head = ["indicador", "denominación en la fuente", "ámbito", "código", "territorio", "periodo", "valor publicado", "unidad", "secreto", "derivado", "proveedor", "tabla o consulta", "título", "serie", "dirección", "consultado"];
   const rows = snapshot.observations.map(o => {
     const s = snapshot.sources.find(x => x.id === o.sourceId);
-    return [o.indicatorId, o.label, o.level, o.territoryCode, o.territoryName, o.period, o.literal, o.unit, o.secret ? "sí" : "", o.derived ? o.derived.method : "", s?.provider, s?.table, s?.title, o.seriesCode, s?.url, snapshot.retrievedAt];
+    return [o.indicatorId, o.label, o.level, o.territoryCode, o.territoryName, o.period, o.literal, o.unit, o.secret ? "sí" : "", o.derived ? o.derived.method : "", s?.provider, s?.table, s?.title, o.seriesCode, s?.url, s?.retrievedAt ?? snapshot.retrievedAt];
   });
   return csv([head, ...rows]);
 }
