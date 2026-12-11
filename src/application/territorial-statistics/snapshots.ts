@@ -86,3 +86,85 @@ export function incompleteDownloadNotice(next: TerritorialStatisticsSnapshot): s
   const list = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} y ${parts.at(-1)}` : parts[0];
   return `La descarga llega incompleta: no respondieron ${list}. Si la guardas, el Perfil no podrá contrastar las cifras de esas fuentes y la vigilancia programada no la sustituirá por otra menos completa. Lo normal es repetirla cuando las fuentes respondan.`;
 }
+
+/** Fecha de consulta de una fuente: la suya o, si no la lleva, la de la descarga. */
+export const sourceRetrievedAt = (snapshot: TerritorialStatisticsSnapshot, sourceId: string) =>
+  snapshot.sources.find(s => s.id === sourceId)?.retrievedAt ?? snapshot.retrievedAt;
+
+/** Identificador de la fuente a la que se refiere una incidencia, si se puede saber. */
+function failureSourceId(f: { scope: string }, snapshots: TerritorialStatisticsSnapshot[]): string | undefined {
+  let m: RegExpMatchArray | null;
+  if ((m = f.scope.match(/^(?:IECA · consulta|BADEA) (\d+)/))) return `badea-${m[1]}`;
+  if (/^IECA · malla/.test(f.scope)) return snapshots.flatMap(s => s.grid ? [s.grid.sourceId] : [])[0] ?? "ieca-grid";
+  if ((m = f.scope.match(/^INE (\d+)$/))) return `ine-${m[1]}`;
+  if ((m = f.scope.match(/^INE · (.+)$/))) {
+    const title = m[1];
+    return snapshots.flatMap(s => s.sources).find(src => src.provider === "INE" && src.title === title)?.id;
+  }
+  return undefined;
+}
+
+export interface ConsolidatedDownload {
+  snapshot: TerritorialStatisticsSnapshot;
+  /** Fuentes que hoy no respondieron y conservan los datos de una descarga anterior. */
+  carried: Array<{ sourceId: string; title: string; retrievedAt: string }>;
+}
+
+/**
+ * Une la descarga guardada y la nueva fuente a fuente (CONTRACT-TERRITORIAL-STATISTICS
+ * §9.5): cada fuente que respondió hoy se toma de la nueva, con su fecha; cada fuente
+ * que no respondió conserva lo que tenía, con la fecha en que se consultó. Así una
+ * descarga nunca empeora la guardada porque se caiga una fuente. Constan como
+ * incidencias solo las fuentes que no tienen datos en ninguna de las dos.
+ */
+export function consolidateTerritorialSnapshot(
+  saved: TerritorialStatisticsSnapshot | undefined,
+  fresh: TerritorialStatisticsSnapshot,
+): ConsolidatedDownload {
+  const stamp = (s: TerritorialStatisticsSnapshot) => s.sources.map(src => ({ ...src, retrievedAt: src.retrievedAt ?? s.retrievedAt }));
+  if (!saved || saved.municipalityId !== fresh.municipalityId || saved.ineCode !== fresh.ineCode) {
+    return { snapshot: { ...fresh, sources: stamp(fresh) }, carried: [] };
+  }
+  // Una fuente respondió hoy si aporta alguna observación o si su único problema es
+  // que no publica el municipio.
+  const freshFailed = new Set(blockingFailures(fresh).map(f => failureSourceId(f, [fresh, saved])).filter((x): x is string => !!x));
+  const responded = new Set(fresh.observations.map(o => o.sourceId));
+  const carriedIds = new Set(
+    saved.observations.map(o => o.sourceId).filter(id => !responded.has(id) &&
+      // Con el mismo catálogo, una fuente que falta en la nueva es una fuente que falló;
+      // con otro catálogo, solo se conservan las que constan como fallidas.
+      (freshFailed.has(id) || (saved.catalogVersion === fresh.catalogVersion && !fresh.sources.some(s => s.id === id)))),
+  );
+  const savedSources = stamp(saved);
+  const carriedSources = savedSources.filter(s => carriedIds.has(s.id));
+  const freshSources = stamp(fresh).filter(s => !carriedIds.has(s.id));
+  const keepGrid = !fresh.grid && saved.grid;
+  const gridSource = keepGrid ? savedSources.find(s => s.id === saved.grid!.sourceId) : undefined;
+  const sources = [...freshSources, ...carriedSources, ...(gridSource && !carriedIds.has(gridSource.id) ? [gridSource] : [])];
+  const observations = [...fresh.observations, ...saved.observations.filter(o => carriedIds.has(o.sourceId))];
+  const covered = new Set([...carriedIds, ...(keepGrid ? [saved.grid!.sourceId] : [])]);
+  const failures = fresh.failures.filter(f => {
+    const id = failureSourceId(f, [fresh, saved]);
+    return !(id && (covered.has(id) || (id === "ieca-grid" && keepGrid)));
+  });
+  const carried = [...carriedSources, ...(gridSource && !carriedIds.has(gridSource.id) ? [gridSource] : [])]
+    .map(s => ({ sourceId: s.id, title: `${s.provider} · ${s.title}`, retrievedAt: s.retrievedAt! }));
+  return {
+    snapshot: { ...fresh, sources, observations, failures, ...(keepGrid ? { grid: saved.grid } : {}) },
+    carried,
+  };
+}
+
+/** Fechas de consulta por fuente cuando no coinciden todas: «INE, 11/12/2026; IECA, 09/12/2026». */
+export function sourceDatesNote(snapshot: TerritorialStatisticsSnapshot): string | undefined {
+  const dates = new Map<string, Set<string>>();
+  for (const src of snapshot.sources) {
+    const d = (src.retrievedAt ?? snapshot.retrievedAt).slice(0, 10);
+    if (!dates.has(src.provider)) dates.set(src.provider, new Set());
+    dates.get(src.provider)!.add(d);
+  }
+  const all = new Set([...dates.values()].flatMap(s => [...s]));
+  if (all.size <= 1) return undefined;
+  const es = (d: string) => d.split("-").reverse().join("/");
+  return [...dates.entries()].map(([provider, ds]) => `${provider}, ${[...ds].sort().map(es).join(" y ")}`).join("; ");
+}

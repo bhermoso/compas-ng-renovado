@@ -2,7 +2,7 @@
 
 > Estadística territorial oficial para el Perfil de Salud Local: búsqueda, descarga,
 > conservación e integración en la revisión.
-> Versión 1.5.0 — 2026-12-11
+> Versión 2.0.0 — 2026-12-11
 > Estado: VIGENTE
 >
 > Desarrolla el dominio «determinantes sociales» y el eje de desigualdad del
@@ -128,32 +128,40 @@ Una fuente nueva entra por reforma de este contrato y nueva versión del catálo
 
 ## 9. Conservación
 
-1. Cada descarga es una instantánea inmutable (`compas-territorial-statistics/v1`):
-   municipio, código INE, fecha, autor, versión del catálogo, fuentes con su
-   dirección de consulta, observaciones, malla e incidencias.
-2. Se guarda en el expediente compartido (campo `territorialStatistics`) cuando
-   el usuario lo decide, tras revisarla, o cuando la vigilancia programada obtiene
-   una descarga completa que aporta algo a la guardada (`CONTRACT-PROFILE-UPDATER`
-   §12 bis). En ambos casos rige el punto 5.
-3. Copia única: la descarga guardada sustituye a las anteriores. En el Archivo del
+1. Cada descarga es una instantánea (`compas-territorial-statistics/v1`): municipio,
+   código INE, fecha, autor, versión del catálogo, fuentes con su dirección y su
+   fecha de consulta, observaciones, malla e incidencias.
+2. Se guarda en el expediente compartido (campo `territorialStatistics`) cuando el
+   usuario lo decide, tras revisarla, o cuando la vigilancia programada obtiene una
+   consulta que aporta algo a la guardada (`CONTRACT-PROFILE-UPDATER` §12 bis). En
+   ambos casos rige el punto 5.
+3. Copia única: el expediente conserva una sola descarga. En el Archivo del
    expediente, las descargas oficiales se pueden consultar y exportar. Su renovación
-   se realiza desde el panel de Estadística territorial al guardar otra descarga.
+   se realiza desde el panel de Estadística territorial o por la vigilancia.
 4. La evolución entre ciclos se obtiene pidiendo más periodos a la fuente (§12.3),
    no conservando descargas anteriores.
-5. Una descarga no sustituye a la guardada si es menos completa: con más fuentes
-   sin respuesta o con menos valores publicados. COMPÁS no la guarda y dice por
-   qué. Con copia única, sustituirla borraría datos que la guardada tiene. Motivo:
-   el 9/12/2026, con la API del INE caída (error 503), las descargas guardadas
-   sustituyeron a otras completas sin ninguna tabla del INE.
-6. Una descarga con fuentes sin respuesta solo se guarda desde el panel si la
-   persona lo confirma tras ver cuántas consultas fallaron de cada fuente; la
-   vigilancia programada no la guarda nunca. Que una fuente **no publique el
-   municipio** (tablas del INE o consultas del IECA que no recogen municipios
-   pequeños) no es una incidencia sino una ausencia estructural: consta en la
-   descarga, pero no impide guardarla ni cuenta como fuente sin respuesta.
-   Motivo: el 9/12/2026 se guardó en Zagra una descarga sin ningún dato del INE, y
-   sus dos ausencias estructurales del IECA impedían que la vigilancia guardara
-   ninguna otra.
+5. **Actualización fuente a fuente.** Una descarga nueva no sustituye entera a la
+   guardada: se une con ella por fuentes (cada tabla del INE, cada consulta del IECA
+   y la malla). Cada fuente que respondió se toma de la nueva, con la fecha de hoy;
+   cada fuente que no respondió conserva sus datos y la fecha en que se consultó.
+   Constan como incidencias solo las fuentes sin datos en ninguna de las dos. Con
+   otra versión del catálogo, solo se conservan las fuentes que constan como
+   fallidas. La unión no se guarda si es menos completa que la guardada, con más
+   fuentes sin respuesta o menos valores publicados: COMPÁS dice por qué. Motivo:
+   las fuentes fallan por separado (el 9/12/2026, la API del INE caída; el 11/12,
+   el IECA bloqueado en un navegador), y una descarga entera dependía de que todas
+   respondieran a la vez.
+6. Cuando las fuentes de la descarga tienen fechas distintas, el panel, las páginas
+   de datos y las referencias del Perfil dan la fecha de cada una.
+7. Una descarga que, unida a la guardada, sigue teniendo fuentes sin respuesta solo
+   se guarda desde el panel si la persona lo confirma tras ver cuántas consultas
+   fallaron de cada fuente. La vigilancia la guarda si aporta algo, porque la unión
+   nunca empeora la guardada. Que una fuente **no publique el municipio** (tablas del
+   INE o consultas del IECA que no recogen municipios pequeños) no es una incidencia
+   sino una ausencia estructural: consta en la descarga, pero no impide guardarla ni
+   cuenta como fuente sin respuesta. Motivo: el 9/12/2026 se guardó en Zagra una
+   descarga sin ningún dato del INE, y sus dos ausencias estructurales del IECA
+   impedían que la vigilancia guardara ninguna otra.
 
 ## 10. Paquete para la revisión
 
@@ -263,6 +271,7 @@ Las tablas por provincia de las otras siete provincias andaluzas figuran en `cat
 
 | Fecha | Versión | Cambio | Responsable |
 |---|---|---|---|
+| 2026-12-11 | 2.0.0 | §9.5-9.7: la descarga se actualiza fuente a fuente (cada fuente con su fecha) en lugar de sustituirse entera; fechas por fuente en panel, páginas de datos y referencias. Decisión del responsable: «piensa en una solución más estable» | COMPÁS |
 | 2026-12-11 | 1.5.0 | §9.6: confirmación antes de guardar una descarga con fuentes sin respuesta; «no publica el municipio» es ausencia estructural, no incidencia. Decisión del responsable | COMPÁS |
 | 2026-12-11 | 1.4.0 | §9.2: la vigilancia programada también guarda descargas, solo completas y nunca menos completas que la guardada. Decisión del responsable | COMPÁS |
 | 2026-12-09 | 1.3.2 | §9.5: una descarga menos completa no sustituye a la guardada. Decisión del responsable: «aplica también el resto de lo pendiente», tras perderse con el INE caído las tablas del INE de seis expedientes | COMPÁS |

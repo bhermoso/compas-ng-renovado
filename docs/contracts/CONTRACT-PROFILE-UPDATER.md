@@ -1,7 +1,7 @@
 # CONTRACT-PROFILE-UPDATER
 
 > Actualizador de perfiles: aplicar un cambio declarado a cualquier expediente
-> Versión 1.7.0 — 2026-12-11
+> Versión 1.8.0 — 2026-12-11
 > Estado: VIGENTE
 >
 > Implementación: `src/application/health-profile/profileUpdater.ts`,
@@ -135,7 +135,7 @@ El monitor de servidor lee el manifiesto compartido y comprueba fuentes oficiale
 
 En cada pasada, el monitor hace sin intervención los dos pasos que antes eran manuales, con las mismas reglas que la aplicación:
 
-1. **Descarga.** Si la consulta oficial del expediente está completa (sin incidencias), corresponde a su municipio y código INE, no es menos completa que la guardada (`CONTRACT-TERRITORIAL-STATISTICS` §9.5) y aporta algo (valores nuevos o distintos, catálogo nuevo, o una guardada con incidencias), la descarga con malla se guarda en el expediente y sustituye a la anterior. El autor de la descarga es «Vigilancia programada de COMPÁS».
+1. **Descarga.** La consulta oficial del expediente, si corresponde a su municipio y código INE, se une a la guardada fuente a fuente (`CONTRACT-TERRITORIAL-STATISTICS` §9.5): lo que respondió se renueva y lo que no respondió conserva su dato y su fecha. La unión se guarda si aporta algo (fuentes recuperadas, valores nuevos o distintos, catálogo nuevo) y no es menos completa que la guardada. El autor de la descarga es «Vigilancia programada de COMPÁS».
 2. **Revisión en borrador.** Si el Perfil vigente está validado, no tiene otra revisión pendiente y la descarga guardada produce diferencias en las páginas de datos, en los indicadores o en las cifras enlazadas, el Actualizador prepara una revisión «en revisión» con esos cambios (§3, §6). Su historial dice que la preparó la vigilancia programada.
 3. **Límites.** No valida ni activa revisiones, no aplica cambios de modelo ni paquetes de texto, no apila una segunda revisión pendiente y no actúa sobre un Perfil vigente que esté en revisión. La revisión vigente no cambia hasta que el equipo técnico valida la nueva (§2.1).
 4. **Escritura.** Se guarda con el protocolo del expediente compartido: fragmentos primero y manifiesto al final, solo si nadie guardó desde la lectura. Si alguien guardó entretanto, no se escribe y se intenta en la pasada siguiente.
@@ -149,6 +149,7 @@ Decisión del responsable del 11/12/2026: la vigilancia guarda la descarga y pre
 
 | Fecha | Versión | Cambio | Responsable |
 |---|---|---|---|
+| 2026-12-11 | 1.8.0 | §12 bis.1: la vigilancia une la consulta a la descarga guardada fuente a fuente en lugar de exigir una consulta completa (CONTRACT-TERRITORIAL-STATISTICS 2.0.0). Decisión del responsable | COMPÁS |
 | 2026-12-11 | 1.7.0 | §12 bis.7: la vigilancia solo escribe de 00:00 a 07:00 (Madrid); fuera de esa franja, solo con escritura forzada a mano. Las sesiones abiertas concilian sus cambios. Decisión del responsable | COMPÁS |
 | 2026-12-11 | 1.6.0 | §12 bis: la vigilancia programada guarda la descarga completa y prepara la revisión en borrador; la validación sigue siendo del equipo técnico. Decisión del responsable | COMPÁS |
 | 2026-11-30 | 1.5.0 | §12: vigilancia programada, informe separado y activación controlada | COMPÁS |

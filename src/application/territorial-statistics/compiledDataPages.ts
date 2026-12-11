@@ -9,6 +9,7 @@
  */
 import type { TerritorialObservation, TerritorialStatisticsSnapshot } from "../../domain/territorial-statistics/TerritorialStatistics";
 import { municipalObservation } from "./revisionPackage";
+import { sourceDatesNote } from "./snapshots";
 
 export interface CompiledPages {
   contexto: string[];
@@ -91,7 +92,7 @@ export function compileDataPages(s: TerritorialStatisticsSnapshot): CompiledPage
     const ieca = tags.filter(t => t.startsWith("B")).map(t => t.slice(1));
     const parts = [ine.length ? `INE, tablas ${ine.join(", ")}` : "", ieca.length ? `IECA, consultas ${ieca.join(", ")}` : ""].filter(Boolean);
     tags.forEach(t => cited.add(t));
-    return parts.length ? `Fuentes: ${parts.join("; ")}. Descarga de COMPÁS del ${s.retrievedAt.slice(8, 10)}/${s.retrievedAt.slice(5, 7)}/${s.retrievedAt.slice(0, 4)}. Valores tal como los publica cada fuente.` : "";
+    return parts.length ? `Fuentes: ${parts.join("; ")}. ${sourceDatesNote(s) ? `Descarga de COMPÁS consultada por fuentes: ${sourceDatesNote(s)}` : `Descarga de COMPÁS del ${s.retrievedAt.slice(8, 10)}/${s.retrievedAt.slice(5, 7)}/${s.retrievedAt.slice(0, 4)}`}. Valores tal como los publica cada fuente.` : "";
   };
 
   // ── Contexto y población ──────────────────────────────────────────────────
@@ -226,11 +227,12 @@ export function compileDataPages(s: TerritorialStatisticsSnapshot): CompiledPage
   }
 
   // ── Referencias ───────────────────────────────────────────────────────────
-  const date = `${s.retrievedAt.slice(8, 10)}/${s.retrievedAt.slice(5, 7)}/${s.retrievedAt.slice(0, 4)}`;
+  const esDate = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
   const references = [...cited].sort().flatMap(tag => {
     const src = s.sources.find(x => `${x.provider === "INE" ? "T" : "B"}${x.table}` === tag);
     if (!src) return [];
     const period = [...new Set(s.observations.filter(o => o.sourceId === src.id).map(o => o.period))].join(", ");
+    const date = esDate(src.retrievedAt ?? s.retrievedAt);
     return src.provider === "INE"
       ? [`${tag}. INE. ${src.title}. ${src.product.replace(/ \(INE\)$/, "")}. Año ${period}. Tabla ${src.table}. Consulta ${date}. https://www.ine.es/jaxiT3/Tabla.htm?t=${src.table}`]
       : [`${tag}. IECA. ${src.title}. Año ${period}. Consulta ${src.table} del BADEA. Consulta ${date}.`];

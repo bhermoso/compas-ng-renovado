@@ -30,8 +30,8 @@ describe("la vigilancia guarda una descarga con solo ausencias estructurales", (
     const fresh = { ...base, retrievedAt: "2026-12-11T16:40:00Z", failures: structural, observations: [{ indicatorId: "ieca-x", level: "municipio", territoryCode: "18913", period: "2025", value: 1, literal: "1" }, { indicatorId: "adrh-gini", level: "municipio", territoryCode: "18913", period: "2024", value: 26.9, literal: "26,9" }] } as never;
     expect(shouldSaveDownload(saved, fresh, "18913", "zagra")).toBe(true);
   });
-  it("una incidencia real sigue impidiendo guardar", () => {
+  it("sin descarga guardada, una con incidencias se guarda: lo que falta se completa después fuente a fuente", () => {
     const fresh = { ...base, retrievedAt: "2026-12-11T16:40:00Z", failures: [{ scope: "INE 1", message: "Failed to fetch" }], observations: [{ indicatorId: "a", level: "municipio", territoryCode: "18913", period: "2024", value: 1, literal: "1" }] } as never;
-    expect(shouldSaveDownload(undefined, fresh, "18913", "zagra")).toBe("Consulta oficial con 1 incidencias: no se guarda.");
+    expect(shouldSaveDownload(undefined, fresh, "18913", "zagra")).toBe(true);
   });
 });

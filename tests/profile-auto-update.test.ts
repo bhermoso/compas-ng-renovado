@@ -60,9 +60,10 @@ const ws = (lib = library, snaps = [old]) => ({
 const now = new Date("2026-12-12T04:40:00Z");
 
 describe("actualización automática por la vigilancia", () => {
-  it("guarda solo descargas completas que aportan algo", () => {
+  it("guarda la unión fuente a fuente si aporta algo y no pierde nada", () => {
     expect(shouldSaveDownload(old, fresh, "18011", "alfacar")).toBe(true);
-    expect(shouldSaveDownload(old, { ...fresh, failures: [{ scope: "BADEA 1", message: "timeout" }] }, "18011", "alfacar")).toMatch(/incidencias/);
+    // Una fuente caída que la guardada tampoco tenía: la unión tendría más fuentes sin respuesta.
+    expect(shouldSaveDownload(old, { ...fresh, failures: [{ scope: "BADEA 1", message: "timeout" }] }, "18011", "alfacar")).toMatch(/No sustituye/);
     expect(shouldSaveDownload(fresh, { ...fresh, id: "s3", retrievedAt: "2026-12-13T00:00:00.000Z" }, "18011", "alfacar")).toMatch(/al día/);
     expect(shouldSaveDownload(old, fresh, "18022", "alfacar")).toMatch(/no corresponde/);
     expect(shouldSaveDownload({ ...old, failures: [{ scope: "INE", message: "Failed to fetch" }] }, { ...old, retrievedAt: fresh.retrievedAt }, "18011", "alfacar")).toBe(true);
@@ -73,7 +74,7 @@ describe("actualización automática por la vigilancia", () => {
     const plan = planAutoUpdate(ws(), fresh, now, () => "auto");
     expect(JSON.stringify(ws())).toBe(before);
     expect(plan.savedDownload).toBe(true);
-    expect(plan.workspace?.territorialStatistics).toEqual([{ ...fresh, retrievedBy: AUTO_UPDATE_AUTHOR }]);
+    expect(plan.workspace?.territorialStatistics).toEqual([{ ...fresh, sources: fresh.sources.map(x => ({ ...x, retrievedAt: fresh.retrievedAt })), retrievedBy: AUTO_UPDATE_AUTHOR }]);
     const lib = plan.workspace!.externalProfileLibrary!;
     expect(lib.activeId).toBe("v082");
     expect(lib.profiles.find(p => p.id === "v082")).toEqual(base);

@@ -11,7 +11,7 @@ import {
   annotateMirroredSources, mergeTerritorialResults, retrieveTerritorialStatistics, withIneMirror, revisionPackage, revisionResults, sectionCsv, sectionTable, type CoverageStatus,
 } from '../../application/territorial-statistics';
 import { replaceTerritorialSnapshots } from '../../application/document-files/expedienteArchive';
-import { incompleteDownloadNotice, replacementLossReason } from '../../application/territorial-statistics/snapshots';
+import { consolidateTerritorialSnapshot, incompleteDownloadNotice, replacementLossReason, sourceDatesNote } from '../../application/territorial-statistics/snapshots';
 import './TerritorialStatisticsPanel.css';
 
 interface Props {
@@ -72,8 +72,10 @@ export function TerritorialStatisticsPanel({ municipalityId, municipalityName, i
   const saved = snapshots ?? [];
   // Antes de guardar: una descarga menos completa no sustituye a la guardada, y una
   // con incidencias solo se guarda si la persona lo confirma sabiendo lo que falta.
-  const loss = fresh ? replacementLossReason(latestSnapshot(saved), fresh) : undefined;
-  const incomplete = fresh && !loss ? incompleteDownloadNotice(fresh) : undefined;
+  // La descarga nueva se une a la guardada fuente a fuente (CONTRACT-TERRITORIAL-STATISTICS §9.5).
+  const consolidated = useMemo(() => fresh ? consolidateTerritorialSnapshot(latestSnapshot(saved), fresh) : undefined, [fresh, saved]);
+  const loss = consolidated ? replacementLossReason(latestSnapshot(saved), consolidated.snapshot) : undefined;
+  const incomplete = consolidated && !loss ? incompleteDownloadNotice(consolidated.snapshot) : undefined;
   const canSave = !!fresh && !loss && (!incomplete || acceptIncomplete === fresh.id);
   const shown = fresh ?? saved.find(s => s.id === selectedId) ?? latestSnapshot(saved);
   const coverage = useMemo(() => shown ? profileCoverage(shown, activeProfile) : [], [shown, activeProfile]);
@@ -111,7 +113,7 @@ export function TerritorialStatisticsPanel({ municipalityId, municipalityName, i
     if (!fresh || !onSave) return;
     setBusy(true); setError('');
     try {
-      await onSave(replaceTerritorialSnapshots(fresh), m => setMessage(m));
+      await onSave(replaceTerritorialSnapshots(consolidated?.snapshot ?? fresh), m => setMessage(m));
       setSelectedId(fresh.id); setFresh(undefined);
       setMessage(saved.length ? 'Descarga guardada en Firebase; sustituye a la anterior.' : 'Descarga guardada en el expediente y confirmada por Firebase.');
     } catch (e) { setError(e instanceof Error ? e.message : String(e)); }
@@ -135,6 +137,7 @@ export function TerritorialStatisticsPanel({ municipalityId, municipalityName, i
         {fresh && onSave && <button type="button" className="ep-primary" disabled={busy || !canSave} onClick={() => void save()}>{saved.length ? 'Guardar y sustituir la anterior' : 'Guardar en el expediente'}</button>}
         {fresh && <button type="button" disabled={busy} onClick={() => { setFresh(undefined); setMessage(''); }}>Descartar descarga</button>}
       </div>
+      {fresh && consolidated && consolidated.carried.length > 0 && <p className="ep-help" role="status">Al guardar se conservan {consolidated.carried.length} {consolidated.carried.length === 1 ? 'fuente que hoy no ha respondido' : 'fuentes que hoy no han respondido'}, con los datos y la fecha de la descarga anterior: {consolidated.carried.map(c => `${c.title} (${c.retrievedAt.slice(0, 10).split('-').reverse().join('/')})`).join('; ')}.</p>}
       {fresh && loss && <p className="tsp-save-warning" role="alert">{loss}</p>}
       {fresh && incomplete && <div className="tsp-save-warning" role="alert"><p>{incomplete}</p><label><input type="checkbox" checked={acceptIncomplete === fresh.id} onChange={e => setAcceptIncomplete(e.target.checked ? fresh.id : undefined)} disabled={busy}/> Guardar igualmente, sabiendo que está incompleta</label></div>}
       {!ineCode && <p className="ep-help">El expediente no tiene código INE registrado: indícalo para esta descarga o búscalo por el nombre del municipio. El código usado queda guardado con la descarga. <button type="button" disabled={busy} onClick={() => void lookup()}>Buscar el código de «{municipalityName}»</button></p>}
@@ -150,7 +153,7 @@ export function TerritorialStatisticsPanel({ municipalityId, municipalityName, i
     </nav>}
 
     {!shown ? <p className="tsp-empty">Aún no hay ninguna descarga en este expediente.</p> : <>
-      <p className="tsp-meta">{fresh ? 'Descarga sin guardar' : 'Descarga guardada'} del {when(shown.retrievedAt)} · código INE {shown.ineCode} · catálogo {shown.catalogVersion}{shown.retrievedBy ? ` · ${shown.retrievedBy}` : ''}</p>
+      <p className="tsp-meta">{fresh ? 'Descarga sin guardar' : 'Descarga guardada'} del {when(shown.retrievedAt)} · código INE {shown.ineCode} · catálogo {shown.catalogVersion}{shown.retrievedBy ? ` · ${shown.retrievedBy}` : ''}{!fresh && sourceDatesNote(shown) ? ` · fuentes consultadas en fechas distintas: ${sourceDatesNote(shown)}` : ''}</p>
 
       <div className="tsp-downloads">
         <button type="button" onClick={() => download(JSON.stringify(revisionPackage(shown, activeProfile), null, 2), `${base}-paquete-revision.json`, 'application/json')}>↓ Paquete para la revisión (JSON)</button>
