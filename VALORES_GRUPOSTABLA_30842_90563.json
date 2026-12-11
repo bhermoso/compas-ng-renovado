@@ -1,0 +1,7 @@
+[{"Id":284048, "FK_Variable":482, "Nombre":"Renta neta media por persona", "Codigo":""}
+,{"Id":284052, "FK_Variable":482, "Nombre":"Renta neta media por hogar", "Codigo":""}
+,{"Id":383098, "FK_Variable":482, "Nombre":"Media de la renta por unidad de consumo", "Codigo":""}
+,{"Id":382441, "FK_Variable":482, "Nombre":"Mediana de la renta por unidad de consumo", "Codigo":""}
+,{"Id":382443, "FK_Variable":482, "Nombre":"Renta bruta media por persona", "Codigo":""}
+,{"Id":382444, "FK_Variable":482, "Nombre":"Renta bruta media por hogar", "Codigo":""}
+]

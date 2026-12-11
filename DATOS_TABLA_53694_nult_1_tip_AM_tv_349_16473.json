@@ -1,0 +1,145 @@
+[{"COD":"ADRH9980988", "Nombre":"Total Nacional. Total. Población con ingresos por unidad de consumo por debajo 40% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":16473, "T3_Variable":"Total Nacional", "Nombre":"Total Nacional", "Codigo":"00"}
+,{"Id":451, "T3_Variable":"Sexo", "Nombre":"Total", "Codigo":""}
+,{"Id":322970, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por debajo 40% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":8.9}
+]
+}
+,{"COD":"ADRH9980987", "Nombre":"Total Nacional. Total. Población con ingresos por unidad de consumo por debajo 50% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":16473, "T3_Variable":"Total Nacional", "Nombre":"Total Nacional", "Codigo":"00"}
+,{"Id":451, "T3_Variable":"Sexo", "Nombre":"Total", "Codigo":""}
+,{"Id":322971, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por debajo 50% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":13.9}
+]
+}
+,{"COD":"ADRH9980986", "Nombre":"Total Nacional. Total. Población con ingresos por unidad de consumo por debajo 60% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":16473, "T3_Variable":"Total Nacional", "Nombre":"Total Nacional", "Codigo":"00"}
+,{"Id":451, "T3_Variable":"Sexo", "Nombre":"Total", "Codigo":""}
+,{"Id":322972, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por debajo 60% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":20.2}
+]
+}
+,{"COD":"ADRH9980985", "Nombre":"Total Nacional. Total. Población con ingresos por unidad de consumo por encima 140% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":16473, "T3_Variable":"Total Nacional", "Nombre":"Total Nacional", "Codigo":"00"}
+,{"Id":451, "T3_Variable":"Sexo", "Nombre":"Total", "Codigo":""}
+,{"Id":322973, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por encima 140% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":27.4}
+]
+}
+,{"COD":"ADRH9980984", "Nombre":"Total Nacional. Total. Población con ingresos por unidad de consumo por encima 160% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":16473, "T3_Variable":"Total Nacional", "Nombre":"Total Nacional", "Codigo":"00"}
+,{"Id":451, "T3_Variable":"Sexo", "Nombre":"Total", "Codigo":""}
+,{"Id":322974, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por encima 160% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":19.9}
+]
+}
+,{"COD":"ADRH9980983", "Nombre":"Total Nacional. Total. Población con ingresos por unidad de consumo por encima 200% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":16473, "T3_Variable":"Total Nacional", "Nombre":"Total Nacional", "Codigo":"00"}
+,{"Id":451, "T3_Variable":"Sexo", "Nombre":"Total", "Codigo":""}
+,{"Id":366828, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por encima 200% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":10.6}
+]
+}
+,{"COD":"ADRH9980982", "Nombre":"Total Nacional. Hombres. Población con ingresos por unidad de consumo por debajo 40% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":16473, "T3_Variable":"Total Nacional", "Nombre":"Total Nacional", "Codigo":"00"}
+,{"Id":452, "T3_Variable":"Sexo", "Nombre":"Hombres", "Codigo":"1"}
+,{"Id":322970, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por debajo 40% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":8.8}
+]
+}
+,{"COD":"ADRH9980981", "Nombre":"Total Nacional. Hombres. Población con ingresos por unidad de consumo por debajo 50% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":16473, "T3_Variable":"Total Nacional", "Nombre":"Total Nacional", "Codigo":"00"}
+,{"Id":452, "T3_Variable":"Sexo", "Nombre":"Hombres", "Codigo":"1"}
+,{"Id":322971, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por debajo 50% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":13.7}
+]
+}
+,{"COD":"ADRH9980980", "Nombre":"Total Nacional. Hombres. Población con ingresos por unidad de consumo por debajo 60% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":16473, "T3_Variable":"Total Nacional", "Nombre":"Total Nacional", "Codigo":"00"}
+,{"Id":452, "T3_Variable":"Sexo", "Nombre":"Hombres", "Codigo":"1"}
+,{"Id":322972, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por debajo 60% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":19.6}
+]
+}
+,{"COD":"ADRH9980979", "Nombre":"Total Nacional. Hombres. Población con ingresos por unidad de consumo por encima 140% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":16473, "T3_Variable":"Total Nacional", "Nombre":"Total Nacional", "Codigo":"00"}
+,{"Id":452, "T3_Variable":"Sexo", "Nombre":"Hombres", "Codigo":"1"}
+,{"Id":322973, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por encima 140% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":28.3}
+]
+}
+,{"COD":"ADRH9980978", "Nombre":"Total Nacional. Hombres. Población con ingresos por unidad de consumo por encima 160% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":16473, "T3_Variable":"Total Nacional", "Nombre":"Total Nacional", "Codigo":"00"}
+,{"Id":452, "T3_Variable":"Sexo", "Nombre":"Hombres", "Codigo":"1"}
+,{"Id":322974, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por encima 160% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":20.6}
+]
+}
+,{"COD":"ADRH9980977", "Nombre":"Total Nacional. Hombres. Población con ingresos por unidad de consumo por encima 200% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":16473, "T3_Variable":"Total Nacional", "Nombre":"Total Nacional", "Codigo":"00"}
+,{"Id":452, "T3_Variable":"Sexo", "Nombre":"Hombres", "Codigo":"1"}
+,{"Id":366828, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por encima 200% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":11.0}
+]
+}
+,{"COD":"ADRH9980976", "Nombre":"Total Nacional. Mujeres. Población con ingresos por unidad de consumo por debajo 40% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":16473, "T3_Variable":"Total Nacional", "Nombre":"Total Nacional", "Codigo":"00"}
+,{"Id":453, "T3_Variable":"Sexo", "Nombre":"Mujeres", "Codigo":"6"}
+,{"Id":322970, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por debajo 40% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":9.1}
+]
+}
+,{"COD":"ADRH9980975", "Nombre":"Total Nacional. Mujeres. Población con ingresos por unidad de consumo por debajo 50% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":16473, "T3_Variable":"Total Nacional", "Nombre":"Total Nacional", "Codigo":"00"}
+,{"Id":453, "T3_Variable":"Sexo", "Nombre":"Mujeres", "Codigo":"6"}
+,{"Id":322971, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por debajo 50% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":14.2}
+]
+}
+,{"COD":"ADRH9980974", "Nombre":"Total Nacional. Mujeres. Población con ingresos por unidad de consumo por debajo 60% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":16473, "T3_Variable":"Total Nacional", "Nombre":"Total Nacional", "Codigo":"00"}
+,{"Id":453, "T3_Variable":"Sexo", "Nombre":"Mujeres", "Codigo":"6"}
+,{"Id":322972, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por debajo 60% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":20.8}
+]
+}
+,{"COD":"ADRH9980973", "Nombre":"Total Nacional. Mujeres. Población con ingresos por unidad de consumo por encima 140% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":16473, "T3_Variable":"Total Nacional", "Nombre":"Total Nacional", "Codigo":"00"}
+,{"Id":453, "T3_Variable":"Sexo", "Nombre":"Mujeres", "Codigo":"6"}
+,{"Id":322973, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por encima 140% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":26.6}
+]
+}
+,{"COD":"ADRH9980972", "Nombre":"Total Nacional. Mujeres. Población con ingresos por unidad de consumo por encima 160% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":16473, "T3_Variable":"Total Nacional", "Nombre":"Total Nacional", "Codigo":"00"}
+,{"Id":453, "T3_Variable":"Sexo", "Nombre":"Mujeres", "Codigo":"6"}
+,{"Id":322974, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por encima 160% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":19.3}
+]
+}
+,{"COD":"ADRH9980971", "Nombre":"Total Nacional. Mujeres. Población con ingresos por unidad de consumo por encima 200% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":16473, "T3_Variable":"Total Nacional", "Nombre":"Total Nacional", "Codigo":"00"}
+,{"Id":453, "T3_Variable":"Sexo", "Nombre":"Mujeres", "Codigo":"6"}
+,{"Id":366828, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por encima 200% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":10.2}
+]
+}
+]

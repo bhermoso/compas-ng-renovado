@@ -1,0 +1,36 @@
+[{"COD":"ADRH10551331", "Nombre":"Córdoba. Porcentaje. Fuente de ingreso: salario. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":15, "T3_Variable":"Provincias", "Nombre":"Córdoba", "Codigo":"14"}
+,{"Id":77, "T3_Variable":"Tipo de dato", "Nombre":"Porcentaje", "Codigo":""}
+,{"Id":322962, "T3_Variable":"Distribución de la fuente de ingresos", "Nombre":"Fuente de ingreso: salario", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":55.0}
+]
+}
+,{"COD":"ADRH10551330", "Nombre":"Córdoba. Porcentaje. Fuente de ingreso: pensiones. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":15, "T3_Variable":"Provincias", "Nombre":"Córdoba", "Codigo":"14"}
+,{"Id":77, "T3_Variable":"Tipo de dato", "Nombre":"Porcentaje", "Codigo":""}
+,{"Id":322963, "T3_Variable":"Distribución de la fuente de ingresos", "Nombre":"Fuente de ingreso: pensiones", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":23.5}
+]
+}
+,{"COD":"ADRH10551329", "Nombre":"Córdoba. Porcentaje. Fuente de ingreso: prestaciones por desempleo. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":15, "T3_Variable":"Provincias", "Nombre":"Córdoba", "Codigo":"14"}
+,{"Id":77, "T3_Variable":"Tipo de dato", "Nombre":"Porcentaje", "Codigo":""}
+,{"Id":322964, "T3_Variable":"Distribución de la fuente de ingresos", "Nombre":"Fuente de ingreso: prestaciones por desempleo", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":3.1}
+]
+}
+,{"COD":"ADRH10551328", "Nombre":"Córdoba. Porcentaje. Fuente de ingreso: otras prestaciones. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":15, "T3_Variable":"Provincias", "Nombre":"Córdoba", "Codigo":"14"}
+,{"Id":77, "T3_Variable":"Tipo de dato", "Nombre":"Porcentaje", "Codigo":""}
+,{"Id":322965, "T3_Variable":"Distribución de la fuente de ingresos", "Nombre":"Fuente de ingreso: otras prestaciones", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":5.4}
+]
+}
+,{"COD":"ADRH10551327", "Nombre":"Córdoba. Porcentaje. Fuente de ingreso: otros ingresos. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":15, "T3_Variable":"Provincias", "Nombre":"Córdoba", "Codigo":"14"}
+,{"Id":77, "T3_Variable":"Tipo de dato", "Nombre":"Porcentaje", "Codigo":""}
+,{"Id":322966, "T3_Variable":"Distribución de la fuente de ingresos", "Nombre":"Fuente de ingreso: otros ingresos", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":12.9}
+]
+}
+]

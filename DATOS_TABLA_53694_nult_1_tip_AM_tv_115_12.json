@@ -1,0 +1,145 @@
+[{"COD":"ADRH9980610", "Nombre":"Cádiz. Total. Población con ingresos por unidad de consumo por debajo 40% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":12, "T3_Variable":"Provincias", "Nombre":"Cádiz", "Codigo":"11"}
+,{"Id":451, "T3_Variable":"Sexo", "Nombre":"Total", "Codigo":""}
+,{"Id":322970, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por debajo 40% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":11.6}
+]
+}
+,{"COD":"ADRH9980609", "Nombre":"Cádiz. Total. Población con ingresos por unidad de consumo por debajo 50% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":12, "T3_Variable":"Provincias", "Nombre":"Cádiz", "Codigo":"11"}
+,{"Id":451, "T3_Variable":"Sexo", "Nombre":"Total", "Codigo":""}
+,{"Id":322971, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por debajo 50% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":18.6}
+]
+}
+,{"COD":"ADRH9980608", "Nombre":"Cádiz. Total. Población con ingresos por unidad de consumo por debajo 60% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":12, "T3_Variable":"Provincias", "Nombre":"Cádiz", "Codigo":"11"}
+,{"Id":451, "T3_Variable":"Sexo", "Nombre":"Total", "Codigo":""}
+,{"Id":322972, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por debajo 60% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":27.1}
+]
+}
+,{"COD":"ADRH9980607", "Nombre":"Cádiz. Total. Población con ingresos por unidad de consumo por encima 140% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":12, "T3_Variable":"Provincias", "Nombre":"Cádiz", "Codigo":"11"}
+,{"Id":451, "T3_Variable":"Sexo", "Nombre":"Total", "Codigo":""}
+,{"Id":322973, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por encima 140% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":17.2}
+]
+}
+,{"COD":"ADRH9980606", "Nombre":"Cádiz. Total. Población con ingresos por unidad de consumo por encima 160% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":12, "T3_Variable":"Provincias", "Nombre":"Cádiz", "Codigo":"11"}
+,{"Id":451, "T3_Variable":"Sexo", "Nombre":"Total", "Codigo":""}
+,{"Id":322974, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por encima 160% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":11.7}
+]
+}
+,{"COD":"ADRH9980605", "Nombre":"Cádiz. Total. Población con ingresos por unidad de consumo por encima 200% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":12, "T3_Variable":"Provincias", "Nombre":"Cádiz", "Codigo":"11"}
+,{"Id":451, "T3_Variable":"Sexo", "Nombre":"Total", "Codigo":""}
+,{"Id":366828, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por encima 200% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":5.5}
+]
+}
+,{"COD":"ADRH9980604", "Nombre":"Cádiz. Hombres. Población con ingresos por unidad de consumo por debajo 40% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":12, "T3_Variable":"Provincias", "Nombre":"Cádiz", "Codigo":"11"}
+,{"Id":452, "T3_Variable":"Sexo", "Nombre":"Hombres", "Codigo":"1"}
+,{"Id":322970, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por debajo 40% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":11.2}
+]
+}
+,{"COD":"ADRH9980603", "Nombre":"Cádiz. Hombres. Población con ingresos por unidad de consumo por debajo 50% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":12, "T3_Variable":"Provincias", "Nombre":"Cádiz", "Codigo":"11"}
+,{"Id":452, "T3_Variable":"Sexo", "Nombre":"Hombres", "Codigo":"1"}
+,{"Id":322971, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por debajo 50% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":17.9}
+]
+}
+,{"COD":"ADRH9980602", "Nombre":"Cádiz. Hombres. Población con ingresos por unidad de consumo por debajo 60% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":12, "T3_Variable":"Provincias", "Nombre":"Cádiz", "Codigo":"11"}
+,{"Id":452, "T3_Variable":"Sexo", "Nombre":"Hombres", "Codigo":"1"}
+,{"Id":322972, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por debajo 60% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":26.0}
+]
+}
+,{"COD":"ADRH9980601", "Nombre":"Cádiz. Hombres. Población con ingresos por unidad de consumo por encima 140% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":12, "T3_Variable":"Provincias", "Nombre":"Cádiz", "Codigo":"11"}
+,{"Id":452, "T3_Variable":"Sexo", "Nombre":"Hombres", "Codigo":"1"}
+,{"Id":322973, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por encima 140% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":18.1}
+]
+}
+,{"COD":"ADRH9980600", "Nombre":"Cádiz. Hombres. Población con ingresos por unidad de consumo por encima 160% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":12, "T3_Variable":"Provincias", "Nombre":"Cádiz", "Codigo":"11"}
+,{"Id":452, "T3_Variable":"Sexo", "Nombre":"Hombres", "Codigo":"1"}
+,{"Id":322974, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por encima 160% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":12.4}
+]
+}
+,{"COD":"ADRH9980599", "Nombre":"Cádiz. Hombres. Población con ingresos por unidad de consumo por encima 200% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":12, "T3_Variable":"Provincias", "Nombre":"Cádiz", "Codigo":"11"}
+,{"Id":452, "T3_Variable":"Sexo", "Nombre":"Hombres", "Codigo":"1"}
+,{"Id":366828, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por encima 200% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":5.9}
+]
+}
+,{"COD":"ADRH9980598", "Nombre":"Cádiz. Mujeres. Población con ingresos por unidad de consumo por debajo 40% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":12, "T3_Variable":"Provincias", "Nombre":"Cádiz", "Codigo":"11"}
+,{"Id":453, "T3_Variable":"Sexo", "Nombre":"Mujeres", "Codigo":"6"}
+,{"Id":322970, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por debajo 40% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":12.0}
+]
+}
+,{"COD":"ADRH9980597", "Nombre":"Cádiz. Mujeres. Población con ingresos por unidad de consumo por debajo 50% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":12, "T3_Variable":"Provincias", "Nombre":"Cádiz", "Codigo":"11"}
+,{"Id":453, "T3_Variable":"Sexo", "Nombre":"Mujeres", "Codigo":"6"}
+,{"Id":322971, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por debajo 50% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":19.2}
+]
+}
+,{"COD":"ADRH9980596", "Nombre":"Cádiz. Mujeres. Población con ingresos por unidad de consumo por debajo 60% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":12, "T3_Variable":"Provincias", "Nombre":"Cádiz", "Codigo":"11"}
+,{"Id":453, "T3_Variable":"Sexo", "Nombre":"Mujeres", "Codigo":"6"}
+,{"Id":322972, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por debajo 60% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":28.3}
+]
+}
+,{"COD":"ADRH9980595", "Nombre":"Cádiz. Mujeres. Población con ingresos por unidad de consumo por encima 140% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":12, "T3_Variable":"Provincias", "Nombre":"Cádiz", "Codigo":"11"}
+,{"Id":453, "T3_Variable":"Sexo", "Nombre":"Mujeres", "Codigo":"6"}
+,{"Id":322973, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por encima 140% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":16.4}
+]
+}
+,{"COD":"ADRH9980594", "Nombre":"Cádiz. Mujeres. Población con ingresos por unidad de consumo por encima 160% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":12, "T3_Variable":"Provincias", "Nombre":"Cádiz", "Codigo":"11"}
+,{"Id":453, "T3_Variable":"Sexo", "Nombre":"Mujeres", "Codigo":"6"}
+,{"Id":322974, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por encima 160% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":11.1}
+]
+}
+,{"COD":"ADRH9980593", "Nombre":"Cádiz. Mujeres. Población con ingresos por unidad de consumo por encima 200% de la mediana. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":12, "T3_Variable":"Provincias", "Nombre":"Cádiz", "Codigo":"11"}
+,{"Id":453, "T3_Variable":"Sexo", "Nombre":"Mujeres", "Codigo":"6"}
+,{"Id":366828, "T3_Variable":"Distribución de la renta", "Nombre":"Población con ingresos por unidad de consumo por encima 200% de la mediana", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":5.2}
+]
+}
+]

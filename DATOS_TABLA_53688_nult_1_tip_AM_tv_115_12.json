@@ -1,0 +1,15 @@
+[{"COD":"ADRH9974902", "Nombre":"Cádiz. Dato base. Índice de Gini. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":12, "T3_Variable":"Provincias", "Nombre":"Cádiz", "Codigo":"11"}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+,{"Id":382445, "T3_Variable":"SALDOS CONTABLES", "Nombre":"Índice de Gini", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":30.6}
+]
+}
+,{"COD":"ADRH9974901", "Nombre":"Cádiz. Dato base. Distribución de la renta P80/P20. ", "T3_Unidad":"Número", "T3_Escala":" ", "MetaData":[{"Id":12, "T3_Variable":"Provincias", "Nombre":"Cádiz", "Codigo":"11"}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+,{"Id":382446, "T3_Variable":"SALDOS CONTABLES", "Nombre":"Distribución de la renta P80/P20", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":2.6}
+]
+}
+]

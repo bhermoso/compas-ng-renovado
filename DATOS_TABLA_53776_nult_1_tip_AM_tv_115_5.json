@@ -1,0 +1,50 @@
+[{"COD":"ADRH10030144", "Nombre":"Almería. Edad media de la población. Dato base. ", "T3_Unidad":"Años", "T3_Escala":" ", "MetaData":[{"Id":5, "T3_Variable":"Provincias", "Nombre":"Almería", "Codigo":"04"}
+,{"Id":274520, "T3_Variable":"Conceptos demógraficos", "Nombre":"Edad media de la población", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":41.0}
+]
+}
+,{"COD":"ADRH10029838", "Nombre":"Almería. Porcentaje de población menor de 18 años. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":5, "T3_Variable":"Provincias", "Nombre":"Almería", "Codigo":"04"}
+,{"Id":366830, "T3_Variable":"Conceptos demógraficos", "Nombre":"Porcentaje de población menor de 18 años", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":19.1}
+]
+}
+,{"COD":"ADRH10029837", "Nombre":"Almería. Porcentaje de población de 65 y más años. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":5, "T3_Variable":"Provincias", "Nombre":"Almería", "Codigo":"04"}
+,{"Id":366831, "T3_Variable":"Conceptos demógraficos", "Nombre":"Porcentaje de población de 65 y más años", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":16.4}
+]
+}
+,{"COD":"ADRH10030042", "Nombre":"Almería. Tamaño medio del hogar. Dato base. ", "T3_Unidad":"Personas", "T3_Escala":" ", "MetaData":[{"Id":5, "T3_Variable":"Provincias", "Nombre":"Almería", "Codigo":"04"}
+,{"Id":366832, "T3_Variable":"Conceptos demógraficos", "Nombre":"Tamaño medio del hogar", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":2.6}
+]
+}
+,{"COD":"ADRH10029836", "Nombre":"Almería. Porcentaje de hogares unipersonales. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":5, "T3_Variable":"Provincias", "Nombre":"Almería", "Codigo":"04"}
+,{"Id":366833, "T3_Variable":"Conceptos demógraficos", "Nombre":"Porcentaje de hogares unipersonales", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":29.0}
+]
+}
+,{"COD":"ADRH10030041", "Nombre":"Almería. Población. Dato base. ", "T3_Unidad":"Personas", "T3_Escala":" ", "MetaData":[{"Id":5, "T3_Variable":"Provincias", "Nombre":"Almería", "Codigo":"04"}
+,{"Id":17338, "T3_Variable":"Conceptos demógraficos", "Nombre":"Población", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":757644.0}
+]
+}
+,{"COD":"ADRH10029835", "Nombre":"Almería. Porcentaje de población española. Dato base. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":5, "T3_Variable":"Provincias", "Nombre":"Almería", "Codigo":"04"}
+,{"Id":391401, "T3_Variable":"Conceptos demógraficos", "Nombre":"Porcentaje de población española", "Codigo":""}
+,{"Id":72, "T3_Variable":"Tipo de dato", "Nombre":"Dato base", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":77.5}
+]
+}
+]

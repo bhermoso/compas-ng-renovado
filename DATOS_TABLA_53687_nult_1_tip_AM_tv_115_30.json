@@ -1,0 +1,36 @@
+[{"COD":"ADRH10551311", "Nombre":"Málaga. Porcentaje. Fuente de ingreso: salario. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":30, "T3_Variable":"Provincias", "Nombre":"Málaga", "Codigo":"29"}
+,{"Id":77, "T3_Variable":"Tipo de dato", "Nombre":"Porcentaje", "Codigo":""}
+,{"Id":322962, "T3_Variable":"Distribución de la fuente de ingresos", "Nombre":"Fuente de ingreso: salario", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":57.7}
+]
+}
+,{"COD":"ADRH10551310", "Nombre":"Málaga. Porcentaje. Fuente de ingreso: pensiones. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":30, "T3_Variable":"Provincias", "Nombre":"Málaga", "Codigo":"29"}
+,{"Id":77, "T3_Variable":"Tipo de dato", "Nombre":"Porcentaje", "Codigo":""}
+,{"Id":322963, "T3_Variable":"Distribución de la fuente de ingresos", "Nombre":"Fuente de ingreso: pensiones", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":18.4}
+]
+}
+,{"COD":"ADRH10551309", "Nombre":"Málaga. Porcentaje. Fuente de ingreso: prestaciones por desempleo. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":30, "T3_Variable":"Provincias", "Nombre":"Málaga", "Codigo":"29"}
+,{"Id":77, "T3_Variable":"Tipo de dato", "Nombre":"Porcentaje", "Codigo":""}
+,{"Id":322964, "T3_Variable":"Distribución de la fuente de ingresos", "Nombre":"Fuente de ingreso: prestaciones por desempleo", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":2.3}
+]
+}
+,{"COD":"ADRH10551308", "Nombre":"Málaga. Porcentaje. Fuente de ingreso: otras prestaciones. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":30, "T3_Variable":"Provincias", "Nombre":"Málaga", "Codigo":"29"}
+,{"Id":77, "T3_Variable":"Tipo de dato", "Nombre":"Porcentaje", "Codigo":""}
+,{"Id":322965, "T3_Variable":"Distribución de la fuente de ingresos", "Nombre":"Fuente de ingreso: otras prestaciones", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":5.6}
+]
+}
+,{"COD":"ADRH10551307", "Nombre":"Málaga. Porcentaje. Fuente de ingreso: otros ingresos. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":30, "T3_Variable":"Provincias", "Nombre":"Málaga", "Codigo":"29"}
+,{"Id":77, "T3_Variable":"Tipo de dato", "Nombre":"Porcentaje", "Codigo":""}
+,{"Id":322966, "T3_Variable":"Distribución de la fuente de ingresos", "Nombre":"Fuente de ingreso: otros ingresos", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":16.0}
+]
+}
+]

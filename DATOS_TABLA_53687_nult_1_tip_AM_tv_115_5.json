@@ -1,0 +1,36 @@
+[{"COD":"ADRH10551341", "Nombre":"Almería. Porcentaje. Fuente de ingreso: salario. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":5, "T3_Variable":"Provincias", "Nombre":"Almería", "Codigo":"04"}
+,{"Id":77, "T3_Variable":"Tipo de dato", "Nombre":"Porcentaje", "Codigo":""}
+,{"Id":322962, "T3_Variable":"Distribución de la fuente de ingresos", "Nombre":"Fuente de ingreso: salario", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":58.7}
+]
+}
+,{"COD":"ADRH10551340", "Nombre":"Almería. Porcentaje. Fuente de ingreso: pensiones. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":5, "T3_Variable":"Provincias", "Nombre":"Almería", "Codigo":"04"}
+,{"Id":77, "T3_Variable":"Tipo de dato", "Nombre":"Porcentaje", "Codigo":""}
+,{"Id":322963, "T3_Variable":"Distribución de la fuente de ingresos", "Nombre":"Fuente de ingreso: pensiones", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":18.2}
+]
+}
+,{"COD":"ADRH10551339", "Nombre":"Almería. Porcentaje. Fuente de ingreso: prestaciones por desempleo. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":5, "T3_Variable":"Provincias", "Nombre":"Almería", "Codigo":"04"}
+,{"Id":77, "T3_Variable":"Tipo de dato", "Nombre":"Porcentaje", "Codigo":""}
+,{"Id":322964, "T3_Variable":"Distribución de la fuente de ingresos", "Nombre":"Fuente de ingreso: prestaciones por desempleo", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":3.1}
+]
+}
+,{"COD":"ADRH10551338", "Nombre":"Almería. Porcentaje. Fuente de ingreso: otras prestaciones. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":5, "T3_Variable":"Provincias", "Nombre":"Almería", "Codigo":"04"}
+,{"Id":77, "T3_Variable":"Tipo de dato", "Nombre":"Porcentaje", "Codigo":""}
+,{"Id":322965, "T3_Variable":"Distribución de la fuente de ingresos", "Nombre":"Fuente de ingreso: otras prestaciones", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":5.3}
+]
+}
+,{"COD":"ADRH10551337", "Nombre":"Almería. Porcentaje. Fuente de ingreso: otros ingresos. ", "T3_Unidad":"Porcentaje", "T3_Escala":" ", "MetaData":[{"Id":5, "T3_Variable":"Provincias", "Nombre":"Almería", "Codigo":"04"}
+,{"Id":77, "T3_Variable":"Tipo de dato", "Nombre":"Porcentaje", "Codigo":""}
+,{"Id":322966, "T3_Variable":"Distribución de la fuente de ingresos", "Nombre":"Fuente de ingreso: otros ingresos", "Codigo":""}
+]
+, "Data":[{"Fecha":"2024-01-01T00:00:00.000+01:00", "T3_TipoDato":"Definitivo", "T3_Periodo":"A", "Anyo":2024, "Valor":14.6}
+]
+}
+]

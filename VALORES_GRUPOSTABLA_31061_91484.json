@@ -1,0 +1,811 @@
+[{"Id":2472, "FK_Variable":19, "Nombre":"Albanchez de Mágina", "Codigo":"23001", "FK_JerarquiaPadres":[24,392109]}
+,{"Id":341462, "FK_Variable":846, "Nombre":"Albanchez de Mágina distrito 01", "Codigo":"2300101", "FK_JerarquiaPadres":[2472]}
+,{"Id":341463, "FK_Variable":847, "Nombre":"Albanchez de Mágina sección 01001", "Codigo":"2300101001", "FK_JerarquiaPadres":[341462]}
+,{"Id":3720, "FK_Variable":19, "Nombre":"Alcalá la Real", "Codigo":"23002", "FK_JerarquiaPadres":[24,392110]}
+,{"Id":341464, "FK_Variable":846, "Nombre":"Alcalá la Real distrito 01", "Codigo":"2300201", "FK_JerarquiaPadres":[3720]}
+,{"Id":341465, "FK_Variable":847, "Nombre":"Alcalá la Real sección 01001", "Codigo":"2300201001", "FK_JerarquiaPadres":[341464]}
+,{"Id":341466, "FK_Variable":847, "Nombre":"Alcalá la Real sección 01002", "Codigo":"2300201002", "FK_JerarquiaPadres":[341464]}
+,{"Id":341467, "FK_Variable":847, "Nombre":"Alcalá la Real sección 01003", "Codigo":"2300201003", "FK_JerarquiaPadres":[341464]}
+,{"Id":341468, "FK_Variable":846, "Nombre":"Alcalá la Real distrito 02", "Codigo":"2300202", "FK_JerarquiaPadres":[3720]}
+,{"Id":341469, "FK_Variable":847, "Nombre":"Alcalá la Real sección 02001", "Codigo":"2300202001", "FK_JerarquiaPadres":[341468]}
+,{"Id":341470, "FK_Variable":847, "Nombre":"Alcalá la Real sección 02002", "Codigo":"2300202002", "FK_JerarquiaPadres":[341468]}
+,{"Id":341471, "FK_Variable":847, "Nombre":"Alcalá la Real sección 02004", "Codigo":"2300202004", "FK_JerarquiaPadres":[341468]}
+,{"Id":341472, "FK_Variable":846, "Nombre":"Alcalá la Real distrito 03", "Codigo":"2300203", "FK_JerarquiaPadres":[3720]}
+,{"Id":341473, "FK_Variable":847, "Nombre":"Alcalá la Real sección 03001", "Codigo":"2300203001", "FK_JerarquiaPadres":[341472]}
+,{"Id":341474, "FK_Variable":847, "Nombre":"Alcalá la Real sección 03002", "Codigo":"2300203002", "FK_JerarquiaPadres":[341472]}
+,{"Id":341475, "FK_Variable":847, "Nombre":"Alcalá la Real sección 03003", "Codigo":"2300203003", "FK_JerarquiaPadres":[341472]}
+,{"Id":341476, "FK_Variable":846, "Nombre":"Alcalá la Real distrito 04", "Codigo":"2300204", "FK_JerarquiaPadres":[3720]}
+,{"Id":341477, "FK_Variable":847, "Nombre":"Alcalá la Real sección 04001", "Codigo":"2300204001", "FK_JerarquiaPadres":[341476]}
+,{"Id":341478, "FK_Variable":847, "Nombre":"Alcalá la Real sección 04002", "Codigo":"2300204002", "FK_JerarquiaPadres":[341476]}
+,{"Id":341479, "FK_Variable":847, "Nombre":"Alcalá la Real sección 04003", "Codigo":"2300204003", "FK_JerarquiaPadres":[341476]}
+,{"Id":341480, "FK_Variable":847, "Nombre":"Alcalá la Real sección 04005", "Codigo":"2300204005", "FK_JerarquiaPadres":[341476]}
+,{"Id":341481, "FK_Variable":846, "Nombre":"Alcalá la Real distrito 05", "Codigo":"2300205", "FK_JerarquiaPadres":[3720]}
+,{"Id":341482, "FK_Variable":847, "Nombre":"Alcalá la Real sección 05001", "Codigo":"2300205001", "FK_JerarquiaPadres":[341481]}
+,{"Id":341483, "FK_Variable":847, "Nombre":"Alcalá la Real sección 05002", "Codigo":"2300205002", "FK_JerarquiaPadres":[341481]}
+,{"Id":341484, "FK_Variable":847, "Nombre":"Alcalá la Real sección 05003", "Codigo":"2300205003", "FK_JerarquiaPadres":[341481]}
+,{"Id":341485, "FK_Variable":847, "Nombre":"Alcalá la Real sección 05004", "Codigo":"2300205004", "FK_JerarquiaPadres":[341481]}
+,{"Id":3721, "FK_Variable":19, "Nombre":"Alcaudete", "Codigo":"23003", "FK_JerarquiaPadres":[24,392111]}
+,{"Id":341486, "FK_Variable":846, "Nombre":"Alcaudete distrito 01", "Codigo":"2300301", "FK_JerarquiaPadres":[3721]}
+,{"Id":341487, "FK_Variable":847, "Nombre":"Alcaudete sección 01001", "Codigo":"2300301001", "FK_JerarquiaPadres":[341486]}
+,{"Id":341488, "FK_Variable":847, "Nombre":"Alcaudete sección 01002", "Codigo":"2300301002", "FK_JerarquiaPadres":[341486]}
+,{"Id":341489, "FK_Variable":847, "Nombre":"Alcaudete sección 01003", "Codigo":"2300301003", "FK_JerarquiaPadres":[341486]}
+,{"Id":341490, "FK_Variable":847, "Nombre":"Alcaudete sección 01004", "Codigo":"2300301004", "FK_JerarquiaPadres":[341486]}
+,{"Id":341491, "FK_Variable":847, "Nombre":"Alcaudete sección 01005", "Codigo":"2300301005", "FK_JerarquiaPadres":[341486]}
+,{"Id":341492, "FK_Variable":847, "Nombre":"Alcaudete sección 01006", "Codigo":"2300301006", "FK_JerarquiaPadres":[341486]}
+,{"Id":341493, "FK_Variable":847, "Nombre":"Alcaudete sección 01007", "Codigo":"2300301007", "FK_JerarquiaPadres":[341486]}
+,{"Id":341494, "FK_Variable":846, "Nombre":"Alcaudete distrito 02", "Codigo":"2300302", "FK_JerarquiaPadres":[3721]}
+,{"Id":341495, "FK_Variable":847, "Nombre":"Alcaudete sección 02001", "Codigo":"2300302001", "FK_JerarquiaPadres":[341494]}
+,{"Id":341496, "FK_Variable":846, "Nombre":"Alcaudete distrito 03", "Codigo":"2300303", "FK_JerarquiaPadres":[3721]}
+,{"Id":341497, "FK_Variable":847, "Nombre":"Alcaudete sección 03001", "Codigo":"2300303001", "FK_JerarquiaPadres":[341496]}
+,{"Id":2473, "FK_Variable":19, "Nombre":"Aldeaquemada", "Codigo":"23004", "FK_JerarquiaPadres":[24,392112]}
+,{"Id":341498, "FK_Variable":846, "Nombre":"Aldeaquemada distrito 01", "Codigo":"2300401", "FK_JerarquiaPadres":[2473]}
+,{"Id":341499, "FK_Variable":847, "Nombre":"Aldeaquemada sección 01001", "Codigo":"2300401001", "FK_JerarquiaPadres":[341498]}
+,{"Id":3722, "FK_Variable":19, "Nombre":"Andújar", "Codigo":"23005", "FK_JerarquiaPadres":[24,392112]}
+,{"Id":341500, "FK_Variable":846, "Nombre":"Andújar distrito 01", "Codigo":"2300501", "FK_JerarquiaPadres":[3722]}
+,{"Id":341501, "FK_Variable":847, "Nombre":"Andújar sección 01001", "Codigo":"2300501001", "FK_JerarquiaPadres":[341500]}
+,{"Id":341502, "FK_Variable":847, "Nombre":"Andújar sección 01002", "Codigo":"2300501002", "FK_JerarquiaPadres":[341500]}
+,{"Id":341503, "FK_Variable":847, "Nombre":"Andújar sección 01003", "Codigo":"2300501003", "FK_JerarquiaPadres":[341500]}
+,{"Id":341504, "FK_Variable":847, "Nombre":"Andújar sección 01004", "Codigo":"2300501004", "FK_JerarquiaPadres":[341500]}
+,{"Id":341505, "FK_Variable":847, "Nombre":"Andújar sección 01005", "Codigo":"2300501005", "FK_JerarquiaPadres":[341500]}
+,{"Id":341506, "FK_Variable":847, "Nombre":"Andújar sección 01006", "Codigo":"2300501006", "FK_JerarquiaPadres":[341500]}
+,{"Id":341507, "FK_Variable":846, "Nombre":"Andújar distrito 02", "Codigo":"2300502", "FK_JerarquiaPadres":[3722]}
+,{"Id":341508, "FK_Variable":847, "Nombre":"Andújar sección 02001", "Codigo":"2300502001", "FK_JerarquiaPadres":[341507]}
+,{"Id":341509, "FK_Variable":847, "Nombre":"Andújar sección 02002", "Codigo":"2300502002", "FK_JerarquiaPadres":[341507]}
+,{"Id":341510, "FK_Variable":847, "Nombre":"Andújar sección 02003", "Codigo":"2300502003", "FK_JerarquiaPadres":[341507]}
+,{"Id":341511, "FK_Variable":847, "Nombre":"Andújar sección 02004", "Codigo":"2300502004", "FK_JerarquiaPadres":[341507]}
+,{"Id":341512, "FK_Variable":847, "Nombre":"Andújar sección 02005", "Codigo":"2300502005", "FK_JerarquiaPadres":[341507]}
+,{"Id":341513, "FK_Variable":847, "Nombre":"Andújar sección 02006", "Codigo":"2300502006", "FK_JerarquiaPadres":[341507]}
+,{"Id":341514, "FK_Variable":847, "Nombre":"Andújar sección 02007", "Codigo":"2300502007", "FK_JerarquiaPadres":[341507]}
+,{"Id":341515, "FK_Variable":847, "Nombre":"Andújar sección 02008", "Codigo":"2300502008", "FK_JerarquiaPadres":[341507]}
+,{"Id":341516, "FK_Variable":847, "Nombre":"Andújar sección 02009", "Codigo":"2300502009", "FK_JerarquiaPadres":[341507]}
+,{"Id":341517, "FK_Variable":846, "Nombre":"Andújar distrito 03", "Codigo":"2300503", "FK_JerarquiaPadres":[3722]}
+,{"Id":341518, "FK_Variable":847, "Nombre":"Andújar sección 03001", "Codigo":"2300503001", "FK_JerarquiaPadres":[341517]}
+,{"Id":341519, "FK_Variable":847, "Nombre":"Andújar sección 03002", "Codigo":"2300503002", "FK_JerarquiaPadres":[341517]}
+,{"Id":341520, "FK_Variable":847, "Nombre":"Andújar sección 03003", "Codigo":"2300503003", "FK_JerarquiaPadres":[341517]}
+,{"Id":341521, "FK_Variable":847, "Nombre":"Andújar sección 03004", "Codigo":"2300503004", "FK_JerarquiaPadres":[341517]}
+,{"Id":341522, "FK_Variable":847, "Nombre":"Andújar sección 03005", "Codigo":"2300503005", "FK_JerarquiaPadres":[341517]}
+,{"Id":341523, "FK_Variable":847, "Nombre":"Andújar sección 03006", "Codigo":"2300503006", "FK_JerarquiaPadres":[341517]}
+,{"Id":341524, "FK_Variable":847, "Nombre":"Andújar sección 03007", "Codigo":"2300503007", "FK_JerarquiaPadres":[341517]}
+,{"Id":341525, "FK_Variable":847, "Nombre":"Andújar sección 03008", "Codigo":"2300503008", "FK_JerarquiaPadres":[341517]}
+,{"Id":341526, "FK_Variable":847, "Nombre":"Andújar sección 03009", "Codigo":"2300503009", "FK_JerarquiaPadres":[341517]}
+,{"Id":341527, "FK_Variable":846, "Nombre":"Andújar distrito 04", "Codigo":"2300504", "FK_JerarquiaPadres":[3722]}
+,{"Id":341528, "FK_Variable":847, "Nombre":"Andújar sección 04001", "Codigo":"2300504001", "FK_JerarquiaPadres":[341527]}
+,{"Id":341529, "FK_Variable":847, "Nombre":"Andújar sección 04002", "Codigo":"2300504002", "FK_JerarquiaPadres":[341527]}
+,{"Id":3723, "FK_Variable":19, "Nombre":"Arjona", "Codigo":"23006", "FK_JerarquiaPadres":[24,392113]}
+,{"Id":341530, "FK_Variable":846, "Nombre":"Arjona distrito 01", "Codigo":"2300601", "FK_JerarquiaPadres":[3723]}
+,{"Id":341531, "FK_Variable":847, "Nombre":"Arjona sección 01001", "Codigo":"2300601001", "FK_JerarquiaPadres":[341530]}
+,{"Id":341532, "FK_Variable":847, "Nombre":"Arjona sección 01002", "Codigo":"2300601002", "FK_JerarquiaPadres":[341530]}
+,{"Id":341533, "FK_Variable":847, "Nombre":"Arjona sección 01003", "Codigo":"2300601003", "FK_JerarquiaPadres":[341530]}
+,{"Id":341534, "FK_Variable":846, "Nombre":"Arjona distrito 02", "Codigo":"2300602", "FK_JerarquiaPadres":[3723]}
+,{"Id":341535, "FK_Variable":847, "Nombre":"Arjona sección 02001", "Codigo":"2300602001", "FK_JerarquiaPadres":[341534]}
+,{"Id":341536, "FK_Variable":847, "Nombre":"Arjona sección 02002", "Codigo":"2300602002", "FK_JerarquiaPadres":[341534]}
+,{"Id":2474, "FK_Variable":19, "Nombre":"Arjonilla", "Codigo":"23007", "FK_JerarquiaPadres":[24,392113]}
+,{"Id":341537, "FK_Variable":846, "Nombre":"Arjonilla distrito 01", "Codigo":"2300701", "FK_JerarquiaPadres":[2474]}
+,{"Id":341538, "FK_Variable":847, "Nombre":"Arjonilla sección 01001", "Codigo":"2300701001", "FK_JerarquiaPadres":[341537]}
+,{"Id":341539, "FK_Variable":847, "Nombre":"Arjonilla sección 01002", "Codigo":"2300701002", "FK_JerarquiaPadres":[341537]}
+,{"Id":341540, "FK_Variable":846, "Nombre":"Arjonilla distrito 02", "Codigo":"2300702", "FK_JerarquiaPadres":[2474]}
+,{"Id":341541, "FK_Variable":847, "Nombre":"Arjonilla sección 02001", "Codigo":"2300702001", "FK_JerarquiaPadres":[341540]}
+,{"Id":341542, "FK_Variable":847, "Nombre":"Arjonilla sección 02002", "Codigo":"2300702002", "FK_JerarquiaPadres":[341540]}
+,{"Id":3724, "FK_Variable":19, "Nombre":"Arquillos", "Codigo":"23008", "FK_JerarquiaPadres":[24,392114]}
+,{"Id":341543, "FK_Variable":846, "Nombre":"Arquillos distrito 01", "Codigo":"2300801", "FK_JerarquiaPadres":[3724]}
+,{"Id":341544, "FK_Variable":847, "Nombre":"Arquillos sección 01001", "Codigo":"2300801001", "FK_JerarquiaPadres":[341543]}
+,{"Id":3725, "FK_Variable":19, "Nombre":"Baeza", "Codigo":"23009", "FK_JerarquiaPadres":[24,392115]}
+,{"Id":341545, "FK_Variable":846, "Nombre":"Baeza distrito 01", "Codigo":"2300901", "FK_JerarquiaPadres":[3725]}
+,{"Id":341546, "FK_Variable":847, "Nombre":"Baeza sección 01001", "Codigo":"2300901001", "FK_JerarquiaPadres":[341545]}
+,{"Id":341547, "FK_Variable":847, "Nombre":"Baeza sección 01002", "Codigo":"2300901002", "FK_JerarquiaPadres":[341545]}
+,{"Id":341548, "FK_Variable":847, "Nombre":"Baeza sección 01003", "Codigo":"2300901003", "FK_JerarquiaPadres":[341545]}
+,{"Id":341549, "FK_Variable":847, "Nombre":"Baeza sección 01004", "Codigo":"2300901004", "FK_JerarquiaPadres":[341545]}
+,{"Id":341550, "FK_Variable":846, "Nombre":"Baeza distrito 02", "Codigo":"2300902", "FK_JerarquiaPadres":[3725]}
+,{"Id":341551, "FK_Variable":847, "Nombre":"Baeza sección 02001", "Codigo":"2300902001", "FK_JerarquiaPadres":[341550]}
+,{"Id":341552, "FK_Variable":847, "Nombre":"Baeza sección 02002", "Codigo":"2300902002", "FK_JerarquiaPadres":[341550]}
+,{"Id":341553, "FK_Variable":847, "Nombre":"Baeza sección 02003", "Codigo":"2300902003", "FK_JerarquiaPadres":[341550]}
+,{"Id":341554, "FK_Variable":847, "Nombre":"Baeza sección 02004", "Codigo":"2300902004", "FK_JerarquiaPadres":[341550]}
+,{"Id":341555, "FK_Variable":847, "Nombre":"Baeza sección 02005", "Codigo":"2300902005", "FK_JerarquiaPadres":[341550]}
+,{"Id":341556, "FK_Variable":846, "Nombre":"Baeza distrito 03", "Codigo":"2300903", "FK_JerarquiaPadres":[3725]}
+,{"Id":341557, "FK_Variable":847, "Nombre":"Baeza sección 03001", "Codigo":"2300903001", "FK_JerarquiaPadres":[341556]}
+,{"Id":341558, "FK_Variable":847, "Nombre":"Baeza sección 03002", "Codigo":"2300903002", "FK_JerarquiaPadres":[341556]}
+,{"Id":341559, "FK_Variable":846, "Nombre":"Baeza distrito 04", "Codigo":"2300904", "FK_JerarquiaPadres":[3725]}
+,{"Id":341560, "FK_Variable":847, "Nombre":"Baeza sección 04001", "Codigo":"2300904001", "FK_JerarquiaPadres":[341559]}
+,{"Id":341561, "FK_Variable":846, "Nombre":"Baeza distrito 05", "Codigo":"2300905", "FK_JerarquiaPadres":[3725]}
+,{"Id":341562, "FK_Variable":847, "Nombre":"Baeza sección 05001", "Codigo":"2300905001", "FK_JerarquiaPadres":[341561]}
+,{"Id":2475, "FK_Variable":19, "Nombre":"Bailén", "Codigo":"23010", "FK_JerarquiaPadres":[24,392113]}
+,{"Id":341563, "FK_Variable":846, "Nombre":"Bailén distrito 01", "Codigo":"2301001", "FK_JerarquiaPadres":[2475]}
+,{"Id":341564, "FK_Variable":847, "Nombre":"Bailén sección 01001", "Codigo":"2301001001", "FK_JerarquiaPadres":[341563]}
+,{"Id":341565, "FK_Variable":847, "Nombre":"Bailén sección 01002", "Codigo":"2301001002", "FK_JerarquiaPadres":[341563]}
+,{"Id":341566, "FK_Variable":846, "Nombre":"Bailén distrito 02", "Codigo":"2301002", "FK_JerarquiaPadres":[2475]}
+,{"Id":341567, "FK_Variable":847, "Nombre":"Bailén sección 02001", "Codigo":"2301002001", "FK_JerarquiaPadres":[341566]}
+,{"Id":341568, "FK_Variable":847, "Nombre":"Bailén sección 02002", "Codigo":"2301002002", "FK_JerarquiaPadres":[341566]}
+,{"Id":341569, "FK_Variable":847, "Nombre":"Bailén sección 02003", "Codigo":"2301002003", "FK_JerarquiaPadres":[341566]}
+,{"Id":341570, "FK_Variable":846, "Nombre":"Bailén distrito 03", "Codigo":"2301003", "FK_JerarquiaPadres":[2475]}
+,{"Id":341571, "FK_Variable":847, "Nombre":"Bailén sección 03001", "Codigo":"2301003001", "FK_JerarquiaPadres":[341570]}
+,{"Id":341572, "FK_Variable":847, "Nombre":"Bailén sección 03002", "Codigo":"2301003002", "FK_JerarquiaPadres":[341570]}
+,{"Id":341573, "FK_Variable":847, "Nombre":"Bailén sección 03003", "Codigo":"2301003003", "FK_JerarquiaPadres":[341570]}
+,{"Id":341574, "FK_Variable":847, "Nombre":"Bailén sección 03004", "Codigo":"2301003004", "FK_JerarquiaPadres":[341570]}
+,{"Id":341575, "FK_Variable":847, "Nombre":"Bailén sección 03005", "Codigo":"2301003005", "FK_JerarquiaPadres":[341570]}
+,{"Id":341576, "FK_Variable":847, "Nombre":"Bailén sección 03006", "Codigo":"2301003006", "FK_JerarquiaPadres":[341570]}
+,{"Id":341577, "FK_Variable":847, "Nombre":"Bailén sección 03007", "Codigo":"2301003007", "FK_JerarquiaPadres":[341570]}
+,{"Id":2476, "FK_Variable":19, "Nombre":"Baños de la Encina", "Codigo":"23011", "FK_JerarquiaPadres":[24,392112]}
+,{"Id":341578, "FK_Variable":846, "Nombre":"Baños de la Encina distrito 01", "Codigo":"2301101", "FK_JerarquiaPadres":[2476]}
+,{"Id":341579, "FK_Variable":847, "Nombre":"Baños de la Encina sección 01001", "Codigo":"2301101001", "FK_JerarquiaPadres":[341578]}
+,{"Id":341580, "FK_Variable":847, "Nombre":"Baños de la Encina sección 01002", "Codigo":"2301101002", "FK_JerarquiaPadres":[341578]}
+,{"Id":3461, "FK_Variable":19, "Nombre":"Beas de Segura", "Codigo":"23012", "FK_JerarquiaPadres":[24,392116]}
+,{"Id":341581, "FK_Variable":846, "Nombre":"Beas de Segura distrito 01", "Codigo":"2301201", "FK_JerarquiaPadres":[3461]}
+,{"Id":341582, "FK_Variable":847, "Nombre":"Beas de Segura sección 01001", "Codigo":"2301201001", "FK_JerarquiaPadres":[341581]}
+,{"Id":341583, "FK_Variable":847, "Nombre":"Beas de Segura sección 01002", "Codigo":"2301201002", "FK_JerarquiaPadres":[341581]}
+,{"Id":341584, "FK_Variable":847, "Nombre":"Beas de Segura sección 01003", "Codigo":"2301201003", "FK_JerarquiaPadres":[341581]}
+,{"Id":341585, "FK_Variable":847, "Nombre":"Beas de Segura sección 01004", "Codigo":"2301201004", "FK_JerarquiaPadres":[341581]}
+,{"Id":341586, "FK_Variable":847, "Nombre":"Beas de Segura sección 01005", "Codigo":"2301201005", "FK_JerarquiaPadres":[341581]}
+,{"Id":3462, "FK_Variable":19, "Nombre":"Begíjar", "Codigo":"23014", "FK_JerarquiaPadres":[24,392115]}
+,{"Id":341587, "FK_Variable":846, "Nombre":"Begíjar distrito 01", "Codigo":"2301401", "FK_JerarquiaPadres":[3462]}
+,{"Id":341588, "FK_Variable":847, "Nombre":"Begíjar sección 01001", "Codigo":"2301401001", "FK_JerarquiaPadres":[341587]}
+,{"Id":341589, "FK_Variable":847, "Nombre":"Begíjar sección 01002", "Codigo":"2301401002", "FK_JerarquiaPadres":[341587]}
+,{"Id":3463, "FK_Variable":19, "Nombre":"Bélmez de la Moraleda", "Codigo":"23015", "FK_JerarquiaPadres":[24,392109]}
+,{"Id":341590, "FK_Variable":846, "Nombre":"Bélmez de la Moraleda distrito 01", "Codigo":"2301501", "FK_JerarquiaPadres":[3463]}
+,{"Id":341591, "FK_Variable":847, "Nombre":"Bélmez de la Moraleda sección 01001", "Codigo":"2301501001", "FK_JerarquiaPadres":[341590]}
+,{"Id":341592, "FK_Variable":847, "Nombre":"Bélmez de la Moraleda sección 01002", "Codigo":"2301501002", "FK_JerarquiaPadres":[341590]}
+,{"Id":3464, "FK_Variable":19, "Nombre":"Benatae", "Codigo":"23016", "FK_JerarquiaPadres":[24,392116]}
+,{"Id":341593, "FK_Variable":846, "Nombre":"Benatae distrito 01", "Codigo":"2301601", "FK_JerarquiaPadres":[3464]}
+,{"Id":341594, "FK_Variable":847, "Nombre":"Benatae sección 01001", "Codigo":"2301601001", "FK_JerarquiaPadres":[341593]}
+,{"Id":3465, "FK_Variable":19, "Nombre":"Cabra del Santo Cristo", "Codigo":"23017", "FK_JerarquiaPadres":[24,392109]}
+,{"Id":341595, "FK_Variable":846, "Nombre":"Cabra del Santo Cristo distrito 01", "Codigo":"2301701", "FK_JerarquiaPadres":[3465]}
+,{"Id":341596, "FK_Variable":847, "Nombre":"Cabra del Santo Cristo sección 01001", "Codigo":"2301701001", "FK_JerarquiaPadres":[341595]}
+,{"Id":341597, "FK_Variable":846, "Nombre":"Cabra del Santo Cristo distrito 02", "Codigo":"2301702", "FK_JerarquiaPadres":[3465]}
+,{"Id":341598, "FK_Variable":847, "Nombre":"Cabra del Santo Cristo sección 02001", "Codigo":"2301702001", "FK_JerarquiaPadres":[341597]}
+,{"Id":3466, "FK_Variable":19, "Nombre":"Cambil", "Codigo":"23018", "FK_JerarquiaPadres":[24,392109]}
+,{"Id":341599, "FK_Variable":846, "Nombre":"Cambil distrito 01", "Codigo":"2301801", "FK_JerarquiaPadres":[3466]}
+,{"Id":341600, "FK_Variable":847, "Nombre":"Cambil sección 01001", "Codigo":"2301801001", "FK_JerarquiaPadres":[341599]}
+,{"Id":341601, "FK_Variable":847, "Nombre":"Cambil sección 01002", "Codigo":"2301801002", "FK_JerarquiaPadres":[341599]}
+,{"Id":341602, "FK_Variable":846, "Nombre":"Cambil distrito 02", "Codigo":"2301802", "FK_JerarquiaPadres":[3466]}
+,{"Id":341603, "FK_Variable":847, "Nombre":"Cambil sección 02001", "Codigo":"2301802001", "FK_JerarquiaPadres":[341602]}
+,{"Id":341604, "FK_Variable":846, "Nombre":"Cambil distrito 03", "Codigo":"2301803", "FK_JerarquiaPadres":[3466]}
+,{"Id":341605, "FK_Variable":847, "Nombre":"Cambil sección 03001", "Codigo":"2301803001", "FK_JerarquiaPadres":[341604]}
+,{"Id":3467, "FK_Variable":19, "Nombre":"Campillo de Arenas", "Codigo":"23019", "FK_JerarquiaPadres":[24,392110]}
+,{"Id":341606, "FK_Variable":846, "Nombre":"Campillo de Arenas distrito 01", "Codigo":"2301901", "FK_JerarquiaPadres":[3467]}
+,{"Id":341607, "FK_Variable":847, "Nombre":"Campillo de Arenas sección 01001", "Codigo":"2301901001", "FK_JerarquiaPadres":[341606]}
+,{"Id":341608, "FK_Variable":847, "Nombre":"Campillo de Arenas sección 01002", "Codigo":"2301901002", "FK_JerarquiaPadres":[341606]}
+,{"Id":3468, "FK_Variable":19, "Nombre":"Canena", "Codigo":"23020", "FK_JerarquiaPadres":[24,392115]}
+,{"Id":341609, "FK_Variable":846, "Nombre":"Canena distrito 01", "Codigo":"2302001", "FK_JerarquiaPadres":[3468]}
+,{"Id":341610, "FK_Variable":847, "Nombre":"Canena sección 01001", "Codigo":"2302001001", "FK_JerarquiaPadres":[341609]}
+,{"Id":341611, "FK_Variable":847, "Nombre":"Canena sección 01002", "Codigo":"2302001002", "FK_JerarquiaPadres":[341609]}
+,{"Id":3469, "FK_Variable":19, "Nombre":"Carboneros", "Codigo":"23021", "FK_JerarquiaPadres":[24,392112]}
+,{"Id":341612, "FK_Variable":846, "Nombre":"Carboneros distrito 01", "Codigo":"2302101", "FK_JerarquiaPadres":[3469]}
+,{"Id":341613, "FK_Variable":847, "Nombre":"Carboneros sección 01001", "Codigo":"2302101001", "FK_JerarquiaPadres":[341612]}
+,{"Id":3470, "FK_Variable":19, "Nombre":"Carolina, La", "Codigo":"23024", "FK_JerarquiaPadres":[24,392112]}
+,{"Id":341614, "FK_Variable":846, "Nombre":"Carolina, La distrito 01", "Codigo":"2302401", "FK_JerarquiaPadres":[3470]}
+,{"Id":341615, "FK_Variable":847, "Nombre":"Carolina, La sección 01001", "Codigo":"2302401001", "FK_JerarquiaPadres":[341614]}
+,{"Id":341616, "FK_Variable":847, "Nombre":"Carolina, La sección 01002", "Codigo":"2302401002", "FK_JerarquiaPadres":[341614]}
+,{"Id":341617, "FK_Variable":847, "Nombre":"Carolina, La sección 01003", "Codigo":"2302401003", "FK_JerarquiaPadres":[341614]}
+,{"Id":341618, "FK_Variable":847, "Nombre":"Carolina, La sección 01004", "Codigo":"2302401004", "FK_JerarquiaPadres":[341614]}
+,{"Id":341619, "FK_Variable":847, "Nombre":"Carolina, La sección 01005", "Codigo":"2302401005", "FK_JerarquiaPadres":[341614]}
+,{"Id":341620, "FK_Variable":846, "Nombre":"Carolina, La distrito 02", "Codigo":"2302402", "FK_JerarquiaPadres":[3470]}
+,{"Id":341621, "FK_Variable":847, "Nombre":"Carolina, La sección 02001", "Codigo":"2302402001", "FK_JerarquiaPadres":[341620]}
+,{"Id":341622, "FK_Variable":847, "Nombre":"Carolina, La sección 02002", "Codigo":"2302402002", "FK_JerarquiaPadres":[341620]}
+,{"Id":341623, "FK_Variable":847, "Nombre":"Carolina, La sección 02003", "Codigo":"2302402003", "FK_JerarquiaPadres":[341620]}
+,{"Id":341624, "FK_Variable":846, "Nombre":"Carolina, La distrito 03", "Codigo":"2302403", "FK_JerarquiaPadres":[3470]}
+,{"Id":341625, "FK_Variable":847, "Nombre":"Carolina, La sección 03001", "Codigo":"2302403001", "FK_JerarquiaPadres":[341624]}
+,{"Id":341626, "FK_Variable":847, "Nombre":"Carolina, La sección 03002", "Codigo":"2302403002", "FK_JerarquiaPadres":[341624]}
+,{"Id":341627, "FK_Variable":847, "Nombre":"Carolina, La sección 03004", "Codigo":"2302403004", "FK_JerarquiaPadres":[341624]}
+,{"Id":8511, "FK_Variable":19, "Nombre":"Castellar", "Codigo":"23025", "FK_JerarquiaPadres":[24,392114]}
+,{"Id":341628, "FK_Variable":846, "Nombre":"Castellar distrito 01", "Codigo":"2302501", "FK_JerarquiaPadres":[8511]}
+,{"Id":341629, "FK_Variable":847, "Nombre":"Castellar sección 01001", "Codigo":"2302501001", "FK_JerarquiaPadres":[341628]}
+,{"Id":341630, "FK_Variable":847, "Nombre":"Castellar sección 01002", "Codigo":"2302501002", "FK_JerarquiaPadres":[341628]}
+,{"Id":341631, "FK_Variable":847, "Nombre":"Castellar sección 01003", "Codigo":"2302501003", "FK_JerarquiaPadres":[341628]}
+,{"Id":3471, "FK_Variable":19, "Nombre":"Castillo de Locubín", "Codigo":"23026", "FK_JerarquiaPadres":[24,392110]}
+,{"Id":341632, "FK_Variable":846, "Nombre":"Castillo de Locubín distrito 01", "Codigo":"2302601", "FK_JerarquiaPadres":[3471]}
+,{"Id":341633, "FK_Variable":847, "Nombre":"Castillo de Locubín sección 01001", "Codigo":"2302601001", "FK_JerarquiaPadres":[341632]}
+,{"Id":341634, "FK_Variable":847, "Nombre":"Castillo de Locubín sección 01002", "Codigo":"2302601002", "FK_JerarquiaPadres":[341632]}
+,{"Id":341635, "FK_Variable":847, "Nombre":"Castillo de Locubín sección 01003", "Codigo":"2302601003", "FK_JerarquiaPadres":[341632]}
+,{"Id":341636, "FK_Variable":847, "Nombre":"Castillo de Locubín sección 01004", "Codigo":"2302601004", "FK_JerarquiaPadres":[341632]}
+,{"Id":341637, "FK_Variable":846, "Nombre":"Castillo de Locubín distrito 02", "Codigo":"2302602", "FK_JerarquiaPadres":[3471]}
+,{"Id":341638, "FK_Variable":847, "Nombre":"Castillo de Locubín sección 02001", "Codigo":"2302602001", "FK_JerarquiaPadres":[341637]}
+,{"Id":3472, "FK_Variable":19, "Nombre":"Cazalilla", "Codigo":"23027", "FK_JerarquiaPadres":[24,392113]}
+,{"Id":341639, "FK_Variable":846, "Nombre":"Cazalilla distrito 01", "Codigo":"2302701", "FK_JerarquiaPadres":[3472]}
+,{"Id":341640, "FK_Variable":847, "Nombre":"Cazalilla sección 01001", "Codigo":"2302701001", "FK_JerarquiaPadres":[341639]}
+,{"Id":3473, "FK_Variable":19, "Nombre":"Cazorla", "Codigo":"23028", "FK_JerarquiaPadres":[24,392117]}
+,{"Id":341641, "FK_Variable":846, "Nombre":"Cazorla distrito 01", "Codigo":"2302801", "FK_JerarquiaPadres":[3473]}
+,{"Id":341642, "FK_Variable":847, "Nombre":"Cazorla sección 01001", "Codigo":"2302801001", "FK_JerarquiaPadres":[341641]}
+,{"Id":341643, "FK_Variable":847, "Nombre":"Cazorla sección 01002", "Codigo":"2302801002", "FK_JerarquiaPadres":[341641]}
+,{"Id":341644, "FK_Variable":847, "Nombre":"Cazorla sección 01003", "Codigo":"2302801003", "FK_JerarquiaPadres":[341641]}
+,{"Id":341645, "FK_Variable":846, "Nombre":"Cazorla distrito 02", "Codigo":"2302802", "FK_JerarquiaPadres":[3473]}
+,{"Id":341646, "FK_Variable":847, "Nombre":"Cazorla sección 02001", "Codigo":"2302802001", "FK_JerarquiaPadres":[341645]}
+,{"Id":341647, "FK_Variable":847, "Nombre":"Cazorla sección 02002", "Codigo":"2302802002", "FK_JerarquiaPadres":[341645]}
+,{"Id":341648, "FK_Variable":846, "Nombre":"Cazorla distrito 03", "Codigo":"2302803", "FK_JerarquiaPadres":[3473]}
+,{"Id":341649, "FK_Variable":847, "Nombre":"Cazorla sección 03001", "Codigo":"2302803001", "FK_JerarquiaPadres":[341648]}
+,{"Id":341650, "FK_Variable":847, "Nombre":"Cazorla sección 03002", "Codigo":"2302803002", "FK_JerarquiaPadres":[341648]}
+,{"Id":3474, "FK_Variable":19, "Nombre":"Chiclana de Segura", "Codigo":"23029", "FK_JerarquiaPadres":[24,392114]}
+,{"Id":341651, "FK_Variable":846, "Nombre":"Chiclana de Segura distrito 01", "Codigo":"2302901", "FK_JerarquiaPadres":[3474]}
+,{"Id":341652, "FK_Variable":847, "Nombre":"Chiclana de Segura sección 01001", "Codigo":"2302901001", "FK_JerarquiaPadres":[341651]}
+,{"Id":341653, "FK_Variable":847, "Nombre":"Chiclana de Segura sección 01002", "Codigo":"2302901002", "FK_JerarquiaPadres":[341651]}
+,{"Id":3475, "FK_Variable":19, "Nombre":"Chilluévar", "Codigo":"23030", "FK_JerarquiaPadres":[24,392117]}
+,{"Id":341654, "FK_Variable":846, "Nombre":"Chilluévar distrito 01", "Codigo":"2303001", "FK_JerarquiaPadres":[3475]}
+,{"Id":341655, "FK_Variable":847, "Nombre":"Chilluévar sección 01001", "Codigo":"2303001001", "FK_JerarquiaPadres":[341654]}
+,{"Id":8512, "FK_Variable":19, "Nombre":"Escañuela", "Codigo":"23031", "FK_JerarquiaPadres":[24,392113]}
+,{"Id":341656, "FK_Variable":846, "Nombre":"Escañuela distrito 01", "Codigo":"2303101", "FK_JerarquiaPadres":[8512]}
+,{"Id":341657, "FK_Variable":847, "Nombre":"Escañuela sección 01001", "Codigo":"2303101001", "FK_JerarquiaPadres":[341656]}
+,{"Id":3476, "FK_Variable":19, "Nombre":"Espeluy", "Codigo":"23032", "FK_JerarquiaPadres":[24,392113]}
+,{"Id":341658, "FK_Variable":846, "Nombre":"Espeluy distrito 01", "Codigo":"2303201", "FK_JerarquiaPadres":[3476]}
+,{"Id":341659, "FK_Variable":847, "Nombre":"Espeluy sección 01001", "Codigo":"2303201001", "FK_JerarquiaPadres":[341658]}
+,{"Id":3477, "FK_Variable":19, "Nombre":"Frailes", "Codigo":"23033", "FK_JerarquiaPadres":[24,392110]}
+,{"Id":341660, "FK_Variable":846, "Nombre":"Frailes distrito 01", "Codigo":"2303301", "FK_JerarquiaPadres":[3477]}
+,{"Id":341661, "FK_Variable":847, "Nombre":"Frailes sección 01001", "Codigo":"2303301001", "FK_JerarquiaPadres":[341660]}
+,{"Id":341662, "FK_Variable":847, "Nombre":"Frailes sección 01002", "Codigo":"2303301002", "FK_JerarquiaPadres":[341660]}
+,{"Id":3478, "FK_Variable":19, "Nombre":"Fuensanta de Martos", "Codigo":"23034", "FK_JerarquiaPadres":[24,392110]}
+,{"Id":341663, "FK_Variable":846, "Nombre":"Fuensanta de Martos distrito 01", "Codigo":"2303401", "FK_JerarquiaPadres":[3478]}
+,{"Id":341664, "FK_Variable":847, "Nombre":"Fuensanta de Martos sección 01001", "Codigo":"2303401001", "FK_JerarquiaPadres":[341663]}
+,{"Id":341665, "FK_Variable":846, "Nombre":"Fuensanta de Martos distrito 02", "Codigo":"2303402", "FK_JerarquiaPadres":[3478]}
+,{"Id":341666, "FK_Variable":847, "Nombre":"Fuensanta de Martos sección 02001", "Codigo":"2303402001", "FK_JerarquiaPadres":[341665]}
+,{"Id":3479, "FK_Variable":19, "Nombre":"Fuerte del Rey", "Codigo":"23035", "FK_JerarquiaPadres":[24,392113]}
+,{"Id":341667, "FK_Variable":846, "Nombre":"Fuerte del Rey distrito 01", "Codigo":"2303501", "FK_JerarquiaPadres":[3479]}
+,{"Id":341668, "FK_Variable":847, "Nombre":"Fuerte del Rey sección 01001", "Codigo":"2303501001", "FK_JerarquiaPadres":[341667]}
+,{"Id":3480, "FK_Variable":19, "Nombre":"Génave", "Codigo":"23037", "FK_JerarquiaPadres":[24,392116]}
+,{"Id":341669, "FK_Variable":846, "Nombre":"Génave distrito 01", "Codigo":"2303701", "FK_JerarquiaPadres":[3480]}
+,{"Id":341670, "FK_Variable":847, "Nombre":"Génave sección 01001", "Codigo":"2303701001", "FK_JerarquiaPadres":[341669]}
+,{"Id":3481, "FK_Variable":19, "Nombre":"Guardia de Jaén, La", "Codigo":"23038", "FK_JerarquiaPadres":[24,392110]}
+,{"Id":341671, "FK_Variable":846, "Nombre":"Guardia de Jaén, La distrito 01", "Codigo":"2303801", "FK_JerarquiaPadres":[3481]}
+,{"Id":341672, "FK_Variable":847, "Nombre":"Guardia de Jaén, La sección 01001", "Codigo":"2303801001", "FK_JerarquiaPadres":[341671]}
+,{"Id":341673, "FK_Variable":847, "Nombre":"Guardia de Jaén, La sección 01002", "Codigo":"2303801002", "FK_JerarquiaPadres":[341671]}
+,{"Id":341674, "FK_Variable":847, "Nombre":"Guardia de Jaén, La sección 01003", "Codigo":"2303801003", "FK_JerarquiaPadres":[341671]}
+,{"Id":341675, "FK_Variable":847, "Nombre":"Guardia de Jaén, La sección 01004", "Codigo":"2303801004", "FK_JerarquiaPadres":[341671]}
+,{"Id":3482, "FK_Variable":19, "Nombre":"Guarromán", "Codigo":"23039", "FK_JerarquiaPadres":[24,392112]}
+,{"Id":341676, "FK_Variable":846, "Nombre":"Guarromán distrito 01", "Codigo":"2303901", "FK_JerarquiaPadres":[3482]}
+,{"Id":341677, "FK_Variable":847, "Nombre":"Guarromán sección 01001", "Codigo":"2303901001", "FK_JerarquiaPadres":[341676]}
+,{"Id":341678, "FK_Variable":847, "Nombre":"Guarromán sección 01002", "Codigo":"2303901002", "FK_JerarquiaPadres":[341676]}
+,{"Id":3483, "FK_Variable":19, "Nombre":"Lahiguera", "Codigo":"23040", "FK_JerarquiaPadres":[24,392113]}
+,{"Id":341679, "FK_Variable":846, "Nombre":"Lahiguera distrito 01", "Codigo":"2304001", "FK_JerarquiaPadres":[3483]}
+,{"Id":341680, "FK_Variable":847, "Nombre":"Lahiguera sección 01001", "Codigo":"2304001001", "FK_JerarquiaPadres":[341679]}
+,{"Id":341681, "FK_Variable":847, "Nombre":"Lahiguera sección 01002", "Codigo":"2304001002", "FK_JerarquiaPadres":[341679]}
+,{"Id":3484, "FK_Variable":19, "Nombre":"Higuera de Calatrava", "Codigo":"23041", "FK_JerarquiaPadres":[24,392113]}
+,{"Id":341682, "FK_Variable":846, "Nombre":"Higuera de Calatrava distrito 01", "Codigo":"2304101", "FK_JerarquiaPadres":[3484]}
+,{"Id":341683, "FK_Variable":847, "Nombre":"Higuera de Calatrava sección 01001", "Codigo":"2304101001", "FK_JerarquiaPadres":[341682]}
+,{"Id":3485, "FK_Variable":19, "Nombre":"Hinojares", "Codigo":"23042", "FK_JerarquiaPadres":[24,392117]}
+,{"Id":341684, "FK_Variable":846, "Nombre":"Hinojares distrito 01", "Codigo":"2304201", "FK_JerarquiaPadres":[3485]}
+,{"Id":341685, "FK_Variable":847, "Nombre":"Hinojares sección 01001", "Codigo":"2304201001", "FK_JerarquiaPadres":[341684]}
+,{"Id":3486, "FK_Variable":19, "Nombre":"Hornos", "Codigo":"23043", "FK_JerarquiaPadres":[24,392116]}
+,{"Id":341686, "FK_Variable":846, "Nombre":"Hornos distrito 01", "Codigo":"2304301", "FK_JerarquiaPadres":[3486]}
+,{"Id":341687, "FK_Variable":847, "Nombre":"Hornos sección 01001", "Codigo":"2304301001", "FK_JerarquiaPadres":[341686]}
+,{"Id":3487, "FK_Variable":19, "Nombre":"Huelma", "Codigo":"23044", "FK_JerarquiaPadres":[24,392109]}
+,{"Id":341688, "FK_Variable":846, "Nombre":"Huelma distrito 01", "Codigo":"2304401", "FK_JerarquiaPadres":[3487]}
+,{"Id":341689, "FK_Variable":847, "Nombre":"Huelma sección 01001", "Codigo":"2304401001", "FK_JerarquiaPadres":[341688]}
+,{"Id":341690, "FK_Variable":846, "Nombre":"Huelma distrito 02", "Codigo":"2304402", "FK_JerarquiaPadres":[3487]}
+,{"Id":341691, "FK_Variable":847, "Nombre":"Huelma sección 02001", "Codigo":"2304402001", "FK_JerarquiaPadres":[341690]}
+,{"Id":341692, "FK_Variable":847, "Nombre":"Huelma sección 02002", "Codigo":"2304402002", "FK_JerarquiaPadres":[341690]}
+,{"Id":341693, "FK_Variable":847, "Nombre":"Huelma sección 02003", "Codigo":"2304402003", "FK_JerarquiaPadres":[341690]}
+,{"Id":3488, "FK_Variable":19, "Nombre":"Huesa", "Codigo":"23045", "FK_JerarquiaPadres":[24,392117]}
+,{"Id":341694, "FK_Variable":846, "Nombre":"Huesa distrito 01", "Codigo":"2304501", "FK_JerarquiaPadres":[3488]}
+,{"Id":341695, "FK_Variable":847, "Nombre":"Huesa sección 01001", "Codigo":"2304501001", "FK_JerarquiaPadres":[341694]}
+,{"Id":341696, "FK_Variable":847, "Nombre":"Huesa sección 01002", "Codigo":"2304501002", "FK_JerarquiaPadres":[341694]}
+,{"Id":3489, "FK_Variable":19, "Nombre":"Ibros", "Codigo":"23046", "FK_JerarquiaPadres":[24,392115]}
+,{"Id":341697, "FK_Variable":846, "Nombre":"Ibros distrito 01", "Codigo":"2304601", "FK_JerarquiaPadres":[3489]}
+,{"Id":341698, "FK_Variable":847, "Nombre":"Ibros sección 01001", "Codigo":"2304601001", "FK_JerarquiaPadres":[341697]}
+,{"Id":341699, "FK_Variable":847, "Nombre":"Ibros sección 01002", "Codigo":"2304601002", "FK_JerarquiaPadres":[341697]}
+,{"Id":3490, "FK_Variable":19, "Nombre":"Iruela, La", "Codigo":"23047", "FK_JerarquiaPadres":[24,392117]}
+,{"Id":341700, "FK_Variable":846, "Nombre":"Iruela, La distrito 01", "Codigo":"2304701", "FK_JerarquiaPadres":[3490]}
+,{"Id":341701, "FK_Variable":847, "Nombre":"Iruela, La sección 01001", "Codigo":"2304701001", "FK_JerarquiaPadres":[341700]}
+,{"Id":341702, "FK_Variable":847, "Nombre":"Iruela, La sección 01002", "Codigo":"2304701002", "FK_JerarquiaPadres":[341700]}
+,{"Id":3491, "FK_Variable":19, "Nombre":"Iznatoraf", "Codigo":"23048", "FK_JerarquiaPadres":[24,392115]}
+,{"Id":341703, "FK_Variable":846, "Nombre":"Iznatoraf distrito 01", "Codigo":"2304801", "FK_JerarquiaPadres":[3491]}
+,{"Id":341704, "FK_Variable":847, "Nombre":"Iznatoraf sección 01001", "Codigo":"2304801001", "FK_JerarquiaPadres":[341703]}
+,{"Id":3492, "FK_Variable":19, "Nombre":"Jabalquinto", "Codigo":"23049", "FK_JerarquiaPadres":[24,392113]}
+,{"Id":341705, "FK_Variable":846, "Nombre":"Jabalquinto distrito 01", "Codigo":"2304901", "FK_JerarquiaPadres":[3492]}
+,{"Id":341706, "FK_Variable":847, "Nombre":"Jabalquinto sección 01001", "Codigo":"2304901001", "FK_JerarquiaPadres":[341705]}
+,{"Id":341707, "FK_Variable":846, "Nombre":"Jabalquinto distrito 02", "Codigo":"2304902", "FK_JerarquiaPadres":[3492]}
+,{"Id":341708, "FK_Variable":847, "Nombre":"Jabalquinto sección 02001", "Codigo":"2304902001", "FK_JerarquiaPadres":[341707]}
+,{"Id":3493, "FK_Variable":19, "Nombre":"Jaén", "Codigo":"23050", "FK_JerarquiaPadres":[24,292626,392111]}
+,{"Id":341709, "FK_Variable":846, "Nombre":"Jaén distrito 01", "Codigo":"2305001", "FK_JerarquiaPadres":[3493]}
+,{"Id":341710, "FK_Variable":847, "Nombre":"Jaén sección 01001", "Codigo":"2305001001", "FK_JerarquiaPadres":[341709]}
+,{"Id":341711, "FK_Variable":847, "Nombre":"Jaén sección 01002", "Codigo":"2305001002", "FK_JerarquiaPadres":[341709]}
+,{"Id":341712, "FK_Variable":847, "Nombre":"Jaén sección 01003", "Codigo":"2305001003", "FK_JerarquiaPadres":[341709]}
+,{"Id":341713, "FK_Variable":847, "Nombre":"Jaén sección 01004", "Codigo":"2305001004", "FK_JerarquiaPadres":[341709]}
+,{"Id":341714, "FK_Variable":847, "Nombre":"Jaén sección 01005", "Codigo":"2305001005", "FK_JerarquiaPadres":[341709]}
+,{"Id":341715, "FK_Variable":847, "Nombre":"Jaén sección 01006", "Codigo":"2305001006", "FK_JerarquiaPadres":[341709]}
+,{"Id":341716, "FK_Variable":847, "Nombre":"Jaén sección 01007", "Codigo":"2305001007", "FK_JerarquiaPadres":[341709]}
+,{"Id":341717, "FK_Variable":847, "Nombre":"Jaén sección 01008", "Codigo":"2305001008", "FK_JerarquiaPadres":[341709]}
+,{"Id":341718, "FK_Variable":846, "Nombre":"Jaén distrito 02", "Codigo":"2305002", "FK_JerarquiaPadres":[3493]}
+,{"Id":341719, "FK_Variable":847, "Nombre":"Jaén sección 02001", "Codigo":"2305002001", "FK_JerarquiaPadres":[341718]}
+,{"Id":341720, "FK_Variable":847, "Nombre":"Jaén sección 02002", "Codigo":"2305002002", "FK_JerarquiaPadres":[341718]}
+,{"Id":341721, "FK_Variable":847, "Nombre":"Jaén sección 02003", "Codigo":"2305002003", "FK_JerarquiaPadres":[341718]}
+,{"Id":341722, "FK_Variable":847, "Nombre":"Jaén sección 02004", "Codigo":"2305002004", "FK_JerarquiaPadres":[341718]}
+,{"Id":341723, "FK_Variable":847, "Nombre":"Jaén sección 02005", "Codigo":"2305002005", "FK_JerarquiaPadres":[341718]}
+,{"Id":341724, "FK_Variable":847, "Nombre":"Jaén sección 02006", "Codigo":"2305002006", "FK_JerarquiaPadres":[341718]}
+,{"Id":341725, "FK_Variable":847, "Nombre":"Jaén sección 02007", "Codigo":"2305002007", "FK_JerarquiaPadres":[341718]}
+,{"Id":341726, "FK_Variable":846, "Nombre":"Jaén distrito 03", "Codigo":"2305003", "FK_JerarquiaPadres":[3493]}
+,{"Id":341727, "FK_Variable":847, "Nombre":"Jaén sección 03001", "Codigo":"2305003001", "FK_JerarquiaPadres":[341726]}
+,{"Id":341728, "FK_Variable":847, "Nombre":"Jaén sección 03002", "Codigo":"2305003002", "FK_JerarquiaPadres":[341726]}
+,{"Id":341729, "FK_Variable":847, "Nombre":"Jaén sección 03003", "Codigo":"2305003003", "FK_JerarquiaPadres":[341726]}
+,{"Id":341730, "FK_Variable":847, "Nombre":"Jaén sección 03004", "Codigo":"2305003004", "FK_JerarquiaPadres":[341726]}
+,{"Id":341731, "FK_Variable":847, "Nombre":"Jaén sección 03005", "Codigo":"2305003005", "FK_JerarquiaPadres":[341726]}
+,{"Id":341732, "FK_Variable":847, "Nombre":"Jaén sección 03006", "Codigo":"2305003006", "FK_JerarquiaPadres":[341726]}
+,{"Id":341733, "FK_Variable":847, "Nombre":"Jaén sección 03007", "Codigo":"2305003007", "FK_JerarquiaPadres":[341726]}
+,{"Id":341734, "FK_Variable":847, "Nombre":"Jaén sección 03008", "Codigo":"2305003008", "FK_JerarquiaPadres":[341726]}
+,{"Id":341735, "FK_Variable":847, "Nombre":"Jaén sección 03009", "Codigo":"2305003009", "FK_JerarquiaPadres":[341726]}
+,{"Id":341736, "FK_Variable":847, "Nombre":"Jaén sección 03010", "Codigo":"2305003010", "FK_JerarquiaPadres":[341726]}
+,{"Id":341737, "FK_Variable":847, "Nombre":"Jaén sección 03011", "Codigo":"2305003011", "FK_JerarquiaPadres":[341726]}
+,{"Id":341738, "FK_Variable":847, "Nombre":"Jaén sección 03012", "Codigo":"2305003012", "FK_JerarquiaPadres":[341726]}
+,{"Id":341739, "FK_Variable":847, "Nombre":"Jaén sección 03013", "Codigo":"2305003013", "FK_JerarquiaPadres":[341726]}
+,{"Id":341740, "FK_Variable":847, "Nombre":"Jaén sección 03014", "Codigo":"2305003014", "FK_JerarquiaPadres":[341726]}
+,{"Id":341741, "FK_Variable":847, "Nombre":"Jaén sección 03015", "Codigo":"2305003015", "FK_JerarquiaPadres":[341726]}
+,{"Id":341742, "FK_Variable":846, "Nombre":"Jaén distrito 04", "Codigo":"2305004", "FK_JerarquiaPadres":[3493]}
+,{"Id":341743, "FK_Variable":847, "Nombre":"Jaén sección 04001", "Codigo":"2305004001", "FK_JerarquiaPadres":[341742]}
+,{"Id":341744, "FK_Variable":847, "Nombre":"Jaén sección 04002", "Codigo":"2305004002", "FK_JerarquiaPadres":[341742]}
+,{"Id":341745, "FK_Variable":847, "Nombre":"Jaén sección 04003", "Codigo":"2305004003", "FK_JerarquiaPadres":[341742]}
+,{"Id":341746, "FK_Variable":847, "Nombre":"Jaén sección 04004", "Codigo":"2305004004", "FK_JerarquiaPadres":[341742]}
+,{"Id":341747, "FK_Variable":847, "Nombre":"Jaén sección 04005", "Codigo":"2305004005", "FK_JerarquiaPadres":[341742]}
+,{"Id":341748, "FK_Variable":847, "Nombre":"Jaén sección 04006", "Codigo":"2305004006", "FK_JerarquiaPadres":[341742]}
+,{"Id":341749, "FK_Variable":847, "Nombre":"Jaén sección 04007", "Codigo":"2305004007", "FK_JerarquiaPadres":[341742]}
+,{"Id":341750, "FK_Variable":847, "Nombre":"Jaén sección 04008", "Codigo":"2305004008", "FK_JerarquiaPadres":[341742]}
+,{"Id":341751, "FK_Variable":847, "Nombre":"Jaén sección 04009", "Codigo":"2305004009", "FK_JerarquiaPadres":[341742]}
+,{"Id":341752, "FK_Variable":847, "Nombre":"Jaén sección 04010", "Codigo":"2305004010", "FK_JerarquiaPadres":[341742]}
+,{"Id":341753, "FK_Variable":847, "Nombre":"Jaén sección 04011", "Codigo":"2305004011", "FK_JerarquiaPadres":[341742]}
+,{"Id":341754, "FK_Variable":847, "Nombre":"Jaén sección 04012", "Codigo":"2305004012", "FK_JerarquiaPadres":[341742]}
+,{"Id":341755, "FK_Variable":847, "Nombre":"Jaén sección 04013", "Codigo":"2305004013", "FK_JerarquiaPadres":[341742]}
+,{"Id":341756, "FK_Variable":847, "Nombre":"Jaén sección 04014", "Codigo":"2305004014", "FK_JerarquiaPadres":[341742]}
+,{"Id":341757, "FK_Variable":847, "Nombre":"Jaén sección 04015", "Codigo":"2305004015", "FK_JerarquiaPadres":[341742]}
+,{"Id":341758, "FK_Variable":847, "Nombre":"Jaén sección 04016", "Codigo":"2305004016", "FK_JerarquiaPadres":[341742]}
+,{"Id":397872, "FK_Variable":847, "Nombre":"Jaén sección 04017", "Codigo":"2305004017", "FK_JerarquiaPadres":[341742]}
+,{"Id":438627, "FK_Variable":847, "Nombre":"Jaén sección 04018", "Codigo":"2305004018", "FK_JerarquiaPadres":[341742]}
+,{"Id":341759, "FK_Variable":846, "Nombre":"Jaén distrito 05", "Codigo":"2305005", "FK_JerarquiaPadres":[3493]}
+,{"Id":341760, "FK_Variable":847, "Nombre":"Jaén sección 05001", "Codigo":"2305005001", "FK_JerarquiaPadres":[341759]}
+,{"Id":341761, "FK_Variable":847, "Nombre":"Jaén sección 05002", "Codigo":"2305005002", "FK_JerarquiaPadres":[341759]}
+,{"Id":341762, "FK_Variable":847, "Nombre":"Jaén sección 05003", "Codigo":"2305005003", "FK_JerarquiaPadres":[341759]}
+,{"Id":341763, "FK_Variable":847, "Nombre":"Jaén sección 05004", "Codigo":"2305005004", "FK_JerarquiaPadres":[341759]}
+,{"Id":341764, "FK_Variable":847, "Nombre":"Jaén sección 05005", "Codigo":"2305005005", "FK_JerarquiaPadres":[341759]}
+,{"Id":341765, "FK_Variable":847, "Nombre":"Jaén sección 05006", "Codigo":"2305005006", "FK_JerarquiaPadres":[341759]}
+,{"Id":341766, "FK_Variable":847, "Nombre":"Jaén sección 05007", "Codigo":"2305005007", "FK_JerarquiaPadres":[341759]}
+,{"Id":341767, "FK_Variable":847, "Nombre":"Jaén sección 05008", "Codigo":"2305005008", "FK_JerarquiaPadres":[341759]}
+,{"Id":341768, "FK_Variable":847, "Nombre":"Jaén sección 05009", "Codigo":"2305005009", "FK_JerarquiaPadres":[341759]}
+,{"Id":341769, "FK_Variable":847, "Nombre":"Jaén sección 05010", "Codigo":"2305005010", "FK_JerarquiaPadres":[341759]}
+,{"Id":341770, "FK_Variable":847, "Nombre":"Jaén sección 05011", "Codigo":"2305005011", "FK_JerarquiaPadres":[341759]}
+,{"Id":341771, "FK_Variable":847, "Nombre":"Jaén sección 05012", "Codigo":"2305005012", "FK_JerarquiaPadres":[341759]}
+,{"Id":341772, "FK_Variable":847, "Nombre":"Jaén sección 05013", "Codigo":"2305005013", "FK_JerarquiaPadres":[341759]}
+,{"Id":341773, "FK_Variable":847, "Nombre":"Jaén sección 05014", "Codigo":"2305005014", "FK_JerarquiaPadres":[341759]}
+,{"Id":341774, "FK_Variable":847, "Nombre":"Jaén sección 05015", "Codigo":"2305005015", "FK_JerarquiaPadres":[341759]}
+,{"Id":341775, "FK_Variable":847, "Nombre":"Jaén sección 05016", "Codigo":"2305005016", "FK_JerarquiaPadres":[341759]}
+,{"Id":341776, "FK_Variable":847, "Nombre":"Jaén sección 05017", "Codigo":"2305005017", "FK_JerarquiaPadres":[341759]}
+,{"Id":341777, "FK_Variable":847, "Nombre":"Jaén sección 05018", "Codigo":"2305005018", "FK_JerarquiaPadres":[341759]}
+,{"Id":341778, "FK_Variable":847, "Nombre":"Jaén sección 05019", "Codigo":"2305005019", "FK_JerarquiaPadres":[341759]}
+,{"Id":341779, "FK_Variable":847, "Nombre":"Jaén sección 05020", "Codigo":"2305005020", "FK_JerarquiaPadres":[341759]}
+,{"Id":341780, "FK_Variable":847, "Nombre":"Jaén sección 05021", "Codigo":"2305005021", "FK_JerarquiaPadres":[341759]}
+,{"Id":341781, "FK_Variable":846, "Nombre":"Jaén distrito 06", "Codigo":"2305006", "FK_JerarquiaPadres":[3493]}
+,{"Id":341782, "FK_Variable":847, "Nombre":"Jaén sección 06001", "Codigo":"2305006001", "FK_JerarquiaPadres":[341781]}
+,{"Id":341783, "FK_Variable":847, "Nombre":"Jaén sección 06002", "Codigo":"2305006002", "FK_JerarquiaPadres":[341781]}
+,{"Id":341784, "FK_Variable":847, "Nombre":"Jaén sección 06003", "Codigo":"2305006003", "FK_JerarquiaPadres":[341781]}
+,{"Id":341785, "FK_Variable":847, "Nombre":"Jaén sección 06004", "Codigo":"2305006004", "FK_JerarquiaPadres":[341781]}
+,{"Id":341786, "FK_Variable":847, "Nombre":"Jaén sección 06005", "Codigo":"2305006005", "FK_JerarquiaPadres":[341781]}
+,{"Id":341787, "FK_Variable":847, "Nombre":"Jaén sección 06006", "Codigo":"2305006006", "FK_JerarquiaPadres":[341781]}
+,{"Id":341788, "FK_Variable":846, "Nombre":"Jaén distrito 07", "Codigo":"2305007", "FK_JerarquiaPadres":[3493]}
+,{"Id":341789, "FK_Variable":847, "Nombre":"Jaén sección 07001", "Codigo":"2305007001", "FK_JerarquiaPadres":[341788]}
+,{"Id":341790, "FK_Variable":847, "Nombre":"Jaén sección 07002", "Codigo":"2305007002", "FK_JerarquiaPadres":[341788]}
+,{"Id":341791, "FK_Variable":847, "Nombre":"Jaén sección 07003", "Codigo":"2305007003", "FK_JerarquiaPadres":[341788]}
+,{"Id":341792, "FK_Variable":847, "Nombre":"Jaén sección 07004", "Codigo":"2305007004", "FK_JerarquiaPadres":[341788]}
+,{"Id":341793, "FK_Variable":846, "Nombre":"Jaén distrito 08", "Codigo":"2305008", "FK_JerarquiaPadres":[3493]}
+,{"Id":341794, "FK_Variable":847, "Nombre":"Jaén sección 08001", "Codigo":"2305008001", "FK_JerarquiaPadres":[341793]}
+,{"Id":341795, "FK_Variable":847, "Nombre":"Jaén sección 08002", "Codigo":"2305008002", "FK_JerarquiaPadres":[341793]}
+,{"Id":341796, "FK_Variable":847, "Nombre":"Jaén sección 08003", "Codigo":"2305008003", "FK_JerarquiaPadres":[341793]}
+,{"Id":341797, "FK_Variable":847, "Nombre":"Jaén sección 08004", "Codigo":"2305008004", "FK_JerarquiaPadres":[341793]}
+,{"Id":341798, "FK_Variable":846, "Nombre":"Jaén distrito 09", "Codigo":"2305009", "FK_JerarquiaPadres":[3493]}
+,{"Id":341799, "FK_Variable":847, "Nombre":"Jaén sección 09001", "Codigo":"2305009001", "FK_JerarquiaPadres":[341798]}
+,{"Id":341800, "FK_Variable":847, "Nombre":"Jaén sección 09002", "Codigo":"2305009002", "FK_JerarquiaPadres":[341798]}
+,{"Id":341801, "FK_Variable":847, "Nombre":"Jaén sección 09003", "Codigo":"2305009003", "FK_JerarquiaPadres":[341798]}
+,{"Id":341802, "FK_Variable":847, "Nombre":"Jaén sección 09004", "Codigo":"2305009004", "FK_JerarquiaPadres":[341798]}
+,{"Id":341803, "FK_Variable":847, "Nombre":"Jaén sección 09005", "Codigo":"2305009005", "FK_JerarquiaPadres":[341798]}
+,{"Id":341804, "FK_Variable":847, "Nombre":"Jaén sección 09006", "Codigo":"2305009006", "FK_JerarquiaPadres":[341798]}
+,{"Id":3494, "FK_Variable":19, "Nombre":"Jamilena", "Codigo":"23051", "FK_JerarquiaPadres":[24,392111]}
+,{"Id":341805, "FK_Variable":846, "Nombre":"Jamilena distrito 01", "Codigo":"2305101", "FK_JerarquiaPadres":[3494]}
+,{"Id":341806, "FK_Variable":847, "Nombre":"Jamilena sección 01001", "Codigo":"2305101001", "FK_JerarquiaPadres":[341805]}
+,{"Id":341807, "FK_Variable":847, "Nombre":"Jamilena sección 01002", "Codigo":"2305101002", "FK_JerarquiaPadres":[341805]}
+,{"Id":3495, "FK_Variable":19, "Nombre":"Jimena", "Codigo":"23052", "FK_JerarquiaPadres":[24,392109]}
+,{"Id":341808, "FK_Variable":846, "Nombre":"Jimena distrito 01", "Codigo":"2305201", "FK_JerarquiaPadres":[3495]}
+,{"Id":341809, "FK_Variable":847, "Nombre":"Jimena sección 01001", "Codigo":"2305201001", "FK_JerarquiaPadres":[341808]}
+,{"Id":341810, "FK_Variable":847, "Nombre":"Jimena sección 01002", "Codigo":"2305201002", "FK_JerarquiaPadres":[341808]}
+,{"Id":3496, "FK_Variable":19, "Nombre":"Jódar", "Codigo":"23053", "FK_JerarquiaPadres":[24,392109]}
+,{"Id":341811, "FK_Variable":846, "Nombre":"Jódar distrito 01", "Codigo":"2305301", "FK_JerarquiaPadres":[3496]}
+,{"Id":341812, "FK_Variable":847, "Nombre":"Jódar sección 01001", "Codigo":"2305301001", "FK_JerarquiaPadres":[341811]}
+,{"Id":341813, "FK_Variable":847, "Nombre":"Jódar sección 01002", "Codigo":"2305301002", "FK_JerarquiaPadres":[341811]}
+,{"Id":341814, "FK_Variable":847, "Nombre":"Jódar sección 01003", "Codigo":"2305301003", "FK_JerarquiaPadres":[341811]}
+,{"Id":341815, "FK_Variable":847, "Nombre":"Jódar sección 01004", "Codigo":"2305301004", "FK_JerarquiaPadres":[341811]}
+,{"Id":341816, "FK_Variable":847, "Nombre":"Jódar sección 01005", "Codigo":"2305301005", "FK_JerarquiaPadres":[341811]}
+,{"Id":341817, "FK_Variable":847, "Nombre":"Jódar sección 01006", "Codigo":"2305301006", "FK_JerarquiaPadres":[341811]}
+,{"Id":341818, "FK_Variable":847, "Nombre":"Jódar sección 01007", "Codigo":"2305301007", "FK_JerarquiaPadres":[341811]}
+,{"Id":3497, "FK_Variable":19, "Nombre":"Larva", "Codigo":"23054", "FK_JerarquiaPadres":[24,392109]}
+,{"Id":341819, "FK_Variable":846, "Nombre":"Larva distrito 01", "Codigo":"2305401", "FK_JerarquiaPadres":[3497]}
+,{"Id":341820, "FK_Variable":847, "Nombre":"Larva sección 01001", "Codigo":"2305401001", "FK_JerarquiaPadres":[341819]}
+,{"Id":3498, "FK_Variable":19, "Nombre":"Linares", "Codigo":"23055", "FK_JerarquiaPadres":[24,392113]}
+,{"Id":341821, "FK_Variable":846, "Nombre":"Linares distrito 01", "Codigo":"2305501", "FK_JerarquiaPadres":[3498]}
+,{"Id":341822, "FK_Variable":847, "Nombre":"Linares sección 01001", "Codigo":"2305501001", "FK_JerarquiaPadres":[341821]}
+,{"Id":341823, "FK_Variable":847, "Nombre":"Linares sección 01002", "Codigo":"2305501002", "FK_JerarquiaPadres":[341821]}
+,{"Id":341824, "FK_Variable":847, "Nombre":"Linares sección 01003", "Codigo":"2305501003", "FK_JerarquiaPadres":[341821]}
+,{"Id":341825, "FK_Variable":847, "Nombre":"Linares sección 01004", "Codigo":"2305501004", "FK_JerarquiaPadres":[341821]}
+,{"Id":341826, "FK_Variable":847, "Nombre":"Linares sección 01005", "Codigo":"2305501005", "FK_JerarquiaPadres":[341821]}
+,{"Id":341827, "FK_Variable":847, "Nombre":"Linares sección 01006", "Codigo":"2305501006", "FK_JerarquiaPadres":[341821]}
+,{"Id":341828, "FK_Variable":847, "Nombre":"Linares sección 01007", "Codigo":"2305501007", "FK_JerarquiaPadres":[341821]}
+,{"Id":341829, "FK_Variable":847, "Nombre":"Linares sección 01008", "Codigo":"2305501008", "FK_JerarquiaPadres":[341821]}
+,{"Id":341830, "FK_Variable":847, "Nombre":"Linares sección 01009", "Codigo":"2305501009", "FK_JerarquiaPadres":[341821]}
+,{"Id":341831, "FK_Variable":846, "Nombre":"Linares distrito 02", "Codigo":"2305502", "FK_JerarquiaPadres":[3498]}
+,{"Id":341832, "FK_Variable":847, "Nombre":"Linares sección 02001", "Codigo":"2305502001", "FK_JerarquiaPadres":[341831]}
+,{"Id":341833, "FK_Variable":847, "Nombre":"Linares sección 02002", "Codigo":"2305502002", "FK_JerarquiaPadres":[341831]}
+,{"Id":341834, "FK_Variable":847, "Nombre":"Linares sección 02003", "Codigo":"2305502003", "FK_JerarquiaPadres":[341831]}
+,{"Id":341835, "FK_Variable":846, "Nombre":"Linares distrito 03", "Codigo":"2305503", "FK_JerarquiaPadres":[3498]}
+,{"Id":341836, "FK_Variable":847, "Nombre":"Linares sección 03001", "Codigo":"2305503001", "FK_JerarquiaPadres":[341835]}
+,{"Id":341837, "FK_Variable":847, "Nombre":"Linares sección 03002", "Codigo":"2305503002", "FK_JerarquiaPadres":[341835]}
+,{"Id":341838, "FK_Variable":847, "Nombre":"Linares sección 03003", "Codigo":"2305503003", "FK_JerarquiaPadres":[341835]}
+,{"Id":341839, "FK_Variable":847, "Nombre":"Linares sección 03004", "Codigo":"2305503004", "FK_JerarquiaPadres":[341835]}
+,{"Id":341840, "FK_Variable":847, "Nombre":"Linares sección 03005", "Codigo":"2305503005", "FK_JerarquiaPadres":[341835]}
+,{"Id":341841, "FK_Variable":847, "Nombre":"Linares sección 03006", "Codigo":"2305503006", "FK_JerarquiaPadres":[341835]}
+,{"Id":341842, "FK_Variable":846, "Nombre":"Linares distrito 04", "Codigo":"2305504", "FK_JerarquiaPadres":[3498]}
+,{"Id":341843, "FK_Variable":847, "Nombre":"Linares sección 04001", "Codigo":"2305504001", "FK_JerarquiaPadres":[341842]}
+,{"Id":341844, "FK_Variable":847, "Nombre":"Linares sección 04002", "Codigo":"2305504002", "FK_JerarquiaPadres":[341842]}
+,{"Id":341845, "FK_Variable":847, "Nombre":"Linares sección 04003", "Codigo":"2305504003", "FK_JerarquiaPadres":[341842]}
+,{"Id":341846, "FK_Variable":847, "Nombre":"Linares sección 04004", "Codigo":"2305504004", "FK_JerarquiaPadres":[341842]}
+,{"Id":341847, "FK_Variable":847, "Nombre":"Linares sección 04005", "Codigo":"2305504005", "FK_JerarquiaPadres":[341842]}
+,{"Id":341848, "FK_Variable":847, "Nombre":"Linares sección 04006", "Codigo":"2305504006", "FK_JerarquiaPadres":[341842]}
+,{"Id":341849, "FK_Variable":847, "Nombre":"Linares sección 04007", "Codigo":"2305504007", "FK_JerarquiaPadres":[341842]}
+,{"Id":341850, "FK_Variable":847, "Nombre":"Linares sección 04008", "Codigo":"2305504008", "FK_JerarquiaPadres":[341842]}
+,{"Id":341851, "FK_Variable":846, "Nombre":"Linares distrito 05", "Codigo":"2305505", "FK_JerarquiaPadres":[3498]}
+,{"Id":341852, "FK_Variable":847, "Nombre":"Linares sección 05001", "Codigo":"2305505001", "FK_JerarquiaPadres":[341851]}
+,{"Id":341853, "FK_Variable":847, "Nombre":"Linares sección 05002", "Codigo":"2305505002", "FK_JerarquiaPadres":[341851]}
+,{"Id":341854, "FK_Variable":847, "Nombre":"Linares sección 05003", "Codigo":"2305505003", "FK_JerarquiaPadres":[341851]}
+,{"Id":341855, "FK_Variable":847, "Nombre":"Linares sección 05004", "Codigo":"2305505004", "FK_JerarquiaPadres":[341851]}
+,{"Id":341856, "FK_Variable":846, "Nombre":"Linares distrito 06", "Codigo":"2305506", "FK_JerarquiaPadres":[3498]}
+,{"Id":341857, "FK_Variable":847, "Nombre":"Linares sección 06001", "Codigo":"2305506001", "FK_JerarquiaPadres":[341856]}
+,{"Id":341858, "FK_Variable":847, "Nombre":"Linares sección 06002", "Codigo":"2305506002", "FK_JerarquiaPadres":[341856]}
+,{"Id":341859, "FK_Variable":847, "Nombre":"Linares sección 06003", "Codigo":"2305506003", "FK_JerarquiaPadres":[341856]}
+,{"Id":341860, "FK_Variable":847, "Nombre":"Linares sección 06004", "Codigo":"2305506004", "FK_JerarquiaPadres":[341856]}
+,{"Id":341861, "FK_Variable":847, "Nombre":"Linares sección 06005", "Codigo":"2305506005", "FK_JerarquiaPadres":[341856]}
+,{"Id":341862, "FK_Variable":846, "Nombre":"Linares distrito 07", "Codigo":"2305507", "FK_JerarquiaPadres":[3498]}
+,{"Id":341863, "FK_Variable":847, "Nombre":"Linares sección 07001", "Codigo":"2305507001", "FK_JerarquiaPadres":[341862]}
+,{"Id":341864, "FK_Variable":847, "Nombre":"Linares sección 07002", "Codigo":"2305507002", "FK_JerarquiaPadres":[341862]}
+,{"Id":341865, "FK_Variable":847, "Nombre":"Linares sección 07004", "Codigo":"2305507004", "FK_JerarquiaPadres":[341862]}
+,{"Id":341866, "FK_Variable":846, "Nombre":"Linares distrito 08", "Codigo":"2305508", "FK_JerarquiaPadres":[3498]}
+,{"Id":341867, "FK_Variable":847, "Nombre":"Linares sección 08001", "Codigo":"2305508001", "FK_JerarquiaPadres":[341866]}
+,{"Id":3499, "FK_Variable":19, "Nombre":"Lopera", "Codigo":"23056", "FK_JerarquiaPadres":[24,392113]}
+,{"Id":341868, "FK_Variable":846, "Nombre":"Lopera distrito 01", "Codigo":"2305601", "FK_JerarquiaPadres":[3499]}
+,{"Id":341869, "FK_Variable":847, "Nombre":"Lopera sección 01001", "Codigo":"2305601001", "FK_JerarquiaPadres":[341868]}
+,{"Id":341870, "FK_Variable":847, "Nombre":"Lopera sección 01002", "Codigo":"2305601002", "FK_JerarquiaPadres":[341868]}
+,{"Id":341871, "FK_Variable":847, "Nombre":"Lopera sección 01003", "Codigo":"2305601003", "FK_JerarquiaPadres":[341868]}
+,{"Id":341872, "FK_Variable":847, "Nombre":"Lopera sección 01004", "Codigo":"2305601004", "FK_JerarquiaPadres":[341868]}
+,{"Id":3500, "FK_Variable":19, "Nombre":"Lupión", "Codigo":"23057", "FK_JerarquiaPadres":[24,392115]}
+,{"Id":341873, "FK_Variable":846, "Nombre":"Lupión distrito 01", "Codigo":"2305701", "FK_JerarquiaPadres":[3500]}
+,{"Id":341874, "FK_Variable":847, "Nombre":"Lupión sección 01001", "Codigo":"2305701001", "FK_JerarquiaPadres":[341873]}
+,{"Id":3501, "FK_Variable":19, "Nombre":"Mancha Real", "Codigo":"23058", "FK_JerarquiaPadres":[24,392111]}
+,{"Id":341875, "FK_Variable":846, "Nombre":"Mancha Real distrito 01", "Codigo":"2305801", "FK_JerarquiaPadres":[3501]}
+,{"Id":341876, "FK_Variable":847, "Nombre":"Mancha Real sección 01001", "Codigo":"2305801001", "FK_JerarquiaPadres":[341875]}
+,{"Id":341877, "FK_Variable":847, "Nombre":"Mancha Real sección 01002", "Codigo":"2305801002", "FK_JerarquiaPadres":[341875]}
+,{"Id":341878, "FK_Variable":847, "Nombre":"Mancha Real sección 01003", "Codigo":"2305801003", "FK_JerarquiaPadres":[341875]}
+,{"Id":341879, "FK_Variable":847, "Nombre":"Mancha Real sección 01004", "Codigo":"2305801004", "FK_JerarquiaPadres":[341875]}
+,{"Id":341880, "FK_Variable":847, "Nombre":"Mancha Real sección 01005", "Codigo":"2305801005", "FK_JerarquiaPadres":[341875]}
+,{"Id":341881, "FK_Variable":846, "Nombre":"Mancha Real distrito 02", "Codigo":"2305802", "FK_JerarquiaPadres":[3501]}
+,{"Id":341882, "FK_Variable":847, "Nombre":"Mancha Real sección 02001", "Codigo":"2305802001", "FK_JerarquiaPadres":[341881]}
+,{"Id":341883, "FK_Variable":847, "Nombre":"Mancha Real sección 02002", "Codigo":"2305802002", "FK_JerarquiaPadres":[341881]}
+,{"Id":341884, "FK_Variable":846, "Nombre":"Mancha Real distrito 03", "Codigo":"2305803", "FK_JerarquiaPadres":[3501]}
+,{"Id":341885, "FK_Variable":847, "Nombre":"Mancha Real sección 03001", "Codigo":"2305803001", "FK_JerarquiaPadres":[341884]}
+,{"Id":3502, "FK_Variable":19, "Nombre":"Marmolejo", "Codigo":"23059", "FK_JerarquiaPadres":[24,392112]}
+,{"Id":341886, "FK_Variable":846, "Nombre":"Marmolejo distrito 01", "Codigo":"2305901", "FK_JerarquiaPadres":[3502]}
+,{"Id":341887, "FK_Variable":847, "Nombre":"Marmolejo sección 01001", "Codigo":"2305901001", "FK_JerarquiaPadres":[341886]}
+,{"Id":341888, "FK_Variable":847, "Nombre":"Marmolejo sección 01002", "Codigo":"2305901002", "FK_JerarquiaPadres":[341886]}
+,{"Id":341889, "FK_Variable":847, "Nombre":"Marmolejo sección 01003", "Codigo":"2305901003", "FK_JerarquiaPadres":[341886]}
+,{"Id":341890, "FK_Variable":846, "Nombre":"Marmolejo distrito 02", "Codigo":"2305902", "FK_JerarquiaPadres":[3502]}
+,{"Id":341891, "FK_Variable":847, "Nombre":"Marmolejo sección 02001", "Codigo":"2305902001", "FK_JerarquiaPadres":[341890]}
+,{"Id":341892, "FK_Variable":847, "Nombre":"Marmolejo sección 02002", "Codigo":"2305902002", "FK_JerarquiaPadres":[341890]}
+,{"Id":3503, "FK_Variable":19, "Nombre":"Martos", "Codigo":"23060", "FK_JerarquiaPadres":[24,392111]}
+,{"Id":341893, "FK_Variable":846, "Nombre":"Martos distrito 01", "Codigo":"2306001", "FK_JerarquiaPadres":[3503]}
+,{"Id":341894, "FK_Variable":847, "Nombre":"Martos sección 01001", "Codigo":"2306001001", "FK_JerarquiaPadres":[341893]}
+,{"Id":341895, "FK_Variable":847, "Nombre":"Martos sección 01002", "Codigo":"2306001002", "FK_JerarquiaPadres":[341893]}
+,{"Id":341896, "FK_Variable":847, "Nombre":"Martos sección 01003", "Codigo":"2306001003", "FK_JerarquiaPadres":[341893]}
+,{"Id":341897, "FK_Variable":846, "Nombre":"Martos distrito 02", "Codigo":"2306002", "FK_JerarquiaPadres":[3503]}
+,{"Id":341898, "FK_Variable":847, "Nombre":"Martos sección 02001", "Codigo":"2306002001", "FK_JerarquiaPadres":[341897]}
+,{"Id":341899, "FK_Variable":847, "Nombre":"Martos sección 02002", "Codigo":"2306002002", "FK_JerarquiaPadres":[341897]}
+,{"Id":341900, "FK_Variable":847, "Nombre":"Martos sección 02003", "Codigo":"2306002003", "FK_JerarquiaPadres":[341897]}
+,{"Id":341901, "FK_Variable":847, "Nombre":"Martos sección 02004", "Codigo":"2306002004", "FK_JerarquiaPadres":[341897]}
+,{"Id":341902, "FK_Variable":846, "Nombre":"Martos distrito 03", "Codigo":"2306003", "FK_JerarquiaPadres":[3503]}
+,{"Id":341903, "FK_Variable":847, "Nombre":"Martos sección 03001", "Codigo":"2306003001", "FK_JerarquiaPadres":[341902]}
+,{"Id":341904, "FK_Variable":847, "Nombre":"Martos sección 03002", "Codigo":"2306003002", "FK_JerarquiaPadres":[341902]}
+,{"Id":341905, "FK_Variable":847, "Nombre":"Martos sección 03003", "Codigo":"2306003003", "FK_JerarquiaPadres":[341902]}
+,{"Id":341906, "FK_Variable":847, "Nombre":"Martos sección 03004", "Codigo":"2306003004", "FK_JerarquiaPadres":[341902]}
+,{"Id":341907, "FK_Variable":847, "Nombre":"Martos sección 03005", "Codigo":"2306003005", "FK_JerarquiaPadres":[341902]}
+,{"Id":341908, "FK_Variable":847, "Nombre":"Martos sección 03006", "Codigo":"2306003006", "FK_JerarquiaPadres":[341902]}
+,{"Id":341909, "FK_Variable":847, "Nombre":"Martos sección 03007", "Codigo":"2306003007", "FK_JerarquiaPadres":[341902]}
+,{"Id":341910, "FK_Variable":847, "Nombre":"Martos sección 03008", "Codigo":"2306003008", "FK_JerarquiaPadres":[341902]}
+,{"Id":341911, "FK_Variable":847, "Nombre":"Martos sección 03009", "Codigo":"2306003009", "FK_JerarquiaPadres":[341902]}
+,{"Id":341912, "FK_Variable":846, "Nombre":"Martos distrito 04", "Codigo":"2306004", "FK_JerarquiaPadres":[3503]}
+,{"Id":341913, "FK_Variable":847, "Nombre":"Martos sección 04001", "Codigo":"2306004001", "FK_JerarquiaPadres":[341912]}
+,{"Id":341914, "FK_Variable":847, "Nombre":"Martos sección 04003", "Codigo":"2306004003", "FK_JerarquiaPadres":[341912]}
+,{"Id":3504, "FK_Variable":19, "Nombre":"Mengíbar", "Codigo":"23061", "FK_JerarquiaPadres":[24,392113]}
+,{"Id":341915, "FK_Variable":846, "Nombre":"Mengíbar distrito 01", "Codigo":"2306101", "FK_JerarquiaPadres":[3504]}
+,{"Id":341916, "FK_Variable":847, "Nombre":"Mengíbar sección 01001", "Codigo":"2306101001", "FK_JerarquiaPadres":[341915]}
+,{"Id":341917, "FK_Variable":847, "Nombre":"Mengíbar sección 01002", "Codigo":"2306101002", "FK_JerarquiaPadres":[341915]}
+,{"Id":341918, "FK_Variable":847, "Nombre":"Mengíbar sección 01003", "Codigo":"2306101003", "FK_JerarquiaPadres":[341915]}
+,{"Id":438628, "FK_Variable":847, "Nombre":"Mengíbar sección 01004", "Codigo":"2306101004", "FK_JerarquiaPadres":[341915]}
+,{"Id":341919, "FK_Variable":846, "Nombre":"Mengíbar distrito 02", "Codigo":"2306102", "FK_JerarquiaPadres":[3504]}
+,{"Id":341920, "FK_Variable":847, "Nombre":"Mengíbar sección 02001", "Codigo":"2306102001", "FK_JerarquiaPadres":[341919]}
+,{"Id":341921, "FK_Variable":847, "Nombre":"Mengíbar sección 02002", "Codigo":"2306102002", "FK_JerarquiaPadres":[341919]}
+,{"Id":3505, "FK_Variable":19, "Nombre":"Montizón", "Codigo":"23062", "FK_JerarquiaPadres":[24,392114]}
+,{"Id":341922, "FK_Variable":846, "Nombre":"Montizón distrito 01", "Codigo":"2306201", "FK_JerarquiaPadres":[3505]}
+,{"Id":341923, "FK_Variable":847, "Nombre":"Montizón sección 01001", "Codigo":"2306201001", "FK_JerarquiaPadres":[341922]}
+,{"Id":341924, "FK_Variable":847, "Nombre":"Montizón sección 01002", "Codigo":"2306201002", "FK_JerarquiaPadres":[341922]}
+,{"Id":3506, "FK_Variable":19, "Nombre":"Navas de San Juan", "Codigo":"23063", "FK_JerarquiaPadres":[24,392114]}
+,{"Id":341925, "FK_Variable":846, "Nombre":"Navas de San Juan distrito 01", "Codigo":"2306301", "FK_JerarquiaPadres":[3506]}
+,{"Id":341926, "FK_Variable":847, "Nombre":"Navas de San Juan sección 01001", "Codigo":"2306301001", "FK_JerarquiaPadres":[341925]}
+,{"Id":341927, "FK_Variable":847, "Nombre":"Navas de San Juan sección 01002", "Codigo":"2306301002", "FK_JerarquiaPadres":[341925]}
+,{"Id":341928, "FK_Variable":847, "Nombre":"Navas de San Juan sección 01003", "Codigo":"2306301003", "FK_JerarquiaPadres":[341925]}
+,{"Id":341929, "FK_Variable":847, "Nombre":"Navas de San Juan sección 01004", "Codigo":"2306301004", "FK_JerarquiaPadres":[341925]}
+,{"Id":341930, "FK_Variable":847, "Nombre":"Navas de San Juan sección 01005", "Codigo":"2306301005", "FK_JerarquiaPadres":[341925]}
+,{"Id":3507, "FK_Variable":19, "Nombre":"Noalejo", "Codigo":"23064", "FK_JerarquiaPadres":[24,392110]}
+,{"Id":341931, "FK_Variable":846, "Nombre":"Noalejo distrito 01", "Codigo":"2306401", "FK_JerarquiaPadres":[3507]}
+,{"Id":341932, "FK_Variable":847, "Nombre":"Noalejo sección 01001", "Codigo":"2306401001", "FK_JerarquiaPadres":[341931]}
+,{"Id":341933, "FK_Variable":846, "Nombre":"Noalejo distrito 02", "Codigo":"2306402", "FK_JerarquiaPadres":[3507]}
+,{"Id":341934, "FK_Variable":847, "Nombre":"Noalejo sección 02001", "Codigo":"2306402001", "FK_JerarquiaPadres":[341933]}
+,{"Id":3508, "FK_Variable":19, "Nombre":"Orcera", "Codigo":"23065", "FK_JerarquiaPadres":[24,392116]}
+,{"Id":341935, "FK_Variable":846, "Nombre":"Orcera distrito 01", "Codigo":"2306501", "FK_JerarquiaPadres":[3508]}
+,{"Id":341936, "FK_Variable":847, "Nombre":"Orcera sección 01001", "Codigo":"2306501001", "FK_JerarquiaPadres":[341935]}
+,{"Id":341937, "FK_Variable":846, "Nombre":"Orcera distrito 02", "Codigo":"2306502", "FK_JerarquiaPadres":[3508]}
+,{"Id":341938, "FK_Variable":847, "Nombre":"Orcera sección 02001", "Codigo":"2306502001", "FK_JerarquiaPadres":[341937]}
+,{"Id":3509, "FK_Variable":19, "Nombre":"Peal de Becerro", "Codigo":"23066", "FK_JerarquiaPadres":[24,392117]}
+,{"Id":341939, "FK_Variable":846, "Nombre":"Peal de Becerro distrito 01", "Codigo":"2306601", "FK_JerarquiaPadres":[3509]}
+,{"Id":341940, "FK_Variable":847, "Nombre":"Peal de Becerro sección 01001", "Codigo":"2306601001", "FK_JerarquiaPadres":[341939]}
+,{"Id":341941, "FK_Variable":847, "Nombre":"Peal de Becerro sección 01002", "Codigo":"2306601002", "FK_JerarquiaPadres":[341939]}
+,{"Id":341942, "FK_Variable":846, "Nombre":"Peal de Becerro distrito 02", "Codigo":"2306602", "FK_JerarquiaPadres":[3509]}
+,{"Id":341943, "FK_Variable":847, "Nombre":"Peal de Becerro sección 02001", "Codigo":"2306602001", "FK_JerarquiaPadres":[341942]}
+,{"Id":341944, "FK_Variable":846, "Nombre":"Peal de Becerro distrito 03", "Codigo":"2306603", "FK_JerarquiaPadres":[3509]}
+,{"Id":341945, "FK_Variable":847, "Nombre":"Peal de Becerro sección 03001", "Codigo":"2306603001", "FK_JerarquiaPadres":[341944]}
+,{"Id":3510, "FK_Variable":19, "Nombre":"Pegalajar", "Codigo":"23067", "FK_JerarquiaPadres":[24,392110]}
+,{"Id":341946, "FK_Variable":846, "Nombre":"Pegalajar distrito 01", "Codigo":"2306701", "FK_JerarquiaPadres":[3510]}
+,{"Id":341947, "FK_Variable":847, "Nombre":"Pegalajar sección 01001", "Codigo":"2306701001", "FK_JerarquiaPadres":[341946]}
+,{"Id":341948, "FK_Variable":846, "Nombre":"Pegalajar distrito 02", "Codigo":"2306702", "FK_JerarquiaPadres":[3510]}
+,{"Id":341949, "FK_Variable":847, "Nombre":"Pegalajar sección 02001", "Codigo":"2306702001", "FK_JerarquiaPadres":[341948]}
+,{"Id":341950, "FK_Variable":847, "Nombre":"Pegalajar sección 02002", "Codigo":"2306702002", "FK_JerarquiaPadres":[341948]}
+,{"Id":3511, "FK_Variable":19, "Nombre":"Porcuna", "Codigo":"23069", "FK_JerarquiaPadres":[24,392113]}
+,{"Id":341951, "FK_Variable":846, "Nombre":"Porcuna distrito 01", "Codigo":"2306901", "FK_JerarquiaPadres":[3511]}
+,{"Id":341952, "FK_Variable":847, "Nombre":"Porcuna sección 01001", "Codigo":"2306901001", "FK_JerarquiaPadres":[341951]}
+,{"Id":341953, "FK_Variable":847, "Nombre":"Porcuna sección 01002", "Codigo":"2306901002", "FK_JerarquiaPadres":[341951]}
+,{"Id":341954, "FK_Variable":847, "Nombre":"Porcuna sección 01003", "Codigo":"2306901003", "FK_JerarquiaPadres":[341951]}
+,{"Id":341955, "FK_Variable":846, "Nombre":"Porcuna distrito 02", "Codigo":"2306902", "FK_JerarquiaPadres":[3511]}
+,{"Id":341956, "FK_Variable":847, "Nombre":"Porcuna sección 02001", "Codigo":"2306902001", "FK_JerarquiaPadres":[341955]}
+,{"Id":341957, "FK_Variable":847, "Nombre":"Porcuna sección 02002", "Codigo":"2306902002", "FK_JerarquiaPadres":[341955]}
+,{"Id":341958, "FK_Variable":846, "Nombre":"Porcuna distrito 03", "Codigo":"2306903", "FK_JerarquiaPadres":[3511]}
+,{"Id":341959, "FK_Variable":847, "Nombre":"Porcuna sección 03001", "Codigo":"2306903001", "FK_JerarquiaPadres":[341958]}
+,{"Id":341960, "FK_Variable":847, "Nombre":"Porcuna sección 03002", "Codigo":"2306903002", "FK_JerarquiaPadres":[341958]}
+,{"Id":3512, "FK_Variable":19, "Nombre":"Pozo Alcón", "Codigo":"23070", "FK_JerarquiaPadres":[24,392117]}
+,{"Id":341961, "FK_Variable":846, "Nombre":"Pozo Alcón distrito 01", "Codigo":"2307001", "FK_JerarquiaPadres":[3512]}
+,{"Id":341962, "FK_Variable":847, "Nombre":"Pozo Alcón sección 01001", "Codigo":"2307001001", "FK_JerarquiaPadres":[341961]}
+,{"Id":341963, "FK_Variable":847, "Nombre":"Pozo Alcón sección 01002", "Codigo":"2307001002", "FK_JerarquiaPadres":[341961]}
+,{"Id":341964, "FK_Variable":846, "Nombre":"Pozo Alcón distrito 02", "Codigo":"2307002", "FK_JerarquiaPadres":[3512]}
+,{"Id":341965, "FK_Variable":847, "Nombre":"Pozo Alcón sección 02001", "Codigo":"2307002001", "FK_JerarquiaPadres":[341964]}
+,{"Id":341966, "FK_Variable":847, "Nombre":"Pozo Alcón sección 02002", "Codigo":"2307002002", "FK_JerarquiaPadres":[341964]}
+,{"Id":3513, "FK_Variable":19, "Nombre":"Puente de Génave", "Codigo":"23071", "FK_JerarquiaPadres":[24,392116]}
+,{"Id":341967, "FK_Variable":846, "Nombre":"Puente de Génave distrito 01", "Codigo":"2307101", "FK_JerarquiaPadres":[3513]}
+,{"Id":341968, "FK_Variable":847, "Nombre":"Puente de Génave sección 01001", "Codigo":"2307101001", "FK_JerarquiaPadres":[341967]}
+,{"Id":3514, "FK_Variable":19, "Nombre":"Puerta de Segura, La", "Codigo":"23072", "FK_JerarquiaPadres":[24,392116]}
+,{"Id":341969, "FK_Variable":846, "Nombre":"Puerta de Segura, La distrito 01", "Codigo":"2307201", "FK_JerarquiaPadres":[3514]}
+,{"Id":341970, "FK_Variable":847, "Nombre":"Puerta de Segura, La sección 01001", "Codigo":"2307201001", "FK_JerarquiaPadres":[341969]}
+,{"Id":341971, "FK_Variable":847, "Nombre":"Puerta de Segura, La sección 01002", "Codigo":"2307201002", "FK_JerarquiaPadres":[341969]}
+,{"Id":3515, "FK_Variable":19, "Nombre":"Quesada", "Codigo":"23073", "FK_JerarquiaPadres":[24,392117]}
+,{"Id":341972, "FK_Variable":846, "Nombre":"Quesada distrito 01", "Codigo":"2307301", "FK_JerarquiaPadres":[3515]}
+,{"Id":341973, "FK_Variable":847, "Nombre":"Quesada sección 01001", "Codigo":"2307301001", "FK_JerarquiaPadres":[341972]}
+,{"Id":341974, "FK_Variable":846, "Nombre":"Quesada distrito 02", "Codigo":"2307302", "FK_JerarquiaPadres":[3515]}
+,{"Id":341975, "FK_Variable":847, "Nombre":"Quesada sección 02001", "Codigo":"2307302001", "FK_JerarquiaPadres":[341974]}
+,{"Id":341976, "FK_Variable":847, "Nombre":"Quesada sección 02002", "Codigo":"2307302002", "FK_JerarquiaPadres":[341974]}
+,{"Id":341977, "FK_Variable":846, "Nombre":"Quesada distrito 03", "Codigo":"2307303", "FK_JerarquiaPadres":[3515]}
+,{"Id":341978, "FK_Variable":847, "Nombre":"Quesada sección 03001", "Codigo":"2307303001", "FK_JerarquiaPadres":[341977]}
+,{"Id":341979, "FK_Variable":847, "Nombre":"Quesada sección 03002", "Codigo":"2307303002", "FK_JerarquiaPadres":[341977]}
+,{"Id":341980, "FK_Variable":846, "Nombre":"Quesada distrito 04", "Codigo":"2307304", "FK_JerarquiaPadres":[3515]}
+,{"Id":341981, "FK_Variable":847, "Nombre":"Quesada sección 04001", "Codigo":"2307304001", "FK_JerarquiaPadres":[341980]}
+,{"Id":3516, "FK_Variable":19, "Nombre":"Rus", "Codigo":"23074", "FK_JerarquiaPadres":[24,392115]}
+,{"Id":341982, "FK_Variable":846, "Nombre":"Rus distrito 01", "Codigo":"2307401", "FK_JerarquiaPadres":[3516]}
+,{"Id":341983, "FK_Variable":847, "Nombre":"Rus sección 01001", "Codigo":"2307401001", "FK_JerarquiaPadres":[341982]}
+,{"Id":341984, "FK_Variable":846, "Nombre":"Rus distrito 02", "Codigo":"2307402", "FK_JerarquiaPadres":[3516]}
+,{"Id":341985, "FK_Variable":847, "Nombre":"Rus sección 02001", "Codigo":"2307402001", "FK_JerarquiaPadres":[341984]}
+,{"Id":3517, "FK_Variable":19, "Nombre":"Sabiote", "Codigo":"23075", "FK_JerarquiaPadres":[24,392115]}
+,{"Id":341986, "FK_Variable":846, "Nombre":"Sabiote distrito 01", "Codigo":"2307501", "FK_JerarquiaPadres":[3517]}
+,{"Id":341987, "FK_Variable":847, "Nombre":"Sabiote sección 01001", "Codigo":"2307501001", "FK_JerarquiaPadres":[341986]}
+,{"Id":341988, "FK_Variable":847, "Nombre":"Sabiote sección 01002", "Codigo":"2307501002", "FK_JerarquiaPadres":[341986]}
+,{"Id":341989, "FK_Variable":846, "Nombre":"Sabiote distrito 02", "Codigo":"2307502", "FK_JerarquiaPadres":[3517]}
+,{"Id":341990, "FK_Variable":847, "Nombre":"Sabiote sección 02001", "Codigo":"2307502001", "FK_JerarquiaPadres":[341989]}
+,{"Id":3518, "FK_Variable":19, "Nombre":"Santa Elena", "Codigo":"23076", "FK_JerarquiaPadres":[24,392112]}
+,{"Id":341991, "FK_Variable":846, "Nombre":"Santa Elena distrito 01", "Codigo":"2307601", "FK_JerarquiaPadres":[3518]}
+,{"Id":341992, "FK_Variable":847, "Nombre":"Santa Elena sección 01001", "Codigo":"2307601001", "FK_JerarquiaPadres":[341991]}
+,{"Id":3519, "FK_Variable":19, "Nombre":"Santiago de Calatrava", "Codigo":"23077", "FK_JerarquiaPadres":[24,392113]}
+,{"Id":341993, "FK_Variable":846, "Nombre":"Santiago de Calatrava distrito 01", "Codigo":"2307701", "FK_JerarquiaPadres":[3519]}
+,{"Id":341994, "FK_Variable":847, "Nombre":"Santiago de Calatrava sección 01001", "Codigo":"2307701001", "FK_JerarquiaPadres":[341993]}
+,{"Id":3520, "FK_Variable":19, "Nombre":"Santisteban del Puerto", "Codigo":"23079", "FK_JerarquiaPadres":[24,392114]}
+,{"Id":341995, "FK_Variable":846, "Nombre":"Santisteban del Puerto distrito 01", "Codigo":"2307901", "FK_JerarquiaPadres":[3520]}
+,{"Id":341996, "FK_Variable":847, "Nombre":"Santisteban del Puerto sección 01001", "Codigo":"2307901001", "FK_JerarquiaPadres":[341995]}
+,{"Id":341997, "FK_Variable":847, "Nombre":"Santisteban del Puerto sección 01002", "Codigo":"2307901002", "FK_JerarquiaPadres":[341995]}
+,{"Id":341998, "FK_Variable":846, "Nombre":"Santisteban del Puerto distrito 02", "Codigo":"2307902", "FK_JerarquiaPadres":[3520]}
+,{"Id":341999, "FK_Variable":847, "Nombre":"Santisteban del Puerto sección 02001", "Codigo":"2307902001", "FK_JerarquiaPadres":[341998]}
+,{"Id":342000, "FK_Variable":846, "Nombre":"Santisteban del Puerto distrito 03", "Codigo":"2307903", "FK_JerarquiaPadres":[3520]}
+,{"Id":342001, "FK_Variable":847, "Nombre":"Santisteban del Puerto sección 03001", "Codigo":"2307903001", "FK_JerarquiaPadres":[342000]}
+,{"Id":3521, "FK_Variable":19, "Nombre":"Santo Tomé", "Codigo":"23080", "FK_JerarquiaPadres":[24,392117]}
+,{"Id":342002, "FK_Variable":846, "Nombre":"Santo Tomé distrito 01", "Codigo":"2308001", "FK_JerarquiaPadres":[3521]}
+,{"Id":342003, "FK_Variable":847, "Nombre":"Santo Tomé sección 01001", "Codigo":"2308001001", "FK_JerarquiaPadres":[342002]}
+,{"Id":342004, "FK_Variable":846, "Nombre":"Santo Tomé distrito 02", "Codigo":"2308002", "FK_JerarquiaPadres":[3521]}
+,{"Id":342005, "FK_Variable":847, "Nombre":"Santo Tomé sección 02001", "Codigo":"2308002001", "FK_JerarquiaPadres":[342004]}
+,{"Id":3522, "FK_Variable":19, "Nombre":"Segura de la Sierra", "Codigo":"23081", "FK_JerarquiaPadres":[24,392116]}
+,{"Id":342006, "FK_Variable":846, "Nombre":"Segura de la Sierra distrito 01", "Codigo":"2308101", "FK_JerarquiaPadres":[3522]}
+,{"Id":342007, "FK_Variable":847, "Nombre":"Segura de la Sierra sección 01001", "Codigo":"2308101001", "FK_JerarquiaPadres":[342006]}
+,{"Id":342008, "FK_Variable":847, "Nombre":"Segura de la Sierra sección 01002", "Codigo":"2308101002", "FK_JerarquiaPadres":[342006]}
+,{"Id":342009, "FK_Variable":847, "Nombre":"Segura de la Sierra sección 01003", "Codigo":"2308101003", "FK_JerarquiaPadres":[342006]}
+,{"Id":3523, "FK_Variable":19, "Nombre":"Siles", "Codigo":"23082", "FK_JerarquiaPadres":[24,392116]}
+,{"Id":342010, "FK_Variable":846, "Nombre":"Siles distrito 01", "Codigo":"2308201", "FK_JerarquiaPadres":[3523]}
+,{"Id":342011, "FK_Variable":847, "Nombre":"Siles sección 01001", "Codigo":"2308201001", "FK_JerarquiaPadres":[342010]}
+,{"Id":342012, "FK_Variable":847, "Nombre":"Siles sección 01002", "Codigo":"2308201002", "FK_JerarquiaPadres":[342010]}
+,{"Id":3524, "FK_Variable":19, "Nombre":"Sorihuela del Guadalimar", "Codigo":"23084", "FK_JerarquiaPadres":[24,392114]}
+,{"Id":342013, "FK_Variable":846, "Nombre":"Sorihuela del Guadalimar distrito 01", "Codigo":"2308401", "FK_JerarquiaPadres":[3524]}
+,{"Id":342014, "FK_Variable":847, "Nombre":"Sorihuela del Guadalimar sección 01001", "Codigo":"2308401001", "FK_JerarquiaPadres":[342013]}
+,{"Id":3525, "FK_Variable":19, "Nombre":"Torreblascopedro", "Codigo":"23085", "FK_JerarquiaPadres":[24,392113]}
+,{"Id":342015, "FK_Variable":846, "Nombre":"Torreblascopedro distrito 01", "Codigo":"2308501", "FK_JerarquiaPadres":[3525]}
+,{"Id":342016, "FK_Variable":847, "Nombre":"Torreblascopedro sección 01001", "Codigo":"2308501001", "FK_JerarquiaPadres":[342015]}
+,{"Id":342017, "FK_Variable":847, "Nombre":"Torreblascopedro sección 01002", "Codigo":"2308501002", "FK_JerarquiaPadres":[342015]}
+,{"Id":342018, "FK_Variable":847, "Nombre":"Torreblascopedro sección 01003", "Codigo":"2308501003", "FK_JerarquiaPadres":[342015]}
+,{"Id":3526, "FK_Variable":19, "Nombre":"Torredelcampo", "Codigo":"23086", "FK_JerarquiaPadres":[24,392111]}
+,{"Id":342019, "FK_Variable":846, "Nombre":"Torredelcampo distrito 01", "Codigo":"2308601", "FK_JerarquiaPadres":[3526]}
+,{"Id":342020, "FK_Variable":847, "Nombre":"Torredelcampo sección 01001", "Codigo":"2308601001", "FK_JerarquiaPadres":[342019]}
+,{"Id":342021, "FK_Variable":847, "Nombre":"Torredelcampo sección 01002", "Codigo":"2308601002", "FK_JerarquiaPadres":[342019]}
+,{"Id":342022, "FK_Variable":847, "Nombre":"Torredelcampo sección 01003", "Codigo":"2308601003", "FK_JerarquiaPadres":[342019]}
+,{"Id":342023, "FK_Variable":847, "Nombre":"Torredelcampo sección 01004", "Codigo":"2308601004", "FK_JerarquiaPadres":[342019]}
+,{"Id":342024, "FK_Variable":847, "Nombre":"Torredelcampo sección 01005", "Codigo":"2308601005", "FK_JerarquiaPadres":[342019]}
+,{"Id":342025, "FK_Variable":847, "Nombre":"Torredelcampo sección 01006", "Codigo":"2308601006", "FK_JerarquiaPadres":[342019]}
+,{"Id":342026, "FK_Variable":847, "Nombre":"Torredelcampo sección 01007", "Codigo":"2308601007", "FK_JerarquiaPadres":[342019]}
+,{"Id":342027, "FK_Variable":847, "Nombre":"Torredelcampo sección 01008", "Codigo":"2308601008", "FK_JerarquiaPadres":[342019]}
+,{"Id":342028, "FK_Variable":847, "Nombre":"Torredelcampo sección 01009", "Codigo":"2308601009", "FK_JerarquiaPadres":[342019]}
+,{"Id":342029, "FK_Variable":847, "Nombre":"Torredelcampo sección 01010", "Codigo":"2308601010", "FK_JerarquiaPadres":[342019]}
+,{"Id":342030, "FK_Variable":847, "Nombre":"Torredelcampo sección 01011", "Codigo":"2308601011", "FK_JerarquiaPadres":[342019]}
+,{"Id":3527, "FK_Variable":19, "Nombre":"Torredonjimeno", "Codigo":"23087", "FK_JerarquiaPadres":[24,392111]}
+,{"Id":342031, "FK_Variable":846, "Nombre":"Torredonjimeno distrito 01", "Codigo":"2308701", "FK_JerarquiaPadres":[3527]}
+,{"Id":342032, "FK_Variable":847, "Nombre":"Torredonjimeno sección 01001", "Codigo":"2308701001", "FK_JerarquiaPadres":[342031]}
+,{"Id":342033, "FK_Variable":847, "Nombre":"Torredonjimeno sección 01002", "Codigo":"2308701002", "FK_JerarquiaPadres":[342031]}
+,{"Id":342034, "FK_Variable":846, "Nombre":"Torredonjimeno distrito 02", "Codigo":"2308702", "FK_JerarquiaPadres":[3527]}
+,{"Id":342035, "FK_Variable":847, "Nombre":"Torredonjimeno sección 02001", "Codigo":"2308702001", "FK_JerarquiaPadres":[342034]}
+,{"Id":342036, "FK_Variable":847, "Nombre":"Torredonjimeno sección 02002", "Codigo":"2308702002", "FK_JerarquiaPadres":[342034]}
+,{"Id":342037, "FK_Variable":847, "Nombre":"Torredonjimeno sección 02003", "Codigo":"2308702003", "FK_JerarquiaPadres":[342034]}
+,{"Id":342038, "FK_Variable":846, "Nombre":"Torredonjimeno distrito 03", "Codigo":"2308703", "FK_JerarquiaPadres":[3527]}
+,{"Id":342039, "FK_Variable":847, "Nombre":"Torredonjimeno sección 03001", "Codigo":"2308703001", "FK_JerarquiaPadres":[342038]}
+,{"Id":342040, "FK_Variable":847, "Nombre":"Torredonjimeno sección 03002", "Codigo":"2308703002", "FK_JerarquiaPadres":[342038]}
+,{"Id":342041, "FK_Variable":847, "Nombre":"Torredonjimeno sección 03003", "Codigo":"2308703003", "FK_JerarquiaPadres":[342038]}
+,{"Id":342042, "FK_Variable":846, "Nombre":"Torredonjimeno distrito 04", "Codigo":"2308704", "FK_JerarquiaPadres":[3527]}
+,{"Id":342043, "FK_Variable":847, "Nombre":"Torredonjimeno sección 04001", "Codigo":"2308704001", "FK_JerarquiaPadres":[342042]}
+,{"Id":342044, "FK_Variable":847, "Nombre":"Torredonjimeno sección 04002", "Codigo":"2308704002", "FK_JerarquiaPadres":[342042]}
+,{"Id":342045, "FK_Variable":847, "Nombre":"Torredonjimeno sección 04003", "Codigo":"2308704003", "FK_JerarquiaPadres":[342042]}
+,{"Id":3528, "FK_Variable":19, "Nombre":"Torreperogil", "Codigo":"23088", "FK_JerarquiaPadres":[24,392115]}
+,{"Id":342046, "FK_Variable":846, "Nombre":"Torreperogil distrito 01", "Codigo":"2308801", "FK_JerarquiaPadres":[3528]}
+,{"Id":342047, "FK_Variable":847, "Nombre":"Torreperogil sección 01001", "Codigo":"2308801001", "FK_JerarquiaPadres":[342046]}
+,{"Id":342048, "FK_Variable":847, "Nombre":"Torreperogil sección 01002", "Codigo":"2308801002", "FK_JerarquiaPadres":[342046]}
+,{"Id":342049, "FK_Variable":846, "Nombre":"Torreperogil distrito 02", "Codigo":"2308802", "FK_JerarquiaPadres":[3528]}
+,{"Id":342050, "FK_Variable":847, "Nombre":"Torreperogil sección 02001", "Codigo":"2308802001", "FK_JerarquiaPadres":[342049]}
+,{"Id":342051, "FK_Variable":847, "Nombre":"Torreperogil sección 02002", "Codigo":"2308802002", "FK_JerarquiaPadres":[342049]}
+,{"Id":342052, "FK_Variable":846, "Nombre":"Torreperogil distrito 03", "Codigo":"2308803", "FK_JerarquiaPadres":[3528]}
+,{"Id":342053, "FK_Variable":847, "Nombre":"Torreperogil sección 03001", "Codigo":"2308803001", "FK_JerarquiaPadres":[342052]}
+,{"Id":342054, "FK_Variable":847, "Nombre":"Torreperogil sección 03002", "Codigo":"2308803002", "FK_JerarquiaPadres":[342052]}
+,{"Id":342055, "FK_Variable":847, "Nombre":"Torreperogil sección 03003", "Codigo":"2308803003", "FK_JerarquiaPadres":[342052]}
+,{"Id":3529, "FK_Variable":19, "Nombre":"Torres", "Codigo":"23090", "FK_JerarquiaPadres":[24,392109]}
+,{"Id":342056, "FK_Variable":846, "Nombre":"Torres distrito 01", "Codigo":"2309001", "FK_JerarquiaPadres":[3529]}
+,{"Id":342057, "FK_Variable":847, "Nombre":"Torres sección 01001", "Codigo":"2309001001", "FK_JerarquiaPadres":[342056]}
+,{"Id":342058, "FK_Variable":846, "Nombre":"Torres distrito 02", "Codigo":"2309002", "FK_JerarquiaPadres":[3529]}
+,{"Id":342059, "FK_Variable":847, "Nombre":"Torres sección 02001", "Codigo":"2309002001", "FK_JerarquiaPadres":[342058]}
+,{"Id":3530, "FK_Variable":19, "Nombre":"Torres de Albánchez", "Codigo":"23091", "FK_JerarquiaPadres":[24,392116]}
+,{"Id":342060, "FK_Variable":846, "Nombre":"Torres de Albánchez distrito 01", "Codigo":"2309101", "FK_JerarquiaPadres":[3530]}
+,{"Id":342061, "FK_Variable":847, "Nombre":"Torres de Albánchez sección 01001", "Codigo":"2309101001", "FK_JerarquiaPadres":[342060]}
+,{"Id":3531, "FK_Variable":19, "Nombre":"Úbeda", "Codigo":"23092", "FK_JerarquiaPadres":[24,392115]}
+,{"Id":342062, "FK_Variable":846, "Nombre":"Úbeda distrito 01", "Codigo":"2309201", "FK_JerarquiaPadres":[3531]}
+,{"Id":342063, "FK_Variable":847, "Nombre":"Úbeda sección 01001", "Codigo":"2309201001", "FK_JerarquiaPadres":[342062]}
+,{"Id":342064, "FK_Variable":847, "Nombre":"Úbeda sección 01002", "Codigo":"2309201002", "FK_JerarquiaPadres":[342062]}
+,{"Id":342065, "FK_Variable":847, "Nombre":"Úbeda sección 01003", "Codigo":"2309201003", "FK_JerarquiaPadres":[342062]}
+,{"Id":342066, "FK_Variable":847, "Nombre":"Úbeda sección 01004", "Codigo":"2309201004", "FK_JerarquiaPadres":[342062]}
+,{"Id":342067, "FK_Variable":847, "Nombre":"Úbeda sección 01005", "Codigo":"2309201005", "FK_JerarquiaPadres":[342062]}
+,{"Id":342068, "FK_Variable":847, "Nombre":"Úbeda sección 01006", "Codigo":"2309201006", "FK_JerarquiaPadres":[342062]}
+,{"Id":342069, "FK_Variable":847, "Nombre":"Úbeda sección 01007", "Codigo":"2309201007", "FK_JerarquiaPadres":[342062]}
+,{"Id":342070, "FK_Variable":847, "Nombre":"Úbeda sección 01008", "Codigo":"2309201008", "FK_JerarquiaPadres":[342062]}
+,{"Id":342071, "FK_Variable":847, "Nombre":"Úbeda sección 01009", "Codigo":"2309201009", "FK_JerarquiaPadres":[342062]}
+,{"Id":342072, "FK_Variable":847, "Nombre":"Úbeda sección 01010", "Codigo":"2309201010", "FK_JerarquiaPadres":[342062]}
+,{"Id":382392, "FK_Variable":847, "Nombre":"Úbeda sección 01011", "Codigo":"2309201011", "FK_JerarquiaPadres":[342062]}
+,{"Id":342073, "FK_Variable":846, "Nombre":"Úbeda distrito 02", "Codigo":"2309202", "FK_JerarquiaPadres":[3531]}
+,{"Id":342074, "FK_Variable":847, "Nombre":"Úbeda sección 02001", "Codigo":"2309202001", "FK_JerarquiaPadres":[342073]}
+,{"Id":342075, "FK_Variable":847, "Nombre":"Úbeda sección 02002", "Codigo":"2309202002", "FK_JerarquiaPadres":[342073]}
+,{"Id":342076, "FK_Variable":847, "Nombre":"Úbeda sección 02003", "Codigo":"2309202003", "FK_JerarquiaPadres":[342073]}
+,{"Id":342077, "FK_Variable":847, "Nombre":"Úbeda sección 02004", "Codigo":"2309202004", "FK_JerarquiaPadres":[342073]}
+,{"Id":342078, "FK_Variable":846, "Nombre":"Úbeda distrito 03", "Codigo":"2309203", "FK_JerarquiaPadres":[3531]}
+,{"Id":342079, "FK_Variable":847, "Nombre":"Úbeda sección 03001", "Codigo":"2309203001", "FK_JerarquiaPadres":[342078]}
+,{"Id":342080, "FK_Variable":847, "Nombre":"Úbeda sección 03002", "Codigo":"2309203002", "FK_JerarquiaPadres":[342078]}
+,{"Id":342081, "FK_Variable":847, "Nombre":"Úbeda sección 03003", "Codigo":"2309203003", "FK_JerarquiaPadres":[342078]}
+,{"Id":342082, "FK_Variable":847, "Nombre":"Úbeda sección 03004", "Codigo":"2309203004", "FK_JerarquiaPadres":[342078]}
+,{"Id":342083, "FK_Variable":847, "Nombre":"Úbeda sección 03005", "Codigo":"2309203005", "FK_JerarquiaPadres":[342078]}
+,{"Id":342084, "FK_Variable":847, "Nombre":"Úbeda sección 03006", "Codigo":"2309203006", "FK_JerarquiaPadres":[342078]}
+,{"Id":342085, "FK_Variable":847, "Nombre":"Úbeda sección 03007", "Codigo":"2309203007", "FK_JerarquiaPadres":[342078]}
+,{"Id":342086, "FK_Variable":847, "Nombre":"Úbeda sección 03008", "Codigo":"2309203008", "FK_JerarquiaPadres":[342078]}
+,{"Id":342087, "FK_Variable":846, "Nombre":"Úbeda distrito 04", "Codigo":"2309204", "FK_JerarquiaPadres":[3531]}
+,{"Id":342088, "FK_Variable":847, "Nombre":"Úbeda sección 04001", "Codigo":"2309204001", "FK_JerarquiaPadres":[342087]}
+,{"Id":342089, "FK_Variable":847, "Nombre":"Úbeda sección 04002", "Codigo":"2309204002", "FK_JerarquiaPadres":[342087]}
+,{"Id":342090, "FK_Variable":847, "Nombre":"Úbeda sección 04003", "Codigo":"2309204003", "FK_JerarquiaPadres":[342087]}
+,{"Id":342091, "FK_Variable":847, "Nombre":"Úbeda sección 04004", "Codigo":"2309204004", "FK_JerarquiaPadres":[342087]}
+,{"Id":342092, "FK_Variable":847, "Nombre":"Úbeda sección 04005", "Codigo":"2309204005", "FK_JerarquiaPadres":[342087]}
+,{"Id":342093, "FK_Variable":846, "Nombre":"Úbeda distrito 05", "Codigo":"2309205", "FK_JerarquiaPadres":[3531]}
+,{"Id":342094, "FK_Variable":847, "Nombre":"Úbeda sección 05001", "Codigo":"2309205001", "FK_JerarquiaPadres":[342093]}
+,{"Id":3532, "FK_Variable":19, "Nombre":"Valdepeñas de Jaén", "Codigo":"23093", "FK_JerarquiaPadres":[24,392110]}
+,{"Id":342095, "FK_Variable":846, "Nombre":"Valdepeñas de Jaén distrito 01", "Codigo":"2309301", "FK_JerarquiaPadres":[3532]}
+,{"Id":342096, "FK_Variable":847, "Nombre":"Valdepeñas de Jaén sección 01001", "Codigo":"2309301001", "FK_JerarquiaPadres":[342095]}
+,{"Id":342097, "FK_Variable":847, "Nombre":"Valdepeñas de Jaén sección 01002", "Codigo":"2309301002", "FK_JerarquiaPadres":[342095]}
+,{"Id":342098, "FK_Variable":846, "Nombre":"Valdepeñas de Jaén distrito 02", "Codigo":"2309302", "FK_JerarquiaPadres":[3532]}
+,{"Id":342099, "FK_Variable":847, "Nombre":"Valdepeñas de Jaén sección 02001", "Codigo":"2309302001", "FK_JerarquiaPadres":[342098]}
+,{"Id":342100, "FK_Variable":846, "Nombre":"Valdepeñas de Jaén distrito 03", "Codigo":"2309303", "FK_JerarquiaPadres":[3532]}
+,{"Id":342101, "FK_Variable":847, "Nombre":"Valdepeñas de Jaén sección 03001", "Codigo":"2309303001", "FK_JerarquiaPadres":[342100]}
+,{"Id":342102, "FK_Variable":847, "Nombre":"Valdepeñas de Jaén sección 03002", "Codigo":"2309303002", "FK_JerarquiaPadres":[342100]}
+,{"Id":3533, "FK_Variable":19, "Nombre":"Vilches", "Codigo":"23094", "FK_JerarquiaPadres":[24,392114]}
+,{"Id":342103, "FK_Variable":846, "Nombre":"Vilches distrito 01", "Codigo":"2309401", "FK_JerarquiaPadres":[3533]}
+,{"Id":342104, "FK_Variable":847, "Nombre":"Vilches sección 01001", "Codigo":"2309401001", "FK_JerarquiaPadres":[342103]}
+,{"Id":342105, "FK_Variable":847, "Nombre":"Vilches sección 01002", "Codigo":"2309401002", "FK_JerarquiaPadres":[342103]}
+,{"Id":342106, "FK_Variable":847, "Nombre":"Vilches sección 01003", "Codigo":"2309401003", "FK_JerarquiaPadres":[342103]}
+,{"Id":342107, "FK_Variable":847, "Nombre":"Vilches sección 01004", "Codigo":"2309401004", "FK_JerarquiaPadres":[342103]}
+,{"Id":3534, "FK_Variable":19, "Nombre":"Villacarrillo", "Codigo":"23095", "FK_JerarquiaPadres":[24,392115]}
+,{"Id":342108, "FK_Variable":846, "Nombre":"Villacarrillo distrito 01", "Codigo":"2309501", "FK_JerarquiaPadres":[3534]}
+,{"Id":342109, "FK_Variable":847, "Nombre":"Villacarrillo sección 01001", "Codigo":"2309501001", "FK_JerarquiaPadres":[342108]}
+,{"Id":342110, "FK_Variable":847, "Nombre":"Villacarrillo sección 01002", "Codigo":"2309501002", "FK_JerarquiaPadres":[342108]}
+,{"Id":342111, "FK_Variable":846, "Nombre":"Villacarrillo distrito 02", "Codigo":"2309502", "FK_JerarquiaPadres":[3534]}
+,{"Id":342112, "FK_Variable":847, "Nombre":"Villacarrillo sección 02001", "Codigo":"2309502001", "FK_JerarquiaPadres":[342111]}
+,{"Id":342113, "FK_Variable":847, "Nombre":"Villacarrillo sección 02002", "Codigo":"2309502002", "FK_JerarquiaPadres":[342111]}
+,{"Id":342114, "FK_Variable":847, "Nombre":"Villacarrillo sección 02003", "Codigo":"2309502003", "FK_JerarquiaPadres":[342111]}
+,{"Id":342115, "FK_Variable":846, "Nombre":"Villacarrillo distrito 03", "Codigo":"2309503", "FK_JerarquiaPadres":[3534]}
+,{"Id":342116, "FK_Variable":847, "Nombre":"Villacarrillo sección 03001", "Codigo":"2309503001", "FK_JerarquiaPadres":[342115]}
+,{"Id":342117, "FK_Variable":847, "Nombre":"Villacarrillo sección 03002", "Codigo":"2309503002", "FK_JerarquiaPadres":[342115]}
+,{"Id":342118, "FK_Variable":846, "Nombre":"Villacarrillo distrito 04", "Codigo":"2309504", "FK_JerarquiaPadres":[3534]}
+,{"Id":342119, "FK_Variable":847, "Nombre":"Villacarrillo sección 04001", "Codigo":"2309504001", "FK_JerarquiaPadres":[342118]}
+,{"Id":342120, "FK_Variable":847, "Nombre":"Villacarrillo sección 04002", "Codigo":"2309504002", "FK_JerarquiaPadres":[342118]}
+,{"Id":2583, "FK_Variable":19, "Nombre":"Villanueva de la Reina", "Codigo":"23096", "FK_JerarquiaPadres":[24,392112]}
+,{"Id":342121, "FK_Variable":846, "Nombre":"Villanueva de la Reina distrito 01", "Codigo":"2309601", "FK_JerarquiaPadres":[2583]}
+,{"Id":342122, "FK_Variable":847, "Nombre":"Villanueva de la Reina sección 01001", "Codigo":"2309601001", "FK_JerarquiaPadres":[342121]}
+,{"Id":342123, "FK_Variable":847, "Nombre":"Villanueva de la Reina sección 01002", "Codigo":"2309601002", "FK_JerarquiaPadres":[342121]}
+,{"Id":342124, "FK_Variable":847, "Nombre":"Villanueva de la Reina sección 01003", "Codigo":"2309601003", "FK_JerarquiaPadres":[342121]}
+,{"Id":3535, "FK_Variable":19, "Nombre":"Villanueva del Arzobispo", "Codigo":"23097", "FK_JerarquiaPadres":[24,392115]}
+,{"Id":342125, "FK_Variable":846, "Nombre":"Villanueva del Arzobispo distrito 01", "Codigo":"2309701", "FK_JerarquiaPadres":[3535]}
+,{"Id":342126, "FK_Variable":847, "Nombre":"Villanueva del Arzobispo sección 01001", "Codigo":"2309701001", "FK_JerarquiaPadres":[342125]}
+,{"Id":342127, "FK_Variable":847, "Nombre":"Villanueva del Arzobispo sección 01002", "Codigo":"2309701002", "FK_JerarquiaPadres":[342125]}
+,{"Id":342128, "FK_Variable":847, "Nombre":"Villanueva del Arzobispo sección 01003", "Codigo":"2309701003", "FK_JerarquiaPadres":[342125]}
+,{"Id":342129, "FK_Variable":846, "Nombre":"Villanueva del Arzobispo distrito 02", "Codigo":"2309702", "FK_JerarquiaPadres":[3535]}
+,{"Id":342130, "FK_Variable":847, "Nombre":"Villanueva del Arzobispo sección 02001", "Codigo":"2309702001", "FK_JerarquiaPadres":[342129]}
+,{"Id":342131, "FK_Variable":847, "Nombre":"Villanueva del Arzobispo sección 02002", "Codigo":"2309702002", "FK_JerarquiaPadres":[342129]}
+,{"Id":342132, "FK_Variable":847, "Nombre":"Villanueva del Arzobispo sección 02003", "Codigo":"2309702003", "FK_JerarquiaPadres":[342129]}
+,{"Id":342133, "FK_Variable":847, "Nombre":"Villanueva del Arzobispo sección 02004", "Codigo":"2309702004", "FK_JerarquiaPadres":[342129]}
+,{"Id":3536, "FK_Variable":19, "Nombre":"Villardompardo", "Codigo":"23098", "FK_JerarquiaPadres":[24,392111]}
+,{"Id":342134, "FK_Variable":846, "Nombre":"Villardompardo distrito 01", "Codigo":"2309801", "FK_JerarquiaPadres":[3536]}
+,{"Id":342135, "FK_Variable":847, "Nombre":"Villardompardo sección 01001", "Codigo":"2309801001", "FK_JerarquiaPadres":[342134]}
+,{"Id":342136, "FK_Variable":846, "Nombre":"Villardompardo distrito 02", "Codigo":"2309802", "FK_JerarquiaPadres":[3536]}
+,{"Id":342137, "FK_Variable":847, "Nombre":"Villardompardo sección 02001", "Codigo":"2309802001", "FK_JerarquiaPadres":[342136]}
+,{"Id":2584, "FK_Variable":19, "Nombre":"Villares, Los", "Codigo":"23099", "FK_JerarquiaPadres":[24,392110]}
+,{"Id":342138, "FK_Variable":846, "Nombre":"Villares, Los distrito 01", "Codigo":"2309901", "FK_JerarquiaPadres":[2584]}
+,{"Id":342139, "FK_Variable":847, "Nombre":"Villares, Los sección 01001", "Codigo":"2309901001", "FK_JerarquiaPadres":[342138]}
+,{"Id":342140, "FK_Variable":847, "Nombre":"Villares, Los sección 01002", "Codigo":"2309901002", "FK_JerarquiaPadres":[342138]}
+,{"Id":342141, "FK_Variable":847, "Nombre":"Villares, Los sección 01003", "Codigo":"2309901003", "FK_JerarquiaPadres":[342138]}
+,{"Id":342142, "FK_Variable":847, "Nombre":"Villares, Los sección 01004", "Codigo":"2309901004", "FK_JerarquiaPadres":[342138]}
+,{"Id":3537, "FK_Variable":19, "Nombre":"Villarrodrigo", "Codigo":"23101", "FK_JerarquiaPadres":[24,392116]}
+,{"Id":342143, "FK_Variable":846, "Nombre":"Villarrodrigo distrito 01", "Codigo":"2310101", "FK_JerarquiaPadres":[3537]}
+,{"Id":342144, "FK_Variable":847, "Nombre":"Villarrodrigo sección 01001", "Codigo":"2310101001", "FK_JerarquiaPadres":[342143]}
+,{"Id":2585, "FK_Variable":19, "Nombre":"Cárcheles", "Codigo":"23901", "FK_JerarquiaPadres":[24,392110]}
+,{"Id":342145, "FK_Variable":846, "Nombre":"Cárcheles distrito 01", "Codigo":"2390101", "FK_JerarquiaPadres":[2585]}
+,{"Id":342146, "FK_Variable":847, "Nombre":"Cárcheles sección 01001", "Codigo":"2390101001", "FK_JerarquiaPadres":[342145]}
+,{"Id":342147, "FK_Variable":846, "Nombre":"Cárcheles distrito 02", "Codigo":"2390102", "FK_JerarquiaPadres":[2585]}
+,{"Id":342148, "FK_Variable":847, "Nombre":"Cárcheles sección 02001", "Codigo":"2390102001", "FK_JerarquiaPadres":[342147]}
+,{"Id":3538, "FK_Variable":19, "Nombre":"Bedmar y Garcíez", "Codigo":"23902", "FK_JerarquiaPadres":[24,392109]}
+,{"Id":342149, "FK_Variable":846, "Nombre":"Bedmar y Garcíez distrito 01", "Codigo":"2390201", "FK_JerarquiaPadres":[3538]}
+,{"Id":342150, "FK_Variable":847, "Nombre":"Bedmar y Garcíez sección 01001", "Codigo":"2390201001", "FK_JerarquiaPadres":[342149]}
+,{"Id":342151, "FK_Variable":847, "Nombre":"Bedmar y Garcíez sección 01002", "Codigo":"2390201002", "FK_JerarquiaPadres":[342149]}
+,{"Id":342152, "FK_Variable":846, "Nombre":"Bedmar y Garcíez distrito 02", "Codigo":"2390202", "FK_JerarquiaPadres":[3538]}
+,{"Id":342153, "FK_Variable":847, "Nombre":"Bedmar y Garcíez sección 02001", "Codigo":"2390202001", "FK_JerarquiaPadres":[342152]}
+,{"Id":2586, "FK_Variable":19, "Nombre":"Villatorres", "Codigo":"23903", "FK_JerarquiaPadres":[24,392113]}
+,{"Id":342154, "FK_Variable":846, "Nombre":"Villatorres distrito 01", "Codigo":"2390301", "FK_JerarquiaPadres":[2586]}
+,{"Id":342155, "FK_Variable":847, "Nombre":"Villatorres sección 01001", "Codigo":"2390301001", "FK_JerarquiaPadres":[342154]}
+,{"Id":342156, "FK_Variable":847, "Nombre":"Villatorres sección 01002", "Codigo":"2390301002", "FK_JerarquiaPadres":[342154]}
+,{"Id":342157, "FK_Variable":846, "Nombre":"Villatorres distrito 02", "Codigo":"2390302", "FK_JerarquiaPadres":[2586]}
+,{"Id":342158, "FK_Variable":847, "Nombre":"Villatorres sección 02001", "Codigo":"2390302001", "FK_JerarquiaPadres":[342157]}
+,{"Id":342159, "FK_Variable":847, "Nombre":"Villatorres sección 02002", "Codigo":"2390302002", "FK_JerarquiaPadres":[342157]}
+,{"Id":2587, "FK_Variable":19, "Nombre":"Santiago-Pontones", "Codigo":"23904", "FK_JerarquiaPadres":[24,392116]}
+,{"Id":342160, "FK_Variable":846, "Nombre":"Santiago-Pontones distrito 01", "Codigo":"2390401", "FK_JerarquiaPadres":[2587]}
+,{"Id":342161, "FK_Variable":847, "Nombre":"Santiago-Pontones sección 01001", "Codigo":"2390401001", "FK_JerarquiaPadres":[342160]}
+,{"Id":342162, "FK_Variable":847, "Nombre":"Santiago-Pontones sección 01002", "Codigo":"2390401002", "FK_JerarquiaPadres":[342160]}
+,{"Id":342163, "FK_Variable":846, "Nombre":"Santiago-Pontones distrito 02", "Codigo":"2390402", "FK_JerarquiaPadres":[2587]}
+,{"Id":342164, "FK_Variable":847, "Nombre":"Santiago-Pontones sección 02001", "Codigo":"2390402001", "FK_JerarquiaPadres":[342163]}
+,{"Id":342165, "FK_Variable":847, "Nombre":"Santiago-Pontones sección 02002", "Codigo":"2390402002", "FK_JerarquiaPadres":[342163]}
+,{"Id":342166, "FK_Variable":846, "Nombre":"Santiago-Pontones distrito 03", "Codigo":"2390403", "FK_JerarquiaPadres":[2587]}
+,{"Id":342167, "FK_Variable":847, "Nombre":"Santiago-Pontones sección 03001", "Codigo":"2390403001", "FK_JerarquiaPadres":[342166]}
+,{"Id":8602, "FK_Variable":19, "Nombre":"Arroyo del Ojanco", "Codigo":"23905", "FK_JerarquiaPadres":[24,392116]}
+,{"Id":342168, "FK_Variable":846, "Nombre":"Arroyo del Ojanco distrito 01", "Codigo":"2390501", "FK_JerarquiaPadres":[8602]}
+,{"Id":342169, "FK_Variable":847, "Nombre":"Arroyo del Ojanco sección 01001", "Codigo":"2390501001", "FK_JerarquiaPadres":[342168]}
+,{"Id":342170, "FK_Variable":847, "Nombre":"Arroyo del Ojanco sección 01002", "Codigo":"2390501002", "FK_JerarquiaPadres":[342168]}
+]

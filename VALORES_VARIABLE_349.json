@@ -1,0 +1,10 @@
+[{"Id":16473, "FK_Variable":349, "Nombre":"Total Nacional", "Codigo":"00"}
+,{"Id":68, "FK_Variable":349, "Nombre":"Extranjero", "Codigo":""}
+,{"Id":15299, "FK_Variable":349, "Nombre":"Total Ciudades con Metro", "Codigo":""}
+,{"Id":274508, "FK_Variable":349, "Nombre":"Total capitales de provincia", "Codigo":"00000"}
+,{"Id":285494, "FK_Variable":349, "Nombre":"Otras Comunidades Autónomas", "Codigo":""}
+,{"Id":291907, "FK_Variable":349, "Nombre":"Peninsula y Baleares", "Codigo":""}
+,{"Id":416366, "FK_Variable":349, "Nombre":"No residente", "Codigo":""}
+,{"Id":416510, "FK_Variable":349, "Nombre":"Total Islas", "Codigo":""}
+,{"Id":457344, "FK_Variable":349, "Nombre":"España peninsular", "Codigo":"", "FK_JerarquiaPadres":[16473]}
+]
