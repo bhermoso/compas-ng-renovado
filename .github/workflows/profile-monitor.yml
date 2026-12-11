@@ -1,8 +1,16 @@
 name: Monitor privado de perfiles
 on:
+  # Solo escribe en los expedientes entre las 00:00 y las 07:00 (hora de Madrid);
+  # el segundo horario cubre los retrasos de GitHub con el primero.
   schedule:
-    - cron: '23 4 * * *'
+    - cron: '7 2 * * *'
+    - cron: '37 3 * * *'
   workflow_dispatch:
+    inputs:
+      escribir:
+        description: 'Escribir en los expedientes aunque sea horario de trabajo (alguien puede tenerlos abiertos)'
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -16,7 +24,7 @@ jobs:
       id-token: write
     runs-on: ubuntu-latest
     environment: profile-monitor
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - name: Validar configuración de federación
         env:
@@ -72,4 +80,5 @@ jobs:
           COMPAS_MONITOR_TOKEN: ${{ steps.auth.outputs.access_token }}
           # Guarda descargas completas y prepara revisiones en borrador; «false» lo detiene.
           COMPAS_MONITOR_AUTO_UPDATE: ${{ vars.COMPAS_MONITOR_AUTO_UPDATE }}
+          COMPAS_MONITOR_FORCE_WRITE: ${{ github.event_name == 'workflow_dispatch' && inputs.escribir && 'true' || 'false' }}
         run: node dist-monitor/monitor-profiles.js

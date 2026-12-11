@@ -172,10 +172,13 @@ import {
   readRemoteWorkspace,
   readRemoteWorkspaceVersion,
   saveRemoteWorkspace,
+  watchRemoteWorkspaceRevision,
   type RemoteSaveProgressListener,
   type RemoteWorkspaceRevision,
 } from "./infrastructure/relas/RemoteWorkspace";
 import { RemoteSyncPanel } from "./ui/components/RemoteSyncPanel";
+import { conciliateWorkspaces, differingSections } from "./application/workspace/workspaceConciliation";
+import { WorkspaceConflictNotice, type WorkspaceConflict } from "./ui/components/WorkspaceConflictNotice";
 import { CurrentSourcesPanel } from "./ui/components/CurrentSourcesPanel";
 import { WorkspacePersistenceIndicator } from "./ui/components/WorkspacePersistenceIndicator";
 import { profileSaveErrorMessage, profileSaveProgressMessage } from "./application/health-profile/profileSaveFeedback";
@@ -472,6 +475,10 @@ export default function App() {
   }
   const remoteClient = useMemo(() => createBrowserRelasClient(), []);
   const reviewedRemoteRevisions = useRef(new Map<string, RemoteWorkspaceRevision>());
+  // Última versión leída o guardada en Firebase por esta sesión: versión de partida
+  // para conciliar si otro equipo o la vigilancia guardan entretanto.
+  const remoteBaseWorkspaces = useRef(new Map<string, MunicipalityWorkspace>());
+  const [workspaceConflict, setWorkspaceConflict] = useState<WorkspaceConflict | null>(null);
   const displayedWorkspaceRef = useRef<MunicipalityWorkspace | null>(null);
   // Los guardados en Firebase van en serie: cada uno lee la revisión que dejó el anterior.
   const remoteSaveQueue = useMemo(() => createSerialQueue(), []);
@@ -488,6 +495,7 @@ export default function App() {
       const saved = await saveRemoteWorkspace(remoteClient, next, onProgress, reviewed);
       if (reviewedRemoteRevisions.current.get(id) === reviewed) {
         reviewedRemoteRevisions.current.set(id, saved);
+        remoteBaseWorkspaces.current.set(id, next);
         lastExplicitProfileWorkspaceRef.current = next;
       }
     });
@@ -1031,6 +1039,8 @@ export default function App() {
     }
     let cancelled = false;
     reviewedRemoteRevisions.current.delete(municipalityId);
+    remoteBaseWorkspaces.current.delete(municipalityId);
+    setWorkspaceConflict(null);
     setRemoteHydratedMunicipalityId(null);
     setRemotePersistenceMessage("Comprobando el expediente compartido…");
     void readRemoteWorkspaceVersion(remoteClient, municipalityId)
@@ -1043,9 +1053,20 @@ export default function App() {
           // manual: ambos snapshots permanecen intactos.
           if (workspace.updatedAt > remoteWorkspace.updatedAt &&
               !isEmptyWorkspaceForPersistenceGuard(workspace)) {
-            setRemotePersistenceMessage("Conflicto de versiones: el expediente local es posterior a Firebase. Se ha bloqueado el autoguardado remoto. Conserva una copia del navegador y concilia antes de continuar.");
+            // Sin versión de partida no se puede fusionar: la persona elige con qué versión seguir.
+            const sections = differingSections(workspace, remoteWorkspace);
+            if (sections.length === 0) {
+              reviewedRemoteRevisions.current.set(municipalityId, reviewed?.revision ?? null);
+              remoteBaseWorkspaces.current.set(municipalityId, remoteWorkspace);
+              setRemoteHydratedMunicipalityId(municipalityId);
+              setRemotePersistenceMessage("Expediente compartido recuperado desde Firebase.");
+              return;
+            }
+            setWorkspaceConflict({ municipalityId, remote: remoteWorkspace, revision: reviewed?.revision ?? null, sections, opening: true });
+            setRemotePersistenceMessage("Conflicto de versiones: la copia de este navegador no coincide con Firebase. Elige con cuál seguir en el aviso de arriba; mientras, no se guarda nada en Firebase.");
             return;
           }
+          remoteBaseWorkspaces.current.set(municipalityId, remoteWorkspace);
           lastExplicitProfileWorkspaceRef.current = remoteWorkspace;
           setWorkspace(() => withCarriedDocumentOriginals(remoteWorkspace, workspace));
           setPendingTopics([...(remoteWorkspace.thematicPrioritisation?.selectedTopicIds ?? [])]);
@@ -1078,6 +1099,7 @@ export default function App() {
       !remoteClient.auth.currentUser ||
       remoteHydratedMunicipalityId !== municipalityId ||
       pendingIndexedDbHydrationId === municipalityId ||
+      workspaceConflict?.municipalityId === municipalityId ||
             lastExplicitProfileWorkspaceRef.current === workspace
     ) {
       return;
@@ -1096,6 +1118,10 @@ export default function App() {
         })
         .catch((error: unknown) => {
           if (cancelled) return;
+          if (error instanceof Error && /cambió en otro equipo/.test(error.message)) {
+            void syncFromRemoteRef.current?.(municipalityId);
+            return;
+          }
           setRemotePersistenceMessage(
             error instanceof Error
               ? `No se pudo guardar la copia compartida: ${error.message}`
@@ -1112,7 +1138,68 @@ export default function App() {
     remoteClient, saveReviewedWorkspace,
     remoteHydratedMunicipalityId,
     workspace,
+    workspaceConflict,
   ]);
+
+  // Conciliación con Firebase cuando otro equipo o la vigilancia programada guardan
+  // el expediente abierto: se incorpora lo que no choca; si algo choca, decide la persona.
+  const syncFromRemoteRef = useRef<((municipalityId: string) => Promise<void>) | null>(null);
+  syncFromRemoteRef.current = async (municipalityId: string) => {
+    await remoteSaveQueue(async () => {
+      const reviewed = reviewedRemoteRevisions.current.get(municipalityId);
+      const remote = await readRemoteWorkspaceVersion(remoteClient, municipalityId);
+      if (!remote || remote.revision.snapshotId === reviewed?.snapshotId) return;
+      const local = displayedWorkspaceRef.current;
+      if (!local || local.municipality.identity.id !== municipalityId) return;
+      const base = remoteBaseWorkspaces.current.get(municipalityId);
+      if (!base) {
+        setWorkspaceConflict({ municipalityId, remote: remote.workspace, revision: remote.revision, sections: differingSections(local, remote.workspace), opening: false });
+        return;
+      }
+      const result = conciliateWorkspaces(base, local, remote.workspace);
+      if (result.conflicts.length > 0) {
+        setWorkspaceConflict({ municipalityId, remote: remote.workspace, revision: remote.revision, sections: result.conflicts, opening: false });
+        setRemotePersistenceMessage(`Otro equipo o la vigilancia programada guardaron este expediente y hay cambios que chocan con los tuyos (${result.conflicts.join(", ")}). Elige en el aviso de arriba; mientras, no se guarda nada en Firebase.`);
+        return;
+      }
+      reviewedRemoteRevisions.current.set(municipalityId, remote.revision);
+      remoteBaseWorkspaces.current.set(municipalityId, remote.workspace);
+      const onlyRemote = differingSections(result.merged, remote.workspace).length === 0;
+      if (onlyRemote) lastExplicitProfileWorkspaceRef.current = result.merged;
+      setWorkspace(() => withCarriedDocumentOriginals(result.merged, remote.workspace));
+      if (result.incorporated.length > 0) {
+        setRemotePersistenceMessage(`Otro equipo o la vigilancia programada guardaron este expediente. Se ha incorporado: ${result.incorporated.join(", ")}.${onlyRemote ? "" : " Tus cambios se guardan encima."}`);
+      }
+    });
+  };
+
+  // Escucha en vivo de las revisiones del expediente abierto.
+  useEffect(() => {
+    const municipalityId = workspace.municipality.identity.id;
+    if (!remoteClient.auth.currentUser || remoteHydratedMunicipalityId !== municipalityId) return;
+    return watchRemoteWorkspaceRevision(remoteClient, municipalityId, (snapshotId) => {
+      const reviewed = reviewedRemoteRevisions.current.get(municipalityId);
+      if (snapshotId && snapshotId !== reviewed?.snapshotId) void syncFromRemoteRef.current?.(municipalityId);
+    });
+  }, [remoteClient, remoteHydratedMunicipalityId, workspace.municipality.identity.id]);
+
+  const resolveWorkspaceConflict = useCallback((choice: "remote" | "local") => {
+    const conflict = workspaceConflict;
+    if (!conflict) return;
+    const { municipalityId, remote, revision } = conflict;
+    reviewedRemoteRevisions.current.set(municipalityId, revision);
+    remoteBaseWorkspaces.current.set(municipalityId, remote);
+    if (choice === "remote") {
+      lastExplicitProfileWorkspaceRef.current = remote;
+      setWorkspace((current) => withCarriedDocumentOriginals(remote, current));
+      setPendingTopics([...(remote.thematicPrioritisation?.selectedTopicIds ?? [])]);
+      setRemotePersistenceMessage("Se ha cargado la versión de Firebase.");
+    } else {
+      setRemotePersistenceMessage("Guardando tu versión encima de la de Firebase…");
+    }
+    setWorkspaceConflict(null);
+    setRemoteHydratedMunicipalityId(municipalityId);
+  }, [workspaceConflict, setWorkspace]);
 
   const runtime = useMemo(
     () => createMunicipalityRuntime({ workspace }),
@@ -3831,6 +3918,7 @@ export default function App() {
       )}
 
       <main className={`app-shell${view === "inicio" ? " app-shell--home" : " app-shell--workspace"}`}>
+        {workspaceConflict && workspaceConflict.municipalityId === workspace.municipality.identity.id && <WorkspaceConflictNotice conflict={workspaceConflict} municipalityName={workspace.municipality.identity.name} onChoose={resolveWorkspaceConflict} />}
         {/* Selector de municipio (se muestra sobre cualquier vista) */}
         {showMunicipalitySelector && (
           <section className="municipality-selector">
