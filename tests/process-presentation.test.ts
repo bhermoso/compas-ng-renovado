@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  buildProcessPresentation, conclusionHeadline, parseSpanishNumber, recommendationLabel,
+  buildHistoricalProcessPresentation, buildProcessPresentation, conclusionHeadline, parseSpanishNumber, recommendationLabel,
 } from "../src/application/process/processPresentation";
 import { isProcessMilestone, sortMilestones, type ProcessMilestone } from "../src/domain/process/ProcessMilestone";
 import { readProcessPresentationPackage } from "../src/domain/process/ProcessPresentationPackage";
@@ -74,6 +74,28 @@ describe("presentación del proceso", () => {
       .some(slide => slide.type === "documentary-page")).toBe(false);
     expect(buildProcessPresentation({ ...restored!, processPresentation: { ...processPresentation, municipalityId: "otra" } })
       .some(slide => slide.type === "documentary-page")).toBe(false);
+  });
+
+  it("recupera las páginas guardadas de otra revisión sin usar las elecciones vigentes", () => {
+    const ws = workspace();
+    const previous = {...ws.externalProfileLibrary!.profiles[0], id: "p0", title: "Perfil anterior"};
+    const processPresentation = {...readProcessPresentationPackage(JSON.stringify({
+      schema: "compas-process-presentation/v1", municipalityId: "villa", profileTitle: previous.title,
+      pages: [{kind: "table", title: "Tabla anterior", source: "Informe", columns: ["Indicador"], rows: [["Asma"]]}],
+    })), profileId: previous.id};
+    ws.processPresentation = processPresentation;
+    const activeId = ws.externalProfileLibrary!.activeId;
+    expect(buildHistoricalProcessPresentation(ws)?.map(slide => slide.type)).toEqual(["cover", "documentary-page", "closing"]);
+    ws.externalProfileLibrary!.profiles.push(previous);
+    const historical = buildHistoricalProcessPresentation(ws)!;
+    expect(historical[0]).toMatchObject({type:"cover",profileTitle:"Perfil anterior",historical:true});
+    expect(historical.find(slide => slide.type === "documentary-page")?.page).toEqual(processPresentation.pages[0]);
+    expect(historical.some(slide => slide.type === "recommendations")).toBe(true);
+    expect(historical.at(-1)).toMatchObject({type:"closing",historical:true});
+    expect(ws.externalProfileLibrary!.activeId).toBe(activeId);
+    expect(buildProcessPresentation(ws).some(slide => slide.type === "documentary-page")).toBe(false);
+    expect(buildHistoricalProcessPresentation({...ws,processPresentation:{...processPresentation,municipalityId:"otra"}})).toBeUndefined();
+    expect(buildHistoricalProcessPresentation({...ws,processPresentation:{...processPresentation,profileId:activeId!}})).toBeUndefined();
   });
 
   it("rechaza las tablas con filas que no corresponden a sus encabezados", () => {

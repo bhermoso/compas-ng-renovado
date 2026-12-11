@@ -14,6 +14,7 @@ interface ProcessPanelProps {
   municipalityName: string;
   milestones: ProcessMilestone[];
   slides: Slide[];
+  historicalSlides?: Slide[];
   authorName: string;
   /** Sin permiso de escritura, los hitos se consultan pero no se editan. */
   onChange?: (next: ProcessMilestone[]) => void;
@@ -33,10 +34,10 @@ function shortDate(iso: string): string {
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric" });
 }
 
-export function ProcessPanel({ milestones, slides, authorName, onChange, savedPresentation, onSavePresentation, onGoToCycle, section }: ProcessPanelProps) {
+export function ProcessPanel({ milestones, slides, historicalSlides, authorName, onChange, savedPresentation, onSavePresentation, onGoToCycle, section }: ProcessPanelProps) {
   const [draft, setDraft] = useState(EMPTY);
   const [error, setError] = useState<string | null>(null);
-  const [presenting, setPresenting] = useState(false);
+  const [presenting, setPresenting] = useState<"historical" | "current" | null>(null);
   const [savingPresentation, setSavingPresentation] = useState(false);
   const [presentationMessage, setPresentationMessage] = useState("");
   const [presentationError, setPresentationError] = useState("");
@@ -83,7 +84,12 @@ export function ProcessPanel({ milestones, slides, authorName, onChange, savedPr
 
   if (section === "presentacion") return (
     <div className="process-panel process-panel--presentation">
-      <button type="button" className="primary-button" onClick={() => setPresenting(true)}>Presentar el proceso y el Perfil</button>
+      {historicalSlides && <button type="button" className="primary-button" onClick={() => setPresenting("historical")}>
+        Presentar la revisión anterior · {historicalSlides.length} diapositivas
+      </button>}
+      <button type="button" className={historicalSlides ? "secondary-button" : "primary-button"} onClick={() => setPresenting("current")}>
+        {historicalSlides ? "Presentar el Perfil vigente" : "Presentar el proceso y el Perfil"}
+      </button>
       <p className="panel-note">
         {slides.length} diapositivas: los hitos del proceso, los resultados del Perfil vigente y sus conclusiones y
         recomendaciones elegidas{slides.some(slide => slide.type === "documentary-page") ? ", con las páginas preparadas para el expediente" : ""}.
@@ -94,7 +100,7 @@ export function ProcessPanel({ milestones, slides, authorName, onChange, savedPr
         {savedPresentation && <p className="panel-note">
           {slides.some(slide => slide.type === "documentary-page")
             ? `Asociada a «${savedPresentation.profileTitle}».`
-            : `La presentación guardada corresponde a «${savedPresentation.profileTitle}». Para volver a proyectarla, recupera esa revisión o carga una presentación de la revisión vigente.`}
+            : `La presentación guardada corresponde a «${savedPresentation.profileTitle}».`}
         </p>}
         {!savedPresentation && <p className="panel-note">Sin presentación propia: se proyecta la que COMPÁS compone con el expediente.</p>}
         {onSavePresentation && <div className="process-deck__actions">
@@ -114,9 +120,9 @@ export function ProcessPanel({ milestones, slides, authorName, onChange, savedPr
       </div>}
       {presenting && (
         <ProcessPresentation
-          slides={slides}
-          onClose={() => setPresenting(false)}
-          onGoToCycle={() => { setPresenting(false); onGoToCycle(); }}
+          slides={presenting === "historical" && historicalSlides ? historicalSlides : slides}
+          onClose={() => setPresenting(null)}
+          onGoToCycle={() => { setPresenting(null); onGoToCycle(); }}
         />
       )}
     </div>
