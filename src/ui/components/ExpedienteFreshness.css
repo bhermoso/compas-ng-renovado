@@ -15,3 +15,9 @@
 .exp-freshness__body ul{padding-left:1.15rem;margin:.45rem 0}
 .exp-freshness__body button{cursor:pointer;font:inherit;padding:.3rem .6rem}
 @media(max-width:720px){.exp-freshness__trigger{gap:.35rem;font-size: var(--fs-2xs);padding:.2rem}}
+
+/* Explicación del indicador «Perfil»: por qué, qué hace la vigilancia y cómo se resuelve. */
+.exp-freshness__explain { border-left: 3px solid var(--azul); padding: 4px 0 4px 12px; margin: 6px 0 12px; }
+.exp-freshness__explain h4 { margin: 8px 0 4px; font-size: var(--fs-sm); }
+.exp-freshness__explain ul, .exp-freshness__explain ol { margin: 0 0 6px; padding-left: 1.2em; }
+.exp-freshness__explain li, .exp-freshness__explain p { font-size: var(--fs-sm); line-height: 1.5; margin: 0 0 4px; }
