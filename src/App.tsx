@@ -14,6 +14,7 @@ import { isTerritorialStatisticsSnapshot, latestSnapshot, replacementLossReason 
 import { parseDeclaredDate, withDocumentDate } from "./application/document-files/documentDate";
 import type { TerritorialStatisticsSnapshot } from "./domain/territorial-statistics/TerritorialStatistics";
 import { readProfileMonitor } from "./infrastructure/relas/ProfileMonitorRemote";
+import { openWithdrawals, restoreActionPlan, restorePrioritySelection, withdrawActionPlan, withdrawPrioritySelection } from "./application/validation/validationWithdrawals";
 import { ExpedienteFreshness } from "./ui/components/ExpedienteFreshness";
 import { ExternalProfileDashboard } from "./ui/components/ExternalProfileDashboard";
 import { TerritorialStatisticsPanel } from "./ui/components/TerritorialStatisticsPanel";
@@ -1566,6 +1567,36 @@ export default function App() {
    * A historical Plan may be retired only when Firebase confirms an updated
    * workspace manifest. Never remove the last validated version or RELAS audit.
    */
+  /** Cuenta que firma una validación, su retirada o su restauración. */
+  const actorName = () => remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || "Cuenta sin nombre";
+
+  /** Retirar o restaurar una versión validada del Plan, con confirmación de Firebase. */
+  const handlePlanValidationChange = useCallback(async (change: (ws: MunicipalityWorkspace) => MunicipalityWorkspace, done: string): Promise<boolean> => {
+    const municipalityId = workspace.municipality.identity.id;
+    if (!remoteClient.auth.currentUser || !documentWriteAllowed ||
+        remoteHydratedMunicipalityId !== municipalityId ||
+        pendingIndexedDbHydrationId === municipalityId) {
+      throw new Error("Inicia sesión con permisos de edición y recupera el expediente compartido.");
+    }
+    if (profileSaveInFlightRef.current) throw new Error("Hay otra escritura en curso. Inténtalo cuando termine.");
+    const next = change(workspace);
+    profileSaveInFlightRef.current = true;
+    setRemotePersistenceMessage("Guardando el cambio del Plan en Firebase…");
+    try {
+      await saveReviewedWorkspace(next, undefined, workspace);
+      lastExplicitProfileWorkspaceRef.current = next;
+      setWorkspace(prev => prev.municipality.identity.id === municipalityId ? next : prev);
+      setRemotePersistenceMessage(done);
+      return true;
+    } catch (error) {
+      setRemotePersistenceMessage("No se ha confirmado el cambio del Plan en Firebase.");
+      throw error;
+    } finally {
+      profileSaveInFlightRef.current = false;
+    }
+  }, [workspace, documentWriteAllowed, remoteClient, saveReviewedWorkspace, remoteHydratedMunicipalityId,
+      pendingIndexedDbHydrationId, setWorkspace]);
+
   const handleDeleteValidatedPlanVersion = useCallback(async (target: PlanDocument): Promise<boolean> => {
     const municipalityId = workspace.municipality.identity.id;
     if (!remoteClient.auth.currentUser || !documentWriteAllowed ||
@@ -4298,6 +4329,13 @@ export default function App() {
               reviews={workspace.actionPlanModuleReviews ?? []}
               validatedActionPlans={workspace.validatedActionPlans ?? []}
               onDeletePlanVersion={documentWriteAllowed ? handleDeleteValidatedPlanVersion : undefined}
+              withdrawnPlans={openWithdrawals(workspace, "action-plan")}
+              onWithdrawPlanVersion={documentWriteAllowed ? (document) => handlePlanValidationChange(
+                ws => withdrawActionPlan(ws, document, actorName(), new Date().toISOString()),
+                "Validación de la versión del Plan retirada y confirmada en Firebase.") : undefined}
+              onRestorePlanVersion={documentWriteAllowed ? (id) => handlePlanValidationChange(
+                ws => restoreActionPlan(ws, id, actorName(), new Date().toISOString()),
+                "Versión del Plan restaurada y confirmada en Firebase.") : undefined}
               onValidatePlan={async (document) => {
                 const decision = workspace.deliberativePrioritySelection;
                 if (document.municipalityId !== workspace.municipality.identity.id || !consultationPriorityId || !decision) return false;
@@ -4577,10 +4615,12 @@ export default function App() {
                 lectura={runtime.lectura}
                 isStale={!runtime.lectura || runtime.prioritySelectionIsStale}
                 onOpenPlan={() => { setPlanTab("lineas"); setView("plan"); }}
-                onWithdraw={documentWriteAllowed ? () => setWorkspace((prev) => {
-                  const next = { ...prev, updatedAt: new Date().toISOString() };
-                  delete next.deliberativePrioritySelection;
-                  return next;
+                onWithdraw={documentWriteAllowed ? () => setWorkspace((prev) =>
+                  withdrawPrioritySelection(prev, actorName(), new Date().toISOString())) : undefined}
+                withdrawn={openWithdrawals(workspace, "priority-selection")}
+                onRestore={documentWriteAllowed ? (id) => setWorkspace((prev) => {
+                  try { return restorePrioritySelection(prev, id, actorName(), new Date().toISOString()); }
+                  catch (error) { setRemotePersistenceMessage(error instanceof Error ? error.message : String(error)); return prev; }
                 }) : undefined}
               />
               {runtime.lectura ? (

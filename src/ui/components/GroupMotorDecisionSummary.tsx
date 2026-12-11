@@ -9,9 +9,12 @@ import { THEMATIC_TOPICS } from "../../domain/thematic-prioritisation";
  * adoptadas, prioridades propias (no proceden del Perfil) y líneas del Plan.
  * Solo muestra lo registrado; no interpreta ni completa.
  */
-export function GroupMotorDecisionSummary({ selection, lectura, isStale, registerHint, onOpenPlan, onWithdraw }: {
-  /** Retira un registro erróneo (no una decisión que se quiera cambiar: esa se actualiza). */
+export function GroupMotorDecisionSummary({ selection, lectura, isStale, registerHint, onOpenPlan, onWithdraw, withdrawn = [], onRestore }: {
+  /** Retira la decisión; se conserva y se puede restaurar. */
   onWithdraw?: () => void;
+  /** Decisiones retiradas sin restaurar, de la más reciente a la más antigua. */
+  withdrawn?: Array<{ id: string; selection: DeliberativePrioritySelection; withdrawnBy: string; withdrawnAt: string }>;
+  onRestore?: (withdrawalId: string) => void;
   onOpenPlan?: () => void;
   selection?: DeliberativePrioritySelection;
   lectura?: LecturaEstrategicaLocal;
@@ -19,11 +22,25 @@ export function GroupMotorDecisionSummary({ selection, lectura, isStale, registe
   /** Texto que indica dónde se registra o modifica la decisión. */
   registerHint?: string;
 }) {
+  const date = (iso: string) => new Date(iso).toLocaleDateString("es-ES");
   if (!selection) {
     return (
       <section className="workspace-panel priority-decision">
         <p className="eyebrow">Decisión del Grupo Motor</p>
-        <p className="empty-state">El Grupo Motor no ha registrado todavía su decisión.{registerHint ? ` ${registerHint}` : ""}</p>
+        <p className="empty-state">{withdrawn.length ? "No hay decisión del Grupo Motor vigente." : "El Grupo Motor no ha registrado todavía su decisión."}{registerHint ? ` ${registerHint}` : ""}</p>
+        {withdrawn.length > 0 && (
+          <div className="priority-decision__withdrawn">
+            <h3>Decisiones retiradas</h3>
+            <ul>{withdrawn.map((w) => (
+              <li key={w.id}>
+                Registrada por {w.selection.decidedBy} el {date(w.selection.decidedAt)}, con {w.selection.adoptedModuleIds?.length ?? 0} líneas adoptadas; retirada por {w.withdrawnBy} el {date(w.withdrawnAt)}.
+                {onRestore && <button type="button" onClick={() => {
+                  if (window.confirm(`¿Restaurar la decisión registrada por ${w.selection.decidedBy} el ${date(w.selection.decidedAt)}? Vuelve tal como estaba.`)) onRestore(w.id);
+                }}>Restaurar</button>}
+              </li>
+            ))}</ul>
+          </div>
+        )}
       </section>
     );
   }
@@ -98,14 +115,15 @@ export function GroupMotorDecisionSummary({ selection, lectura, isStale, registe
       </details>
       {onWithdraw && (
         <details className="priority-decision__withdraw">
-          <summary>Retirar un registro erróneo</summary>
+          <summary>Retirar la decisión</summary>
           <p className="panel-note">
-            Para cambiar la decisión, actualízala en el formulario. Retira el registro solo si no recoge
-            una decisión real del Grupo Motor: el expediente quedará sin decisión registrada.
+            Para cambiar la decisión, actualízala en el formulario. Al retirarla, el expediente queda sin decisión
+            vigente y el Plan de Acción lo declara; la decisión se conserva con quién la retiró y cuándo, y se puede
+            restaurar tal como estaba.
           </p>
           <button type="button" onClick={() => {
-            if (window.confirm(`¿Retirar el registro atribuido a ${selection.decidedBy} el ${new Date(selection.decidedAt).toLocaleDateString("es-ES")}? El expediente quedará sin decisión del Grupo Motor. No se puede deshacer salvo restaurando una copia.`)) onWithdraw();
-          }}>Retirar este registro</button>
+            if (window.confirm(`¿Retirar la decisión registrada por ${selection.decidedBy} el ${date(selection.decidedAt)}? Podrás restaurarla.`)) onWithdraw();
+          }}>Retirar la decisión</button>
         </details>
       )}
     </section>

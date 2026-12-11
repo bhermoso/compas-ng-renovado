@@ -523,3 +523,4 @@
 }
 .external-profile .ep-validation-summary p + p { margin-top: .2rem; }
 .external-profile .ep-validation-summary button { margin-top: .3rem; }
+.ep-validation__history{margin:10px 0 0;padding-left:18px;font-size:12px;color:var(--ep-muted)}

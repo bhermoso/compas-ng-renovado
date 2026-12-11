@@ -29,6 +29,12 @@ borrador (`CONTRACT-PROFILE-UPDATER` §12 bis, `CONTRACT-TERRITORIAL-STATISTICS`
 §9.2); la validación sigue siendo del equipo técnico. El límite de la
 comprobación del navegador pasa a 60 segundos.
 
+**Validaciones reversibles.** A petición del responsable, la validación del
+Perfil vigente, la decisión del Grupo Motor y las versiones validadas del Plan de
+Acción se retiran y se restauran con historial (CONTRACT-PROFILE-PRODUCTION-AND-
+CUSTODY §8.5, CONTRACT-ACTION-PLAN §12 bis), para simular aprobaciones y
+deshacerlas. Sin comprobar todavía con expedientes reales.
+
 **Pendiente.** Comprobar la primera pasada real de la actualización automática
 en Firebase. La revisión de Atarfe con los 14 indicadores actualizados debería
 prepararse en esa pasada.

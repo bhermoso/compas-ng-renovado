@@ -6,9 +6,10 @@ import { buildPlanDocument, canRemoveValidatedPlan, latestValidatedPlan, planHas
 import type { IndicatorWorksheet } from "../../domain/action-plan-catalog/IndicatorWorksheet";
 import type { ProfilePlanLinkDetail } from "../../application/action-plan/profilePlanLinks";
 import { evaluationFrameworkStatus } from "../../domain/action-plan-catalog/PlanPreparationDraft";
+import type { ValidationWithdrawal } from "../../domain/validation/ValidationWithdrawal";
 
 /** Versions stored in the complete municipal expediente, not Firestore's immutable RELAS audit. */
-export function PlanDocumentActions({municipalityId,active,versions=[],worksheets=[],agendaActuations=[],profilePlanLinks,currentPrioritySelectionId,currentModuleVersions,evaluationRounds=[],onValidate,onDeleteVersion}:{
+export function PlanDocumentActions({municipalityId,active,versions=[],worksheets=[],agendaActuations=[],profilePlanLinks,currentPrioritySelectionId,currentModuleVersions,evaluationRounds=[],onValidate,onDeleteVersion,withdrawn=[],onWithdrawVersion,onRestoreVersion}:{
  agendaActuations?:AgendaActuation[];
  municipalityId:string;
  active:DefinitiveActionPlanModuleProjection[];
@@ -20,6 +21,10 @@ export function PlanDocumentActions({municipalityId,active,versions=[],worksheet
  evaluationRounds?:readonly EvaluationRound[];
  onValidate?:(document:PlanDocument)=>boolean|Promise<boolean>;
  onDeleteVersion?:(document:PlanDocument)=>Promise<boolean>;
+ /** Versiones cuya validación se retiró, restaurables. */
+ withdrawn?:Array<ValidationWithdrawal & {kind:"action-plan"}>;
+ onWithdrawVersion?:(document:PlanDocument)=>Promise<boolean>;
+ onRestoreVersion?:(withdrawalId:string)=>Promise<boolean>;
 }){
  const [name,setName]=useState("");
  const [message,setMessage]=useState("");
@@ -66,6 +71,14 @@ export function PlanDocumentActions({municipalityId,active,versions=[],worksheet
   }finally{setBusy(false);}
  }
 
+ async function change(run:()=>Promise<boolean>,question:string,working:string,done:string){
+  if(busy||!window.confirm(question))return;
+  setBusy(true);setMessage(working);
+  try{setMessage((await run())?done:"No se ha confirmado el cambio en Firebase.");}
+  catch(error){setMessage(error instanceof Error?error.message:"No se ha confirmado el cambio en Firebase.");}
+  finally{setBusy(false);}
+ }
+
  return <section className="workspace-panel plan-document-actions" aria-label="Documento independiente del Plan">
   <h3>Documento independiente del Plan de Acción</h3>
   <p>El borrador actual se descarga sin validar. Las versiones validadas se conservan por separado.</p>
@@ -96,8 +109,8 @@ export function PlanDocumentActions({municipalityId,active,versions=[],worksheet
    </>}
   </div>
   <details className="plan-document-versions">
-   <summary>Gestionar versiones validadas ({saved.length})</summary>
-   <p className="panel-note">Cada copia histórica puede descargarse. Solo se pueden eliminar las versiones anteriores a la más reciente, y solo después de confirmar el cambio en Firebase.</p>
+   <summary>Gestionar versiones validadas ({saved.length}{withdrawn.length?` · ${withdrawn.length} retiradas`:""})</summary>
+   <p className="panel-note">Cada copia histórica puede descargarse. La validación de cualquier versión se puede retirar y restaurar, salvo si una evaluación hace referencia a ella. Eliminar, que no se puede deshacer, solo se permite con las versiones anteriores a la más reciente.</p>
    {saved.length===0&&<p>No hay versiones validadas guardadas en este expediente.</p>}
    <ol className="plan-document-versions__list">
     {saved.map((version,index)=><li key={`${version.generatedAt}:${version.validatedBy??""}:${index}`} className="plan-document-versions__row">
@@ -109,7 +122,7 @@ export function PlanDocumentActions({municipalityId,active,versions=[],worksheet
       <button type="button" disabled={busy} onClick={()=>download("pdf",version)} aria-label={`Descargar PDF de versión ${version.generatedAt}`}>PDF</button>
       <button type="button" disabled={busy} onClick={()=>download("docx",version)} aria-label={`Descargar Word de versión ${version.generatedAt}`}>Word</button>
       {version===latest
-       ? <small>Protegida: versión más reciente</small>
+       ? <small>No se elimina: versión más reciente</small>
        : planHasEvaluation(version,evaluationRounds)
         ? <small>Protegida: versión referenciada por una evaluación</small>
        : !canRemoveValidatedPlan(versions,municipalityId,version,evaluationRounds)
@@ -119,9 +132,30 @@ export function PlanDocumentActions({municipalityId,active,versions=[],worksheet
            aria-label={`Eliminar versión validada de ${version.generatedAt}`}
            onClick={()=>void remove(version)}>Eliminar versión</button>
         : <small>Solo lectura</small>}
+      {onWithdrawVersion&&!planHasEvaluation(version,evaluationRounds)&&<button type="button" disabled={busy}
+        aria-label={`Retirar la validación de la versión de ${version.generatedAt}`}
+        onClick={()=>void change(()=>onWithdrawVersion(version),
+         `¿Retirar la validación de la versión de ${version.generatedAt}, validada por ${version.validatedBy??"autoría no indicada"}?\n\nDeja de contar como versión validada y se conserva entre las retiradas, desde donde se puede restaurar tal como estaba.`,
+         "Retirando la validación…","Validación retirada y confirmada en Firebase. La versión se puede restaurar.")}>Retirar validación</button>}
      </div>
     </li>)}
    </ol>
+   {withdrawn.length>0&&<>
+    <h4>Versiones con la validación retirada</h4>
+    <ol className="plan-document-versions__list">
+     {withdrawn.map(w=><li key={w.id} className="plan-document-versions__row">
+      <div><strong>Versión de {w.plan.generatedAt}</strong>
+       <span> · validada por {w.plan.validatedBy??"autoría no indicada"}; retirada por {w.withdrawnBy} el {new Date(w.withdrawnAt).toLocaleString("es-ES")}</span></div>
+      <div className="backup-panel__actions">
+       <button type="button" disabled={busy} onClick={()=>download("pdf",w.plan)} aria-label={`Descargar PDF de versión retirada ${w.plan.generatedAt}`}>PDF</button>
+       {onRestoreVersion&&<button type="button" disabled={busy}
+         aria-label={`Restaurar la versión de ${w.plan.generatedAt}`}
+         onClick={()=>void change(()=>onRestoreVersion(w.id),`¿Restaurar la validación de la versión de ${w.plan.generatedAt}? Vuelve tal como estaba.`,
+          "Restaurando la versión…","Versión restaurada y confirmada en Firebase.")}>Restaurar</button>}
+      </div>
+     </li>)}
+    </ol>
+   </>}
   </details>
   <p role="status">{message}</p>
  </section>;

@@ -58,7 +58,8 @@ export function isExternalProfileLibrary(value: unknown, municipalityId: string)
   (p.archivedBy === undefined || string(p.archivedBy)) &&
   (p.choices === undefined || isProfileChoices(p.choices)) &&
   (p.choiceHistory === undefined || isProfileChoiceHistory(p.choiceHistory)) &&
-  (p.revisionLog === undefined || (Array.isArray(p.revisionLog) && p.revisionLog.every(string))))) return false;
+  (p.revisionLog === undefined || (Array.isArray(p.revisionLog) && p.revisionLog.every(string))) &&
+  (p.validationHistory === undefined || (Array.isArray(p.validationHistory) && p.validationHistory.every(e => object(e) && (e.action === 'validated' || e.action === 'withdrawn') && string(e.by) && string(e.at) && Number.isFinite(Date.parse(e.at))))))) return false;
  const ids = new Set(profiles.map(p => p.id));
  return ids.size === profiles.length && profiles.every(p => !p.revisionOf || (p.revisionOf !== p.id && ids.has(p.revisionOf))) &&
   (value.activeId === undefined || (string(value.activeId) && ids.has(value.activeId)));
