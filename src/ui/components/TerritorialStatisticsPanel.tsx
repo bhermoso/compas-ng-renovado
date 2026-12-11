@@ -8,7 +8,7 @@ import type { ExternalHealthProfile, ProfileResult } from '../../domain/health-p
 import type { TerritorialStatisticsSnapshot } from '../../domain/territorial-statistics/TerritorialStatistics';
 import {
   DOMAIN_LABEL, TERRITORIAL_INDICATORS, findAndalusianIneCodes, latestSnapshot, profileCoverage, provenanceCsv,
-  mergeTerritorialResults, retrieveTerritorialStatistics, revisionPackage, revisionResults, sectionCsv, sectionTable, type CoverageStatus,
+  annotateMirroredSources, mergeTerritorialResults, retrieveTerritorialStatistics, withIneMirror, revisionPackage, revisionResults, sectionCsv, sectionTable, type CoverageStatus,
 } from '../../application/territorial-statistics';
 import { replaceTerritorialSnapshots } from '../../application/document-files/expedienteArchive';
 import './TerritorialStatisticsPanel.css';
@@ -37,11 +37,16 @@ const STATUS_LABEL: Record<CoverageStatus, string> = {
   'sin-dato': 'Sin dato descargado',
 };
 
-async function fetchJson(url: string): Promise<unknown> {
+async function fetchDirect(url: string): Promise<unknown> {
   const response = await fetch(url, { headers: { Accept: 'application/json' } });
   if (!response.ok) throw new Error(`La fuente respondió ${response.status}.`);
   return response.json();
 }
+
+/** Copia publicada del INE (véase ineMirror.ts): se usa solo si la consulta directa falla. */
+const INE_MIRROR = `${import.meta.env.BASE_URL}data/ine/`;
+const mirrorUsed = new Map<string, string>();
+const fetchJson = withIneMirror(fetchDirect, INE_MIRROR, mirrorUsed);
 
 function download(content: string, name: string, type: string) {
   const url = URL.createObjectURL(new Blob([content], { type }));
@@ -73,10 +78,11 @@ export function TerritorialStatisticsPanel({ municipalityId, municipalityName, i
   async function run() {
     setError(''); setMessage(''); setBusy(true);
     try {
-      const snapshot = await retrieveTerritorialStatistics({
+      mirrorUsed.clear();
+      const snapshot = annotateMirroredSources(await retrieveTerritorialStatistics({
         municipalityId, municipalityName, ineCode: code.trim(), retrievedBy: authorName || undefined, fetchJson,
         onProgress: (label, done, total) => setProgress({ label, done, total }),
-      });
+      }), mirrorUsed);
       setFresh(snapshot);
       setMessage(`Descarga terminada: ${snapshot.observations.length} valores de ${snapshot.sources.length} tablas y consultas${snapshot.failures.length ? `, con ${snapshot.failures.length} incidencias` : ''}. Revísala y guárdala en el expediente.`);
     } catch (e) {
