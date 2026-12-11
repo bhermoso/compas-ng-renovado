@@ -19,8 +19,18 @@ Validación local de la integración: 3.312 pruebas ordinarias superadas y dos
 omitidas; compilación correcta; 21 pruebas de reglas de Firestore y una de
 administración superadas con emuladores. Lint registra tres errores y un aviso en
 componentes sin cambios en esta integración. No se escribieron expedientes reales.
-La vista territorial coteja resultados aportados; la descarga territorial con
-paginación y la renovación de inventarios reales siguen abiertas en #366.
+El lector territorial obtiene la respuesta completa de «Mostrar listado»,
+comprueba que los filtros devueltos coinciden y reproduce la paginación local
+de la tabla. El ensayo público de Zagra devolvió tres fichas. Para descargar
+otro ámbito, exportar su JSON desde Diagnóstico y ejecutar
+`node scripts/localiza/read-territory.mjs --input localiza-ambito.json --out resultado.json`.
+La vista territorial previsualiza cambios y conserva el inventario existente.
+La renovación conciliada de inventarios reales sigue en #366.
+
+La prueba de custodia en navegador con Firebase emulado confirmó la sustitución
+del informe del mismo ciclo, la copia derivada y la conservación de la segunda
+procedencia de Localiza. El aviso de activación identifica los documentos que
+la operación retira según el contrato vigente.
 
 
 ## 2026-12-11 · Conciliación del expediente y vigilancia de madrugada (PR #378 a #380)

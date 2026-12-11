@@ -4,6 +4,7 @@ on:
     branches: [master]
     paths:
       - 'scripts/localiza/read-details.mjs'
+      - 'scripts/localiza/read-territory.mjs'
       - 'src/application/localiza-assets/localizaDetailText.ts'
       - '.github/workflows/localiza-public-smoke.yml'
   workflow_dispatch:
@@ -51,47 +52,21 @@ jobs:
             console.log("PUBLIC_FORM "+JSON.stringify(controls));
           }finally{await b.close();}
           JS
-      - name: Comprobar autocompletado y listado municipal de Zagra
+
+      - name: Descargar y verificar el listado completo de Zagra
         run: |
-          node --input-type=module <<'JS'
-          import {chromium} from "playwright";
-          const b=await chromium.launch();
-          try{
-            const p=await b.newPage({locale:"es-ES"});
-            const r=await p.goto("https://localizasalud.sanidad.gob.es/maparecursos/main/ResourcesSearch%2Caction",{waitUntil:"domcontentloaded",timeout:30000});
-            if(!r?.ok()) throw Error("No se pudo consultar la búsqueda pública");
-            await p.locator("#recAct").selectOption({label:"Recursos/activos"});
-            async function selectTerritory(selector, label) {
-              const [response] = await Promise.all([
-                p.waitForResponse(r => r.url().endsWith("/ResourcesSearchJSON.action") && r.request().method() === "POST"),
-                p.locator(selector).selectOption({label}),
-              ]);
-              if (!response.ok()) throw Error("Localiza Salud rechazó el filtro territorial: " + label);
-              await response.finished();
-              await p.locator(".modal.show, .modal.in").waitFor({state:"hidden", timeout:45000});
-            }
-            await selectTerritory("#region", "Andalucía");
-            await selectTerritory("#province", "Granada");
-            await p.locator("#town").click();
-            await p.locator("#town").fill("");
-            await p.locator("#town").pressSequentially("Zagra",{delay:100});
-            const candidates=p.locator(".ui-autocomplete:visible li, .autocomplete-suggestions:visible .autocomplete-suggestion, [role=listbox]:visible [role=option], .tt-menu:visible .tt-suggestion, .tt-dropdown-menu:visible .tt-suggestion");
-            try{await candidates.first().waitFor({state:"visible",timeout:5000});}catch{await p.locator("#town").focus();await p.locator("#town").press("ArrowDown");await candidates.first().waitFor({state:"visible",timeout:5000});}
-            console.log("PUBLIC_SUGGESTIONS "+JSON.stringify(await candidates.allTextContents()));
-            console.log("PUBLIC_TOWN_CONTROL "+JSON.stringify(await p.locator("#town").evaluate(e=>({outer:e.outerHTML,parent:e.parentElement.outerHTML.slice(0,3500)}))));
-            let exact=candidates.filter({hasText:/^\s*Zagra\s*$/i});
-            if(await exact.count()!==1) {
-              throw Error("No hay una coincidencia exacta de Zagra entre las sugerencias");
-            }
-            if(await exact.count()!==1) throw Error("No se ha podido identificar una opción municipal inequívoca");
-            await exact.click();
-            console.log("PUBLIC_TERRITORY "+JSON.stringify(await p.locator("input").evaluateAll(els=>els.filter(e=>/town|municip/i.test(e.name+" "+e.id)).map(e=>({id:e.id,name:e.name,value:e.value})))));
-            await p.locator("#searchButton").click();
-            await p.waitForLoadState("domcontentloaded");
-            await p.locator("body").waitFor();
-            await p.waitForTimeout(1500);
-            for(const q of p.context().pages()){
-              console.log("PUBLIC_LIST "+JSON.stringify({url:q.url(),text:(await q.locator("body").innerText()).slice(0,5500),tables:await q.locator("table").evaluateAll(ts=>ts.map(t=>({id:t.id,head:Array.from(t.querySelectorAll("th")).map(e=>e.innerText),rows:t.rows.length}))),links:await q.locator("a").evaluateAll(as=>as.filter(a=>/ResourcesSearchDetail|pagin|siguiente|next|anterior/i.test(a.href+" "+a.innerText+" "+a.title)).slice(0,30).map(a=>({href:a.href,text:a.innerText,title:a.title,onclick:a.getAttribute("onclick")})))}));
-            }
-          }finally{await b.close();}
-          JS
+          cat > "$RUNNER_TEMP/localiza-zagra.json" <<'JSON'
+          {"schema":"compas-localiza-territorio/v1","expediente":{"id":"zagra","name":"Zagra"},"autonomousCommunity":"Andalucía","province":"Granada","members":[{"name":"Zagra","ineCode":"18192"}],"filters":{"identification":"all","resourceType":"all"}}
+          JSON
+          node scripts/localiza/read-territory.mjs --input "$RUNNER_TEMP/localiza-zagra.json" --out "$RUNNER_TEMP/localiza-zagra-listado.json"
+          node --input-type=module -e '
+            import {readFileSync} from "node:fs";
+            const result=JSON.parse(readFileSync(process.env.RUNNER_TEMP+"/localiza-zagra-listado.json","utf8"));
+            if(!result.completo || result.municipios.length!==1) throw Error("Falta el municipio consultado");
+            const [member]=result.municipios;
+            const ids=member.pages.flatMap(page=>page.ids);
+            if(member.name!=="Zagra" || !ids.length || ids.length!==member.expectedTotal ||
+               new Set(ids).size!==ids.length || member.registros.length!==ids.length ||
+               member.registros.some(row=>!ids.includes(row.id_localiza_salud))) throw Error("Listado incoherente o incompleto");
+            console.log("Listado territorial completo y consistente: "+ids.length+" fichas.");
+          '
