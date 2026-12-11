@@ -30,6 +30,9 @@ export interface LegacyActionPlanCatalogPanelProps {
   validatedActionPlans?: import("../../domain/action-plan-catalog/PlanDocument").PlanDocument[];
   onValidatePlan?: (document: import("../../domain/action-plan-catalog/PlanDocument").PlanDocument) => boolean | Promise<boolean>;
   onDeletePlanVersion?: (document: import("../../domain/action-plan-catalog/PlanDocument").PlanDocument) => Promise<boolean>;
+  withdrawnPlans?: Array<import("../../domain/validation/ValidationWithdrawal").ValidationWithdrawal & { kind: "action-plan" }>;
+  onWithdrawPlanVersion?: (document: import("../../domain/action-plan-catalog/PlanDocument").PlanDocument) => Promise<boolean>;
+  onRestorePlanVersion?: (withdrawalId: string) => Promise<boolean>;
   municipalityId: string;
   drafts?: PlanPreparationDraft[];
   onDraftChange?: (draft: PlanPreparationDraft) => void;

@@ -26,6 +26,7 @@ import type { PSQIStudy } from "../psqi";
 import type { FagerstromStudy } from "../fagerstrom";
 import type { SBQStudy } from "../sbq";
 import type { DeliberativePrioritySelection } from "../deliberative-prioritisation";
+import type { ValidationWithdrawal } from "../validation/ValidationWithdrawal";
 import type { MunicipalActionPlanModuleReview } from "../action-plan-catalog";
 
 export type ComplementaryStudyKey =
@@ -82,6 +83,8 @@ export interface MunicipalityWorkspace {
   deletedDocuments?: Array<{ documentId: string; deletedAt: string; title: string }>;
   planPreparationDraftHistory?: { replacedAt: string; replacementVersion: string; draft: PlanPreparationDraft }[];
   validatedActionPlans?: PlanDocument[];
+  /** Decisiones del Grupo Motor y versiones validadas del Plan retiradas, restaurables (ValidationWithdrawal). */
+  validationWithdrawals?: ValidationWithdrawal[];
   municipality: MunicipalityContext;
   repository: MunicipalDocumentRepository;
   evidenceStore: EvidenceStore;

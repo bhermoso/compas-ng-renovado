@@ -43,6 +43,8 @@ export interface ExternalHealthProfile {
  status: 'review' | 'validated';
  validatedBy?: string;
  validatedAt?: string;
+ /** Validaciones y retiradas de esta revisión, en orden (retirada reversible, 11/12/2026). */
+ validationHistory?: import('../validation/ValidationWithdrawal').ProfileValidationEvent[];
  /** Archiving is reversible by a separate explicit revision; it retains all files. */
  archivedAt?: string;
  archivedBy?: string;

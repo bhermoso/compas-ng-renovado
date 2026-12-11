@@ -1,8 +1,8 @@
 # Contrato de elaboración, entrega y conservación del Perfil de Salud Local
 
-> Versión 1.2 — 2026-11-29. Estado: VIGENTE (aprobado por el responsable el 2026-11-23).
+> Versión 1.3 — 2026-12-11. Estado: VIGENTE (aprobado por el responsable el 2026-11-23).
 >
-> Subordinado a [`CONTRACT-LOCAL-HEALTH-PROFILE-METHODOLOGY`](CONTRACT-LOCAL-HEALTH-PROFILE-METHODOLOGY.md) v3.2.0. Si lo contradice, prevalece el contrato metodológico.
+> Subordinado a [`CONTRACT-LOCAL-HEALTH-PROFILE-METHODOLOGY`](CONTRACT-LOCAL-HEALTH-PROFILE-METHODOLOGY.md) v3.4.0. Si lo contradice, prevalece el contrato metodológico.
 >
 > Integra y sustituye a la propuesta de contrato externo v1.1 (12-11-2026), la guía de entrega (12-11-2026, ajustada el 17-11-2026), el documento de arquitectura EXTERNAL-PROFILE (29-10-2026) y el criterio de calidad «Perfil validado» (19-10-2026). Esos documentos pasan a `docs/historico/contratos-perfil/`.
 
@@ -107,7 +107,7 @@ COMPÁS distingue cuatro estados: original aportado; texto derivado para consult
 
 ## 7. Menú de elección
 
-1. Cargada una revisión, COMPÁS presenta como menú sus conclusiones (C1…) y recomendaciones (R1…) (Art. 16 ter). Ninguna nace elegida.
+1. Cargada una revisión, COMPÁS presenta como menú sus conclusiones (C1…) y recomendaciones (R1…) (Art. 16 ter), con una preselección: lo decidido en la revisión anterior, si consta; si no, elegida. La preselección se distingue en pantalla y no se registra hasta que una persona la guarda; ninguna propuesta nace registrada como elegida (Art. 16 ter.1 ter).
 2. El equipo técnico elige o descarta cada una, con autoría y fecha; el descarte admite un motivo. Las elecciones quedan registradas sobre esa revisión. En borrador, una decisión puede cambiarse o dejarse sin resolver; cada cambio queda en el historial de la revisión.
 3. El texto conserva todas las propuestas. El equipo redactor no retira las descartadas de las revisiones posteriores, y COMPÁS no suprime texto del original. En borrador, la representación rotula como descartadas las que lo están; validada la revisión, la versión institucional (pantalla, impresión y Word) las omite.
 4. Una revisión no puede validarse con propuestas sin resolver.
@@ -122,6 +122,7 @@ Implementación: pestaña «Elección del equipo técnico» del Perfil (`src/ui/
 2. **Vigente y validada son estados distintos.** Una revisión puede ser vigente sin estar validada.
 3. **Criterio de calidad, no candado.** La validación no bloquea el trabajo posterior. Toda salida que dependa del Perfil (priorización, Plan de Acción, documento del Plan Local de Salud) declara si la revisión vigente estaba validada y si sus fuentes han cambiado después. El criterio nunca se simula: sin validación, se declara «no validado».
 4. **Revisión retirada.** Una revisión sustituida o archivada no alimenta los pasos posteriores; solo lo hace la vigente, con sus propuestas elegidas (Art. 16 bis, I-LHPM-23).
+5. **Validación reversible.** La validación de la revisión vigente se puede retirar: la revisión vuelve a «en revisión» tal como estaba, con su texto y su elección, que se puede cambiar de nuevo, y se puede volver a validar. Cada validación y cada retirada quedan en el historial de validación de la revisión, con la cuenta y la fecha. Mientras no se valide de nuevo, las salidas que dependen del Perfil lo declaran «no validado» (punto 3). Sirve para simular aprobaciones y deshacerlas sin perder nada. La decisión del Grupo Motor y las versiones validadas del Plan de Acción se retiran y se restauran del mismo modo (`CONTRACT-ACTION-PLAN` §12 bis). Decisión del responsable del 11/12/2026.
 
 ## 9. Aceptación por revisión y publicación
 
@@ -157,6 +158,7 @@ Las revisiones se conservan. Eliminar una es una operación explícita, con conf
 |---|---|---|
 | 2026-11-03 | Propuesta 1.0 | Elaboración externa, custodia y fidelidad de representaciones (contrato externo) |
 | 2026-11-12 | Propuesta 1.1 | Entrega reproducible, distinción entre vigente e histórico, renta, activos, participación, aceptación y dependencias; guía de entrega |
+| 2026-12-11 | 1.3 | §7.1: preselección de COMPÁS. §8.5: la validación de la revisión vigente se retira y se vuelve a poner, con historial. Decisión del responsable |
 | 2026-11-29 | 1.2 | §7.2, 7.3 y 7.6: elección reversible. El texto conserva todas las propuestas; validada la revisión, la versión institucional omite las descartadas; historial de decisiones; la revisión nueva muestra la decisión anterior. Metodológico v3.2.0. Decisión del responsable del 2026-11-29 | COMPÁS |
 | 2026-11-24 | 1.1 | §7: menú de elección implementado; regla 6 (una revisión nueva no hereda elecciones). §11 sin el menú. Encargo del responsable del 2026-11-24 («acepto la secuencia propuesta») | COMPÁS |
 | 2026-11-23 | 1.0 | Contrato único de elaboración, entrega y conservación. Integra el contrato externo, la guía de entrega, EXTERNAL-PROFILE y el criterio de calidad «Perfil validado». Seis páginas de datos (metodológico v2.5.0); menú de elección en COMPÁS sobre el Perfil cargado; Localiza Salud, fuente exclusiva de activos. Aprobado por el responsable |

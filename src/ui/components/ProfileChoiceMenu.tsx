@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import type { ExternalHealthProfile, ProfileChoice } from "../../domain/health-profile/ExternalHealthProfile";
-import { choiceHistoryOf, choicesByTarget, profileProposals, recordProfileChoices, type ChoiceInput, type ProfileProposal } from "../../application/health-profile/profileChoices";
+import { choiceHistoryOf, choicesByTarget, preselectProfileChoices, profileProposals, recordProfileChoices, type ChoiceInput, type ProfileProposal } from "../../application/health-profile/profileChoices";
 
 interface ProfileChoiceMenuProps {
   profile: ExternalHealthProfile;
@@ -27,9 +27,12 @@ export function ProfileChoiceMenu({ profile, previous, authorName, busy, onSave 
   const proposals = useMemo(() => profileProposals(profile), [profile]);
   const recorded = useMemo(() => choicesByTarget(profile), [profile]);
   const earlier = useMemo(() => previous ? choicesByTarget(previous) : new Map<string, ProfileChoice>(), [previous]);
-  const [draft, setDraft] = useState<Draft>({});
+  const locked0 = profile.status === "validated" || !!profile.archivedAt;
+  // Preselección de COMPÁS: llega marcada y se registra solo al guardar.
+  const preselection = useMemo(() => locked0 ? new Map() : preselectProfileChoices(profile, previous), [profile, previous, locked0]);
+  const [draft, setDraft] = useState<Draft>(() => Object.fromEntries([...preselection].map(([id, p]) => [id, { decision: p.decision, reason: "" }])));
   const [error, setError] = useState("");
-  const locked = profile.status === "validated" || !!profile.archivedAt;
+  const locked = locked0;
 
   const current = (id: string): ProfileChoice["decision"] | undefined => {
     const d = draft[id]?.decision;
@@ -38,7 +41,7 @@ export function ProfileChoiceMenu({ profile, previous, authorName, busy, onSave 
   const changes: ChoiceInput[] = Object.entries(draft)
     .filter(([id, d]) => d.decision && (d.decision === "pending" ? recorded.has(id) : d.decision !== recorded.get(id)?.decision || (d.decision === "discarded" && d.reason.trim() !== (recorded.get(id)?.reason ?? ""))))
     .map(([target, d]) => ({ target, decision: d.decision!, reason: d.reason }));
-  const resolved = proposals.filter(p => current(p.id)).length;
+  const resolved = proposals.filter(p => recorded.has(p.id)).length;
 
   if (!proposals.length) {
     return <section className="ep-choice" aria-label="Elección del equipo técnico">
@@ -81,6 +84,7 @@ export function ProfileChoiceMenu({ profile, previous, authorName, busy, onSave 
         <label><input type="radio" name={`choice-${p.id}`} checked={!decision} onChange={() => set(p.id, "pending")} /> Sin resolver</label>
         {decision === "discarded" && <label className="ep-choice__reason">Motivo del descarte · opcional<input value={reason} onChange={e => setReason(p.id, e.target.value)} /></label>}
       </fieldset>
+      {!saved && preselection.has(p.id) && draft[p.id]?.decision === preselection.get(p.id)?.decision && <small className="ep-choice__record">Preselección de COMPÁS: {preselection.get(p.id)!.basis}; sin guardar.</small>}
       {saved && <small className="ep-choice__record">{saved.decision === "chosen" ? "Elegida" : "Descartada"} por {saved.by} · {date(saved.at)}{saved.reason ? ` · ${saved.reason}` : ""}</small>}
       {before && <small className="ep-choice__record ep-choice__record--previous">En la revisión anterior: {before.decision === "chosen" ? "elegida" : "descartada"} por {before.by} · {date(before.at)}{before.reason ? ` · ${before.reason}` : ""}</small>}
       {history.length > 1 && <details className="ep-choice__history"><summary>Historial de esta propuesta ({history.length})</summary><ol>{history.map((e, i) => <li key={i}>{eventLabel[e.decision]} · {e.by} · {date(e.at)}{e.reason ? ` · ${e.reason}` : ""}</li>)}</ol></details>}
@@ -95,10 +99,14 @@ export function ProfileChoiceMenu({ profile, previous, authorName, busy, onSave 
       <h2>Conclusiones y recomendaciones de esta revisión</h2>
       <p>Elige o descarta cada propuesta. Ninguna nace elegida. Descartar no borra texto: mientras la revisión está en borrador, la propuesta se rotula como descartada; validada, la versión institucional la omite. Toda decisión se puede deshacer: en borrador, cámbiala o déjala sin resolver; validada la revisión, «Crear una nueva revisión» vuelve a presentar todas las propuestas. Elegir no es priorizar; la priorización corresponde al Grupo Motor.</p>
     </div></div>
-    <p className="ep-review-status" role="status">{resolved} de {proposals.length} resueltas{locked ? (profile.status === "validated" ? " · revisión validada, elección cerrada; para cambiarla, crea una nueva revisión" : " · revisión archivada") : ""}</p>
+    <p className="ep-review-status" role="status">{resolved} de {proposals.length} resueltas y guardadas{locked ? (profile.status === "validated" ? " · revisión validada, elección cerrada; para cambiarla, retira la validación en «Gestión y versiones»" : " · revisión archivada") : ""}</p>
     {error && <p className="ep-error" role="alert">{error}</p>}
     {conclusions.length > 0 && <><h3>Conclusiones</h3><ol className="ep-choice__list">{conclusions.map(item)}</ol></>}
     {recommendations.length > 0 && <><h3>Recomendaciones</h3><ol className="ep-choice__list">{recommendations.map(item)}</ol></>}
+    {!locked && preselection.size > 0 && <p className="ep-choice__bulk" role="note">
+      <strong>Preselección de COMPÁS.</strong> {preselection.size === 1 ? "Una propuesta sin decisión llega marcada" : `${preselection.size} propuestas sin decisión llegan marcadas`}: como en la revisión anterior, si se decidió allí; si no, elegidas. Desmarca o cambia las que quieras; nada queda registrado hasta guardar.
+      {" "}<button type="button" disabled={busy} onClick={() => setDraft(d => Object.fromEntries(Object.entries(d).filter(([id]) => !preselection.has(id))))}>Quitar la preselección</button>
+    </p>}
     {!locked && <div className="ep-editor__footer">
       <p>{changes.length ? `${changes.length} ${changes.length === 1 ? "decisión" : "decisiones"} sin guardar.` : "Sin cambios pendientes."} Se registran con tu cuenta y la fecha.</p>
       <button type="button" className="ep-primary" disabled={busy || !changes.length || !authorName.trim()} onClick={() => void save()}>{busy ? "Guardando en Firebase…" : "Guardar la elección en Firebase"}</button>

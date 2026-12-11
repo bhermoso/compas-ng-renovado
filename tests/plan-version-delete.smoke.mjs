@@ -52,7 +52,7 @@ try{
  await page.goto(url);
  await page.getByText("Gestionar versiones validadas (2)",{exact:true}).click();
  assert.equal(await page.getByRole("button",{name:/Eliminar versión validada de/}).count(),1);
- assert.match(await page.locator(".plan-document-versions").innerText(),/Protegida: versión más reciente/);
+ assert.match(await page.locator(".plan-document-versions").innerText(),/No se elimina: versión más reciente/);
  assert.equal(await page.getByRole("button",{name:/Descargar PDF de versión/}).count(),2);
  assert.equal(await page.getByRole("button",{name:/Descargar Word de versión/}).count(),2);
 

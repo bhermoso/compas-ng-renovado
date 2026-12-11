@@ -13,7 +13,7 @@ describe("auditoría contractual",()=>{
   const expected=[...contract.matchAll(/^\*\*(I-LHPM-\d+(?: bis| ter)?) —/gm)].map(m=>m[1]).sort();
   const before=JSON.stringify(library);
   const items=auditMethodology(profile,library);
-  expect(METHODOLOGY_VERSION).toBe("3.3.0");
+  expect(METHODOLOGY_VERSION).toBe("3.4.0");
   expect(contract).toContain("Versión "+METHODOLOGY_VERSION+" —");
   expect(expected.length).toBe(26);
   expect(items.map(x=>x.id).sort()).toEqual(expected);

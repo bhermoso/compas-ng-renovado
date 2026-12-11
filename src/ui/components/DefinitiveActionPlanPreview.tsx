@@ -206,12 +206,15 @@ function groupTraceabilityByBlock(links: ActionPlanTraceabilityLink[]): Array<{
   return Array.from(byBlock.values());
 }
 
-export function DefinitiveActionPlanPreview({municipalityId, municipalityName: visibleName, modules, drafts, worksheets = [], agendaActuations = [], validatedActionPlans, onValidatePlan, onDeletePlanVersion, onDraftChange, profileTrace, onOpenIndicatorFicha}: {
+export function DefinitiveActionPlanPreview({municipalityId, municipalityName: visibleName, modules, drafts, worksheets = [], agendaActuations = [], validatedActionPlans, onValidatePlan, onDeletePlanVersion, withdrawnPlans, onWithdrawPlanVersion, onRestorePlanVersion, onDraftChange, profileTrace, onOpenIndicatorFicha}: {
   /** Muestra la ficha del indicador, que está en otra sección del Plan. */
   onOpenIndicatorFicha?: (indicatorCode: string) => void;
   validatedActionPlans?: import("../../domain/action-plan-catalog/PlanDocument").PlanDocument[];
   onValidatePlan?: (document: import("../../domain/action-plan-catalog/PlanDocument").PlanDocument) => boolean | Promise<boolean>;
   onDeletePlanVersion?: (document: import("../../domain/action-plan-catalog/PlanDocument").PlanDocument) => Promise<boolean>;
+  withdrawnPlans?: Array<import("../../domain/validation/ValidationWithdrawal").ValidationWithdrawal & { kind: "action-plan" }>;
+  onWithdrawPlanVersion?: (document: import("../../domain/action-plan-catalog/PlanDocument").PlanDocument) => Promise<boolean>;
+  onRestorePlanVersion?: (withdrawalId: string) => Promise<boolean>;
   onDraftChange?: (draft: PlanPreparationDraft) => void;
   municipalityId: string;
   municipalityName?: string;
@@ -261,7 +264,7 @@ export function DefinitiveActionPlanPreview({municipalityId, municipalityName: v
 
   return <section className="workspace-panel pcm-definitive-plan" aria-label={`Plan de Acción resultante · ${municipalityName}`}>
     {incompatibleDrafts.length > 0 && <p role="alert">Hay borradores con una versión pendiente de compatibilidad. Se conservan y no se incorporan a esta proyección ni a su exportación.</p>}
-    <PlanDocumentActions key={`documento-${municipalityId}`} municipalityId={municipalityId} active={active} versions={validatedActionPlans} worksheets={worksheets} agendaActuations={agendaActuations} profilePlanLinks={linked} currentPrioritySelectionId={modules.length > 0 ? sources?.selection?.id : undefined} currentModuleVersions={modules.map(module => ({ moduleId: module.id, version: module.version }))} evaluationRounds={profileTrace?.workspace.evaluationRounds} onValidate={onValidatePlan} onDeleteVersion={onDeletePlanVersion}/>
+    <PlanDocumentActions key={`documento-${municipalityId}`} municipalityId={municipalityId} active={active} versions={validatedActionPlans} worksheets={worksheets} agendaActuations={agendaActuations} profilePlanLinks={linked} currentPrioritySelectionId={modules.length > 0 ? sources?.selection?.id : undefined} currentModuleVersions={modules.map(module => ({ moduleId: module.id, version: module.version }))} evaluationRounds={profileTrace?.workspace.evaluationRounds} onValidate={onValidatePlan} onDeleteVersion={onDeletePlanVersion} withdrawn={withdrawnPlans} onWithdrawVersion={onWithdrawPlanVersion} onRestoreVersion={onRestorePlanVersion}/>
     {sources && <ProfilePlanTracePanel key={`perfil-${municipalityId}`} options={sources} links={links}
       onSave={profileTrace?.onChange ? saveLink : undefined}
       onRemove={profileTrace?.onChange && (link => profileTrace.onChange!(links.filter(item => profilePlanLinkKey(item) !== profilePlanLinkKey(link))))} />}

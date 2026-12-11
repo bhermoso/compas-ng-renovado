@@ -686,10 +686,29 @@ aspectos quedan fuera de su alcance:
 - **Ejecución real de actuaciones**: los responsables municipales, los
   calendarios reales y la actividad sobre el terreno son externos al sistema.
 
+## 12 bis. Retirar y restaurar (2026-12-11)
+
+La decisión del Grupo Motor y cada versión validada del Plan de Acción se pueden
+retirar y restaurar, para simular aprobaciones y deshacerlas sin perder nada.
+
+1. Retirar no borra: el registro sale del expediente activo y se conserva en
+   `validationWithdrawals`, con la cuenta y la fecha de la retirada. Se restaura
+   tal como estaba, una sola vez, con la cuenta y la fecha de la restauración.
+2. Sin decisión vigente, el Plan lo declara. Una decisión retirada no se restaura
+   si hay otra registrada después: primero se retira esa.
+3. Cualquier versión validada del Plan, también la más reciente, se puede retirar,
+   salvo si una evaluación hace referencia a ella. Una versión restaurada que se
+   basó en otra decisión lo declara, como cualquier versión validada.
+4. Eliminar una versión antigua del Plan sigue siendo posible y no se puede
+   deshacer.
+
+Decisión del responsable del 11/12/2026.
+
 ---
 
 ## Historial de revisiones
 
 | Fecha | Motivo |
 |---|---|
+| 2026-12-11 | §12 bis: retirar y restaurar la decisión del Grupo Motor y las versiones validadas del Plan, con historial. Decisión del responsable. |
 | 2026-06-24 | Primera redacción. Documenta el estado del código a partir del commit `1e582f5`. Formaliza PSL-C1 en el Nivel 3, la cadena de trazabilidad completa, la heurística EPVSA, `PSLReference`, `FrameworkAlignment`, la distinción Agenda/ejecución y Seguimiento/evaluación, los riesgos conocidos y los criterios de evolución para los stages `evaluation` y `compiler`. |

@@ -9,9 +9,17 @@ const selection = {
   deliberationRationale: "x", citizenInfluenceStatement: "x", decidedBy: "Grupo Motor", decidedAt: "2026-10-01T11:43:29.047Z",
 } as unknown as DeliberativePrioritySelection;
 
-describe("retirar un registro erróneo de la decisión del Grupo Motor", () => {
+describe("retirar y restaurar la decisión del Grupo Motor", () => {
   it("solo se ofrece donde se registra la decisión", () => {
-    expect(renderToStaticMarkup(<GroupMotorDecisionSummary selection={selection} isStale onWithdraw={() => {}} />)).toContain("Retirar este registro");
-    expect(renderToStaticMarkup(<GroupMotorDecisionSummary selection={selection} isStale />)).not.toContain("Retirar este registro");
+    expect(renderToStaticMarkup(<GroupMotorDecisionSummary selection={selection} isStale onWithdraw={() => {}} />)).toContain("Retirar la decisión");
+    expect(renderToStaticMarkup(<GroupMotorDecisionSummary selection={selection} isStale />)).not.toContain("Retirar la decisión");
+  });
+
+  it("ofrece restaurar las decisiones retiradas", () => {
+    const html = renderToStaticMarkup(<GroupMotorDecisionSummary isStale={false}
+      withdrawn={[{ id: "w1", selection, withdrawnBy: "Blas", withdrawnAt: "2026-12-11T10:00:00Z" }]} onRestore={() => {}} />);
+    expect(html).toContain("No hay decisión del Grupo Motor vigente.");
+    expect(html).toContain("retirada por Blas");
+    expect(html).toContain("Restaurar");
   });
 });

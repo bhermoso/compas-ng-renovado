@@ -232,3 +232,24 @@ describe("Elección reversible (Art. 16 ter.4 bis; custodia §7, v3.2.0)", () =>
     expect(isExternalProfileLibrary({ ...lib, profiles: [{ ...p, choiceHistory: [{ target: "R2", decision: "borrada", by: "A", at: AT }] }] } as never, p.municipalityId)).toBe(false);
   });
 });
+
+describe("Preselección de COMPÁS (decisión del responsable, 11/12/2026)", () => {
+  it("propone elegidas, o lo decidido en la revisión anterior, sin registrar nada", async () => {
+    const { preselectProfileChoices } = await import("../src/application/health-profile/profileChoices");
+    const previous = profile({ choices: [{ target: "R2", decision: "discarded", by: "Equipo", at: AT, reason: "Fuera de alcance" }] });
+    const p = profile({ choices: [{ target: "C1", decision: "chosen", by: "Equipo", at: AT }] });
+    const pre = preselectProfileChoices(p, previous);
+    expect([...pre.keys()]).toEqual(["C2", "R1", "R2"]);
+    expect(pre.get("C2")?.decision).toBe("chosen");
+    expect(pre.get("R2")).toEqual({ decision: "discarded", basis: "como en la revisión anterior (descartada)" });
+    expect(pendingProposals(p)).toEqual(["C2", "R1", "R2"]);
+  });
+  it("el menú llega marcado, se puede quitar y no se ofrece en una revisión validada", () => {
+    const html = renderToStaticMarkup(createElement(ProfileChoiceMenu, { profile: profile(), authorName: "Blas", busy: false, onSave: () => {} }));
+    expect(html).toContain("Preselección de COMPÁS");
+    expect(html).toContain("4 decisiones sin guardar");
+    expect(html).toContain("Quitar la preselección");
+    const validated = renderToStaticMarkup(createElement(ProfileChoiceMenu, { profile: profile({ status: "validated", validatedBy: "B", validatedAt: AT }), authorName: "Blas", busy: false, onSave: () => {} }));
+    expect(validated).not.toContain("Preselección de COMPÁS");
+  });
+});
