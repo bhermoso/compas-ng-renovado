@@ -7,6 +7,42 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-11 · Conciliación del expediente y vigilancia de madrugada (PR #378 a #380)
+
+Web publicada al terminar: 863be22.
+
+**Interferencia reproducida (versión 1a21667, expediente Prueba, dos sesiones).**
+Cuando otra sesión guardaba, el siguiente guardado de la primera se rechazaba
+con un aviso al pie; al recargar, COMPÁS conservaba la copia local, bloqueaba
+el guardado remoto y no ofrecía cómo conciliar. Es lo que produce la
+vigilancia al escribir en un expediente abierto.
+
+**Cambios.** #380: escucha en vivo del expediente abierto; fusión a tres bandas
+por secciones (el Perfil, versión a versión; los originales no se comparan);
+aviso fijo arriba con «Cargar la versión de Firebase» o «Guardar la mía
+encima» cuando hay choque. La vigilancia solo escribe de 00:00 a 07:00 (Madrid)
+y su límite pasa a 90 minutos (CONTRACT-PROFILE-UPDATER 1.7.0 §12 bis.7).
+`.ep-primary`, sin relleno en toda la aplicación (decisión del 10/12/2026).
+#378: la copia del INE se renueva cada noche en la rama `datos-ine`; la
+publicación pasa de 18-30 minutos a unos 2, más lo que tarde GitHub Pages.
+#379: logotipo de la portada, botones y enlaces sin estilo, colores fuera de
+la paleta y base de 18 px en todas las anchuras.
+
+**Comprobado con el expediente real Prueba (Firestore, versión 863be22).**
+Sin choque: un cambio de la otra sesión se incorpora en vivo, sin recargar.
+Guardado tras incorporar: se acepta. Choque en la misma sección: aparece el
+aviso; «Cargar la versión de Firebase» y «Guardar la mía encima» resuelven
+cada uno lo que dicen. Cuatro borrados seguidos desde una sesión llegan uno a
+uno a la otra. Prueba queda sin hitos, como estaba.
+
+**Sin comprobar.** El aviso al abrir un expediente con copia local posterior a
+Firebase, con la versión nueva. La primera pasada nocturna con la ventana de
+escritura. Una pasada de más de 60 minutos agotaría el token del monitor.
+
+**Pruebas de estrés.** Cambios de expediente encadenados (hasta seis, separados
+50 ms): ningún dato de otro municipio. Anchuras de 375, 768 y 1280 px: ninguna
+página desborda; en móvil, el botón flotante «Administración» tapa contenido.
+
 ## 2026-12-11 · Recorrido por los expedientes y escala tipográfica única
 
 Web publicada al empezar: aee4e3d (PR #373; el despliegue de la #374 falló por
