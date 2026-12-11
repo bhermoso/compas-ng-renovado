@@ -101,6 +101,11 @@ export function explainProfileSignal(
     why.push(`Con la consulta de hoy cambiarían estas partes del Perfil: ${list(diagnosis.provisionalChanges)}.`);
   if (!savedRetrievedAt)
     why.push("El expediente no tiene ninguna descarga estadística guardada con la que comparar el Perfil.");
+  const resolved = [...new Set(diagnosis.stored?.resolvedFlags ?? [])];
+  if (resolved.length) {
+    const codes = sortCodes(resolved.map(f => f.split(":")[0]).filter(c => /^[CR]\d+$/.test(c)));
+    why.push(`La revisión vigente se preparó con una descarga incompleta y lleva registradas ${resolved.length} ${resolved.length === 1 ? "marca" : "marcas"}${codes.length ? ` (${joinEs(codes)})` : ""} que la descarga guardada ya resuelve. Desaparecen al llevar los datos al Perfil con el Actualizador.`);
+  }
   const storedFlags = diagnosis.stored?.flags ?? [];
   const onlyToday = diagnosis.flags.filter(f => !storedFlags.includes(f));
   if (storedFlags.length) why.push(...summariseFlags(storedFlags, "La descarga guardada"));

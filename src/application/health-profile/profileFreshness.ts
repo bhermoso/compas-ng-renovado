@@ -18,6 +18,8 @@ export interface ProfileFreshness {
   conditions: number;
   pendingRevisions: number;
   flags: string[];
+  /** Marcas registradas en la revisión vigente que la descarga guardada ya resuelve. */
+  resolvedFlags: string[];
   checks: Array<{ kind: ProfileUpdateKind; state: "changes" | "unchanged" | "unavailable"; details: string[] }>;
 }
 
@@ -25,14 +27,18 @@ export interface ProfileFreshness {
 export function inspectProfileFreshness(library: ExternalProfileLibrary, snapshots?: TerritorialStatisticsSnapshot[]): ProfileFreshness {
   const base = library.profiles.find(p => p.id === library.activeId && !p.archivedAt);
   const snapshot = latestSnapshot(snapshots);
-  const flags = new Set((base?.reviewFlags ?? []).map(f => f.target + ": " + f.reason));
+  const recorded = (base?.reviewFlags ?? []).map(f => f.target + ": " + f.reason);
+  const flags = new Set(recorded);
+  // Si la comprobación de las cifras se repite contra la descarga guardada, valen sus
+  // marcas: las registradas en la revisión que ya no salen están resueltas.
+  let rechecked: Set<string> | undefined;
   const checks: ProfileFreshness["checks"] = PROFILE_FRESHNESS_CHECKS.map(kind => {
     if (!base) return { kind, state: "unavailable", details: ["Sin Perfil vigente."] };
     if (kind === "cifras-conclusiones" && !base.bindings?.length && !base.conditions?.length)
       return { kind, state: "unavailable", details: ["No hay vínculos ni condiciones declarados."] };
     try {
       const r = buildProfileUpdate({ library, snapshots, kinds: [kind], author: "", now: new Date(0), newId: () => "preview-only" });
-      if (kind === "cifras-conclusiones") for (const f of r.profile?.reviewFlags ?? []) flags.add(f.target + ": " + f.reason);
+      if (kind === "cifras-conclusiones" && r.profile) rechecked = new Set((r.profile.reviewFlags ?? []).map(f => f.target + ": " + f.reason));
       if (r.blocked && !r.blocked.startsWith(PROFILE_UPDATE_NO_CHANGES)) {
         return { kind, state: "unavailable", details: [r.blocked, ...r.changes] };
       }
@@ -46,7 +52,7 @@ export function inspectProfileFreshness(library: ExternalProfileLibrary, snapsho
     snapshotAt: snapshot?.retrievedAt, snapshotFailures: snapshot?.failures.length ?? 0,
     bindings: base?.bindings?.length ?? 0, conditions: base?.conditions?.length ?? 0,
     pendingRevisions: base ? library.profiles.filter(p => p.revisionOf === base.id && p.status === "review" && !p.archivedAt).length : 0,
-    flags: [...flags], checks };
+    flags: [...(rechecked ?? flags)], resolvedFlags: rechecked ? recorded.filter(f => !rechecked!.has(f)) : [], checks };
 }
 
 /** Compare a stored historical revision without activating or editing it. */
