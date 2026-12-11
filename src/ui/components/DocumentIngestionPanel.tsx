@@ -282,12 +282,7 @@ export function DocumentIngestionPanel({
             ))}
           </select>
           <p className="ingestion-hint">
-            Pega el listado de activos copiado desde Localiza Salud.
-            Formatos admitidos: <strong>Nombre | Descripción</strong> (recomendado)
-            o copia directa tabulada desde la aplicación.
-            Una línea por ficha. Si existe un inventario previo, COMPÁS mostrará
-            las opciones Cancelar, Añadir o Archivar la fuente anterior y usar
-            la nueva. Los originales, evidencias históricas y validaciones se conservan.
+            Pega el listado de recursos de Localiza Salud, una fila por ficha. En la tabla normalizada de ocho columnas puedes añadir una novena columna: «Participativa: Sí», «Participativa: No» o «Participativa: No consta», solo después de comprobar el campo de la ficha de recurso. Sin ese campo no se acredita un activo. La sustitución del listado anterior requiere confirmación.
           </p>
           <p className="ingestion-hint">
             Ejemplo:{" "}
@@ -296,7 +291,7 @@ export function DocumentIngestionPanel({
             </code>
           </p>
           <p className="ingestion-hint">
-            Los activos se incorporan como base de trabajo territorial.
+            Los recursos se incorporan como base de trabajo territorial, sin validación participativa automática.
             En ámbitos inframunicipales —distritos o barrios—, el copia-pega puede incluir
             recursos del municipio matriz o del entorno funcional más amplio.
             Requieren validación territorial antes de ser interpretados como activos propios del ámbito.
@@ -325,7 +320,7 @@ export function DocumentIngestionPanel({
               disabled={!canSubmit}
               title={canSubmit ? "Revisar opciones de incorporación" : submissionHint}
             >
-              Registrar activos
+              Registrar recursos
             </button>
             {canRegisterReference && (
               <button
@@ -345,7 +340,7 @@ export function DocumentIngestionPanel({
               Último listado registrado:{" "}
               <strong>{lastProcessedDocument.title}</strong>
               {atomsCreated !== undefined && atomsCreated > 0 && (
-                <> · <strong>{atomsCreated}</strong> activos comunitarios incorporados</>
+                <> · <strong>{atomsCreated}</strong> registros incorporados</>
               )}
             </p>
           )}

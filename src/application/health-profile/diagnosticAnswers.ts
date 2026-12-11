@@ -1,3 +1,4 @@
+import { profileAssetCapacity } from "../localiza-assets/profileAssetCapacity";
 /**
  * diagnosticAnswers
  *
@@ -27,7 +28,6 @@ import {
   buildCanonicalReadingUnits,
   deriveReadingUnits,
   currentAxes,
-  readLocalizaAssets,
   type CanonicalReadingUnits,
 } from "../localiza-assets";
 import type { MunicipalityWorkspace } from "../../domain/workspace";
@@ -783,10 +783,8 @@ export function buildDiagnosticAnswers(
   const desigualdadTerritorial = buildTerritorialInequalityReading(workspace);
   const eracisContexto = getEracisMunicipalContext(workspace.municipality.identity.id);
   const sanitaria = buildHealthReportSanitaryReading(workspace.healthReport);
-  const activosLocaliza = readLocalizaAssets(
-    workspace.evidenceStore.atoms.filter((a) => a.kind === "asset"),
-    fullWorkspace.repository.assetValidations
-  );
+  const activosLocaliza = profileAssetCapacity(workspace);
+  const activosParticipativos = activosLocaliza.participationCounts.activos;
   const lecturaPorTema = buildCanonicalReadingUnits(
     deriveReadingUnits({
       assets: activosLocaliza.records,
@@ -796,7 +794,7 @@ export function buildDiagnosticAnswers(
       figures: fullWorkspace.repository.figures,
     }),
     activosLocaliza.unstructured.length,
-    activosLocaliza.records.filter((r) => r.estado === "validado").length
+    activosParticipativos
   );
 
   const cierreElegido = buildChosenClosing(
@@ -835,7 +833,7 @@ export function buildDiagnosticAnswers(
     })(),
     structuredStudies: STRUCTURED_STUDIES.filter(([s]) => Boolean(s)).map(([, l]) => l),
     assetsTotal: activosLocaliza.records.length + activosLocaliza.unstructured.length,
-    assetsValidated: activosLocaliza.records.filter((r) => r.estado === "validado").length,
+    assetsValidated: activosParticipativos,
     hasThematicPrioritisation: workspace.thematicPrioritisationStudy != null,
     axes: currentAxes(fullWorkspace.repository.readingAxes),
   });

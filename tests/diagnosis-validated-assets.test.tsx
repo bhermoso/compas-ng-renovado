@@ -8,25 +8,25 @@ const empty = { municipalityId: "alfacar", documents: [], updatedAt: "2026-11-10
 const base = { repository: empty, evidenceCount: 0, healthReportLoaded: false, studiesLoaded: Array(13).fill(false), studyEvidenceCount: 0 };
 
 describe("Recursos y activos validados en la sala de control", () => {
-  it("con declaración de validación distingue activos validados de recursos registrados", () => {
+  it("distingue fichas con identificación participativa acreditada de registros de recursos", () => {
     const s = buildDiagnosisControlSummary({ ...base, assetCount: 11, validatedAssetCount: 7 });
     expect(s.metrics.assets).toBe(11);
     expect(s.metrics.validatedAssets).toBe(7);
     const mod = s.modules.find((m) => m.id === "assets")!;
     expect(mod.value).toBe("7 de 11");
-    expect(mod.state).toBe("partial");
-    expect(mod.detail).toBe("11 recursos registrados; 7 validados como activos.");
+    expect(mod.state).toBe("ok");
+    expect(mod.detail).toBe("11 recursos registrados; 7 fichas con identificación participativa acreditada.");
     const html = renderToStaticMarkup(<DiagnosisControlRoom municipalityName="Alfacar" summary={s} kindLabels={{}} />);
-    expect(html).toContain("Activos validados");
+    expect(html).toContain("Activos con identificación participativa acreditada");
     expect(html).toContain("7 de 11");
   });
 
-  it("sin declaración no presenta los recursos como activos validados", () => {
+  it("sin recuento no afirma identificación participativa acreditada", () => {
     const s = buildDiagnosisControlSummary({ ...base, assetCount: 20 });
     expect(s.metrics.validatedAssets).toBeUndefined();
     const html = renderToStaticMarkup(<DiagnosisControlRoom municipalityName="Atarfe" summary={s} kindLabels={{}} />);
-    expect(html).toContain("Recursos de activos");
-    expect(html).not.toContain("Activos validados");
+    expect(html).toContain("Registros de recursos");
+    expect(html).not.toContain("Activos con identificación participativa acreditada");
   });
 });
 

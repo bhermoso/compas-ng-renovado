@@ -7,6 +7,22 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-11 · Integración de Localiza Salud y auditoría de ramas
+
+El [inventario de ramas](RAMAS-2026-12-11.md) identifica la punta y el criterio de
+clasificación de cada rama. La integración de #367 conserva las dos entradas del
+registro que coincidían en el punto de inserción. El Perfil usa el mismo recuento
+de identificación participativa que Diagnóstico. Cuando el inventario carece de
+enlace, los cotejos posteriores respetan el identificador de ficha ya declarado.
+
+Validación local de la integración: 3.312 pruebas ordinarias superadas y dos
+omitidas; compilación correcta; 21 pruebas de reglas de Firestore y una de
+administración superadas con emuladores. Lint registra tres errores y un aviso en
+componentes sin cambios en esta integración. No se escribieron expedientes reales.
+La vista territorial coteja resultados aportados; la descarga territorial con
+paginación y la renovación de inventarios reales siguen abiertas en #366.
+
+
 ## 2026-12-11 · Conciliación del expediente y vigilancia de madrugada (PR #378 a #380)
 
 Web publicada al terminar: 863be22.
@@ -113,6 +129,49 @@ anterior en ese sentido: el contrato decía «ninguna nace elegida».
 **Pendiente.** Comprobar la primera pasada real de la actualización automática
 en Firebase. La revisión de Atarfe con los 14 indicadores actualizados debería
 prepararse en esa pasada.
+
+## 2026-12-09 · Consolidación y distinción entre recursos y activos
+
+**Consolidación publicada.** PR #365, commit 7b19f4a, despliegue de Pages
+48409298274 completado correctamente. Integra #360–#364. La validación
+conjunta 48408746311 acreditó 3.243 pruebas superadas, dos omitidas y
+compilación correcta. No se comprobó Firebase desde esta sesión.
+
+**Criterio del responsable.** Distinguir recursos potencialmente salutogénicos
+de activos reconocidos participativamente y aprovechar ambos en el discurso del
+Perfil. La casilla «Ha sido identificado de forma participativa» de la ficha
+de Localiza Salud permite acreditar el reconocimiento; una casilla de una
+actividad no acredita el del recurso completo. La formación aportada sobre
+identificación y mapeo distingue inventario y reconocimiento comunitario.
+Referencia oficial: https://www.miguiadesalud.es/es/registro-de-activos-para-la-salud-de-andalucia-localiza-salud
+
+**Propuesta de código en rama.** Campo sí/no/no consta; historial de cotejos
+individuales con enlace de la ficha, autoría y fecha, sin recargar la fuente.
+Elimina la creación automática de una validación general por el hecho de
+importar. Conserva declaraciones documentales anteriores sin convertirlas en
+reconocimiento participativo. Presenta la distinción en Diagnóstico, encargo
+externo, conexiones y mapeo. La novena columna etiquetada de la tabla es una
+normalización de COMPÁS, no un formato oficial comprobado. El cotejo previo
+JSON admite el campo opcional `identificacion_participativa` (si/no/no-consta).
+La lectura de fichas de actividades individuales y la búsqueda, descarga,
+reconciliación estable entre versiones y actualización de listados de todos
+los expedientes quedan pendientes (#366). El cotejo individual no modifica
+Localiza Salud. No se modificaron expedientes reales. Validación de esta
+rama pendiente; no se acredita cumplimiento profesional por la sola presencia
+de una casilla.
+
+**Avance de extracción automática (PR #367).** Lector público por ID de ficha,
+con bloques de recurso y actividad separados. Prueba real de GitHub Actions
+48415172791: dos fichas leídas, cero fallos, dos recursos con casilla «No»,
+16 actividades (seis con «Sí»). La prueba usa dos IDs públicos (11201, 2022),
+no acredita cobertura de un municipio. El lote devuelve JSON con fecha de
+consulta, enlaces y resultados independientes; no accede a Firebase. El panel
+exporta IDs existentes y admite el JSON completo, con coincidencia inequívoca
+por ID y nombre, revisión explícita y autoría. No aplica lotes incompletos,
+no cambia cotejos del mismo día o posteriores y no sustituye inventarios. Las
+actividades se conservan como observaciones fechadas, no como identificadores
+estables. La búsqueda de nuevos IDs y la reconciliación entre versiones siguen
+pendientes (#366).
 
 ## 2026-12-09 · Auditoría frente a la ESCA y RELAS, y fase 1 de mejora
 

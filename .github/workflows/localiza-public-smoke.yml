@@ -1,0 +1,89 @@
+name: Localiza public smoke
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - 'scripts/localiza/read-details.mjs'
+      - 'src/application/localiza-assets/localizaDetailText.ts'
+      - '.github/workflows/localiza-public-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Leer dos fichas públicas (Loja y Salamanca)
+        run: node --experimental-strip-types scripts/localiza/read-details.mjs --ids 11201,2022 --out "$RUNNER_TEMP/localiza-smoke.json"
+      - name: Cotejar estructura y campos sin publicar fichas
+        run: |
+          node --input-type=module -e '
+            import {readFileSync} from "node:fs";
+            const result=JSON.parse(readFileSync(process.env.RUNNER_TEMP+"/localiza-smoke.json","utf8"));
+            if(!result.completo || result.registros.length!==2) throw Error("Lectura incompleta");
+            if(result.registros.some(r=>r.identificacion_participativa==="no-consta"||!r.actividades.length||r.actividades.every(a=>a.identificacion_participativa==="no-consta"))) throw Error("No se han reconocido las casillas de recurso y actividad");
+            console.log("Estructura y casillas reconocidas en ambas fichas.");
+          '
+      - name: Inspeccionar formulario público de búsqueda territorial
+        run: |
+          node --input-type=module <<'JS'
+          import {chromium} from "playwright";
+          const b=await chromium.launch();
+          try{
+            const p=await b.newPage({locale:"es-ES"});
+            const r=await p.goto("https://localizasalud.sanidad.gob.es/maparecursos/main/ResourcesSearch%2Caction",{waitUntil:"domcontentloaded",timeout:30000});
+            if(!r?.ok()) throw Error("No se pudo consultar la búsqueda pública");
+            const controls=await p.locator("select,input,button").evaluateAll(els=>els.filter(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0).map(e=>({
+              tag:e.tagName,id:e.id,name:e.name,type:e.type,placeholder:e.placeholder,title:e.title,
+              label:Array.from(e.labels??[]).map(l=>l.innerText.trim()).join(" / "),
+              text:e.tagName==="BUTTON"?e.innerText:undefined,
+              ...(e.tagName==="SELECT"?{options:Array.from(e.options).slice(0,30).map(o=>({text:o.text,value:o.value})),count:e.options.length}:{}),
+              onclick:e.getAttribute("onclick"),onchange:e.getAttribute("onchange")
+            })));
+            console.log("PUBLIC_FORM "+JSON.stringify(controls));
+          }finally{await b.close();}
+          JS
+      - name: Comprobar autocompletado y listado municipal de Zagra
+        run: |
+          node --input-type=module <<'JS'
+          import {chromium} from "playwright";
+          const b=await chromium.launch();
+          try{
+            const p=await b.newPage({locale:"es-ES"});
+            const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+            const r=await p.goto("https://localizasalud.sanidad.gob.es/maparecursos/main/ResourcesSearch%2Caction",{waitUntil:"domcontentloaded",timeout:30000});
+            if(!r?.ok()) throw Error("No se pudo consultar la búsqueda pública");
+            await p.locator("#recAct").selectOption({label:"Recursos/activos"});
+            await p.locator("#region").selectOption({label:"Andalucía"});
+            await p.locator("#province").selectOption({label:"Granada"});
+            await p.locator("#town").click();
+            await p.locator("#town").fill("");
+            await p.locator("#town").pressSequentially("Zagra",{delay:100});
+            const candidates=p.locator(".ui-autocomplete:visible li, .autocomplete-suggestions:visible .autocomplete-suggestion, [role=listbox]:visible [role=option], .tt-menu:visible .tt-suggestion, .tt-dropdown-menu:visible .tt-suggestion");
+            try{await candidates.first().waitFor({state:"visible",timeout:5000});}catch{await p.locator("#town").focus();await p.locator("#town").press("ArrowDown");await candidates.first().waitFor({state:"visible",timeout:5000});}
+            console.log("PUBLIC_SUGGESTIONS "+JSON.stringify(await candidates.allTextContents()));
+            console.log("PUBLIC_TOWN_CONTROL "+JSON.stringify(await p.locator("#town").evaluate(e=>({outer:e.outerHTML,parent:e.parentElement.outerHTML.slice(0,3500)}))));
+            let exact=candidates.filter({hasText:/^\s*Zagra\s*$/i});
+            if(await exact.count()!==1) {
+              throw Error("No hay una coincidencia exacta de Zagra entre las sugerencias");
+            }
+            if(await exact.count()!==1) throw Error("No se ha podido identificar una opción municipal inequívoca");
+            await exact.click();
+            console.log("PUBLIC_TERRITORY "+JSON.stringify(await p.locator("input").evaluateAll(els=>els.filter(e=>/town|municip/i.test(e.name+" "+e.id)).map(e=>({id:e.id,name:e.name,value:e.value})))));
+            await p.locator("#searchButton").click();
+            await p.waitForLoadState("domcontentloaded");
+            await p.locator("body").waitFor();
+            await p.waitForTimeout(1500);
+            for(const q of p.context().pages()){
+              console.log("PUBLIC_LIST "+JSON.stringify({url:q.url(),text:(await q.locator("body").innerText()).slice(0,5500),tables:await q.locator("table").evaluateAll(ts=>ts.map(t=>({id:t.id,head:Array.from(t.querySelectorAll("th")).map(e=>e.innerText),rows:t.rows.length}))),links:await q.locator("a").evaluateAll(as=>as.filter(a=>/ResourcesSearchDetail|pagin|siguiente|next|anterior/i.test(a.href+" "+a.innerText+" "+a.title)).slice(0,30).map(a=>({href:a.href,text:a.innerText,title:a.title,onclick:a.getAttribute("onclick")})))}));
+            }
+          }finally{await b.close();}
+          JS
