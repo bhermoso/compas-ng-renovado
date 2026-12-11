@@ -7,10 +7,11 @@ import {profileAssetCapacity} from "../../application/localiza-assets/profileAss
 import {localizaResourceId,PARTICIPATION_LABELS} from "../../application/localiza-assets/localizaAssetRecord";
 import {previewParticipationBatch} from "../../application/localiza-assets/localizaParticipationBatch";
 
-export function LocalizaParticipationBatchPanel({workspace,identity,author,onApply}:{workspace:MunicipalityWorkspace;identity?:MunicipalityIdentity;author:string;onApply?:(raw:unknown)=>void}){
+export function LocalizaParticipationBatchPanel({workspace,identity,author,onApply,onRenew}:{workspace:MunicipalityWorkspace;identity?:MunicipalityIdentity;author:string;onApply?:(raw:unknown)=>void;onRenew?:(raw:unknown,reviewedIds:string[])=>Promise<void>}){
  const [raw,setRaw]=useState<unknown>(null);
  const [territorial,setTerritorial]=useState<unknown>(null);
  const [territorialMessage,setTerritorialMessage]=useState("");
+ const [renewing,setRenewing]=useState(false);
  const [message,setMessage]=useState("");
  const records=profileAssetCapacity(workspace).records;
  const ids=[...new Set(records.map(r=>localizaResourceId(r.cotejoParticipativo?.sourceUrl??r.enlace)).filter((id):id is string=>!!id))];
@@ -23,6 +24,20 @@ export function LocalizaParticipationBatchPanel({workspace,identity,author,onApp
  let territorialPreview:ReturnType<typeof previewTerritorialSearch>|undefined;
  let territorialError="";
  if(territorial!==null&&scope){try{territorialPreview=previewTerritorialSearch(workspace,territorial,scope);}catch(e){territorialError=e instanceof Error?e.message:String(e);}}
+ const additions = territorialPreview?.rows.filter(row => row.status === "nuevo-id") ?? [];
+ async function renewTerritorialInventory() {
+   if (!onRenew || renewing) return;
+   setRenewing(true);
+   setTerritorialMessage("");
+   try {
+     await onRenew(territorial, additions.map(row => row.id_localiza_salud));
+     setTerritorialMessage(`${additions.length} fichas incorporadas al inventario compartido.`);
+   } catch (error) {
+     setTerritorialMessage(error instanceof Error ? error.message : String(error));
+   } finally {
+     setRenewing(false);
+   }
+ }
  async function loadTerritorial(file?:File){
   setTerritorial(null);setTerritorialMessage("");if(!file)return;
   if(file.size>5*1024*1024){setTerritorialMessage("Archivo de búsqueda demasiado grande.");return;}
@@ -48,12 +63,15 @@ export function LocalizaParticipationBatchPanel({workspace,identity,author,onApp
   <label>Resultado de búsqueda territorial (.json) <input type="file" accept=".json,application/json" onChange={e=>{const f=e.currentTarget.files?.[0];e.currentTarget.value="";void loadTerritorial(f);}} /></label>
   {territorialMessage&&<p role="status">{territorialMessage}</p>}
   {territorialError&&<p role="alert">{territorialError}</p>}
-  {territorialPreview&&<div><p>Resultado declarado completo para {territorialPreview.result.municipios.length} municipios; cotejo de solo lectura.</p>
+  {territorialPreview&&<div><p>Resultado declarado completo para {territorialPreview.result.municipios.length} municipios.</p>
    <ul>{territorialPreview.result.municipios.map(m=><li key={m.ineCode}>{m.name}: {m.expectedTotal} fichas en {m.pages.length} páginas · {m.searchedAt.slice(0,10)}</li>)}</ul>
    <p>{territorialPreview.rows.filter(r=>r.status==="nuevo-id").length} IDs nuevos para el expediente; {territorialPreview.rows.filter(r=>r.status==="coincide-id").length} coincidencias inequívocas; {territorialPreview.rows.filter(r=>r.status!=="nuevo-id"&&r.status!=="coincide-id").length} para revisión.</p>
    <div className="table-wrap"><table><thead><tr><th>Municipio</th><th>Ficha</th><th>Cotejo</th></tr></thead><tbody>{territorialPreview.rows.map(r=><tr key={r.ineCode+"-"+r.id_localiza_salud}><td>{r.municipio}</td><td><a href={r.url_origen} target="_blank" rel="noreferrer">{r.nombre}</a></td><td>{r.status}</td></tr>)}</tbody></table></div>
    <p>{territorialPreview.absent.length} fichas previamente registradas no se localizaron en este listado. Se conservan. {territorialPreview.withoutKnownId} registros no tienen ID reconocible.</p>
-   <p className="panel-note">No incorpora ni elimina recursos; un ID nuevo no equivale a un activo único. Requiere cotejo de fichas antes de cargar.</p>
+   <p className="panel-note">La incorporación conserva las fichas anteriores. Las coincidencias dudosas quedan para cotejo y las altas se registran como recursos sin constancia participativa.</p>
+   {onRenew && additions.length > 0 && <button type="button" disabled={renewing || !author.trim()} onClick={() => void renewTerritorialInventory()}>
+    {renewing ? "Guardando inventario…" : `Incorporar ${additions.length} fichas nuevas`}
+   </button>}
    <button type="button" disabled={!territorialPreview.rows.length} onClick={()=>downloadJson({schema:"compas-activos-origen/v1",registros:[...new Set(territorialPreview.rows.map(r=>r.id_localiza_salud))].map(id=>({id_localiza_salud:id}))},"localiza-identificadores-busqueda.json")}>Exportar IDs del resultado para leer fichas</button>
   </div>}
   <p>{ids.length} identificadores oficiales reconocidos en {records.length} fichas estructuradas. El lector externo consulta los IDs y produce un archivo de cotejo. No busca nuevos recursos ni sustituye el inventario.</p>

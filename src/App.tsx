@@ -1,3 +1,5 @@
+import { applyTerritorialSearch } from "./application/localiza-assets/localizaTerritoryResult";
+import { localizaTerritoryScope } from "./application/localiza-assets/localizaTerritoryScope";
 import { readLocalizaAssets, recordParticipationCheck } from "./application/localiza-assets";
 import { LocalizaParticipationBatchPanel } from "./ui/components/LocalizaParticipationBatchPanel";
 import { applyParticipationBatch } from "./application/localiza-assets/localizaParticipationBatch";
@@ -1948,15 +1950,9 @@ export default function App() {
 
   function handleProcessDocument() {
     const isLocaliza = kind === "localiza-salud";
-    // Una sola versión vigente de Localiza Salud: la nueva carga sustituye a la anterior (currentSources).
-    // El aviso cuenta los mismos listados que se eliminan después, archivados incluidos.
-    const oldLocaliza = isLocaliza ? currentPredecessors(workspace, { kind: "localiza-salud" }, undefined) : [];
-    if (isLocaliza && oldLocaliza.length) {
-      if (!window.confirm(
-        "Ya hay un listado de Localiza Salud en este expediente.\n" +
-        "El nuevo lo sustituirá: el anterior se eliminará del expediente y de Firebase, con sus fichas y su validación.\n" +
-        "Los listados declarados de ciclo histórico se conservan.\n¿Continuar?"
-      )) return;
+    if (isLocaliza && currentPredecessors(workspace, { kind: "localiza-salud" }, undefined).length) {
+      setRemotePersistenceMessage("Ya existe un inventario. Usa el cotejo territorial en Activos para la salud para incorporar fichas conservando su historial.");
+      return;
     } else if (kind === "community-asset" && workspace.repository.documents.some(d=>d.kind==="community-asset" && d.status!=="archived")) {
       if (!window.confirm("Ya hay una fuente de activos comunitarios. La nueva se añadirá sin eliminar la anterior; revisa después los posibles registros repetidos. ¿Continuar?")) return;
     }
@@ -1975,9 +1971,8 @@ export default function App() {
     // La carga acredita procedencia, no identificación participativa. No crear validaciones globales.
     const nextRepository = result.repository;
     setWorkspace(prev => {
-      if (prev.municipality.identity.id !== workspace.municipality.identity.id) return prev;
-      const next = { ...prev, repository: nextRepository, evidenceStore: result.evidenceStore, updatedAt: now };
-      return isLocaliza ? retireCurrentPredecessors(next, { kind: "localiza-salud" }, result.document.id, now) : next;
+      if (prev !== workspace) return prev;
+      return { ...prev, repository: nextRepository, evidenceStore: result.evidenceStore, updatedAt: now };
     });
     setLastProcessedDocument(result.document);
     setLastAtomCount(result.atomsCreated);
@@ -4308,7 +4303,23 @@ export default function App() {
               />
               <LocalizaParticipationBatchPanel key={municipality.id} workspace={workspace} identity={municipality}
                 author={remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || ""}
-                {...(documentWriteAllowed ? {onApply: (raw: unknown) => {
+                {...(documentWriteAllowed ? {onRenew: async (raw: unknown, reviewedIds: string[]) => {
+                  const uid = remoteClient.auth.currentUser;
+                  if (!uid || pendingIndexedDbHydrationId || remoteHydratedMunicipalityId !== municipality.id ||
+                      profileSaveInFlightRef.current) {
+                    throw new Error("Recupera el expediente compartido y espera a que termine el guardado en curso.");
+                  }
+                  const next = applyTerritorialSearch(
+                    workspace, raw, localizaTerritoryScope(municipality), uid.displayName || uid.email || uid.uid, reviewedIds,
+                  );
+                  profileSaveInFlightRef.current = true;
+                  try {
+                    await saveReviewedWorkspace(next, undefined, workspace);
+                    setWorkspace(current => current === workspace ? next : current);
+                  } finally {
+                    profileSaveInFlightRef.current = false;
+                  }
+                }, onApply: (raw: unknown) => {
                   const next = applyParticipationBatch(workspace, raw, remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || "");
                   if (!saveWorkspaceToLocalStorage(next)) throw new Error("No se pudo guardar el cotejo. El expediente se conserva.");
                   setWorkspace(next);
