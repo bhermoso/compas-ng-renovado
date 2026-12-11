@@ -111,18 +111,18 @@ function UnaddressedNeedsEditor({
               <div style={{ flex: 1 }}>
                 <strong>{need.title}</strong>
                 {need.sourceAreaId && (
-                  <span style={{ marginLeft: "0.5rem", fontSize: "0.8rem", color: "var(--texto-secundario)" }}>
+                  <span style={{ marginLeft: "0.5rem", fontSize: "var(--fs-sm)", color: "var(--texto-secundario)" }}>
                     ({need.sourceAreaId})
                   </span>
                 )}
-                <p style={{ margin: "0.2rem 0 0", fontSize: "0.875rem", color: "var(--texto-secundario)" }}>
+                <p style={{ margin: "0.2rem 0 0", fontSize: "var(--fs-md)", color: "var(--texto-secundario)" }}>
                   {need.justification}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => handleRemoveNeed(need.id)}
-                style={{ fontSize: "0.8rem", flexShrink: 0 }}
+                style={{ fontSize: "var(--fs-sm)", flexShrink: 0 }}
               >
                 Eliminar
               </button>
@@ -145,11 +145,11 @@ function UnaddressedNeedsEditor({
       </div>
 
       <fieldset style={{ border: "1px solid var(--borde)", borderRadius: "4px", padding: "0.75rem" }}>
-        <legend style={{ fontWeight: 600, fontSize: "0.875rem", padding: "0 0.25rem" }}>
+        <legend style={{ fontWeight: 600, fontSize: "var(--fs-md)", padding: "0 0.25rem" }}>
           Añadir necesidad no priorizada
         </legend>
         <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-          <label style={{ display: "flex", flexDirection: "column", gap: "0.2rem", fontSize: "0.875rem" }}>
+          <label style={{ display: "flex", flexDirection: "column", gap: "0.2rem", fontSize: "var(--fs-md)" }}>
             Título de la necesidad
             <input
               value={newTitle}
@@ -158,7 +158,7 @@ function UnaddressedNeedsEditor({
               style={{ padding: "0.35rem 0.5rem", border: "1px solid var(--borde)", borderRadius: "4px" }}
             />
           </label>
-          <label style={{ display: "flex", flexDirection: "column", gap: "0.2rem", fontSize: "0.875rem" }}>
+          <label style={{ display: "flex", flexDirection: "column", gap: "0.2rem", fontSize: "var(--fs-md)" }}>
             Justificación de la no priorización
             <textarea
               value={newJustification}
@@ -176,7 +176,7 @@ function UnaddressedNeedsEditor({
       </details>
 
       {message && (
-        <p role="status" style={{ marginTop: "0.5rem", fontSize: "0.875rem" }}>
+        <p role="status" style={{ marginTop: "0.5rem", fontSize: "var(--fs-md)" }}>
           {message}
         </p>
       )}

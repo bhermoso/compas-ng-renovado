@@ -17,7 +17,7 @@
 #root:has(.app-shell--home, .app-shell--workspace) .app-persistence-footer { margin: 0 auto; }
 #root:has(.app-shell--home, .app-shell--workspace) .app-persistence-footer .app-status-strip { padding: 6px 0; }
 /* En la portada, el acceso a la documentación comparte fila con el pie. */
-#root:has(.app-shell--home, .app-shell--workspace) .documentation-launcher { margin: -34px 24px 6px auto; padding: .3rem .9rem; font-size: .85rem; position: relative; }
+#root:has(.app-shell--home, .app-shell--workspace) .documentation-launcher { margin: -34px 24px 6px auto; padding: .3rem .9rem; font-size: var(--fs-base); position: relative; }
 /* El ciclo de planificación de la cabecera, más compacto en la portada:
    solo cambia el espaciado, no su contenido ni su lógica. */
 #root:has(.app-shell--home, .app-shell--workspace) .lhpc__inner { padding-top: 4px; padding-bottom: 4px; }
@@ -53,7 +53,7 @@
 
 .hp-cover__chain {
   margin: 0 0 clamp(4px, 1vh, 14px);
-  font-size: 0.68rem;
+  font-size: var(--fs-2xs);
   font-weight: 600;
   letter-spacing: 0.11em;
   text-transform: uppercase;
@@ -61,7 +61,7 @@
 }
 
 .hp .hp-cover__wordmark {
-  font-size: clamp(42px, 7.6vh, 92px);
+  font-size: var(--fs-3xl);
 }
 
 .hp .hp-cover__rule {
@@ -73,7 +73,7 @@
 
 .hp-cover__subtitle {
   margin: 0;
-  font-size: clamp(16px, 2.3vh, 24px);
+  font-size: var(--fs-2xl);
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: -0.01em;
@@ -104,7 +104,7 @@
 .hp-cover__mission {
   margin: 0;
   max-width: 620px;
-  font-size: 14px;
+  font-size: var(--fs-sm);
   line-height: 1.45;
   color: var(--texto-secundario);
   text-align: right;
@@ -147,7 +147,7 @@
 
 .hp-phase__head { display: flex; align-items: baseline; gap: 8px; }
 .hp-phase__n {
-  font-size: clamp(1.15rem, 2.6vh, 1.6rem);
+  font-size: var(--fs-3xl);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -160,7 +160,7 @@
 .hp-phase--6 .hp-phase__n { color: var(--rojo); }
 
 .hp-phase__verb {
-  font-size: 12.5px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -168,7 +168,7 @@
 }
 
 .hp-phase__desc {
-  font-size: 14px;
+  font-size: var(--fs-sm);
   line-height: 1.4;
   color: var(--texto-secundario);
 }
@@ -197,7 +197,7 @@
   border-radius: 4px;
   background: var(--fondo-principal);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--fs-sm);
   line-height: 1.35;
   color: var(--texto-secundario);
   text-align: left;
@@ -208,7 +208,7 @@
 .hp-note {
   margin: 0;
   max-width: none;
-  font-size: 14px;
+  font-size: var(--fs-sm);
   line-height: 1.45;
   font-style: italic;
   color: var(--texto-terciario);
@@ -237,16 +237,16 @@
   gap:5px;
   flex-wrap:wrap;
   color:var(--texto-secundario);
-  font-size:12px;
+  font-size: var(--fs-2xs);
 }
 .hp-cover__municipality-label {
-  font-size:10px;
+  font-size: var(--fs-2xs);
   letter-spacing:.08em;
   text-transform:uppercase;
   color:var(--texto-terciario);
   margin-right:4px;
 }
-.hp-cover__municipality strong { color:var(--texto-principal);font-size:14px; }
+.hp-cover__municipality strong { color:var(--texto-principal);font-size: var(--fs-sm); }
 .hp-cover__municipality button {
   border:0;
   border-bottom:1px solid var(--azul);
@@ -287,12 +287,12 @@
 .workspace-page > .hp-cover { margin-bottom: 4px; }
 .hp-cover__section-title {
   margin: 0;
-  font-size: clamp(1.55rem, 3.25vw, 3.25rem);
+  font-size: var(--fs-3xl);
   line-height: 1.05;
   letter-spacing: -.025em;
   color: var(--azul-profundo);
 }
-.hp-cover__territory { margin: 0; color: var(--texto-secundario); font-size: .85rem; }
+.hp-cover__territory { margin: 0; color: var(--texto-secundario); font-size: var(--fs-base); }
 /* Portada de sección: el título conserva su ancho y los logos pasan a una segunda
    fila antes de montarse sobre él. */
 .hp-cover:has(> .hp-cover__brand .hp-cover__section-title) { grid-template-columns: minmax(min-content, max-content) minmax(0, 1fr); }
@@ -311,10 +311,10 @@
   cursor: pointer;
   list-style: none;
   color: var(--texto-principal);
-  font-size: .94rem;
+  font-size: var(--fs-md);
 }
 .workspace-disclosure > summary::-webkit-details-marker { display: none; }
-.workspace-disclosure > summary::after { content: "▼" / ""; color: var(--azul-profundo); font-size: .7rem; }
+.workspace-disclosure > summary::after { content: "▼" / ""; color: var(--azul-profundo); font-size: var(--fs-xs); }
 .workspace-disclosure[open] > summary::after { content: "▲" / ""; }
 .workspace-disclosure > summary:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; }
 .workspace-disclosure + .workspace-disclosure { border-color: var(--cyan); }
@@ -325,7 +325,7 @@
   border: 0;
 }
 .workspace-page .external-profile--compact { width: 100%; margin: 0; }
-.external-profile--compact .ep-compact-status { margin-bottom: 8px; font-size: .85rem; }
+.external-profile--compact .ep-compact-status { margin-bottom: 8px; font-size: var(--fs-base); }
 .external-profile--compact .ep-tabs--primary {
   gap: 6px 12px;
   padding: 0;
@@ -344,7 +344,7 @@
   color: var(--texto-principal);
 }
 .external-profile--compact .ep-tabs--primary button[aria-expanded="true"] { border-color: var(--azul); background: var(--fondo-principal); }
-.external-profile--compact .ep-tabs--primary button::after { content: "▼" / ""; color: var(--azul-profundo); font-size: .68rem; }
+.external-profile--compact .ep-tabs--primary button::after { content: "▼" / ""; color: var(--azul-profundo); font-size: var(--fs-2xs); }
 .external-profile--compact .ep-tabs--primary button[aria-expanded="true"]::after { content: "▲" / ""; }
 .external-profile--compact .ep-legacy { margin: 8px 0 0; padding: 0; }
 @media (max-width: 960px) {

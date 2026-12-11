@@ -7,7 +7,7 @@
 .backup-panel a { color: var(--azul); text-decoration: underline; }
 .backup-panel input { display: block; margin: 12px 0; max-width: 100%; }
 .backup-panel li { margin: 7px 0; overflow-wrap: anywhere; }
-.backup-panel__note { font-size: .9rem; color: var(--texto-secundario); }
+.backup-panel__note { font-size: var(--fs-md); color: var(--texto-secundario); }
 .backup-recovery { max-width: 1000px; padding: 16px; margin: auto; }
 
 

@@ -6,7 +6,7 @@
 .relas-access [role=status] { padding: 1rem; border-left: 4px solid var(--azul); background: var(--fondo-principal); color: var(--texto-principal); }
 .relas-access .backup-panel__actions { display: flex; gap: .75rem; flex-wrap: wrap; margin: 1rem 0; }
 .admin-banner { padding: 1.25rem; border-radius: .6rem; background: #fff; color: var(--texto-principal); margin: 1rem 0 2rem; }
-.admin-banner strong { font-size: 1.4rem; }
+.admin-banner strong { font-size: var(--fs-2xl); }
 .admin-section { padding: 1.5rem 0; border-top: 1px solid var(--borde); }
 .admin-section h2 { margin-top: 0; }
 .admin-scope { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; margin-top: 1.5rem; }
@@ -38,7 +38,7 @@
   background:#fff;border:0;border-top:1px solid var(--borde);border-bottom:1px solid var(--borde);
   border-radius:0;padding:18px 0;margin:14px 0 24px;color:var(--texto-principal);
 }
-.admin-banner strong{font-size:1.1rem}
+.admin-banner strong{font-size: var(--fs-xl)}
 .admin-full-nav{
   background:#fff;border:0;border-bottom:1px solid var(--borde);
   color:var(--texto-principal);padding:12px 0;
@@ -59,7 +59,7 @@
   appearance:none;display:inline-flex;align-items:center;gap:6px;
   padding:5px 11px;border:1px solid var(--borde);border-radius:999px;
   background:rgba(255,255,255,.92);color:var(--texto-secundario);
-  font-family:inherit;font-size:12px;font-weight:600;line-height:1.2;letter-spacing:.02em;cursor:pointer;
+  font-family:inherit;font-size: var(--fs-2xs);font-weight:600;line-height:1.2;letter-spacing:.02em;cursor:pointer;
   box-shadow:0 1px 3px rgba(15,31,51,.12);opacity:.7;transition:opacity .2s,color .2s,border-color .2s;
 }
 .admin-full-nav--floating button:hover,.admin-full-nav--floating button:focus-visible{

@@ -1,17 +1,17 @@
 .app-nav__municipality-row .exp-freshness{display:inline-flex;flex:0 0 auto;align-items:center;margin:0 .15rem;padding:0;min-width:0}
-.exp-freshness__trigger{display:inline-flex;align-items:center;gap:.55rem;cursor:pointer;white-space:nowrap;font:inherit;font-size:.72rem;line-height:1.2;padding:.25rem .35rem;border:0;border-radius:4px;background:transparent;color:inherit}
+.exp-freshness__trigger{display:inline-flex;align-items:center;gap:.55rem;cursor:pointer;white-space:nowrap;font:inherit;font-size: var(--fs-xs);line-height:1.2;padding:.25rem .35rem;border:0;border-radius:4px;background:transparent;color:inherit}
 .exp-freshness__trigger:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .exp-freshness__signal{display:inline-flex;gap:.25rem;align-items:center;font-weight:500}
 .exp-freshness__signal i{width:.55rem;height:.55rem;border-radius:50%;display:inline-block;background:currentColor;flex-shrink:0}
 .exp-freshness [data-state=same]{color:#28734e}.exp-freshness [data-state=changed]{color:#986000}.exp-freshness [data-state=incomplete]{color:#64748b}.exp-freshness [data-state=checking]{color:#205fa2}
-.exp-freshness__chevron{font-size:.85rem;opacity:.7}
-.exp-freshness__dialog{position:fixed;inset:0;margin:auto;width:min(30rem,calc(100vw - 2rem));max-height:80vh;padding:0;overflow:auto;background:#fff;color:#243d3b;border:1px solid #a5b7b4;border-radius:10px;box-shadow:0 8px 28px #0003;font-size:.85rem;white-space:normal;text-align:left}
+.exp-freshness__chevron{font-size: var(--fs-base);opacity:.7}
+.exp-freshness__dialog{position:fixed;inset:0;margin:auto;width:min(30rem,calc(100vw - 2rem));max-height:80vh;padding:0;overflow:auto;background:#fff;color:#243d3b;border:1px solid #a5b7b4;border-radius:10px;box-shadow:0 8px 28px #0003;font-size: var(--fs-base);white-space:normal;text-align:left}
 .exp-freshness__dialog::backdrop{background:#17252b44}
 .exp-freshness__body{padding:1rem}
 .exp-freshness__body header{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
-.exp-freshness__body h2{font-size:1.05rem;margin:0}
-.exp-freshness__body h3{font-size:.9rem;margin:.9rem 0 .25rem}
+.exp-freshness__body h2{font-size: var(--fs-lg);margin:0}
+.exp-freshness__body h3{font-size: var(--fs-md);margin:.9rem 0 .25rem}
 .exp-freshness__body p{margin:.35rem 0}
 .exp-freshness__body ul{padding-left:1.15rem;margin:.45rem 0}
 .exp-freshness__body button{cursor:pointer;font:inherit;padding:.3rem .6rem}
-@media(max-width:720px){.exp-freshness__trigger{gap:.35rem;font-size:.68rem;padding:.2rem}}
+@media(max-width:720px){.exp-freshness__trigger{gap:.35rem;font-size: var(--fs-2xs);padding:.2rem}}

@@ -44,13 +44,13 @@
 .documentation-dialog.docp .docp__heading .hp-cover__chain { margin: 0 0 4px; }
 .documentation-dialog.docp .docp__head h2 {
   margin: 0;
-  font-size: clamp(1.15rem, 2.4vw, 1.55rem);
+  font-size: var(--fs-3xl);
   line-height: 1.2;
   color: var(--tinta-azul);
   overflow-wrap: anywhere;
 }
 .documentation-dialog.docp .docp__head .hp-cover__rule { margin: 8px 0 0; width: min(240px, 60%); }
-.documentation-dialog.docp .docp__stats { margin: 0; font-size: .8rem; color: var(--texto-secundario); white-space: nowrap; }
+.documentation-dialog.docp .docp__stats { margin: 0; font-size: var(--fs-sm); color: var(--texto-secundario); white-space: nowrap; }
 .documentation-dialog.docp .docp__close,
 .documentation-dialog.docp .docp__back button,
 .documentation-dialog.docp .docp__filter button {
@@ -60,7 +60,7 @@
   background: var(--blanco);
   color: var(--azul-profundo);
   font: inherit;
-  font-size: .86rem;
+  font-size: var(--fs-base);
   cursor: pointer;
 }
 .documentation-dialog.docp .docp__close:focus-visible,
@@ -81,7 +81,7 @@
   border-right: 1px solid var(--borde);
   background: var(--fondo-secundario);
 }
-.documentation-dialog.docp .docp__search { display: grid; gap: 4px; font-size: .78rem; color: var(--texto-secundario); }
+.documentation-dialog.docp .docp__search { display: grid; gap: 4px; font-size: var(--fs-sm); color: var(--texto-secundario); }
 .documentation-dialog.docp .docp__search input[type=search] {
   margin: 0;
   min-height: 36px;
@@ -89,13 +89,13 @@
   border: 1px solid var(--borde);
   background: var(--blanco);
   font: inherit;
-  font-size: .9rem;
+  font-size: var(--fs-md);
 }
-.documentation-dialog.docp .docp__filter { margin: 10px 0 0; font-size: .8rem; line-height: 1.45; }
+.documentation-dialog.docp .docp__filter { margin: 10px 0 0; font-size: var(--fs-sm); line-height: 1.45; }
 .documentation-dialog.docp .docp__group { margin-top: 14px; }
 .documentation-dialog.docp .docp__group h3 {
   margin: 0 0 4px;
-  font-size: .72rem;
+  font-size: var(--fs-xs);
   font-weight: 750;
   letter-spacing: .06em;
   text-transform: uppercase;
@@ -116,19 +116,19 @@
   background: none;
   color: var(--azul-profundo);
   font: inherit;
-  font-size: .86rem;
+  font-size: var(--fs-base);
   font-weight: 650;
   line-height: 1.3;
   text-align: left;
   cursor: pointer;
 }
-.documentation-dialog.docp .docp__item small { display: block; margin-top: 2px; font-size: .72rem; color: var(--texto-secundario); }
+.documentation-dialog.docp .docp__item small { display: block; margin-top: 2px; font-size: var(--fs-xs); color: var(--texto-secundario); }
 .documentation-dialog.docp .docp__chips { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 3px; }
-.documentation-dialog.docp .docp__chip { font-size: .68rem; color: var(--texto-secundario); border-bottom: 1px solid var(--borde); }
+.documentation-dialog.docp .docp__chip { font-size: var(--fs-2xs); color: var(--texto-secundario); border-bottom: 1px solid var(--borde); }
 .documentation-dialog.docp .docp__chip--ok { color: var(--texto-principal); border-bottom-color: var(--verde); }
 .documentation-dialog.docp .docp__chip--muted { color: var(--texto-terciario); }
 .documentation-dialog.docp .docp__common { margin-top: 18px; padding-top: 8px; border-top: 3px solid var(--amarillo); }
-.documentation-dialog.docp .docp__common > summary { cursor: pointer; font-size: .82rem; font-weight: 700; color: var(--tinta-azul); }
+.documentation-dialog.docp .docp__common > summary { cursor: pointer; font-size: var(--fs-base); font-weight: 700; color: var(--tinta-azul); }
 .documentation-dialog.docp .docp__common .csf__list { grid-template-columns: minmax(0, 1fr); }
 
 /* Ficha */
@@ -139,7 +139,7 @@
 }
 .documentation-dialog.docp .docp__back { display: none; margin: 0 0 10px; }
 .documentation-dialog.docp .docp__detail p { margin: .6rem 0; line-height: 1.55; }
-.documentation-dialog.docp .docp__intro { color: var(--texto-secundario); font-size: .9rem; }
+.documentation-dialog.docp .docp__intro { color: var(--texto-secundario); font-size: var(--fs-md); }
 .documentation-dialog.docp .docp__summary {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -160,9 +160,9 @@
 .documentation-dialog.docp .docp__summary li:nth-child(6n+4) { border-top-color: var(--amarillo); }
 .documentation-dialog.docp .docp__summary li:nth-child(6n+5) { border-top-color: var(--naranja); }
 .documentation-dialog.docp .docp__summary li:nth-child(6n+6) { border-top-color: var(--rojo); }
-.documentation-dialog.docp .docp__summary strong { font-size: 1.5rem; line-height: 1; color: var(--tinta-azul); font-variant-numeric: tabular-nums; }
-.documentation-dialog.docp .docp__summary span { font-size: .86rem; font-weight: 650; }
-.documentation-dialog.docp .docp__summary small { font-size: .74rem; color: var(--texto-secundario); line-height: 1.4; }
+.documentation-dialog.docp .docp__summary strong { font-size: var(--fs-2xl); line-height: 1; color: var(--tinta-azul); font-variant-numeric: tabular-nums; }
+.documentation-dialog.docp .docp__summary span { font-size: var(--fs-base); font-weight: 650; }
+.documentation-dialog.docp .docp__summary small { font-size: var(--fs-xs); color: var(--texto-secundario); line-height: 1.4; }
 
 .documentation-dialog.docp .documentation-overview { border-radius: 0; border: 0; border-top: 3px solid var(--azul); background: var(--fondo-secundario); }
 .documentation-dialog.docp .documentation-status { border-radius: 0; border: 0; border-bottom: 1px solid var(--borde); background: none; padding: 2px 0; }
@@ -203,18 +203,18 @@
 .documentation-dialog.docp .documentation-management > summary,
 .documentation-dialog.docp .documentation-transcript > summary {
   padding: 4px 0;
-  font-size: .88rem;
+  font-size: var(--fs-md);
   font-weight: 700;
   color: var(--azul-profundo);
   cursor: pointer;
 }
 .documentation-dialog.docp .documentation-metadata { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 18px; margin: 8px 0 0; }
 .documentation-dialog.docp .documentation-metadata div { display: grid; gap: 1px; }
-.documentation-dialog.docp .documentation-metadata dt { font-size: .72rem; color: var(--texto-secundario); }
-.documentation-dialog.docp .documentation-metadata dd { margin: 0; font-size: .82rem; overflow-wrap: anywhere; }
+.documentation-dialog.docp .documentation-metadata dt { font-size: var(--fs-xs); color: var(--texto-secundario); }
+.documentation-dialog.docp .documentation-metadata dd { margin: 0; font-size: var(--fs-base); overflow-wrap: anywhere; }
 .documentation-dialog.docp .docp__detail a,
 .documentation-dialog.docp .docp__detail button:not(.document-reference) { border-radius: 0; }
-.documentation-dialog.docp .documentation-text { max-height: 50vh; overflow: auto; font-size: .86rem; }
+.documentation-dialog.docp .documentation-text { max-height: 50vh; overflow: auto; font-size: var(--fs-base); }
 .documentation-dialog.docp .docp__summary button {
   display: grid;
   gap: 3px;
@@ -229,6 +229,6 @@
 .documentation-dialog.docp .docp__summary button[aria-pressed="true"] span { color: var(--azul-profundo); text-decoration: underline; }
 .documentation-dialog.docp .docp__summary button:focus-visible { outline: 2px solid var(--azul); outline-offset: 3px; }
 /* En el índice, la nota del marco común sigue la escala del índice. */
-.documentation-dialog.docp .docp__common .panel-note { margin: 6px 0 4px; font-size: .76rem; line-height: 1.45; color: var(--texto-secundario); }
+.documentation-dialog.docp .docp__common .panel-note { margin: 6px 0 4px; font-size: var(--fs-sm); line-height: 1.45; color: var(--texto-secundario); }
 .documentation-dialog.docp .docp__common .csf__item { padding: 6px 0; }
-.documentation-dialog.docp .docp__common .csf__text strong { font-size: .8rem; }
+.documentation-dialog.docp .docp__common .csf__text strong { font-size: var(--fs-sm); }

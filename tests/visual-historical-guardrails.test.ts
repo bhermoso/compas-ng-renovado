@@ -62,7 +62,7 @@ describe("Contrato COMPÁS · segunda pasada de módulos históricos", () => {
     expect(s).toContain(".agenda-card--prio-alta {border-left:2px solid var(--rojo)");
     expect(s).toContain(".agenda-card--prio-media {border-left:2px solid var(--amarillo)");
     expect(s).toContain(".agenda-card--prio-baja {border-left:2px solid var(--borde)");
-    expect(s).toContain(".agenda-card__title {font-size:14px");
+    expect(s).toContain(".agenda-card__title {font-size: var(--fs-sm)");
   });
 
   it("participación, SAM y formularios usan filas y superficie neutra", () => {

@@ -13,6 +13,19 @@
   --heading: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: ui-monospace, Consolas, monospace;
 
+  /* Escala tipográfica única de COMPÁS (VISUAL-CONTRACT §3). Base 18 px.
+     Todo tamaño de pantalla usa uno de estos pasos; la impresión conserva sus pt. */
+  --fs-2xs: 0.667rem;   /* 12 px · epígrafes y metadatos */
+  --fs-xs: 0.722rem;    /* 13 px · etiquetas */
+  --fs-sm: 0.778rem;    /* 14 px · cuerpo de la interfaz (mínimo del contrato) */
+  --fs-base: 0.833rem;  /* 15 px · cuerpo destacado */
+  --fs-md: 0.917rem;    /* 16,5 px · texto de lectura */
+  --fs-lg: 1rem;        /* 18 px · títulos de tarjeta */
+  --fs-xl: 1.167rem;    /* 21 px · h3 */
+  --fs-2xl: 1.389rem;   /* 25 px · h2 */
+  --fs-3xl: 1.667rem;   /* 30 px · título de página (tope) */
+  --fs-display: clamp(2.2rem, 2.6vw, 2.8rem); /* 40-50 px · solo logotipo y cubierta */
+
   font: 18px/145% var(--sans);
   letter-spacing: 0.18px;
   color-scheme: light;
@@ -52,22 +65,19 @@ h2 {
 }
 
 h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
+  font-size: var(--fs-3xl);
+  letter-spacing: -0.02em;
+  margin: 24px 0;
 }
 h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
+  font-size: var(--fs-2xl);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
   margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
+}
+h3 {
+  font-size: var(--fs-xl);
+  line-height: 1.25;
 }
 p {
   margin: 0;
@@ -82,7 +92,7 @@ code,
 }
 
 code {
-  font-size: 15px;
+  font-size: var(--fs-base);
   line-height: 135%;
   padding: 4px 8px;
   background: var(--code-bg);
@@ -100,7 +110,7 @@ code {
   border-radius: 0;
   border: 0;
   border-bottom: 1px solid currentColor;
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
   line-height: 1;
   font-weight: 700;
 }
