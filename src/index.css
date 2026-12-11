@@ -79,6 +79,10 @@ h3 {
   font-size: var(--fs-xl);
   line-height: 1.25;
 }
+/* Sin esta regla, el navegador reduce <small> al 83 % de su contexto (10-11,7 px). */
+small {
+  font-size: var(--fs-2xs);
+}
 p {
   margin: 0;
 }
