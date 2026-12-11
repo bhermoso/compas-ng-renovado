@@ -148,7 +148,7 @@ describe("Menú de elección del Perfil cargado (Art. 16 ter; custodia §7)", ()
     const p = profile();
     const html = renderToStaticMarkup(createElement(ExternalProfileDashboard, { municipalityId: p.municipalityId, municipalityName: "Municipio de pruebas", library: { profiles: [p], attachments: [], activeId: p.id }, authorName: "Pruebas", onSave: async () => {} }));
     expect(html).toContain("Elección del equipo técnico");
-    expect(html).toContain("Conclusiones y recomendaciones pendientes de seleccionar");
+    expect(html).toContain("Conclusiones y recomendaciones pendientes de guardar");
   });
 });
 
