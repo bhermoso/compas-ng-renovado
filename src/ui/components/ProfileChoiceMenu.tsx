@@ -9,7 +9,7 @@ interface ProfileChoiceMenuProps {
   /** Nombre con el que se registran las decisiones. */
   authorName: string;
   busy: boolean;
-  onSave: (next: ExternalHealthProfile) => Promise<void> | void;
+  onSave: (next: ExternalHealthProfile) => Promise<boolean | void> | boolean | void;
 }
 
 type Decision = ProfileChoice["decision"] | "pending";
@@ -59,8 +59,8 @@ export function ProfileChoiceMenu({ profile, previous, authorName, busy, onSave 
   async function save() {
     setError("");
     try {
-      await onSave(recordProfileChoices(profile, changes, authorName, new Date().toISOString()));
-      setDraft({});
+      const saved = await onSave(recordProfileChoices(profile, changes, authorName, new Date().toISOString()));
+      if (saved !== false) setDraft({});
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se ha podido registrar la elección.");
     }
@@ -97,12 +97,10 @@ export function ProfileChoiceMenu({ profile, previous, authorName, busy, onSave 
     <div className="ep-section-heading"><div>
       <p className="ep-eyebrow">ELECCIÓN DEL EQUIPO TÉCNICO</p>
       <h2>Conclusiones y recomendaciones de esta revisión</h2>
-      <p>Elige o descarta cada propuesta. Ninguna nace elegida. Descartar no borra texto: mientras la revisión está en borrador, la propuesta se rotula como descartada; validada, la versión institucional la omite. Toda decisión se puede deshacer: en borrador, cámbiala o déjala sin resolver; validada la revisión, «Crear una nueva revisión» vuelve a presentar todas las propuestas. Elegir no es priorizar; la priorización corresponde al Grupo Motor.</p>
+      <p>Revisa las marcas de Compás y elige o descarta cada propuesta. Las decisiones solo se registran al guardar. Descartar no borra texto: mientras la revisión está en borrador, la propuesta se rotula como descartada; validada, la versión institucional la omite. Toda decisión se puede deshacer: en borrador, cámbiala o déjala sin resolver; validada la revisión, «Crear una nueva revisión» vuelve a presentar todas las propuestas. Elegir no es priorizar; la priorización corresponde al Grupo Motor.</p>
     </div></div>
     <p className="ep-review-status" role="status">{resolved} de {proposals.length} resueltas y guardadas{locked ? (profile.status === "validated" ? " · revisión validada, elección cerrada; para cambiarla, retira la validación en «Gestión y versiones»" : " · revisión archivada") : ""}</p>
     {error && <p className="ep-error" role="alert">{error}</p>}
-    {conclusions.length > 0 && <><h3>Conclusiones</h3><ol className="ep-choice__list">{conclusions.map(item)}</ol></>}
-    {recommendations.length > 0 && <><h3>Recomendaciones</h3><ol className="ep-choice__list">{recommendations.map(item)}</ol></>}
     {!locked && preselection.size > 0 && <p className="ep-choice__bulk" role="note">
       <strong>Preselección de COMPÁS.</strong> {preselection.size === 1 ? "Una propuesta sin decisión llega marcada" : `${preselection.size} propuestas sin decisión llegan marcadas`}: como en la revisión anterior, si se decidió allí; si no, elegidas. Desmarca o cambia las que quieras; nada queda registrado hasta guardar.
       {" "}<button type="button" disabled={busy} onClick={() => setDraft(d => Object.fromEntries(Object.entries(d).filter(([id]) => !preselection.has(id))))}>Quitar la preselección</button>
@@ -111,6 +109,8 @@ export function ProfileChoiceMenu({ profile, previous, authorName, busy, onSave 
       <p>{changes.length ? `${changes.length} ${changes.length === 1 ? "decisión" : "decisiones"} sin guardar.` : "Sin cambios pendientes."} Se registran con tu cuenta y la fecha.</p>
       <button type="button" className="ep-primary" disabled={busy || !changes.length || !authorName.trim()} onClick={() => void save()}>{busy ? "Guardando en Firebase…" : "Guardar la elección en Firebase"}</button>
     </div>}
+    {conclusions.length > 0 && <><h3>Conclusiones</h3><ol className="ep-choice__list">{conclusions.map(item)}</ol></>}
+    {recommendations.length > 0 && <><h3>Recomendaciones</h3><ol className="ep-choice__list">{recommendations.map(item)}</ol></>}
     {!locked && !authorName.trim() && <p className="ep-help">Identifícate para registrar la elección.</p>}
   </section>;
 }

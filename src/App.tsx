@@ -4570,6 +4570,8 @@ export default function App() {
 
         {/* ── Perfil de Salud Local: portada común y una columna por espacio, como Diagnóstico ── */}
         {view === "psl" && (() => {
+          const awaitingSharedWorkspace = !!remoteClient.auth.currentUser &&
+            (remoteHydratedMunicipalityId !== municipality.id || !!pendingIndexedDbHydrationId);
           const library = workspace.externalProfileLibrary;
           const active = library?.profiles.find(p => p.id === library.activeId);
           const pending = (library?.profiles ?? []).filter(p => p.id !== library?.activeId && p.status === "review" && !p.archivedAt).length;
@@ -4579,11 +4581,13 @@ export default function App() {
                 title="Perfil de Salud Local"
                 context="02 · Perfilar"
                 subtitle={<><strong>{municipality.name}</strong>{municipality.province && ` · ${municipality.province}`}{municipality.ineCode && ` · INE ${municipality.ineCode}`}</>}
-                side={<p className="hp-cover__mission">{active
+                side={<p className="hp-cover__mission">{awaitingSharedWorkspace
+                  ? "Consultando el Perfil del expediente compartido."
+                  : active
                   ? <>Vigente: <strong>{active.title}</strong>{profilePeriodLabel(active.title, active.period) && ` · ${profilePeriodLabel(active.title, active.period)}`} · {active.status === "validated" ? "validada" : "en revisión"}{pending > 0 && ` · ${pending} ${pending === 1 ? "revisión pendiente" : "revisiones pendientes"}`}</>
                   : "Ningún Perfil incorporado. El Perfil se elabora fuera de COMPÁS y condiciona la priorización y el Plan de Acción."}</p>}
               />
-              <ExternalProfileDashboard
+              {awaitingSharedWorkspace ? <p role="status">{remotePersistenceMessage ?? "Recuperando el expediente…"}</p> : <ExternalProfileDashboard
                 auditWorkspace={workspace}
                 compact
                 key={workspace.municipality.identity.id}
@@ -4602,7 +4606,7 @@ export default function App() {
                 updaterMunicipalities={allMunicipalities.filter(m => m.territorialType === undefined || m.territorialType === "municipio").map(m => ({ id: m.id, name: m.name }))}
                 onRunProfileUpdates={handleProfileUpdates}
                 onDirtyChange={onProfileDirtyChange}
-              />
+              />}
             </section>
           );
         })()}
