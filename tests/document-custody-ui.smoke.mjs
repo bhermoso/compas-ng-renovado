@@ -73,9 +73,9 @@ try {
   const activated = await read();
   assert.equal(activated.report, pendingDoc[0]);
   assert.ok(activated.reportText.includes("Informe nuevo sintetico"));
-  assert.deepEqual(activated.previous, ["informe-origen"]);
-  assert.equal(activated.documents.find(doc => doc[0] === "informe-origen")[1], "archived");
-  console.log("Interfaz · Informe nuevo activado, anterior archivado y originales conservados al releer");
+  assert.deepEqual(activated.previous ?? [], []);
+  assert.ok(!activated.documents.some(doc => doc[0] === "informe-origen"));
+  console.log("Interfaz · Informe nuevo activado con su original y una única versión del ciclo actual");
 
   await dialog.getByText("Vincular PDF o DOCX como copia reconstruida o convertida", { exact: true }).click();
   const derivative = pdf("Copia derivada sintetica");

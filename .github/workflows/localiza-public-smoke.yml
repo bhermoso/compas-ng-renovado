@@ -58,12 +58,20 @@ jobs:
           const b=await chromium.launch();
           try{
             const p=await b.newPage({locale:"es-ES"});
-            const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
             const r=await p.goto("https://localizasalud.sanidad.gob.es/maparecursos/main/ResourcesSearch%2Caction",{waitUntil:"domcontentloaded",timeout:30000});
             if(!r?.ok()) throw Error("No se pudo consultar la búsqueda pública");
             await p.locator("#recAct").selectOption({label:"Recursos/activos"});
-            await p.locator("#region").selectOption({label:"Andalucía"});
-            await p.locator("#province").selectOption({label:"Granada"});
+            async function selectTerritory(selector, label) {
+              const [response] = await Promise.all([
+                p.waitForResponse(r => r.url().endsWith("/ResourcesSearchJSON.action") && r.request().method() === "POST"),
+                p.locator(selector).selectOption({label}),
+              ]);
+              if (!response.ok()) throw Error("Localiza Salud rechazó el filtro territorial: " + label);
+              await response.finished();
+              await p.locator(".modal.show, .modal.in").waitFor({state:"hidden", timeout:45000});
+            }
+            await selectTerritory("#region", "Andalucía");
+            await selectTerritory("#province", "Granada");
             await p.locator("#town").click();
             await p.locator("#town").fill("");
             await p.locator("#town").pressSequentially("Zagra",{delay:100});
