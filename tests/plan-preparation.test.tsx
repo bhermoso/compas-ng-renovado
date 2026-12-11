@@ -1,7 +1,7 @@
 import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { describe, it, expect } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { HEALTHY_AGING_MODULE, HEALTHY_HABITS_MODULE } from "../src/domain/action-plan-catalog/ActionPlanCatalog";
+import { ACTION_PLAN_CATALOG, HEALTHY_AGING_MODULE, HEALTHY_HABITS_MODULE } from "../src/domain/action-plan-catalog/ActionPlanCatalog";
 import { repertoireEntry } from "../src/domain/strategy/StrategicRepertoire";
 import { AGING_FOUR_BLOCKS_BASE, createIncludedActionPlanDraft, excludedByAncestor, type PlanPreparationDraft } from "../src/domain/action-plan-catalog/PlanPreparationDraft";
 import { PlanPreparationPanel } from "../src/ui/components/PlanPreparationPanel";
@@ -152,6 +152,20 @@ describe("Preparación independiente del Plan", () => {
  const moments = findElement(panel, element => element.type === "textarea" && element.props["aria-label"] === "Momentos de medición")!;
  (moments.props.onChange as (event: {target: {value: string}}) => void)({target: {value: "Evaluación intermedia, 2028\n"}});
  expect(changes[1].evaluationFramework?.evaluationMoments).toEqual(["Evaluación intermedia, 2028", ""]);
+ });
+ it("ofrece cuatro desplegables de partida en todas las líneas editables de un expediente nuevo", () => {
+  for (const module of ACTION_PLAN_CATALOG) {
+   const html = renderToStaticMarkup(<PlanPreparationPanel module={module} municipalityId="otro-expediente"
+    adoption="adopted" onChange={() => {}} renderWorksheet={() => null}/>);
+   expect(html).toContain("Añadir pregunta de evaluación");
+   expect(html).toContain("Añadir momento de medición");
+   expect(html).toContain("Añadir responsable de evaluación");
+   expect(html).toContain("Añadir nota sobre línea base");
+   expect(html).toContain("Equipo técnico municipal de salud");
+  }
+  const readOnly = renderToStaticMarkup(<PlanPreparationPanel module={HEALTHY_HABITS_MODULE} municipalityId="otro-expediente"
+   adoption="consultation" onChange={() => {}} renderWorksheet={() => null}/>);
+  expect(readOnly).not.toContain("Añadir responsable de evaluación");
  });
  it("dice si el marco de evaluación de la línea existe, qué le falta y que es exigible", () => {
  const none = renderToStaticMarkup(<PlanPreparationPanel module={AGING_FOUR_BLOCKS_BASE} municipalityId={draft.municipalityId} draft={{...draft, evaluationFramework: undefined}} onChange={() => {}} renderWorksheet={() => null}/>);
