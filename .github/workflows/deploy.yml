@@ -5,9 +5,6 @@ on:
     branches:
       - master
   workflow_dispatch:
-  # Cada lunes se vuelve a publicar para renovar la copia de los datos del INE.
-  schedule:
-    - cron: '17 5 * * 1'
 
 permissions:
   contents: read
@@ -41,14 +38,22 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Copiar las respuestas del INE junto a la aplicación
+      - name: Incorporar la última copia de las respuestas del INE
         # El INE no admite la consulta desde el navegador en otro dominio; COMPÁS usa
-        # esta copia solo cuando la consulta directa falla. Un fallo aquí no impide publicar.
+        # esta copia solo cuando la consulta directa falla. La renueva cada noche
+        # ine-mirror.yml en la rama datos-ine; aquí solo se copia. Un fallo no impide publicar.
         continue-on-error: true
         timeout-minutes: 40
         run: |
-          npx vite build --config vite.ine-mirror.config.ts
-          node dist-ine-mirror/mirror-ine.js dist/data/ine
+          mkdir -p dist/data/ine
+          if git fetch --depth 1 origin datos-ine; then
+            git archive FETCH_HEAD | tar -x -C dist/data/ine
+          else
+            # Solo mientras no exista la rama datos-ine: se consulta el INE como antes.
+            npx vite build --config vite.ine-mirror.config.ts
+            node dist-ine-mirror/mirror-ine.js dist/data/ine
+          fi
+          echo "Ficheros de la copia: $(find dist/data/ine -type f | wc -l)"
 
       - name: Comprobar que existe la página independiente de auditoría
         run: |

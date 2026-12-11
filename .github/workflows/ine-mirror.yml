@@ -1,0 +1,64 @@
+name: Copia diaria de las respuestas del INE
+
+# La copia del INE se renueva aquí, una vez al día y fuera del horario de trabajo,
+# y se guarda en la rama `datos-ine`. La publicación (deploy.yml) incorpora la
+# última copia guardada sin volver a consultar el INE.
+on:
+  schedule:
+    - cron: '41 2 * * *'   # 03:41 en Madrid (horario de invierno)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ine-mirror
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Copiar las respuestas del INE
+        run: |
+          npx vite build --config vite.ine-mirror.config.ts
+          node dist-ine-mirror/mirror-ine.js "$RUNNER_TEMP/ine"
+          count=$(find "$RUNNER_TEMP/ine" -type f -name '*.json' | wc -l)
+          echo "Ficheros copiados: $count"
+          test "$count" -gt 1
+
+      - name: Guardar la copia en la rama datos-ine
+        run: |
+          set -e
+          git config user.name "COMPÁS · copia del INE"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          work="$RUNNER_TEMP/datos-ine"
+          if git fetch --depth 1 origin datos-ine; then
+            git worktree add "$work" FETCH_HEAD
+            git -C "$work" switch -c datos-ine
+          else
+            git worktree add --detach "$work"
+            git -C "$work" switch --orphan datos-ine
+          fi
+          find "$work" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -R "$RUNNER_TEMP/ine/." "$work/"
+          git -C "$work" add -A
+          if git -C "$work" diff --cached --quiet; then
+            echo "La copia no ha cambiado."
+            exit 0
+          fi
+          git -C "$work" commit -q -m "Copia del INE $(date -u +%Y-%m-%d)"
+          git -C "$work" push origin datos-ine
