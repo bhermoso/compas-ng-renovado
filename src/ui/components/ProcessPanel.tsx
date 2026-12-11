@@ -97,7 +97,7 @@ export function ProcessPanel({ milestones, slides, historicalSlides, authorName,
       {(onSavePresentation || savedPresentation) && <div className="process-deck">
         <h3>Presentación del expediente</h3>
         {savedPresentation && <p className="panel-note">
-          {slides.some(slide => slide.type === "documentary-page")
+          {slides.some(slide => slide.type === "documentary-page" && !slide.historicalSource)
             ? `Asociada a «${savedPresentation.profileTitle}».`
             : `La presentación guardada corresponde a «${savedPresentation.profileTitle}».`}
         </p>}

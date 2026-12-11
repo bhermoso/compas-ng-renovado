@@ -4611,7 +4611,7 @@ export default function App() {
         {view === "proceso" && (() => {
           const milestones = sortMilestones(workspace.processMilestones ?? []);
           const yearSpan = milestones.length ? `${milestones[0].date.slice(0, 4)}${milestones[milestones.length - 1].date.slice(0, 4) !== milestones[0].date.slice(0, 4) ? `–${milestones[milestones.length - 1].date.slice(0, 4)}` : ""}` : "";
-          const hasOwnPresentation = processSlides.some(slide => slide.type === "documentary-page");
+          const hasOwnPresentation = processSlides.some(slide => slide.type === "documentary-page" && !slide.historicalSource);
           const sections: { id: ProcessSection; title: string; summary: string }[] = [
             { id: "presentacion", title: "Presentación", summary: `${processSlides.length} diapositivas · recorrido y próxima reunión` },
             { id: "hitos", title: "Hitos del proceso", summary: milestones.length ? `${milestones.length} ${milestones.length === 1 ? "hito" : "hitos"} · ${yearSpan}` : "Sin hitos registrados" },

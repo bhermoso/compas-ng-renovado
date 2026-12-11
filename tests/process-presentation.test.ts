@@ -98,6 +98,47 @@ describe("presentación del proceso", () => {
     expect(buildHistoricalProcessPresentation({...ws,processPresentation:{...processPresentation,profileId:activeId!}})).toBeUndefined();
   });
 
+  it.each([
+    {
+      id: "zagra", revision: "0.8.0", history: ["Qué se priorizó el 28 de octubre de 2026"],
+      supporting: ["Bienestar emocional y salud mental · propuesta"],
+      agreement: "Registrar líneas, objetivos elegidos o aplazados y si hace falta ampliar la consulta.",
+    },
+    {
+      id: "alfacar", revision: "0.10.0",
+      history: ["El primer ciclo de acción local en salud", "La evaluación del I Plan y el trabajo del II Plan", "La priorización temática de 2026"],
+      supporting: ["Qué señalaron las personas que participaron"],
+      agreement: "Registrar las prioridades adoptadas, las preguntas aún abiertas y las comprobaciones necesarias para pasar al Plan.",
+    },
+  ])("incorpora al guion de $id las páginas anteriores con su procedencia", ({id, revision, history, supporting, agreement}) => {
+    const ws = workspace();
+    ws.municipality.identity.id = id;
+    const profile = ws.externalProfileLibrary!.profiles[0];
+    profile.municipalityId = id;
+    profile.status = "review";
+    const profileTitle = `Perfil · revisión ${revision}`;
+    const pages = [...history, ...supporting, "Material de archivo adicional"].map(title => ({
+      kind:"table", title, source:"Fuente original", columns:["Indicador","Dato"], rows:[["Resultado","1"]],
+    }));
+    ws.processPresentation = {...readProcessPresentationPackage(JSON.stringify({
+      schema:"compas-process-presentation/v1", municipalityId:id, profileTitle, pages,
+    })), profileId:"anterior"};
+    const before = JSON.stringify(ws);
+    const slides = buildProcessPresentation(ws);
+    const recovered = slides.filter(slide => slide.type === "documentary-page");
+    expect(recovered.map(slide => slide.page.title)).toEqual([...history,...supporting]);
+    expect(recovered.every(slide => slide.historicalSource === profileTitle)).toBe(true);
+    expect(slides.findIndex(slide => slide.type === "documentary-page")).toBeLessThan(slides.findIndex(slide => slide.type === "meeting"));
+    expect(slides.filter(slide => slide.type === "meeting")).toMatchObject([
+      {meeting:{phase:"Perfil de Salud Local"}},
+      {meeting:{agreement},historicalSource:profileTitle},
+    ]);
+    const archive = buildHistoricalProcessPresentation(ws)!;
+    expect(archive.filter(slide => slide.type === "documentary-page")).toHaveLength(pages.length);
+    expect(archive.some(slide => slide.type === "meeting")).toBe(false);
+    expect(JSON.stringify(ws)).toBe(before);
+  });
+
   it("rechaza las tablas con filas que no corresponden a sus encabezados", () => {
     const raw = { schema: "compas-process-presentation/v1", municipalityId: "villa", profileTitle: "Perfil",
       pages: [{ kind: "table", title: "Informe", source: "Fuente", columns: ["Indicador", "Villa"], rows: [["Asma"]] }] };
