@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ExternalProfileLibrary } from "../../domain/health-profile/ExternalHealthProfile";
 import type { TerritorialStatisticsSnapshot } from "../../domain/territorial-statistics/TerritorialStatistics";
-import { latestSnapshot, retrieveTerritorialStatistics } from "../../application/territorial-statistics";
+import { annotateMirroredSources, latestSnapshot, retrieveTerritorialStatistics, withIneMirror } from "../../application/territorial-statistics";
 import { PROFILE_UPDATE_LABEL } from "../../application/health-profile/profileUpdater";
 import { diagnoseProfileMaintenance } from "../../application/health-profile/profileFreshness";
 import type { readProfileMonitor } from "../../infrastructure/relas/ProfileMonitorRemote";
@@ -59,7 +59,8 @@ export function ExpedienteFreshness({municipalityId,municipalityName,ineCode,lib
     setLive({state:"checking",detail:"Consultando INE e IECA sin guardar datos…"});
     let task = inFlight.get(key);
     if (!task) {
-      task = retrieveTerritorialStatistics({municipalityId,municipalityName,ineCode:code,fetchJson,includeGrid:false});
+      const used=new Map<string,string>();
+      task = retrieveTerritorialStatistics({municipalityId,municipalityName,ineCode:code,fetchJson:withIneMirror(fetchJson,`${import.meta.env.BASE_URL}data/ine/`,used),includeGrid:false}).then(s=>annotateMirroredSources(s,used));
       inFlight.set(key,task);
       void task.then(value=>{cache.set(key,{at:Date.now(),value});inFlight.delete(key);},()=>inFlight.delete(key));
     }
