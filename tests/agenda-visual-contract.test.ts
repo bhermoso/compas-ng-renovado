@@ -10,7 +10,8 @@ describe("AgendaBoard.css cumple el contrato visual", () => {
     expect(css).not.toMatch(/color-mix\(/);
   });
   it("solo usa variables de la paleta COMPÁS (seis colores) y los neutros", () => {
-    const used = new Set([...css.matchAll(/var\(--([a-z-]+)\)/g)].map((m) => m[1]));
+    // La escala tipográfica (--fs-*) no es color: se rige por la escala única de index.css.
+    const used = new Set([...css.matchAll(/var\(--([a-z0-9-]+)\)/g)].map((m) => m[1]).filter((v) => !v.startsWith("fs-")));
     const allowed = new Set(["azul", "cyan", "verde", "amarillo", "naranja", "rojo", "azul-profundo", "blanco", "borde", "fondo-principal", "fondo-secundario", "texto-principal", "texto-secundario", "texto-terciario"]);
     expect([...used].filter((v) => !allowed.has(v))).toEqual([]);
   });

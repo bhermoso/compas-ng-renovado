@@ -5,17 +5,17 @@
 .mce-block { display: grid; gap: 14px; padding-top: 18px; border-top: 1px solid var(--borde); min-width: 0; }
 .mce-eyebrow {
   margin: 0;
-  font-size: .78rem;
+  font-size: var(--fs-sm);
   font-weight: 700;
   letter-spacing: .08em;
   text-transform: uppercase;
   color: var(--texto-secundario);
 }
-.mce-block h5 { margin: 6px 0 8px; font-size: 1.05rem; color: var(--azul-profundo); }
-.mce-block h6 { margin: 0 0 6px; font-size: .9rem; color: var(--tinta-azul); }
+.mce-block h5 { margin: 6px 0 8px; font-size: var(--fs-lg); color: var(--azul-profundo); }
+.mce-block h6 { margin: 0 0 6px; font-size: var(--fs-md); color: var(--tinta-azul); }
 .mce-block p { margin: 0; max-width: 78ch; line-height: 1.6; }
-.mce-source { color: var(--texto-secundario); font-size: .9rem; }
-.mce-note { color: var(--texto-terciario); font-size: .82rem; }
+.mce-source { color: var(--texto-secundario); font-size: var(--fs-md); }
+.mce-note { color: var(--texto-terciario); font-size: var(--fs-base); }
 
 .mce-figures {
   display: grid;
@@ -25,31 +25,31 @@
 }
 .mce-figure { display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-top: 3px solid var(--azul); }
 .mce-figure dd { margin: 0; }
-.mce-figure__value { font-size: clamp(1.5rem, 2.4vw, 2rem); font-weight: 700; line-height: 1.1; color: var(--azul); letter-spacing: -.02em; }
-.mce-figure__value small { font-size: .95rem; font-weight: 600; }
-.mce-figure__text { font-size: .92rem; font-weight: 600; line-height: 1.4; color: var(--texto-principal); }
-.mce-figure__source { font-size: .78rem; color: var(--texto-terciario); }
+.mce-figure__value { font-size: var(--fs-3xl); font-weight: 700; line-height: 1.1; color: var(--azul); letter-spacing: -.02em; }
+.mce-figure__value small { font-size: var(--fs-md); font-weight: 600; }
+.mce-figure__text { font-size: var(--fs-md); font-weight: 600; line-height: 1.4; color: var(--texto-principal); }
+.mce-figure__source { font-size: var(--fs-sm); color: var(--texto-terciario); }
 
 .mce-reading { background: var(--blanco); border: 1px solid var(--borde); border-left: 3px solid var(--azul); padding: 18px 22px; display: grid; gap: 10px; }
 .mce-reading h5 { margin: 0; }
 
 .mce-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
 .mce-list li { display: flex; gap: 12px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--borde); line-height: 1.5; }
-.mce-list__id { flex: 0 0 auto; min-width: 3.2em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .8rem; color: var(--azul); }
-.mce-list__tag { display: inline-block; margin-right: 8px; padding: 0 8px; border-radius: 999px; background: var(--fondo-principal); color: var(--azul); font-size: .75rem; font-weight: 700; }
+.mce-list__id { flex: 0 0 auto; min-width: 3.2em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--fs-sm); color: var(--azul); }
+.mce-list__tag { display: inline-block; margin-right: 8px; padding: 0 8px; border-radius: 999px; background: var(--fondo-principal); color: var(--azul); font-size: var(--fs-sm); font-weight: 700; }
 
 .mce-ballot { display: grid; gap: 12px; max-width: 58rem; }
 .mce-ballot__line { margin: 0; padding: 12px 16px; border: 1px solid var(--borde); background: var(--blanco); min-inline-size: 0; }
 .mce-ballot__line legend { font-weight: 700; color: var(--azul-profundo); padding: 0 4px; }
-.mce-ballot__strategic { color: var(--texto-secundario); font-size: .9rem; }
+.mce-ballot__strategic { color: var(--texto-secundario); font-size: var(--fs-md); }
 .mce-ballot__question { font-weight: 600; margin-top: 8px !important; }
-.mce-ballot__question span { font-weight: 400; color: var(--texto-secundario); font-size: .88rem; }
+.mce-ballot__question span { font-weight: 400; color: var(--texto-secundario); font-size: var(--fs-md); }
 .mce-ballot ul { list-style: none; margin: 4px 0 0; padding-left: 18px; }
 .mce-ballot__choice { display: inline-flex; gap: 6px; align-items: baseline; padding: 3px 0; line-height: 1.45; }
 
 .mce-results { display: grid; gap: 10px; }
-.mce-results table { border-collapse: collapse; width: 100%; max-width: 62rem; font-size: .92rem; }
-.mce-results caption { text-align: left; padding-bottom: 6px; color: var(--texto-secundario); font-size: .85rem; }
+.mce-results table { border-collapse: collapse; width: 100%; max-width: 62rem; font-size: var(--fs-md); }
+.mce-results caption { text-align: left; padding-bottom: 6px; color: var(--texto-secundario); font-size: var(--fs-base); }
 .mce-results th, .mce-results td { text-align: left; padding: 6px 8px; border-top: 1px solid var(--borde); vertical-align: top; }
 .mce-results td:last-child, .mce-results thead th:last-child { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .mce-results__line th { color: var(--azul-profundo); }
@@ -92,7 +92,7 @@
 
 /* «<Municipio> elige» al principio de Proyectos de encuesta. */
 .ges-municipal-choice { margin-bottom: 20px; }
-.ges-municipal-choice__title { margin: 0 0 8px; font-size: 1.15rem; color: var(--azul-profundo); }
+.ges-municipal-choice__title { margin: 0 0 8px; font-size: var(--fs-xl); color: var(--azul-profundo); }
 
 /* Selección de lo que se pregunta (Plan de Acción → «<Municipio> elige»). */
 .mce-basis { font-weight: 600; color: var(--azul-profundo); }
@@ -101,15 +101,15 @@
 .mce-select__tools { display: flex; flex-wrap: wrap; gap: 8px; }
 .mce-select__line { margin: 0; padding: 12px 16px; border: 1px solid var(--borde); background: var(--blanco); min-inline-size: 0; }
 .mce-select__line legend { padding: 0 4px; }
-.mce-select__strategic { color: var(--texto-secundario); font-size: .9rem; margin: 4px 0 6px !important; }
+.mce-select__strategic { color: var(--texto-secundario); font-size: var(--fs-md); margin: 4px 0 6px !important; }
 .mce-select ul { list-style: none; margin: 4px 0 0; padding-left: 20px; }
 .mce-select li { padding: 2px 0; }
 .mce-select__choice { display: inline-flex; gap: 6px; align-items: baseline; line-height: 1.45; cursor: pointer; }
 .mce-select__choice--line { font-weight: 700; color: var(--azul-profundo); }
 .mce-select__choice--general { font-weight: 600; }
-.mce-select__reason { color: var(--texto-secundario); font-size: .8rem; font-weight: 400; }
+.mce-select__reason { color: var(--texto-secundario); font-size: var(--fs-sm); font-weight: 400; }
 .mce-correspondence { display: grid; gap: 12px; }
-.mce-select__indicator { margin: 0 0 4px 24px !important; font-size: .82rem; color: var(--texto-terciario); }
+.mce-select__indicator { margin: 0 0 4px 24px !important; font-size: var(--fs-base); color: var(--texto-terciario); }
 .mce-generate { display: grid; gap: 10px; justify-items: start; padding: 14px 18px; border-top: 3px solid var(--azul); background: var(--blanco); }
 @media (max-width: 600px) {
   .mce-select ul { padding-left: 12px; }
@@ -119,7 +119,7 @@
 .mce-generate button:disabled { opacity: .45; cursor: not-allowed; }
 
 /* Fuente de cada objetivo: en su propio renglón, bajo el texto. */
-.mce-select li > .panel-note { display: block; margin: 0 0 2px 24px; font-size: .8rem; line-height: 1.4; color: var(--texto-terciario); }
+.mce-select li > .panel-note { display: block; margin: 0 0 2px 24px; font-size: var(--fs-sm); line-height: 1.4; color: var(--texto-terciario); }
 .mce-previous { margin-top: 18px; padding-top: 10px; border-top: 1px solid var(--borde); color: var(--texto-secundario); }
 .mce-previous > summary { cursor: pointer; font-weight: 600; }
 .mce-presentation > summary { cursor: pointer; font-weight: 600; }
