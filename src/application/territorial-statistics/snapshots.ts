@@ -42,19 +42,27 @@ const publishedKeys = (s: TerritorialStatisticsSnapshot) =>
  * se comprueba la cobertura de cada serie publicada y la presencia de la malla.
  * Sin descarga guardada, no hay nada que perder.
  */
+/**
+ * Una fuente que no publica el municipio (tablas del INE o consultas del IECA que no
+ * recogen municipios pequeños) es una ausencia estructural, no una incidencia: se repite
+ * en cada consulta y no debe impedir guardar una descarga. Consta igualmente en ella.
+ */
+export const isStructuralAbsence = (f: { message: string }) => /no publica el municipio/i.test(f.message);
+export const blockingFailures = (s: TerritorialStatisticsSnapshot) => s.failures.filter(f => !isStructuralAbsence(f));
+
 export function replacementLossReason(
   current: TerritorialStatisticsSnapshot | undefined,
   next: TerritorialStatisticsSnapshot,
 ): string | undefined {
   if (!current) return undefined;
-  const lostSources = next.failures.length - current.failures.length;
+  const lostSources = blockingFailures(next).length - blockingFailures(current).length;
   const lostValues = publishedCount(current) - publishedCount(next);
   const nextKeys = publishedKeys(next);
   const missingKeys = [...publishedKeys(current)].filter(key => !nextKeys.has(key));
   const lostGrid = !!current.grid && (!next.grid || next.grid.cellCount < current.grid.cellCount);
   if (lostSources <= 0 && lostValues <= 0 && missingKeys.length === 0 && !lostGrid) return undefined;
   const parts = [
-    lostSources > 0 && `${next.failures.length} fuentes sin respuesta, frente a ${current.failures.length} en la guardada`,
+    lostSources > 0 && `${blockingFailures(next).length} fuentes sin respuesta, frente a ${blockingFailures(current).length} en la guardada`,
     lostValues > 0 && `${publishedCount(next)} valores publicados, frente a ${publishedCount(current)}`,
     missingKeys.length > 0 && `${missingKeys.length} series con valor publicado en la guardada ya no tienen valor en la nueva`,
     lostGrid && "la malla de población falta o tiene menos celdas que la guardada",
@@ -67,9 +75,10 @@ export function replacementLossReason(
  * por fuente y qué supone. Sin incidencias, nada.
  */
 export function incompleteDownloadNotice(next: TerritorialStatisticsSnapshot): string | undefined {
-  if (!next.failures.length) return undefined;
+  const blocking = blockingFailures(next);
+  if (!blocking.length) return undefined;
   const bySource = new Map<string, number>();
-  for (const f of next.failures) {
+  for (const f of blocking) {
     const source = /^INE\b/.test(f.scope) ? "del INE" : /^(IECA|BADEA)\b/.test(f.scope) ? "del IECA" : "de otras fuentes";
     bySource.set(source, (bySource.get(source) ?? 0) + 1);
   }

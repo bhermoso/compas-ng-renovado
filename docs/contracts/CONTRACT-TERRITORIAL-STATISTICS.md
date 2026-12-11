@@ -2,7 +2,7 @@
 
 > Estadística territorial oficial para el Perfil de Salud Local: búsqueda, descarga,
 > conservación e integración en la revisión.
-> Versión 1.4.0 — 2026-12-11
+> Versión 1.5.0 — 2026-12-11
 > Estado: VIGENTE
 >
 > Desarrolla el dominio «determinantes sociales» y el eje de desigualdad del
@@ -145,6 +145,15 @@ Una fuente nueva entra por reforma de este contrato y nueva versión del catálo
    qué. Con copia única, sustituirla borraría datos que la guardada tiene. Motivo:
    el 9/12/2026, con la API del INE caída (error 503), las descargas guardadas
    sustituyeron a otras completas sin ninguna tabla del INE.
+6. Una descarga con fuentes sin respuesta solo se guarda desde el panel si la
+   persona lo confirma tras ver cuántas consultas fallaron de cada fuente; la
+   vigilancia programada no la guarda nunca. Que una fuente **no publique el
+   municipio** (tablas del INE o consultas del IECA que no recogen municipios
+   pequeños) no es una incidencia sino una ausencia estructural: consta en la
+   descarga, pero no impide guardarla ni cuenta como fuente sin respuesta.
+   Motivo: el 9/12/2026 se guardó en Zagra una descarga sin ningún dato del INE, y
+   sus dos ausencias estructurales del IECA impedían que la vigilancia guardara
+   ninguna otra.
 
 ## 10. Paquete para la revisión
 
@@ -254,6 +263,7 @@ Las tablas por provincia de las otras siete provincias andaluzas figuran en `cat
 
 | Fecha | Versión | Cambio | Responsable |
 |---|---|---|---|
+| 2026-12-11 | 1.5.0 | §9.6: confirmación antes de guardar una descarga con fuentes sin respuesta; «no publica el municipio» es ausencia estructural, no incidencia. Decisión del responsable | COMPÁS |
 | 2026-12-11 | 1.4.0 | §9.2: la vigilancia programada también guarda descargas, solo completas y nunca menos completas que la guardada. Decisión del responsable | COMPÁS |
 | 2026-12-09 | 1.3.2 | §9.5: una descarga menos completa no sustituye a la guardada. Decisión del responsable: «aplica también el resto de lo pendiente», tras perderse con el INE caído las tablas del INE de seis expedientes | COMPÁS |
 | 2026-11-24 | 1.3.1 | §9: la estadística territorial oficial queda fuera del borrado manual del Archivo. Se consulta, se exporta o se renueva con otra descarga. | COMPÁS NG |

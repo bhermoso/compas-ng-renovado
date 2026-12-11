@@ -1,6 +1,6 @@
 import type { MunicipalityWorkspace } from "../../domain/workspace";
 import type { TerritorialStatisticsSnapshot } from "../../domain/territorial-statistics/TerritorialStatistics";
-import { latestSnapshot } from "../territorial-statistics/snapshots";
+import { blockingFailures, latestSnapshot } from "../territorial-statistics/snapshots";
 import { diagnoseProfileMaintenance } from "./profileFreshness";
 import { parseProfileStructure } from "./profileStructure";
 import { pendingProposals } from "./profileChoices";
@@ -12,7 +12,7 @@ export function compareMonitorSources(saved: TerritorialStatisticsSnapshot|undef
  const before=new Map(saved.observations.map(o=>[key(o),o.value]));
  const after=new Map(fresh.observations.map(o=>[key(o),o.value]));
  if(fresh.observations.some(o=>o.value!==null&&before.get(key(o))!==o.value))return "changed";
- if(fresh.failures.length||!fresh.observations.length||saved.catalogVersion!==fresh.catalogVersion||[...before].some(([k,v])=>v!==null&&after.get(k)!==v))return "incomplete";
+ if(blockingFailures(fresh).length||!fresh.observations.length||saved.catalogVersion!==fresh.catalogVersion||[...before].some(([k,v])=>v!==null&&after.get(k)!==v))return "incomplete";
  return "same";
 }
 export function monitorWorkspace(ws:MunicipalityWorkspace, workspaceRevision:string, fresh:TerritorialStatisticsSnapshot|undefined, checkedAt:string, previous?:{evidenceFingerprint?:string;profileId?:string;evidenceChanged?:boolean}, evidenceFingerprint?:string){
