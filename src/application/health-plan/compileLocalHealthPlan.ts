@@ -40,6 +40,11 @@ const esDate = (iso: string) => {
   return Number.isNaN(d.getTime()) ? iso : `${String(d.getUTCDate()).padStart(2, "0")}/${String(d.getUTCMonth() + 1).padStart(2, "0")}/${d.getUTCFullYear()}`;
 };
 const nf = (n: number) => n.toLocaleString("es-ES", { maximumFractionDigits: 2 });
+/** Une un encabezado y su texto con un solo signo de cierre («C1. Título. Texto»). */
+const join = (head: string, body?: string) => {
+  const h = head.trim().replace(/[.:]+$/, "");
+  return body?.trim() ? `${h}. ${body.trim()}` : `${h}.`;
+};
 const text = (title: string, paragraphs: string[], level: 1 | 2 = 1): PSLCDocumentSection => ({ title, level, paragraphs });
 const table = (title: string, headers: string[], rows: string[][], nota?: string, level: 1 | 2 = 2, paragraphs: string[] = []): PSLCDocumentSection =>
   ({ title, level, paragraphs, kind: "table", table: { headers, rows, ...(nota ? { nota } : {}) } });
@@ -157,14 +162,18 @@ export function compileLocalHealthPlan(
     ...(undecided.length ? [`El equipo técnico aún no ha resuelto ${undecided.length} propuestas del Perfil: el documento las recoge todas hasta que lo haga.`] : []),
   ]));
   if (structure.conclusions.length) {
-    sections.push(text("Conclusiones", structure.conclusions.map(c => `${c.title}${mark(c.id)}. ${c.body[0] ?? ""}`.trim()), 2));
+    sections.push(text("Conclusiones", structure.conclusions.map(c => {
+      const head = /^[CR]\d+\b/.test(c.title) ? c.title : `${c.id}. ${c.title}`;
+      return join(`${head}${mark(c.id)}`, c.body[0]);
+    }), 2));
   }
   const byType = new Map<string, ProfileRecommendation[]>();
   for (const r of structure.recommendations) byType.set(r.type ?? "Recomendaciones", [...(byType.get(r.type ?? "Recomendaciones") ?? []), r]);
   for (const [type, recs] of byType) {
     sections.push(text(type === "Recomendaciones" ? "Recomendaciones" : `Recomendaciones · ${type}`, recs.map(r => {
       const parts = recommendationParts(r);
-      return `${parts.title ? parts.title + ". " : ""}${parts.body}${mark(r.id)}`;
+      const head = parts.title ? (/^[CR]\d+\b/.test(parts.title) ? parts.title : `${r.id}. ${parts.title}`) : r.id;
+      return join(`${head}${mark(r.id)}`, parts.body);
     }), 2));
   }
 
@@ -194,12 +203,12 @@ export function compileLocalHealthPlan(
       ...(line.references ? [`Procedencia: ${line.references}`] : []),
     ], 2));
     for (const general of line.generals) {
-      sections.push(table(`${general.block ? general.block + " · " : ""}Objetivo general ${general.code}`,
+      sections.push(table(`${general.block ? general.block + " · " : ""}Objetivo general ${general.code} · ${general.title}`,
         ["Objetivo específico", "Indicador", "Fuente o instrumento", "Línea de base", "Periodicidad"],
         general.specifics.map(s => {
           const sheet = s.indicator ? worksheetFor(workspace, plan, s.indicator.code) : undefined;
           return [`${s.code} · ${s.title}`, s.indicator ? `${s.indicator.code} · ${s.indicator.title}` : "Sin indicador", sheet?.values.instrument?.trim() || "Por acordar en la ficha", s.indicator ? baselineText(sheet) : "—", sheet?.values.frequency?.trim() || "Por acordar en la ficha"];
-        }), undefined, 2, [general.title]));
+        }), undefined, 2));
     }
   }
   const unmeasured = indicators.filter(s => !worksheetFor(workspace, plan, s.indicator!.code)?.values.instrument?.trim()).length;
