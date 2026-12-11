@@ -7,6 +7,32 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-11 · Estadística del INE y actualización automática de los expedientes
+
+**Hechos observados.** En Atarfe, la única descarga guardada (09/12/2026) tenía
+todas las consultas del INE fallidas («Failed to fetch»): el INE no admite la
+lectura desde el navegador en otro dominio. Por eso el Perfil marcaba «Revisar».
+La vigilancia programada se ejecuta a diario (entre las 13:00 y las 20:00 UTC,
+aunque está programada a las 04:23) y solo informaba: no guardaba descargas ni
+preparaba revisiones. La comprobación de vigencia del navegador cortaba cada
+consulta a los 20 segundos, y cuatro consultas del IECA (119349, 119350, 119351
+y 121064) tardan más.
+
+**Cambios.** PR #373: la publicación copia las respuestas del INE en
+`data/ine/` y COMPÁS la usa cuando la consulta directa falla (primera copia:
+149 ficheros, sin fallos). Con ella, la descarga de Atarfe del 11/12/2026 trajo
+498 valores de 29 tablas y consultas, sin incidencias; se guardó con la
+autorización del responsable y las cifras enlazadas de las conclusiones pasaron
+a «sin diferencias». A continuación, por decisión del responsable, la vigilancia
+programada guarda las descargas completas y prepara la revisión del Perfil en
+borrador (`CONTRACT-PROFILE-UPDATER` §12 bis, `CONTRACT-TERRITORIAL-STATISTICS`
+§9.2); la validación sigue siendo del equipo técnico. El límite de la
+comprobación del navegador pasa a 60 segundos.
+
+**Pendiente.** Comprobar la primera pasada real de la actualización automática
+en Firebase. La revisión de Atarfe con los 14 indicadores actualizados debería
+prepararse en esa pasada.
+
 ## 2026-12-09 · Auditoría frente a la ESCA y RELAS, y fase 1 de mejora
 
 Web publicada al empezar: commit 97a18b1 (fusión de la PR #352). Comprobación

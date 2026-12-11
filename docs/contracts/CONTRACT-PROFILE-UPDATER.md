@@ -1,7 +1,7 @@
 # CONTRACT-PROFILE-UPDATER
 
 > Actualizador de perfiles: aplicar un cambio declarado a cualquier expediente
-> Versión 1.5.0 — 2026-11-30
+> Versión 1.6.0 — 2026-12-11
 > Estado: VIGENTE
 >
 > Implementación: `src/application/health-profile/profileUpdater.ts`,
@@ -129,12 +129,26 @@ El diagnóstico exportable incluye la revisión exacta, estadística conservada 
 
 ## 12. Vigilancia programada (activación controlada)
 
-El monitor de servidor lee el manifiesto compartido y comprueba fuentes oficiales, cambios documentales entre lecturas, estructura reconocible y custodia parcial. Guarda un informe derivado y compacto en Firebase, separado del expediente; no crea ni modifica revisiones. El indicador y el control colectivo distinguen informes actuales, anteriores o ausentes. Ningún informe equivale a conformidad integral. La primera lectura establece una referencia documental; la ausencia de diferencias no acredita que las evidencias estén integradas. La tarea queda deshabilitada hasta aprovisionar la identidad de servicio y autorizar su ejecución según `docs/guides/MONITOR-PERFILES.md`.
+El monitor de servidor lee el manifiesto compartido y comprueba fuentes oficiales, cambios documentales entre lecturas, estructura reconocible y custodia parcial. Guarda un informe derivado y compacto en Firebase, separado del expediente. Desde el 11/12/2026 actualiza además el expediente según §12 bis; fuera de ese caso no crea ni modifica revisiones. El indicador y el control colectivo distinguen informes actuales, anteriores o ausentes. Ningún informe equivale a conformidad integral. La primera lectura establece una referencia documental; la ausencia de diferencias no acredita que las evidencias estén integradas. La tarea queda deshabilitada hasta aprovisionar la identidad de servicio y autorizar su ejecución según `docs/guides/MONITOR-PERFILES.md`.
+
+## 12 bis. Actualización automática (2026-12-11)
+
+En cada pasada, el monitor hace sin intervención los dos pasos que antes eran manuales, con las mismas reglas que la aplicación:
+
+1. **Descarga.** Si la consulta oficial del expediente está completa (sin incidencias), corresponde a su municipio y código INE, no es menos completa que la guardada (`CONTRACT-TERRITORIAL-STATISTICS` §9.5) y aporta algo (valores nuevos o distintos, catálogo nuevo, o una guardada con incidencias), la descarga con malla se guarda en el expediente y sustituye a la anterior. El autor de la descarga es «Vigilancia programada de COMPÁS».
+2. **Revisión en borrador.** Si el Perfil vigente está validado, no tiene otra revisión pendiente y la descarga guardada produce diferencias en las páginas de datos, en los indicadores o en las cifras enlazadas, el Actualizador prepara una revisión «en revisión» con esos cambios (§3, §6). Su historial dice que la preparó la vigilancia programada.
+3. **Límites.** No valida ni activa revisiones, no aplica cambios de modelo ni paquetes de texto, no apila una segunda revisión pendiente y no actúa sobre un Perfil vigente que esté en revisión. La revisión vigente no cambia hasta que el equipo técnico valida la nueva (§2.1).
+4. **Escritura.** Se guarda con el protocolo del expediente compartido: fragmentos primero y manifiesto al final, solo si nadie guardó desde la lectura. Si alguien guardó entretanto, no se escribe y se intenta en la pasada siguiente.
+5. **Informe.** El informe de la pasada enumera lo hecho y lo no hecho, con su motivo, y se muestra en el detalle de vigencia del expediente.
+6. La variable de repositorio `COMPAS_MONITOR_AUTO_UPDATE=false` detiene la actualización automática y deja solo la vigilancia.
+
+Decisión del responsable del 11/12/2026: la vigilancia guarda la descarga y prepara la revisión en borrador; la validación sigue siendo del equipo técnico.
 
 ## Registro de revisiones
 
 | Fecha | Versión | Cambio | Responsable |
 |---|---|---|---|
+| 2026-12-11 | 1.6.0 | §12 bis: la vigilancia programada guarda la descarga completa y prepara la revisión en borrador; la validación sigue siendo del equipo técnico. Decisión del responsable | COMPÁS |
 | 2026-11-30 | 1.5.0 | §12: vigilancia programada, informe separado y activación controlada | COMPÁS |
 | 2026-11-30 | 1.4.0 | §9–11: control de vigencia y circuito integrado, diagnóstico provisional y encargo externo | COMPÁS |
 | 2026-11-24 | 1.3.0 | §2.2: el registro de cambios sale del texto del Perfil y pasa al historial de la revisión (`revisionLog`); las notas anteriores se trasladan en la siguiente revisión. Decisión del responsable del 2026-11-24, a propuesta de COMPÁS, tras la lectura completa de los cuatro Perfiles vigentes | COMPÁS |

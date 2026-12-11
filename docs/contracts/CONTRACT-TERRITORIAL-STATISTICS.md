@@ -2,7 +2,7 @@
 
 > Estadística territorial oficial para el Perfil de Salud Local: búsqueda, descarga,
 > conservación e integración en la revisión.
-> Versión 1.3.1 — 2026-11-24
+> Versión 1.4.0 — 2026-12-11
 > Estado: VIGENTE
 >
 > Desarrolla el dominio «determinantes sociales» y el eje de desigualdad del
@@ -131,8 +131,10 @@ Una fuente nueva entra por reforma de este contrato y nueva versión del catálo
 1. Cada descarga es una instantánea inmutable (`compas-territorial-statistics/v1`):
    municipio, código INE, fecha, autor, versión del catálogo, fuentes con su
    dirección de consulta, observaciones, malla e incidencias.
-2. Se guarda en el expediente compartido (campo `territorialStatistics`) solo
-   cuando el usuario lo decide, tras revisarla.
+2. Se guarda en el expediente compartido (campo `territorialStatistics`) cuando
+   el usuario lo decide, tras revisarla, o cuando la vigilancia programada obtiene
+   una descarga completa que aporta algo a la guardada (`CONTRACT-PROFILE-UPDATER`
+   §12 bis). En ambos casos rige el punto 5.
 3. Copia única: la descarga guardada sustituye a las anteriores. En el Archivo del
    expediente, las descargas oficiales se pueden consultar y exportar. Su renovación
    se realiza desde el panel de Estadística territorial al guardar otra descarga.
@@ -252,6 +254,7 @@ Las tablas por provincia de las otras siete provincias andaluzas figuran en `cat
 
 | Fecha | Versión | Cambio | Responsable |
 |---|---|---|---|
+| 2026-12-11 | 1.4.0 | §9.2: la vigilancia programada también guarda descargas, solo completas y nunca menos completas que la guardada. Decisión del responsable | COMPÁS |
 | 2026-12-09 | 1.3.2 | §9.5: una descarga menos completa no sustituye a la guardada. Decisión del responsable: «aplica también el resto de lo pendiente», tras perderse con el INE caído las tablas del INE de seis expedientes | COMPÁS |
 | 2026-11-24 | 1.3.1 | §9: la estadística territorial oficial queda fuera del borrado manual del Archivo. Se consulta, se exporta o se renueva con otra descarga. | COMPÁS NG |
 | 2026-11-23 | 1.3.0 | §9: copia única (la descarga guardada sustituye a las anteriores) y eliminación desde el Archivo del expediente, con bloqueo de la única descarga si el Perfil tiene cifras enlazadas. I-TS-9. Sustituye a «se conservan las seis más recientes» y a la conservación de la evolución entre descargas. Decisión del responsable: «prepárala», sobre la propuesta de aplicar a la estadística la regla de las demás fuentes | COMPÁS NG |
