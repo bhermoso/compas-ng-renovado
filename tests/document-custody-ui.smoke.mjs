@@ -109,6 +109,38 @@ try {
   assert.deepEqual(localiza.localiza, ["localiza-segunda"]);
   assert.ok(!localiza.documents.some(doc => doc[0] === "localiza-primera"));
   console.log("Interfaz · Retirada la primera carga de Localiza, el activo conserva la segunda procedencia");
+  if (await dialog.isVisible()) await page.keyboard.press("Escape");
+  await page.getByText("Otras herramientas del diagnóstico", { exact: true }).click();
+  await page.getByText("Activos identificados y su procedencia", { exact: true }).click();
+  await page.getByText("Cotejo masivo de identificación participativa", { exact: true }).click();
+  const member = { name: "Expediente sintético", ineCode: "18913" };
+  const territorial = {
+    schema: "compas-localiza-territorial-search/v1", completo: true, fallos: [],
+    scope: {
+      schema: "compas-localiza-territorio/v1", expediente: { id: "ensayo-interfaz-documental", name: member.name },
+      autonomousCommunity: "Andalucía", province: "Granada", members: [member],
+      filters: { identification: "all", resourceType: "all" },
+    },
+    municipios: [{
+      ...member, searchedAt: new Date().toISOString(), expectedTotal: 1, pages: [{number: 1, ids: ["123"]}],
+      registros: [{id_localiza_salud: "123", nombre: "Biblioteca sintética",
+        url_origen: "https://localizasalud.sanidad.gob.es/maparecursos/main/ResourcesSearchDetail.action?id=123"}],
+    }],
+  };
+  await page.getByLabel("Resultado de búsqueda territorial (.json)", {exact: true}).setInputFiles({
+    name: "territorio.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(territorial)),
+  });
+  const incorporate = page.getByRole("button", { name: "Incorporar 1 fichas nuevas", exact: true });
+  await incorporate.click();
+  await page.getByText("1 fichas incorporadas al inventario compartido.", {exact: true}).waitFor();
+  const renewed = await read();
+  assert.deepEqual(renewed.localiza, ["localiza-segunda", "localiza-segunda"]);
+  assert.deepEqual(renewed.documents, localiza.documents);
+  assert.deepEqual(renewed.originals, localiza.originals);
+  assert.equal(renewed.renewals[0].documentId, "localiza-segunda");
+  assert.deepEqual(renewed.renewals[0].consultations[0].ids, ["123"]);
+  assert.equal(await incorporate.count(), 0);
+  console.log("Interfaz · Inventario ampliado por cotejo territorial y confirmado en Firebase emulado");
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

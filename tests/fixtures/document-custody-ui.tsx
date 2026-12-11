@@ -15,7 +15,7 @@ import { decodeDocumentOriginal, encodeDocumentOriginal } from "../../src/applic
 import { ingestManualDocument } from "../../src/application/document-ingestion/ManualDocumentIngestionService";
 
 const id = "ensayo-interfaz-documental";
-const municipality = { id, name: "Expediente sintético", province: "Ensayo" };
+const municipality = { id, name: "Expediente sintético", province: "Granada", autonomousCommunity: "Andalucía", ineCode: "18913" };
 const demoApp = initializeApp({ projectId: "demo-compas-relas", apiKey: "demo-api-key" });
 const auth = initializeAuth(demoApp, { persistence: inMemoryPersistence });
 const db = getFirestore(demoApp);
@@ -85,6 +85,7 @@ async function read() {
     study: state.studySourceDocumentIds?.ibseStudy, studyN: state.ibseStudy?.aggregates.nValid,
     ibseAtoms: state.evidenceStore.atoms.filter(atom => atom.provenance.origin === "ibse").map(atom => atom.id),
     localiza: state.evidenceStore.atoms.filter(atom => atom.provenance.origin === "localiza-salud").map(atom => atom.provenance.documentId),
+    renewals: state.repository.localizaInventoryRenewals,
     originals: (state.documentOriginals ?? []).map(file => file.name),
     derived: await Promise.all((state.documentDerivedFiles ?? []).map(async original => ({ name: original.name, size: (await decodeDocumentOriginal(original)).size }))),
   };

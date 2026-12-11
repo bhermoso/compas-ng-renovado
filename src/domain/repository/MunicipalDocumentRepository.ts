@@ -290,7 +290,18 @@ export interface AssetParticipationCheck {
   metodo?: "manual" | "lectura-ficha-publica";
 }
 
+export interface LocalizaInventoryRenewal {
+  documentId: DocumentId;
+  declaredBy: string;
+  declaredAt: string;
+  consultations: { ineCode: string; searchedAt: string; ids: string[] }[];
+  addedAtomIds: string[];
+  keptAbsentAtomIds: string[];
+  reviewIds: string[];
+}
+
 export interface MunicipalDocumentRepository {
+  localizaInventoryRenewals?: LocalizaInventoryRenewal[];
   assetParticipationChecks?: AssetParticipationCheck[];
   municipalityId: MunicipalityId;
   documents: MunicipalDocument[];

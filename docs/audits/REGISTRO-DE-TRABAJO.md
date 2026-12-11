@@ -24,8 +24,12 @@ comprueba que los filtros devueltos coinciden y reproduce la paginación local
 de la tabla. El ensayo público de Zagra devolvió tres fichas. Para descargar
 otro ámbito, exportar su JSON desde Diagnóstico y ejecutar
 `node scripts/localiza/read-territory.mjs --input localiza-ambito.json --out resultado.json`.
-La vista territorial previsualiza cambios y conserva el inventario existente.
-La renovación conciliada de inventarios reales sigue en #366.
+La previsualización territorial permite incorporar las altas inequívocas al
+inventario vigente con autoría y fecha, sin desvincular fichas anteriores.
+Las fichas ausentes y las discrepancias quedan registradas para revisión.
+Una validación documental de todo el inventario pasa a enumerar las fichas que
+ya amparaba, para que las altas no hereden la declaración. La escritura usa la
+revisión confirmada de Firebase. El ensayo de custodia utiliza datos sintéticos.
 
 La prueba de custodia en navegador con Firebase emulado confirmó la sustitución
 del informe del mismo ciclo, la copia derivada y la conservación de la segunda
