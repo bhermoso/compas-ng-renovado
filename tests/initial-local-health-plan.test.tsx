@@ -291,15 +291,17 @@ describe("Compilación inicial del Plan Local de Salud", () => {
   if (result.ok) expect(result.document.sections.find(s => s.title === "3. Prioridades del Grupo Motor")!.paragraphs)
    .toEqual(["El Grupo Motor no ha registrado su decisión en «Priorización»."]);
  });
- it("ofrece generación solo cuando están disponibles las fuentes", () => {
-  const enabled = renderToStaticMarkup(<InitialLocalHealthPlanPanel workspace={workspace()} pslIsStale={false} />);
-  expect(enabled).toContain("Generar borrador del Plan Local de Salud");
+ it("ofrece generación solo con Perfil cargado y Plan de Acción validado (v3.0)", () => {
+  const legacy = renderToStaticMarkup(<InitialLocalHealthPlanPanel workspace={workspace()} pslIsStale={false} />);
+  expect(legacy).toContain("Generar el Plan Local de Salud");
+  expect(legacy).toContain('disabled=""');
+  expect(legacy).toContain("Incorpora el Perfil de Salud Local");
+  const ws = workspace(); const profile = externalProfileFixture(ws.municipality.identity.id);
+  ws.externalProfileLibrary = { profiles: [profile], attachments: [], activeId: profile.id };
+  const enabled = renderToStaticMarkup(<InitialLocalHealthPlanPanel workspace={ws} pslIsStale={false} />);
   expect(enabled).not.toContain('disabled=""');
-  const stale = renderToStaticMarkup(<InitialLocalHealthPlanPanel workspace={workspace()} pslIsStale />);
-  expect(stale).not.toContain('disabled=""');
-  expect(stale).toContain("Criterio de calidad «Perfil validado»: no cumplido");
-  expect(stale).toContain("sus fuentes han cambiado");
-  const noPlan = renderToStaticMarkup(<InitialLocalHealthPlanPanel workspace={{...workspace(), validatedActionPlans: []}} pslIsStale={false} />);
+  expect(enabled).toContain("Pendiente para completar el documento");
+  const noPlan = renderToStaticMarkup(<InitialLocalHealthPlanPanel workspace={{ ...ws, validatedActionPlans: [] }} pslIsStale={false} />);
   expect(noPlan).toContain('disabled=""');
  });
  it("produce vista, Word y PDF desde el mismo modelo completo", async () => {
@@ -390,5 +392,55 @@ describe("Título de la recomendación adoptada", () => {
   expect(recommendationTitle("R1. Bienestar emocional. Tratar el bienestar emocional como asunto del Plan.")).toBe("R1. Bienestar emocional");
   expect(recommendationTitle("R6. Equidad territorial. Comprobar con residentes…")).toBe("R6. Equidad territorial");
   expect(recommendationTitle("Envejecimiento saludable")).toBe("Envejecimiento saludable");
+ });
+});
+
+import { AGING_FOUR_BLOCKS_BASE as AGING } from "../src/domain/action-plan-catalog/PlanPreparationDraft";
+import { buildDefinitiveActionPlanProjection } from "../src/domain/action-plan-catalog/DefinitiveActionPlanProjection";
+import { buildPlanDocument } from "../src/domain/action-plan-catalog/PlanDocument";
+
+describe("Plan Local de Salud v3.0: el documento oficial", () => {
+ const ws3 = () => { const ws = workspace(); const profile = externalProfileFixture(ws.municipality.identity.id);
+  ws.externalProfileLibrary = { profiles: [profile], attachments: [], activeId: profile.id };
+  // Plan de Acción validado con el formato real de buildPlanDocument.
+  const id = ws.municipality.identity.id;
+  const draft = { municipalityId: id, moduleId: AGING.id, version: AGING.version, updatedAt: "2026-12-01", decisions: {} as Record<string, { status: "included"; sourceText: string }> };
+  const put = (k: string, t: string) => { draft.decisions[k] = { status: "included", sourceText: t }; };
+  put(AGING.id, AGING.strategicObjective);
+  for (const g of AGING.generalObjectives) { put(g.code, g.title); for (const sp of g.specificObjectives) { put(sp.code, sp.title); put(sp.indicator.code, sp.indicator.title); } }
+  ws.validatedActionPlans = [{ ...buildPlanDocument(id, buildDefinitiveActionPlanProjection(id, [AGING], [draft as never]), "2026-12-02T10:00:00.000Z"), status: "validated", validatedBy: "Equipo técnico" }];
+  return { ws, profile }; };
+ it("ordena síntesis, conclusiones, priorización, Plan de Acción, evaluación, gobernanza y anexos", async () => {
+  const { compileLocalHealthPlan } = await import("../src/application/health-plan/compileLocalHealthPlan");
+  const { ws } = ws3();
+  const r = compileLocalHealthPlan(ws, "2026-12-11T18:00:00.000Z");
+  if (!r.ok) throw new Error(r.issues.join("; "));
+  const top = r.document.sections.filter(s => s.level === 1).map(s => s.title);
+  expect(top).toEqual(["Presentación", "1. El Plan de un vistazo", "2. De dónde partimos", "3. Qué concluye y qué recomienda el Perfil", "4. Qué hemos priorizado", "5. El Plan de Acción", "6. Cómo sabremos si avanzamos", "7. Gobernanza y seguimiento", "Anexo A. Agendas anuales", ...(top.includes("Anexo B. Trazabilidad") ? ["Anexo B. Trazabilidad"] : []), "Anexo C. Versiones utilizadas", "Anexo D. Fuentes y bibliografía básica"]);
+  expect(r.document.title).toBe(`Plan Local de Salud de ${ws.municipality.identity.name} 2027-2030`);
+  const objectives = r.document.sections.filter(s => s.kind === "table" && s.title.includes("Objetivo general"));
+  expect(objectives.length).toBeGreaterThan(0);
+  expect(objectives[0].table!.headers).toEqual(["Objetivo específico", "Indicador", "Fuente o instrumento", "Línea de base", "Periodicidad"]);
+  expect(r.pending).toEqual(expect.arrayContaining(["Presentación institucional", "Gobernanza y memoria del proceso"]));
+  const json = JSON.stringify(r.document);
+  expect(json).toContain("El Plan no fija metas");
+  expect(json).not.toContain("Compilación inicial");
+ });
+ it("no reproduce el Perfil entero y sale igual en pantalla, Word y PDF", async () => {
+  const { compileLocalHealthPlan } = await import("../src/application/health-plan/compileLocalHealthPlan");
+  const { ws, profile } = ws3();
+  const r = compileLocalHealthPlan(ws, "2026-12-11T18:00:00.000Z");
+  if (!r.ok) throw new Error(r.issues.join("; "));
+  expect(JSON.stringify(r.document)).not.toContain(JSON.stringify(profile.text).slice(1, -1));
+  const html = renderToStaticMarkup(<DocumentModelViewer model={r.document} label="Plan" />);
+  expect(html).toContain("El Plan de un vistazo");
+  const word = await Packer.toBuffer(buildPSLCDocx(r.document));
+  expect(word.subarray(0, 2).toString()).toBe("PK");
+  expect(buildPSLCPdf(r.document).output()).toContain("Plan de Acci");
+ });
+ it("sin Perfil cargado no se compila", async () => {
+  const { compileLocalHealthPlan } = await import("../src/application/health-plan/compileLocalHealthPlan");
+  const r = compileLocalHealthPlan(workspace());
+  expect(r.ok).toBe(false);
  });
 });

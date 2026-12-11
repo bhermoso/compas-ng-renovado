@@ -1,25 +1,31 @@
 import { useMemo, useState } from "react";
 import type { MunicipalityWorkspace } from "../../domain/workspace";
 import type { PSLCDocumentModel } from "../../application/psl-c-export";
-import { compileInitialLocalHealthPlan, type GroupMotorDecisionContext } from "../../application/health-plan/compileInitialLocalHealthPlan";
+import type { GroupMotorDecisionContext } from "../../application/health-plan/compileInitialLocalHealthPlan";
+import { compileLocalHealthPlan } from "../../application/health-plan/compileLocalHealthPlan";
 import { downloadInitialLocalHealthPlan } from "../../application/health-plan/downloadInitialLocalHealthPlan";
 import { DocumentModelViewer } from "./PSLCArtifactViewer";
 
-export function InitialLocalHealthPlanPanel({ workspace, pslIsStale, groupMotor }: {
- workspace: MunicipalityWorkspace; pslIsStale: boolean;
+/**
+ * Plan Local de Salud (CONTRACT-LOCAL-HEALTH-PLAN-DOCUMENT v3.0): síntesis del Perfil,
+ * conclusiones y recomendaciones elegidas, priorización, Plan de Acción y evaluación;
+ * las agendas anuales, en anexos. El mismo documento en pantalla, Word y PDF.
+ */
+export function InitialLocalHealthPlanPanel({ workspace, groupMotor }: {
+ workspace: MunicipalityWorkspace; pslIsStale?: boolean;
  /** Lectura y vigencia de la decisión del Grupo Motor. */
  groupMotor?: GroupMotorDecisionContext;
 }) {
- const ready = useMemo(() => compileInitialLocalHealthPlan(workspace, pslIsStale, "", groupMotor), [workspace, pslIsStale, groupMotor]);
+ const ready = useMemo(() => compileLocalHealthPlan(workspace, "", groupMotor), [workspace, groupMotor]);
  const signature = JSON.stringify(ready);
  const [generated, setGenerated] = useState<{ signature: string; model: PSLCDocumentModel }>();
  const [error, setError] = useState("");
  const [busy, setBusy] = useState(false);
  const current = generated?.signature === signature ? generated.model : undefined;
  function generate() {
-  const result = compileInitialLocalHealthPlan(workspace, pslIsStale, undefined, groupMotor);
+  const result = compileLocalHealthPlan(workspace, undefined, groupMotor);
   setError("");
-  if (result.ok) setGenerated({signature, model: result.document});
+  if (result.ok) setGenerated({ signature, model: result.document });
   else setError(result.issues.join(" "));
  }
  async function download(format: "docx" | "pdf") {
@@ -29,18 +35,17 @@ export function InitialLocalHealthPlanPanel({ workspace, pslIsStale, groupMotor 
   catch { setError("No se ha podido generar la descarga. Vuelve a intentarlo."); }
   finally { setBusy(false); }
  }
- return <section className="workspace-panel" aria-label="Compilación inicial del Plan Local de Salud">
-  <h2>Compilación inicial del Plan Local de Salud</h2>
-  <p>Reúne el Perfil vigente (si existe), la decisión del Grupo Motor registrada en «Priorización» y la última versión validada del Plan de Acción, con las actuaciones de la Agenda que contenga.</p>
-  <p>Para incluir cambios recientes, valida y guarda sus versiones antes de generar el documento.</p>
-  {ready.ok && <p role="status">Criterio de calidad «Perfil validado»: {ready.profileValidation.met ? "cumplido" : "no cumplido"}. {ready.profileValidation.detail}</p>}
+ return <section className="workspace-panel" aria-label="Plan Local de Salud">
+  <h2>Plan Local de Salud</h2>
+  <p>El documento oficial del municipio. Sintetiza el Perfil vigente, sus conclusiones y recomendaciones elegidas, la priorización del Grupo Motor y el Plan de Acción validado, con sus indicadores y cómo se evaluará. Las agendas anuales van en anexos, año a año, a fecha de corte.</p>
+  {ready.ok && <p role="status">Perfil: {ready.profileValidation.label}. {ready.pending.length ? `Pendiente para completar el documento: ${ready.pending.join("; ")}.` : "Sin pendientes: listo para aprobación."}</p>}
   {!ready.ok && <ul>{ready.issues.map(issue => <li key={issue}>{issue}</li>)}</ul>}
-  <button type="button" disabled={!ready.ok || busy} onClick={generate}>Generar borrador del Plan Local de Salud</button>
-  {generated && !current && <p role="status">Han cambiado las versiones de origen. Genera de nuevo la compilación.</p>}
+  <button type="button" disabled={!ready.ok || busy} onClick={generate}>Generar el Plan Local de Salud</button>
+  {generated && !current && <p role="status">Han cambiado las versiones de origen. Genera de nuevo el documento.</p>}
   {current && <>
-   <button type="button" disabled={busy} onClick={() => void download("docx")}>Descargar borrador en Word</button>
-   <button type="button" disabled={busy} onClick={() => void download("pdf")}>Descargar borrador en PDF</button>
-   <DocumentModelViewer model={current} label="Borrador inicial del Plan Local de Salud" />
+   <button type="button" disabled={busy} onClick={() => void download("docx")}>Descargar en Word</button>
+   <button type="button" disabled={busy} onClick={() => void download("pdf")}>Descargar en PDF</button>
+   <DocumentModelViewer model={current} label="Plan Local de Salud" />
   </>}
   {error && <p role="alert">{error}</p>}
  </section>;

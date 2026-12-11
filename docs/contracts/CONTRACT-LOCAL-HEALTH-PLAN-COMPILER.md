@@ -1,7 +1,7 @@
 # CONTRACT-LOCAL-HEALTH-PLAN-COMPILER
 
 > COMPÁS — Contrato de producción del Plan Local de Salud
-> Versión 2.0 — 2026-11-29. Estado: VIGENTE (aprobado por el responsable el 2026-11-29).
+> Versión 2.1 — 2026-12-11. Estado: VIGENTE. El borrador sigue la estructura v3.0 del documento.
 > Sustituye a la versión de 2026-06-28 y a sus revisiones, conservadas en
 > `docs/historico/contratos-plan/`.
 >
@@ -17,7 +17,7 @@ COMPÁS produce tres representaciones del futuro Plan Local de Salud. Solo la te
 | Representación | Para qué | Implementación | Estado |
 |---|---|---|---|
 | Esbozo | Ver la forma que va tomando el Plan mientras se trabaja; su apartado 3 lista las prioridades del Grupo Motor | `LocalHealthPlanOutline` (pestaña «Plan Local de Salud», «Estructura y contenido del Plan») | Implementado |
-| Borrador | Documento de trabajo completo para revisión del grupo, en pantalla, Word y PDF | `compileInitialLocalHealthPlan` y `downloadInitialLocalHealthPlan` | Implementado |
+| Borrador | Documento de trabajo completo para revisión del grupo, en pantalla, Word y PDF | `compileLocalHealthPlan` (estructura de `CONTRACT-LOCAL-HEALTH-PLAN-DOCUMENT` v3.0, desde el 11/12/2026) y `downloadInitialLocalHealthPlan`; `compileInitialLocalHealthPlan` queda como compilación anterior | Implementado |
 | Documento institucional | Plan aprobado, congelado y versionado | `LocalHealthPlanDocument` | Tipo definido según la versión anterior; sin compilador |
 
 Las tres leen lo mismo, la revisión vigente del Perfil, la decisión del Grupo Motor y el Plan de Acción validado, y ninguna escribe en el expediente.
