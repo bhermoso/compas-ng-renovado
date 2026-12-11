@@ -60,13 +60,14 @@ async function run(){
  if(!token)throw new Error("Credencial de monitor ausente.");
  const scopes=await list("/relas_scopes");const deleted=new Set((await list("/compas_deleted_scopes")).map(d=>d.name.split("/").at(-1)));
  let checked=0,failed=0,skipped=0,updated=0;
- for(const scope of scopes){
+ // Tres expedientes a la vez: la pasada cabe holgada en la hora que dura el token del monitor.
+ const processScope=async(scope:Doc)=>{
   const id=scope.name.split("/").at(-1)!;
-  if(deleted.has(id)||field(scope,"type")!=="municipio"){skipped++;continue;}
+  if(deleted.has(id)||field(scope,"type")!=="municipio"){skipped++;return;}
   const base="/relas_scopes/"+segment(id);
   try{
    const manifest=await request(base+"/workspace/current") as Doc|null;
-   if(!manifest){skipped++;continue;}
+   if(!manifest){skipped++;return;}
    const revision=field(manifest,"snapshotId");
    const count=integer(manifest,"chunkCount");
    if(field(manifest,"schema")!=="compas-workspace-chunks/v1"||field(manifest,"municipalityId")!==id||!revision||!Number.isInteger(count)||count<1||count>400)throw new Error("Manifest invalid");
@@ -97,7 +98,7 @@ async function run(){
     auto={actions:plan.actions,savedDownload:false};
     if(plan.workspace){
      const latest=await request(base+"/workspace/current") as Doc|null;
-     if(!latest||field(latest,"snapshotId")!==revision||await request("/compas_deleted_scopes/"+segment(id))){skipped++;continue;}
+     if(!latest||field(latest,"snapshotId")!==revision||await request("/compas_deleted_scopes/"+segment(id))){skipped++;return;}
      reportRevision=await saveWorkspace(id,plan.workspace,latest);
      reportWs=plan.workspace;
      auto={actions:plan.actions,savedDownload:plan.savedDownload,revisionTitle:plan.revisionTitle};
@@ -110,12 +111,14 @@ async function run(){
    const fingerprint=hash({repository:reportWs.repository,evidence:reportWs.evidenceStore,healthReport:reportWs.healthReport,originals:reportWs.documentOriginals?.map(o=>hash(o))});
    const report={...monitorWorkspace(reportWs,reportRevision,fresh,new Date().toISOString(),old,fingerprint),...(auto?{autoUpdate:auto}:{})};
    const current=await request(base+"/workspace/current") as Doc|null;
-   if(!current||field(current,"snapshotId")!==reportRevision||await request("/compas_deleted_scopes/"+segment(id))){skipped++;continue;}
+   if(!current||field(current,"snapshotId")!==reportRevision||await request("/compas_deleted_scopes/"+segment(id))){skipped++;return;}
    // Informe derivado. El expediente solo se escribe arriba, con la actualización automática.
    await request(base+"/profile_monitor/current",{method:"PATCH",body:JSON.stringify({fields:{report:{stringValue:JSON.stringify(report)},checkedAt:{stringValue:report.checkedAt},workspaceRevision:{stringValue:reportRevision}}})});
    checked++;
   }catch{failed++;}
- }
+ };
+ const queue=[...scopes];
+ await Promise.all(Array.from({length:Math.min(3,queue.length)},async()=>{for(let scope=queue.shift();scope;scope=queue.shift())await processScope(scope);}));
  console.log("Monitor: "+checked+" comprobados; "+updated+" actualizados; "+skipped+" omitidos; "+failed+" incidencias.");
  if(failed)process.exitCode=1;
 }
