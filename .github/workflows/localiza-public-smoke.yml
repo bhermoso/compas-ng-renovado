@@ -56,7 +56,7 @@ jobs:
       - name: Descargar y verificar el listado completo de Zagra
         run: |
           cat > "$RUNNER_TEMP/localiza-zagra.json" <<'JSON'
-          {"schema":"compas-localiza-territorio/v1","expediente":{"id":"zagra","name":"Zagra"},"autonomousCommunity":"Andalucía","province":"Granada","members":[{"name":"Zagra","ineCode":"18192"}],"filters":{"identification":"all","resourceType":"all"}}
+          {"schema":"compas-localiza-territorio/v1","expediente":{"id":"zagra","name":"Zagra"},"autonomousCommunity":"Andalucía","province":"Granada","members":[{"name":"Zagra","ineCode":"18913"}],"filters":{"identification":"all","resourceType":"all"}}
           JSON
           node scripts/localiza/read-territory.mjs --input "$RUNNER_TEMP/localiza-zagra.json" --out "$RUNNER_TEMP/localiza-zagra-listado.json"
           node --input-type=module -e '
