@@ -3,7 +3,9 @@
  * CONTRACT-PROFILE-PRODUCTION-AND-CUSTODY §7).
  *
  * COMPÁS presenta como menú las conclusiones (C1…) y recomendaciones (R1…) de
- * una revisión. Ninguna nace elegida. El equipo técnico elige o descarta cada
+ * una revisión, con una preselección propuesta por COMPÁS (decisión del
+ * responsable, 11/12/2026): ninguna nace registrada como elegida, pero el menú
+ * llega marcado y la persona confirma, desmarca o marca. El equipo técnico elige o descarta cada
  * una, con autoría y fecha; el descarte admite un motivo. La revisión no puede
  * validarse mientras quede alguna sin resolver. Elegir no suprime texto del
  * original ni es priorizar. Toda elección es reversible (Art. 16 ter.4 bis): en
@@ -143,7 +145,7 @@ export interface ChoiceInput {
  * anterior sobre la misma propuesta. No toca el texto ni los demás campos.
  */
 export function recordProfileChoices(profile: ExternalHealthProfile, decisions: ChoiceInput[], by: string, at: string): ExternalHealthProfile {
-  if (profile.status === "validated") throw new Error("La revisión ya está validada: su elección no puede cambiarse. Crea una revisión nueva.");
+  if (profile.status === "validated") throw new Error("La revisión ya está validada: su elección no puede cambiarse. Retira la validación en «Gestión y versiones» o crea una revisión nueva.");
   if (profile.archivedAt) throw new Error("La revisión está archivada: su elección no puede cambiarse.");
   if (!by.trim()) throw new Error("Identifícate para registrar la elección.");
   const ids = new Set(profileProposals(profile).map(p => p.id));
@@ -165,6 +167,29 @@ export function recordProfileChoices(profile: ExternalHealthProfile, decisions: 
     history.push(choice);
   }
   return { ...profile, choices: [...next.values()], choiceHistory: history };
+}
+
+/** Preselección que COMPÁS propone para una propuesta y su fundamento. */
+export interface ProfilePreselection { decision: ProfileChoice["decision"]; basis: string }
+
+/**
+ * Preselección de las propuestas sin decisión registrada:
+ * la decisión que se tomó en la revisión anterior, si consta; si no, elegida,
+ * porque el Perfil la entrega como conclusión o recomendación sustentada (Art. 16 ter.1).
+ * No registra nada: la elección sigue siendo un acto de una persona al guardar.
+ */
+export function preselectProfileChoices(profile: ExternalHealthProfile, previous?: Pick<ExternalHealthProfile, "choices">): Map<string, ProfilePreselection> {
+  const recorded = new Map((profile.choices ?? []).map(c => [c.target, c]));
+  const before = new Map((previous?.choices ?? []).map(c => [c.target, c]));
+  const out = new Map<string, ProfilePreselection>();
+  for (const p of profileProposals(profile)) {
+    if (recorded.has(p.id)) continue;
+    const b = before.get(p.id);
+    out.set(p.id, b
+      ? { decision: b.decision, basis: `como en la revisión anterior (${b.decision === "chosen" ? "elegida" : "descartada"})` }
+      : { decision: "chosen", basis: "propuesta del Perfil" });
+  }
+  return out;
 }
 
 /** Forma válida del historial guardado. */

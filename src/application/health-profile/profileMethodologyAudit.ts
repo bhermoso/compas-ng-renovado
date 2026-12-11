@@ -6,7 +6,7 @@ import { auditProfileCustody } from "./profileCustodyAudit";
 import { profileAssetCapacity } from "../localiza-assets/profileAssetCapacity";
 import { auditAssetCapacity } from "./auditAssetCapacity";
 
-export const METHODOLOGY_VERSION="3.3.0";
+export const METHODOLOGY_VERSION="3.4.0";
 export type AuditState="checked"|"issue"|"partial"|"not-applicable"|"technical";
 export interface AuditItem {id:string;article:string;title:string;state:AuditState;evidence:string;action:string}
 export function auditMethodology(p:ExternalHealthProfile,library:ExternalProfileLibrary,workspace?:MunicipalityWorkspace):AuditItem[]{

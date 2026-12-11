@@ -33,7 +33,11 @@ comprobación del navegador pasa a 60 segundos.
 Perfil vigente, la decisión del Grupo Motor y las versiones validadas del Plan de
 Acción se retiran y se restauran con historial (CONTRACT-PROFILE-PRODUCTION-AND-
 CUSTODY §8.5, CONTRACT-ACTION-PLAN §12 bis), para simular aprobaciones y
-deshacerlas. Sin comprobar todavía con expedientes reales.
+deshacerlas. Sin comprobar todavía con expedientes reales. En Zagra el botón de validar estaba desactivado por 19 propuestas
+sin resolver y no se distinguía; el aviso ahora lo explica. A petición del
+responsable, el menú de elección llega con una preselección de COMPÁS (contrato
+metodológico 3.4.0, Art. 16 ter.1 ter); no consta en el repositorio un acuerdo
+anterior en ese sentido: el contrato decía «ninguna nace elegida».
 
 **Pendiente.** Comprobar la primera pasada real de la actualización automática
 en Firebase. La revisión de Atarfe con los 14 indicadores actualizados debería
