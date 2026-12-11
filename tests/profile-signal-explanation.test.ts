@@ -59,3 +59,13 @@ describe("resumen de las marcas de la comprobación", () => {
     expect(e.flagDetails).toHaveLength(8);
   });
 });
+
+describe("marcas registradas en la revisión que la descarga ya resuelve", () => {
+  it("caso Zagra tras guardar la descarga completa: lo dice y no las atribuye a la descarga", () => {
+    const resolved = ["C5: La descarga no trae un valor publicado e inequívoco para adrh-gini (municipio); se conserva 26,9.", "R6: Se apoya en C5, marcada para revisar."];
+    const d = diag({ flags: [], state: "review", recommended: ["cifras-conclusiones"] as never, stored: { flags: [], resolvedFlags: resolved } as never });
+    const e = explainProfileSignal(lib([{ id: "v1", title: "Z", status: "review" }]), d, "2026-12-11T17:11:16Z");
+    expect(e.why).toContain("La revisión vigente se preparó con una descarga incompleta y lleva registradas 2 marcas (C5 y R6) que la descarga guardada ya resuelve. Desaparecen al llevar los datos al Perfil con el Actualizador.");
+    expect(e.why.join(" ")).not.toMatch(/La descarga guardada no trae/);
+  });
+});
