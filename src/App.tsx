@@ -4613,7 +4613,7 @@ export default function App() {
           const yearSpan = milestones.length ? `${milestones[0].date.slice(0, 4)}${milestones[milestones.length - 1].date.slice(0, 4) !== milestones[0].date.slice(0, 4) ? `–${milestones[milestones.length - 1].date.slice(0, 4)}` : ""}` : "";
           const hasOwnPresentation = processSlides.some(slide => slide.type === "documentary-page");
           const sections: { id: ProcessSection; title: string; summary: string }[] = [
-            { id: "presentacion", title: "Presentación", summary: `${historicalProcessSlides?.length ?? processSlides.length} diapositivas${historicalProcessSlides ? " · presentación guardada de una revisión anterior" : hasOwnPresentation ? " · con páginas del expediente" : ""}` },
+            { id: "presentacion", title: "Presentación", summary: `${processSlides.length} diapositivas · recorrido y próxima reunión` },
             { id: "hitos", title: "Hitos del proceso", summary: milestones.length ? `${milestones.length} ${milestones.length === 1 ? "hito" : "hitos"} · ${yearSpan}` : "Sin hitos registrados" },
             { id: "registrar", title: "Registrar un hito", summary: documentWriteAllowed ? "Fecha, tipo, título, lugar y nota" : "Requiere permiso de edición" },
           ];

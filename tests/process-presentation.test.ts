@@ -144,9 +144,30 @@ describe("presentación del proceso", () => {
     expect(timeline && timeline.type === "timeline" && timeline.items.map((i) => i.date)).toEqual(["2026-02-27", "2026-11-24", "2026-11-26"]);
   });
 
-  it("sin Perfil vigente ni hitos, solo portada y cierre", () => {
+  it("sin Perfil vigente ni hitos, ofrece el trabajo de diagnóstico sin inventar el recorrido", () => {
     const slides = buildProcessPresentation({ municipality: { identity: { id: "x", name: "X" } } } as unknown as MunicipalityWorkspace);
-    expect(slides.map((s) => s.type)).toEqual(["cover", "closing"]);
+    expect(slides.map((s) => s.type)).toEqual(["cover", "journey", "meeting", "closing"]);
+    expect(slides[1]).toMatchObject({items: [{detail: "Sin hitos registrados en el expediente."}, {}, {detail:"Sin Perfil vigente."}]});
+    expect(slides[2]).toMatchObject({meeting:{phase:"Diagnóstico"}});
+  });
+
+  it("orienta la reunión según la revisión vigente y la adopción de líneas", () => {
+    const ws = workspace();
+    const profile = ws.externalProfileLibrary!.profiles[0];
+    const meeting = () => buildProcessPresentation(ws).find(slide => slide.type === "meeting")?.meeting;
+    profile.status = "review";
+    profile.choices = [];
+    expect(meeting()).toMatchObject({phase: "Perfil de Salud Local"});
+    expect(meeting()?.work.join(" ")).toContain("C1, C2, R1, R2");
+    profile.status = "validated";
+    ws.deliberativePrioritySelection = {id:"decision", municipalityId:"villa", sourcePSLId:"otra", adoptedModuleIds:["linea"]} as MunicipalityWorkspace["deliberativePrioritySelection"];
+    expect(meeting()).toMatchObject({phase: "Priorización"});
+    ws.deliberativePrioritySelection!.sourcePSLId = profile.id;
+    expect(meeting()).toMatchObject({phase: "Plan de Acción"});
+    ws.validatedActionPlans = [{schemaVersion:1,municipalityId:"villa",status:"validated",prioritySelectionId:"decision",generatedAt:"2026-12-01",paragraphs:[]}];
+    expect(meeting()).toMatchObject({phase: "Implantación y seguimiento"});
+    ws.evaluationRounds = [{label:"Evaluación de ensayo", planGeneratedAt:"2026-12-01", municipalityId:"villa", status:"draft"}] as MunicipalityWorkspace["evaluationRounds"];
+    expect(meeting()).toMatchObject({phase: "Evaluación"});
   });
 
   it("valida la forma de un hito", () => {

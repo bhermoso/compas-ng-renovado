@@ -392,6 +392,28 @@ function SlideView({ slide, onGoToCycle, step }: { slide: Slide; onGoToCycle: ()
         </section>
       );
     }
+    case "journey":
+      return (
+        <section className="pp-slide">
+          <p className="pp-eyebrow">Proceso local de salud</p>
+          <h2>Recorrido de trabajo</h2>
+          <dl className="pp-journey__facts">
+            {slide.items.map(item => <div key={item.label}><dt>{item.label}</dt><dd>{item.detail}</dd></div>)}
+          </dl>
+        </section>
+      );
+    case "meeting":
+      return (
+        <section className="pp-slide">
+          <p className="pp-eyebrow">Propuesta de trabajo · {slide.meeting.phase}</p>
+          <h2>Próxima reunión</h2>
+          <p className="pp-meeting__progress">{slide.meeting.progress}</p>
+          <ol className="pp-meeting__work">
+            {slide.meeting.work.map(item => <li key={item}>{item}</li>)}
+          </ol>
+          <p className="pp-meeting__agreement"><strong>Acuerdo que se busca</strong> {slide.meeting.agreement}</p>
+        </section>
+      );
     case "closing":
       return (
         <section className="pp-slide pp-closing">

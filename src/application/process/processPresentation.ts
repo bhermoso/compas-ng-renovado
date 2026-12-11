@@ -1,3 +1,4 @@
+import { buildProcessMeeting, type ProcessMeeting } from "./processMeeting";
 import type { MunicipalityWorkspace } from "../../domain/workspace";
 import type { ExternalHealthProfile, ProfileResult } from "../../domain/health-profile/ExternalHealthProfile";
 import { milestoneKindLabel, sortMilestones, type ProcessMilestoneKind } from "../../domain/process/ProcessMilestone";
@@ -33,6 +34,8 @@ export interface TimelineItem { date: string; kindLabel: string; title: string; 
 
 export type Slide =
   | { type: "cover"; municipality: string; province?: string; profileTitle?: string; validatedAt?: string; inReview?: boolean; historical?: boolean }
+  | { type: "journey"; items: Array<{ label: string; detail: string }> }
+  | { type: "meeting"; meeting: ProcessMeeting }
   | { type: "timeline"; items: TimelineItem[]; page?: number; pages?: number }
   | { type: "figures"; eyebrow: string; title: string; figures: Figure[]; source: string }
   | { type: "comparison"; eyebrow: string; title: string; rows: Figure[]; source: string }
@@ -199,11 +202,21 @@ export function buildProcessPresentation(workspace: MunicipalityWorkspace, optio
     ...(custom && profile?.status === "review" ? { inReview: true } : {}),
   }];
 
-  slides.push(...processTimeline(workspace, profile));
+  const timeline = processTimeline(workspace, profile);
+  const milestones = workspace.processMilestones?.length ?? 0;
+  slides.push({
+    type: "journey",
+    items: [
+      { label: "Hitos", detail: milestones ? `${milestones} ${milestones === 1 ? "hito registrado" : "hitos registrados"}` : "Sin hitos registrados en el expediente." },
+      { label: "Diagnóstico", detail: workspace.healthReport ? "Informe de Salud incorporado." : "Sin Informe de Salud incorporado." },
+      { label: "Perfil de Salud Local", detail: profile ? `${profile.title} · ${profile.status === "validated" ? "Validado" : "En revisión"}` : "Sin Perfil vigente." },
+    ],
+  }, ...timeline);
 
   if (custom && profile) {
     slides.push(...custom.pages.map(page => ({ type: "documentary-page" as const, page })));
     addChosenProposals(slides, profile);
+    slides.push({ type: "meeting", meeting: buildProcessMeeting(workspace, profile) });
     slides.push({ type: "closing", municipality: identity.name, goToPrioritization: true, pendingChoices: pendingProposals(profile).length });
     return slides;
   }
@@ -276,6 +289,7 @@ export function buildProcessPresentation(workspace: MunicipalityWorkspace, optio
     addChosenProposals(slides, profile);
   }
 
+  slides.push({ type: "meeting", meeting: buildProcessMeeting(workspace, profile) });
   slides.push({ type: "closing", municipality: identity.name });
   return slides;
 }

@@ -37,7 +37,7 @@ function shortDate(iso: string): string {
 export function ProcessPanel({ milestones, slides, historicalSlides, authorName, onChange, savedPresentation, onSavePresentation, onGoToCycle, section }: ProcessPanelProps) {
   const [draft, setDraft] = useState(EMPTY);
   const [error, setError] = useState<string | null>(null);
-  const [presenting, setPresenting] = useState<"historical" | "current" | null>(null);
+  const [presenting, setPresenting] = useState<"historical" | "current" | "meeting" | null>(null);
   const [savingPresentation, setSavingPresentation] = useState(false);
   const [presentationMessage, setPresentationMessage] = useState("");
   const [presentationError, setPresentationError] = useState("");
@@ -84,16 +84,15 @@ export function ProcessPanel({ milestones, slides, historicalSlides, authorName,
 
   if (section === "presentacion") return (
     <div className="process-panel process-panel--presentation">
-      {historicalSlides && <button type="button" className="primary-button" onClick={() => setPresenting("historical")}>
+      <button type="button" className="primary-button" onClick={() => setPresenting("current")}>Presentar el recorrido y la próxima reunión</button>
+      {slides.some(slide => slide.type === "meeting") && <button type="button" className="secondary-button" onClick={() => setPresenting("meeting")}>
+        Ir a la próxima reunión
+      </button>}
+      {historicalSlides && <button type="button" className="secondary-button" onClick={() => setPresenting("historical")}>
         Presentar la revisión anterior · {historicalSlides.length} diapositivas
       </button>}
-      <button type="button" className={historicalSlides ? "secondary-button" : "primary-button"} onClick={() => setPresenting("current")}>
-        {historicalSlides ? "Presentar el Perfil vigente" : "Presentar el proceso y el Perfil"}
-      </button>
       <p className="panel-note">
-        {slides.length} diapositivas: los hitos del proceso, los resultados del Perfil vigente y sus conclusiones y
-        recomendaciones elegidas{slides.some(slide => slide.type === "documentary-page") ? ", con las páginas preparadas para el expediente" : ""}.
-        Termina en el ciclo de planificación.
+        {slides.length} diapositivas con el recorrido registrado, los materiales del expediente y una propuesta de trabajo para la próxima reunión.
       </p>
       {(onSavePresentation || savedPresentation) && <div className="process-deck">
         <h3>Presentación del expediente</h3>
@@ -121,6 +120,7 @@ export function ProcessPanel({ milestones, slides, historicalSlides, authorName,
       {presenting && (
         <ProcessPresentation
           slides={presenting === "historical" && historicalSlides ? historicalSlides : slides}
+          initialIndex={presenting === "meeting" ? slides.findIndex(slide => slide.type === "meeting") : 0}
           onClose={() => setPresenting(null)}
           onGoToCycle={() => { setPresenting(null); onGoToCycle(); }}
         />
