@@ -1,7 +1,7 @@
 # CONTRACT-PROFILE-UPDATER
 
 > Actualizador de perfiles: aplicar un cambio declarado a cualquier expediente
-> Versión 1.6.0 — 2026-12-11
+> Versión 1.7.0 — 2026-12-11
 > Estado: VIGENTE
 >
 > Implementación: `src/application/health-profile/profileUpdater.ts`,
@@ -141,6 +141,7 @@ En cada pasada, el monitor hace sin intervención los dos pasos que antes eran m
 4. **Escritura.** Se guarda con el protocolo del expediente compartido: fragmentos primero y manifiesto al final, solo si nadie guardó desde la lectura. Si alguien guardó entretanto, no se escribe y se intenta en la pasada siguiente.
 5. **Informe.** El informe de la pasada enumera lo hecho y lo no hecho, con su motivo, y se muestra en el detalle de vigencia del expediente.
 6. La variable de repositorio `COMPAS_MONITOR_AUTO_UPDATE=false` detiene la actualización automática y deja solo la vigilancia.
+7. **Horario de escritura.** El monitor solo escribe en los expedientes entre las 00:00 y las 07:00, hora de Madrid. Una pasada fuera de esa franja comprueba e informa, pero no guarda nada en el expediente, salvo que el responsable la lance a mano marcando «escribir». Una sesión que tenga abierto el expediente mientras el monitor guarda incorpora sus cambios sin perder los suyos; si chocan, decide la persona (conciliación del expediente, 11/12/2026).
 
 Decisión del responsable del 11/12/2026: la vigilancia guarda la descarga y prepara la revisión en borrador; la validación sigue siendo del equipo técnico.
 
@@ -148,6 +149,7 @@ Decisión del responsable del 11/12/2026: la vigilancia guarda la descarga y pre
 
 | Fecha | Versión | Cambio | Responsable |
 |---|---|---|---|
+| 2026-12-11 | 1.7.0 | §12 bis.7: la vigilancia solo escribe de 00:00 a 07:00 (Madrid); fuera de esa franja, solo con escritura forzada a mano. Las sesiones abiertas concilian sus cambios. Decisión del responsable | COMPÁS |
 | 2026-12-11 | 1.6.0 | §12 bis: la vigilancia programada guarda la descarga completa y prepara la revisión en borrador; la validación sigue siendo del equipo técnico. Decisión del responsable | COMPÁS |
 | 2026-11-30 | 1.5.0 | §12: vigilancia programada, informe separado y activación controlada | COMPÁS |
 | 2026-11-30 | 1.4.0 | §9–11: control de vigencia y circuito integrado, diagnóstico provisional y encargo externo | COMPÁS |

@@ -52,6 +52,10 @@ async function saveWorkspace(id:string,ws:MunicipalityWorkspace,manifest:Doc):Pr
  return snap;
 }
 const MONITOR="compas-profile-monitor";
+/** Hora de Madrid. La vigilancia solo escribe en los expedientes de madrugada, cuando nadie los tiene abiertos. */
+const madridHour=(d:Date)=>Number(new Intl.DateTimeFormat("es-ES",{timeZone:"Europe/Madrid",hour:"2-digit",hourCycle:"h23"}).format(d));
+const WRITE_WINDOW_END=7;
+const writeAllowed=()=>process.env.COMPAS_MONITOR_FORCE_WRITE==="true"||madridHour(new Date())<WRITE_WINDOW_END;
 async function run(){
  if(!token)throw new Error("Credencial de monitor ausente.");
  const scopes=await list("/relas_scopes");const deleted=new Set((await list("/compas_deleted_scopes")).map(d=>d.name.split("/").at(-1)));
@@ -79,7 +83,9 @@ async function run(){
    // Actualización automática (CONTRACT-PROFILE-UPDATER §12 bis): descarga completa y revisión en borrador.
    let auto:{actions:string[];savedDownload:boolean;revisionTitle?:string}|undefined;
    let reportWs=ws,reportRevision=revision;
-   if(process.env.COMPAS_MONITOR_AUTO_UPDATE!=="false"){
+   if(process.env.COMPAS_MONITOR_AUTO_UPDATE!=="false"&&!writeAllowed()){
+    auto={actions:["Fuera del horario de escritura (00:00-07:00, hora de Madrid): se comprueba, pero no se guarda nada en el expediente."],savedDownload:false};
+   }else if(process.env.COMPAS_MONITOR_AUTO_UPDATE!=="false"){
     let candidate=fresh;
     const kept=latestSnapshot(ws.territorialStatistics);
     // La consulta diaria va sin malla: para decidir se da por buena la malla guardada; si hay que guardar, se descarga entera.

@@ -5,6 +5,7 @@ import {
   getDocFromServer,
   getDocs,
   getDocsFromServer,
+  onSnapshot,
   runTransaction,
   serverTimestamp,
   setDoc,
@@ -130,6 +131,30 @@ export async function readRemoteWorkspaceVersion(
     throw new Error("El expediente remoto no pertenece al ámbito solicitado.");
   }
   return { workspace, revision: { snapshotId: manifest.snapshotId } };
+}
+
+/**
+ * Avisa de cada revisión publicada del expediente en Firebase (por otro equipo,
+ * por la vigilancia programada o por esta misma sesión). Devuelve la función
+ * que deja de escuchar. Solo lee el manifiesto, no el expediente.
+ */
+export function watchRemoteWorkspaceRevision(
+  client: RelasClient,
+  municipalityId: string,
+  onRevision: (snapshotId: string | null) => void,
+  onError?: (error: Error) => void,
+): () => void {
+  if (!client.auth.currentUser) return () => undefined;
+  const manifestRef = doc(client.db, "relas_scopes", municipalityId, "workspace", "current");
+  return onSnapshot(
+    manifestRef,
+    { includeMetadataChanges: false },
+    (snapshot) => {
+      if (snapshot.metadata.hasPendingWrites) return;
+      onRevision(snapshot.exists() ? ((snapshot.data() as RemoteWorkspaceManifest).snapshotId ?? null) : null);
+    },
+    (error) => onError?.(error),
+  );
 }
 
 export async function saveRemoteWorkspace(

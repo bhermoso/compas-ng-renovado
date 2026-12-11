@@ -72,9 +72,11 @@ select {
 /* Botón principal fuera del Perfil (p. ej. «Cargar archivos» en el Archivo del expediente):
    la regla del Perfil (.external-profile .ep-primary) no lo alcanza. */
 :where(.ep-primary) {
-  background: var(--azul);
-  color: var(--blanco);
-  border: 1px solid var(--azul);
+  /* Sin relleno (decisión del responsable, 10/12/2026). */
+  background: var(--blanco);
+  color: var(--azul);
+  border: 1px solid var(--borde);
+  border-left: 3px solid var(--azul);
   border-radius: 0;
   padding: 7px 13px;
   min-height: 36px;
@@ -12239,7 +12241,7 @@ h3 {
   .psl-validate-action__btn, .psl-chapter-editor__save-btn, .exp-card__next-btn, .fval-form__btn,
   .psl-approve-action__btn, .psl-doc-compile-action__btn, .ges-btn--primary, .ekc-interp-form__submit,
   .plan-document-actions > button, .agenda-toolbar .agenda-primary, .backup-panel button,
-  .diagnosis-timeline__filters button[aria-pressed="true"]
+  .diagnosis-timeline__filters button[aria-pressed="true"], .ep-primary
 ) {
   background: var(--blanco);
   color: var(--texto-principal);
@@ -12253,7 +12255,7 @@ h3 {
   .psl-validate-action__btn, .psl-chapter-editor__save-btn, .exp-card__next-btn, .fval-form__btn,
   .psl-approve-action__btn, .psl-doc-compile-action__btn, .ges-btn--primary, .ekc-interp-form__submit,
   .plan-document-actions > button, .agenda-toolbar .agenda-primary, .backup-panel button,
-  .diagnosis-timeline__filters button[aria-pressed="true"]
+  .diagnosis-timeline__filters button[aria-pressed="true"], .ep-primary
 ):hover:not(:disabled) {
   background: var(--blanco);
   color: var(--azul);
@@ -12265,3 +12267,16 @@ h3 {
 /* «Cambiar título» de una fuente de activos: botón-enlace, como los demás de la pantalla. */
 .activos-source__rename { border: 0; background: transparent; color: var(--azul); font: inherit; font-size: var(--fs-xs); font-weight: 600; padding: 0 0 0 .6em; cursor: pointer; }
 .activos-source__rename:hover { text-decoration: underline; }
+
+/* Conflicto de versiones con Firebase: aviso fijo arriba hasta que la persona elige. */
+.workspace-conflict {
+  position: sticky; top: 0; z-index: 900; text-align: left;
+  margin: 0 0 12px; padding: 14px 18px; background: var(--blanco);
+  border: 1px solid var(--borde); border-left: 3px solid var(--rojo);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .08); color: var(--texto-principal); font-size: var(--fs-sm);
+}
+.workspace-conflict h2 { margin: 0 0 6px; font-size: var(--fs-lg); }
+.workspace-conflict p { margin: 0 0 8px; line-height: 1.5; }
+.workspace-conflict__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.workspace-conflict__actions > div { flex: 1 1 260px; }
+.workspace-conflict__actions small { display: block; margin-top: 4px; color: var(--texto-secundario); }
