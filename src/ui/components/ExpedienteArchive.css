@@ -26,7 +26,7 @@
   display: inline-block; background: none; border: 0; border-bottom: 1px solid var(--azul); border-radius: 0;
   color: var(--azul); padding: 2px 0; cursor: pointer; font: inherit; font-weight: 600; text-decoration: none;
 }
-.ea-act--danger { color: #b42318; border-bottom-color: #b42318; }
+.ea-act--danger { color: var(--rojo); border-bottom-color: var(--rojo); }
 .ea-act:disabled, .ea-act--off { opacity: .45; cursor: not-allowed; }
 .ea-act:focus-visible, .ea-act:focus-within { outline: 2px solid var(--azul); outline-offset: 2px; }
 .ea-attachment { display: block; }

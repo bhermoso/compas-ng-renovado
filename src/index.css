@@ -36,9 +36,8 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  /* Sin reducción por anchura: con base 16 px la escala bajaba un 11 % y el cuerpo
+     quedaba en 12,4 px en tabletas y móviles, bajo el mínimo de 14 px (VISUAL-CONTRACT §3). */
 }
 
 #root {
@@ -78,6 +77,10 @@ h2 {
 h3 {
   font-size: var(--fs-xl);
   line-height: 1.25;
+}
+/* Sin esta regla, el navegador reduce <small> al 83 % de su contexto (10-11,7 px). */
+small {
+  font-size: var(--fs-2xs);
 }
 p {
   margin: 0;
