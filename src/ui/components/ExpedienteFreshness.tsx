@@ -4,6 +4,7 @@ import type { TerritorialStatisticsSnapshot } from "../../domain/territorial-sta
 import { annotateMirroredSources, latestSnapshot, retrieveTerritorialStatistics, withIneMirror } from "../../application/territorial-statistics";
 import { PROFILE_UPDATE_LABEL } from "../../application/health-profile/profileUpdater";
 import { diagnoseProfileMaintenance } from "../../application/health-profile/profileFreshness";
+import { explainProfileSignal } from "../../application/health-profile/profileSignalExplanation";
 import type { readProfileMonitor } from "../../infrastructure/relas/ProfileMonitorRemote";
 import "./ExpedienteFreshness.css";
 
@@ -69,6 +70,7 @@ export function ExpedienteFreshness({municipalityId,municipalityName,ineCode,lib
   },[municipalityId,municipalityName,code,saved,run]);
   const diagnosis = useMemo(()=>diagnoseProfileMaintenance(library,snapshots,live.snapshot,live.state),[library,snapshots,live]);
   const profile = diagnosis.stored;
+  const explanation = useMemo(()=>explainProfileSignal(library,diagnosis,saved?.retrievedAt),[library,diagnosis,saved]);
   const active = library.profiles.find(p=>p.id===library.activeId);
   const needs = diagnosis.state==="review";
   const unknown = diagnosis.state!=="checked";
@@ -82,7 +84,7 @@ export function ExpedienteFreshness({municipalityId,municipalityName,ineCode,lib
       <h3>Vigilancia programada · Firebase</h3>{!monitor?<p>Sin lectura del monitor.</p>:!monitor.report?<p>{monitor.status==="absent"?"Aún no hay informe programado.":"Informe no accesible."}</p>:<><p>{monitor.status==="current"?"Informe de la revisión compartida actual":"Informe anterior o caducado"} · {new Date(monitor.report.checkedAt).toLocaleString("es-ES")} · {monitor.report.state==="review"?"Revisar":monitor.report.state==="no-profile"?"Sin Perfil":"Cobertura parcial"}</p><p>{monitor.report.sourceState==="changed"?"Novedades estadísticas":monitor.report.sourceState==="same"?"Sin diferencias estadísticas detectadas":"Consulta incompleta"} · {monitor.report.sourceFailures} incidencias.</p>{monitor.report.reviewIssues.length>0&&<ul>{monitor.report.reviewIssues.map(v=><li key={v}>{v}</li>)}</ul>}{monitor.report.autoUpdate&&<><h4>Actualización automática</h4><ul>{monitor.report.autoUpdate.actions.map(v=><li key={v}>{v}</li>)}</ul>{monitor.report.autoUpdate.revisionTitle&&<p>La revisión preparada no es vigente: valídala en «Gestión y versiones» del Perfil.</p>}</>}{monitor.report.evidenceChanged&&<p>Han cambiado fuentes o evidencias desde la anterior comprobación.</p>}<small>{monitor.report.coverage}</small></>}
       <h3>Estadística territorial · {statsLabel}</h3><p>{live.detail} {live.at && "Consulta: "+new Date(live.at).toLocaleString("es-ES")}</p><button type="button" disabled={live.state==="checking"} onClick={()=>setRun(n=>n+1)}>Comprobar ahora</button>
       <p>Descarga guardada: {saved?.retrievedAt.slice(0,10) ?? "ninguna"}.</p>
-      <h3>Perfil · {profileLabel}</h3><p>Comparación con descarga conservada:</p><p>{active?.title ?? "Sin Perfil"} · {active?.status==="validated"?"validado":active?"en revisión":"sin validar"}.</p>
+      <h3>Perfil · {profileLabel}</h3><div className="exp-freshness__explain"><h4>Por qué</h4><ul>{explanation.why.map(w=><li key={w}>{w}</li>)}</ul><h4>Vigilancia programada</h4><p>{explanation.monitor}</p>{explanation.steps.length>0&&<><h4>Cómo se resuelve</h4><ol>{explanation.steps.map(v=><li key={v}>{v}</li>)}</ol></>}</div><p>Comparación con descarga conservada:</p><p>{active?.title ?? "Sin Perfil"} · {active?.status==="validated"?"validado":active?"en revisión":"sin validar"}.</p>
       <ul>{profile.checks.map(c=><li key={c.kind}><strong>{PROFILE_UPDATE_LABEL[c.kind]}</strong>: {c.state==="changes"?"diferencias":c.state==="unchanged"?"sin diferencias":"no comprobable"}{c.state!=="unchanged" && c.details.length>0 && <ul>{c.details.map((d,i)=><li key={i}>{d}</li>)}</ul>}</li>)}</ul>
       {diagnosis.provisional && <><h4>Impacto provisional de la consulta reciente (sin malla)</h4><ul>{diagnosis.provisional.checks.map(c=><li key={c.kind}>{PROFILE_UPDATE_LABEL[c.kind]}: {c.state==="changes"?"diferencias":c.state==="unchanged"?"sin diferencias":"no comprobable"}{c.state!=="unchanged" && c.details.length>0 && <ul>{c.details.map((d,i)=><li key={i}>{d}</li>)}</ul>}</li>)}</ul></>}
       {diagnosis.flags.length>0 && <><h4>Marcas para revisión</h4><ul>{diagnosis.flags.map(f=><li key={f}>{f}</li>)}</ul></>}
