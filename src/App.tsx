@@ -11,7 +11,7 @@ import type { ProfileUpdateOutcome } from "./ui/components/ProfileUpdaterPanel";
 import { appendExternalProfile, deleteExternalProfileVersion } from "./application/health-profile/externalProfiles";
 import { activeExternalProfile } from "./application/health-profile/selectExternalProfile";
 import { ActionPlanProposalPanel } from "./ui/components/ActionPlanProposalPanel";
-import { buildProcessPresentation } from "./application/process/processPresentation";
+import { buildHistoricalProcessPresentation, buildProcessPresentation } from "./application/process/processPresentation";
 import type { ProcessPresentationPackage } from "./domain/process/ProcessPresentationPackage";
 import type { ProcessMilestone } from "./domain/process/ProcessMilestone";
 import { isTerritorialStatisticsSnapshot, latestSnapshot, replacementLossReason } from "./application/territorial-statistics/snapshots";
@@ -1807,6 +1807,8 @@ export default function App() {
     const surveyYear = workspace.ibseStudy ? new Date(workspace.ibseStudy.exportedAt ?? workspace.ibseStudy.createdAt).getFullYear() : undefined;
     return buildProcessPresentation(workspace, { ibseCsvText, surveyYear });
   }, [workspace]);
+
+  const historicalProcessSlides = useMemo(() => buildHistoricalProcessPresentation(workspace), [workspace]);
 
   /** Sin Plan de Acción validado, la vista Evaluación se abre para que el aviso se vea sin desplegarla. */
   const evaluationValidatedPlans = (workspace.validatedActionPlans ?? []).filter((p) => p.municipalityId === workspace.municipality.identity.id && p.status === "validated");
@@ -4611,7 +4613,7 @@ export default function App() {
           const yearSpan = milestones.length ? `${milestones[0].date.slice(0, 4)}${milestones[milestones.length - 1].date.slice(0, 4) !== milestones[0].date.slice(0, 4) ? `–${milestones[milestones.length - 1].date.slice(0, 4)}` : ""}` : "";
           const hasOwnPresentation = processSlides.some(slide => slide.type === "documentary-page");
           const sections: { id: ProcessSection; title: string; summary: string }[] = [
-            { id: "presentacion", title: "Presentación", summary: `${processSlides.length} diapositivas${hasOwnPresentation ? " · con páginas del expediente" : ""}` },
+            { id: "presentacion", title: "Presentación", summary: `${historicalProcessSlides?.length ?? processSlides.length} diapositivas${historicalProcessSlides ? " · presentación guardada de una revisión anterior" : hasOwnPresentation ? " · con páginas del expediente" : ""}` },
             { id: "hitos", title: "Hitos del proceso", summary: milestones.length ? `${milestones.length} ${milestones.length === 1 ? "hito" : "hitos"} · ${yearSpan}` : "Sin hitos registrados" },
             { id: "registrar", title: "Registrar un hito", summary: documentWriteAllowed ? "Fecha, tipo, título, lugar y nota" : "Requiere permiso de edición" },
           ];
@@ -4621,6 +4623,7 @@ export default function App() {
               municipalityName={municipality.name}
               milestones={workspace.processMilestones ?? []}
               slides={processSlides}
+              historicalSlides={historicalProcessSlides}
               authorName={remoteClient.auth.currentUser?.email || remoteClient.auth.currentUser?.displayName || ""}
               onChange={documentWriteAllowed ? handleProcessMilestonesChange : undefined}
               savedPresentation={workspace.processPresentation}

@@ -32,7 +32,7 @@ export interface Figure {
 export interface TimelineItem { date: string; kindLabel: string; title: string; kind: ProcessMilestoneKind | "validacion"; }
 
 export type Slide =
-  | { type: "cover"; municipality: string; province?: string; profileTitle?: string; validatedAt?: string; inReview?: boolean }
+  | { type: "cover"; municipality: string; province?: string; profileTitle?: string; validatedAt?: string; inReview?: boolean; historical?: boolean }
   | { type: "timeline"; items: TimelineItem[]; page?: number; pages?: number }
   | { type: "figures"; eyebrow: string; title: string; figures: Figure[]; source: string }
   | { type: "comparison"; eyebrow: string; title: string; rows: Figure[]; source: string }
@@ -47,7 +47,7 @@ export type Slide =
   | { type: "conclusions"; items: Array<{ id: string; headline: string }>; total: number; profileTitle: string }
   | { type: "recommendations"; items: Array<{ id: string; name: string; kind: string }>; profileTitle: string }
   | { type: "documentary-page"; page: ProcessPresentationPage }
-  | { type: "closing"; municipality: string; goToPrioritization?: boolean; pendingChoices?: number };
+  | { type: "closing"; municipality: string; goToPrioritization?: boolean; pendingChoices?: number; historical?: boolean };
 
 /** «1.508,96» → 1508.96; «+16,4» → 16.4. Sin número legible, undefined. */
 export function parseSpanishNumber(value: string): number | undefined {
@@ -152,18 +152,8 @@ function addChosenProposals(slides: Slide[], profile: ExternalHealthProfile) {
 
 export const MAX_TIMELINE_ITEMS = 6;
 
-export function buildProcessPresentation(workspace: MunicipalityWorkspace, options: { ibseCsvText?: string; surveyYear?: number } = {}): Slide[] {
-  const identity = workspace.municipality.identity;
-  const profile: ExternalHealthProfile | undefined = activeExternalProfile(workspace);
-  const stored = workspace.processPresentation;
-  const custom = profile && isStoredProcessPresentation(stored) && stored.municipalityId === identity.id &&
-    stored.profileId === profile.id ? stored : undefined;
-  const slides: Slide[] = [{
-    type: "cover", municipality: identity.name, province: identity.province,
-    profileTitle: profile?.title, validatedAt: profile?.status === "validated" ? profile.validatedAt : undefined,
-    ...(custom && profile?.status === "review" ? { inReview: true } : {}),
-  }];
-
+function processTimeline(workspace: MunicipalityWorkspace, profile?: ExternalHealthProfile): Slide[] {
+  const slides: Slide[] = [];
   const items: TimelineItem[] = sortMilestones(workspace.processMilestones ?? []).map((m) => ({
     date: m.date, kind: m.kind, kindLabel: milestoneKindLabel(m.kind), title: m.title,
   }));
@@ -177,6 +167,39 @@ export function buildProcessPresentation(workspace: MunicipalityWorkspace, optio
   for (let i = 0, page = 1; i < items.length; i += perTimelinePage, page++) {
     slides.push({ type: "timeline", items: items.slice(i, i + perTimelinePage), ...(timelinePages > 1 ? { page, pages: timelinePages } : {}) });
   }
+  return slides;
+}
+
+/** Consulta histórica de las páginas guardadas, con las elecciones de su propia revisión. */
+export function buildHistoricalProcessPresentation(workspace: MunicipalityWorkspace): Slide[] | undefined {
+  const stored = workspace.processPresentation;
+  const { id, name, province } = workspace.municipality.identity;
+  if (!isStoredProcessPresentation(stored) || stored.municipalityId !== id ||
+      stored.profileId === activeExternalProfile(workspace)?.id) return;
+  const profile = workspace.externalProfileLibrary?.profiles.find(p => p.id === stored.profileId && p.municipalityId === id);
+  const slides: Slide[] = [
+    { type: "cover", municipality: name, province, profileTitle: stored.profileTitle, historical: true },
+    ...processTimeline(workspace, profile),
+    ...stored.pages.map(page => ({ type: "documentary-page" as const, page })),
+  ];
+  if (profile) addChosenProposals(slides, profile);
+  slides.push({ type: "closing", municipality: name, historical: true });
+  return slides;
+}
+
+export function buildProcessPresentation(workspace: MunicipalityWorkspace, options: { ibseCsvText?: string; surveyYear?: number } = {}): Slide[] {
+  const identity = workspace.municipality.identity;
+  const profile: ExternalHealthProfile | undefined = activeExternalProfile(workspace);
+  const stored = workspace.processPresentation;
+  const custom = profile && isStoredProcessPresentation(stored) && stored.municipalityId === identity.id &&
+    stored.profileId === profile.id ? stored : undefined;
+  const slides: Slide[] = [{
+    type: "cover", municipality: identity.name, province: identity.province,
+    profileTitle: profile?.title, validatedAt: profile?.status === "validated" ? profile.validatedAt : undefined,
+    ...(custom && profile?.status === "review" ? { inReview: true } : {}),
+  }];
+
+  slides.push(...processTimeline(workspace, profile));
 
   if (custom && profile) {
     slides.push(...custom.pages.map(page => ({ type: "documentary-page" as const, page })));

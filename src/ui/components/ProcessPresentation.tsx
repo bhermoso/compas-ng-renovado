@@ -192,7 +192,7 @@ function SlideView({ slide, onGoToCycle, step }: { slide: Slide; onGoToCycle: ()
           <hr className="pp-rule" />
           <h1>{slide.municipality}</h1>
           <p className="pp-cover__sub">Proceso local de salud{slide.province ? ` · ${slide.province}` : ""}</p>
-          {slide.profileTitle && <p className="pp-cover__profile">{slide.profileTitle}{slide.validatedAt ? ` · validado el ${longDate(slide.validatedAt)}` : ""}{slide.inReview && " · En revisión"}</p>}
+          {slide.profileTitle && <p className="pp-cover__profile">{slide.profileTitle}{slide.validatedAt ? ` · validado el ${longDate(slide.validatedAt)}` : ""}{slide.inReview && " · En revisión"}{slide.historical && " · Presentación de una revisión anterior"}</p>}
         </section>
       );
     case "timeline":
@@ -409,7 +409,7 @@ function SlideView({ slide, onGoToCycle, step }: { slide: Slide; onGoToCycle: ()
           </ol>
           <div className="pp-cycle__plan"><strong>{PLANNING_CYCLE_PLAN.title}</strong> <span>{PLANNING_CYCLE_PLAN.desc}</span></div>
           {!!slide.pendingChoices && <p className="pp-cover__profile">Conclusiones y recomendaciones pendientes de seleccionar · {slide.pendingChoices}</p>}
-          <button type="button" className="pp-cta" onClick={onGoToCycle}>{slide.goToPrioritization ? "Ir a Priorización" : "Ir al ciclo de planificación →"}</button>
+          {!slide.historical && <button type="button" className="pp-cta" onClick={onGoToCycle}>{slide.goToPrioritization ? "Ir a Priorización" : "Ir al ciclo de planificación →"}</button>}
         </section>
       );
   }
