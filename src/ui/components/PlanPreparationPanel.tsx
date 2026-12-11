@@ -1,3 +1,4 @@
+import { EvaluationFrameworkSuggestions } from "./EvaluationFrameworkSuggestions";
 import { buildDefinitiveActionPlanProjection } from "../../domain/action-plan-catalog/DefinitiveActionPlanProjection";
 import type { IndicatorWorksheet } from "../../domain/action-plan-catalog/IndicatorWorksheet";
 import { actionPlanElementCode } from "../../domain/action-plan-catalog/ActionPlanNotation";
@@ -93,6 +94,24 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
   </section>;
  }
  const selectedIndicators = buildDefinitiveActionPlanProjection(municipalityId, [module], draft ? [draft] : [])[0]?.rows ?? [];
+ const evaluationQuestions = selectedIndicators.map(({specific, indicatorIncluded}) =>
+  indicatorIncluded
+   ? `¿Qué cambio muestra el indicador ${actionPlanElementCode(module, specific.indicator.code)} respecto al punto de partida?`
+   : `¿Qué evidencia tenemos de avance en el objetivo ${actionPlanElementCode(module, specific.code)}?`
+ );
+ const baselineNotes = selectedIndicators.flatMap(({specific, indicatorIncluded}) => {
+  if (!indicatorIncluded) return [];
+  const sheet = worksheets?.find(item => item.context.municipalityId === municipalityId &&
+   item.context.moduleId === module.id && item.context.moduleVersion === module.version &&
+   item.context.indicatorCode === specific.indicator.code);
+  const code = actionPlanElementCode(module, specific.indicator.code);
+  const baseline = sheet?.baselineValues?.map(value =>
+   `${value.series}: ${value.value} (${value.period}, ${value.source})`).join(" · ");
+  return [baseline
+   ? `${code} · Línea base registrada en la ficha: ${baseline}.`
+   : `${code} · Cotejar si existe una medición municipal comparable anterior a la implantación.`];
+ });
+
  const fourBlocks = module.generalObjectives.length === 4 && module.generalObjectives.every(general => Boolean(general.thematicBlockName));
  const literal = module.strategicObjectiveProvenance?.kind === "literal";
  const consultation = adoption === "consultation";
@@ -386,44 +405,16 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
       {referenceIndicator && <p><strong>Indicador</strong> · {referenceIndicator.text}</p>}
       {referenceDocument && <p className="panel-note">Texto literal. <SupportDocumentLink doc={referenceDocument}/> · {[referenceObjective?.reference, referenceIndicator?.reference].filter(Boolean).join("; ")}.</p>}
     </details>}
-    {canEditProposal && <details>
-      <summary>Elegir textos de partida</summary>
-      {!selectedIndicators.length && <p>Incluye objetivos e indicadores de esta línea para ver propuestas de preguntas y datos de partida.</p>}
-      {selectedIndicators.map(({specific, indicatorIncluded}) => {
-        const code = actionPlanElementCode(module, specific.indicator.code);
-        const question = indicatorIncluded
-          ? `¿Qué cambio muestra el indicador ${code} con respecto al punto de partida?`
-          : `¿Qué evidencia tenemos de avance en el objetivo ${actionPlanElementCode(module, specific.code)}?`;
-        const currentSheet = worksheets?.find(sheet => sheet.context.municipalityId === municipalityId &&
-          sheet.context.moduleId === module.id && sheet.context.moduleVersion === module.version &&
-          sheet.context.indicatorCode === specific.indicator.code);
-        const baseline = currentSheet?.baselineValues?.map(value =>
-          `${value.series}: ${value.value} (${value.period}, ${value.source})`).join(" · ");
-        const baselineText = baseline
-          ? `${code} · Línea base registrada en la ficha: ${baseline}.`
-          : `${code} · Pendiente de acordar el punto de partida municipal y comprobar si existe una medición comparable.`;
-        const currentQuestions = draft?.evaluationFramework?.evaluationQuestions ?? [];
-        const currentBaseline = draft?.evaluationFramework?.baselineNote ?? "";
-        return <div className="pcm-consultation-choice" key={specific.code}>
-          <p>{specific.title}</p>
-          <button type="button" disabled={currentQuestions.includes(question)} onClick={() =>
-            updateEvaluationFramework({evaluationQuestions: [...currentQuestions, question]})}>{question}</button>
-          {indicatorIncluded && <p>{baselineText} <button type="button" disabled={currentBaseline.split("\n").includes(baselineText)} onClick={() =>
-            updateEvaluationFramework({baselineNote: [currentBaseline, baselineText].filter(Boolean).join("\n")})}>Usar esta nota de partida</button></p>}
-        </div>;
-      })}
-      <div role="group" aria-label="Momentos sugeridos">
-        {["Antes de iniciar la implantación", "Evaluación intermedia", "Evaluación final"].map(moment => {
-          const moments = draft?.evaluationFramework?.evaluationMoments ?? [];
-          return <button type="button" key={moment} disabled={moments.includes(moment)} onClick={() =>
-            updateEvaluationFramework({evaluationMoments: [...moments, moment]})}>{moment}</button>;
-        })}
-      </div>
-    </details>}
-    <label>Preguntas de evaluación<textarea aria-label="Preguntas de evaluación" rows={3} disabled={!canEditProposal} value={(draft?.evaluationFramework?.evaluationQuestions ?? []).join("\n")} onChange={e => updateEvaluationFramework({evaluationQuestions: e.target.value.split(/\r?\n/g)})}/></label>
-    <label>Momentos de medición<textarea aria-label="Momentos de medición" rows={2} disabled={!canEditProposal} value={(draft?.evaluationFramework?.evaluationMoments ?? []).join("\n")} onChange={e => updateEvaluationFramework({evaluationMoments: e.target.value.split(/\r?\n/g)})}/></label>
-    <label>Responsable de evaluación<input aria-label="Responsable de evaluación" disabled={!canEditProposal} value={draft?.evaluationFramework?.evaluationResponsible ?? ""} onChange={e => updateEvaluationFramework({evaluationResponsible: e.target.value})}/></label>
-    <label>Nota sobre línea base<textarea aria-label="Nota sobre línea base" rows={2} disabled={!canEditProposal} value={draft?.evaluationFramework?.baselineNote ?? ""} onChange={e => updateEvaluationFramework({baselineNote: e.target.value})}/></label>
+    {canEditProposal && !consultation && <EvaluationFrameworkSuggestions
+      framework={draft?.evaluationFramework}
+      questions={evaluationQuestions}
+      baselineNotes={baselineNotes}
+      onAdd={updateEvaluationFramework}
+    />}
+    <label>Preguntas de evaluación<textarea aria-label="Preguntas de evaluación" rows={3} disabled={!canEditProposal || consultation} value={(draft?.evaluationFramework?.evaluationQuestions ?? []).join("\n")} onChange={e => updateEvaluationFramework({evaluationQuestions: e.target.value.split(/\r?\n/g)})}/></label>
+    <label>Momentos de medición<textarea aria-label="Momentos de medición" rows={2} disabled={!canEditProposal || consultation} value={(draft?.evaluationFramework?.evaluationMoments ?? []).join("\n")} onChange={e => updateEvaluationFramework({evaluationMoments: e.target.value.split(/\r?\n/g)})}/></label>
+    <label>Responsable de evaluación<input aria-label="Responsable de evaluación" disabled={!canEditProposal || consultation} value={draft?.evaluationFramework?.evaluationResponsible ?? ""} onChange={e => updateEvaluationFramework({evaluationResponsible: e.target.value})}/></label>
+    <label>Nota sobre línea base<textarea aria-label="Nota sobre línea base" rows={2} disabled={!canEditProposal || consultation} value={draft?.evaluationFramework?.baselineNote ?? ""} onChange={e => updateEvaluationFramework({baselineNote: e.target.value})}/></label>
    </fieldset>
   </section>
   </details>
