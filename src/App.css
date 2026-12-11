@@ -400,8 +400,8 @@ h3 {
 .pcm-decision__label { display: block; margin-bottom: 4px; color: var(--texto-secundario); font-size: var(--fs-xs); font-weight: 700; }
 .pcm-decision select, .pcm-decision input, .pcm-decision textarea, .pcm-review-footer input { box-sizing: border-box; width: 100%; }
 .pcm-save-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
-.pcm-save-row button { padding: 7px 11px; border: 1px solid #0f766e; border-radius: 5px; background: #ecfdf5; color: #115e59; font-weight: 700; cursor: pointer; }
-.pcm-save-row button:hover { background: #d1fae5; }
+.pcm-save-row button { padding: 7px 11px; border: 1px solid var(--borde); border-left: 3px solid var(--azul); border-radius: 0; background: var(--blanco); color: var(--texto-principal); font-weight: 700; cursor: pointer; }
+.pcm-save-row button:hover { background: var(--fondo-principal); }
 .pcm-generation-actions { margin: 12px 0; }
 .pcm-generation-actions button:disabled { opacity: 0.55; cursor: not-allowed; }
 .pcm-generation-prompt { margin: 10px 0 0; padding: 12px 14px; border-left: 4px solid var(--azul); background: #f4f9fd; color: var(--azul-profundo); }
@@ -1131,7 +1131,7 @@ h3 {
 }
 
 .compas-landing__ws-indicator--ok::before {
-  background: #059669;
+  background: var(--azul);
 }
 
 /* ── Ciclo metodológico COMPÁS (vista Inicio) ────────────── */
@@ -2139,7 +2139,7 @@ h3 {
   text-align: left;
 }
 
-.diag-status__item--ok      { border-left-color: #059669; }
+.diag-status__item--ok      { border-left-color: var(--azul); }
 .diag-status__item--missing { border-left-color: var(--rojo); }
 .diag-status__item--pending { border-left-color: #cbd5e1; }
 
@@ -2157,7 +2157,7 @@ h3 {
   line-height: 1.35;
 }
 
-.diag-status__item--ok      .diag-status__value { color: #059669; }
+.diag-status__item--ok      .diag-status__value { color: var(--texto-principal); }
 .diag-status__item--missing .diag-status__value { color: var(--rojo); }
 .diag-status__item--pending .diag-status__value { color: var(--texto-terciario); }
 
@@ -2173,9 +2173,9 @@ h3 {
 }
 
 .diag-status__conclusion--ready {
-  background: #f0fdf4;
-  color: #059669;
-  border-left-color: #059669;
+  background: var(--fondo-principal);
+  color: var(--texto-principal);
+  border-left-color: var(--azul);
 }
 
 .diag-status__conclusion--partial {
@@ -2374,7 +2374,7 @@ h3 {
   align-self: flex-start;
 }
 
-.study-report__quality-verdict--adecuada { background: #dcfce7; color: #166534; }
+.study-report__quality-verdict--adecuada { background: var(--fondo-principal); color: var(--texto-principal); }
 .study-report__quality-verdict--moderada  { background: #fef9c3; color: #854d0e; }
 .study-report__quality-verdict--insuficiente { background: #fee2e2; color: #991b1b; }
 
@@ -2708,7 +2708,7 @@ h3 {
 .activos-summary__count strong {
   font-size: var(--fs-xl);
   font-weight: 700;
-  color: #059669;
+  color: var(--texto-principal);
 }
 
 .activos-summary__toggle {
@@ -2741,7 +2741,7 @@ h3 {
   color: var(--texto-principal);
   padding: 5px 12px;
   background: var(--fondo-principal);
-  border-left: 3px solid #059669;
+  border-left: 3px solid var(--azul);
   border-radius: 2px;
 }
 
@@ -3016,7 +3016,7 @@ h3 {
 }
 
 .inv-item--present .inv-item__mark {
-  color: #16a34a;
+  color: var(--texto-principal);
 }
 
 .inv-item--absent .inv-item__mark {
@@ -4307,7 +4307,7 @@ h3 {
 
 .tp-study__status {
   margin: 0;
-  color: #176b54;
+  color: var(--texto-principal);
   font-size: var(--fs-md);
   font-weight: 800;
 }
@@ -6268,7 +6268,7 @@ h3 {
   background: #cbd5e1;
 }
 .ec-study-row__dot--loaded {
-  background: #176b54;
+  background: var(--azul);
 }
 
 /* Nombre e info del instrumento */
@@ -6715,11 +6715,11 @@ h3 {
 /* ── Estados del ciclo ────────────────────────────────────── */
 
 .lhpc__phase--completed .lhpc__phase-num {
-  background: #d1fae5;
-  color: #047857;
+  background: var(--fondo-principal);
+  color: var(--texto-principal);
 }
 .lhpc__phase--completed .lhpc__phase-label { color: var(--texto-principal); }
-.lhpc__phase--completed .lhpc__phase-status { color: #059669; }
+.lhpc__phase--completed .lhpc__phase-status { color: var(--texto-principal); }
 
 .lhpc__phase--current .lhpc__phase-num {
   background: var(--azul);
@@ -6982,9 +6982,9 @@ h3 {
 }
 
 .exp-psl-chip--validated {
-  background: #d1fae5;
-  color: #047857;
-  border: 1px solid #a7f3d0;
+  background: var(--fondo-principal);
+  color: var(--texto-principal);
+  border: 1px solid var(--borde);
 }
 
 .exp-psl-chip--draft {
@@ -7051,7 +7051,7 @@ h3 {
   border-left: 3px solid var(--verde);
 }
 
-.exp-source--yes .exp-source__status { color: #047857; }
+.exp-source--yes .exp-source__status { color: var(--texto-principal); }
 
 .exp-source--no {
   background: var(--fondo-principal);
@@ -7425,7 +7425,7 @@ h3 {
 }
 
 /* Clasificación de nivel (solo IBSE) */
-.study-bar-row__level[data-level="alto"]        { color: #166534; }
+.study-bar-row__level[data-level="alto"]        { color: var(--texto-principal); }
 .study-bar-row__level[data-level="medio"]       { color: #1d4ed8; }
 .study-bar-row__level[data-level="medio-bajo"]  { color: #b45309; }
 .study-bar-row__level[data-level="bajo"]        { color: #dc2626; }
@@ -7449,7 +7449,7 @@ h3 {
   margin: 0 2px;
 }
 
-.study-threshold-badge[data-level="alto"]       { color: #166534; border-color: #bbf7d0; background: #f0fdf4; }
+.study-threshold-badge[data-level="alto"]       { color: var(--texto-principal); border-color: var(--borde); background: var(--fondo-principal); }
 .study-threshold-badge[data-level="medio"]      { color: #1d4ed8; border-color: #bfdbfe; background: #eff6ff; }
 .study-threshold-badge[data-level="medio-bajo"] { color: #b45309; border-color: #fde68a; background: #fffbeb; }
 .study-threshold-badge[data-level="bajo"]       { color: #dc2626; border-color: #fecaca; background: #fef2f2; }
@@ -8015,7 +8015,7 @@ h3 {
   border: 1px solid; white-space: nowrap;
 }
 .lectura-marco-badge--epvsa   { background: #e8f3fd; color: var(--azul); border-color: #c0d8f0; }
-.lectura-marco-badge--esca    { background: #e8fdf0; color: #047857; border-color: #a7f3d0; }
+.lectura-marco-badge--esca    { background: var(--fondo-principal); color: var(--texto-principal); border-color: var(--borde); }
 .lectura-marco-badge--mayores { background: #fef3e8; color: #c2410c; border-color: #fed7aa; }
 .lectura-marco-badge--buena_edad { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
 .lectura-marco-badge--relas   { background: #fdf2f8; color: #9d174d; border-color: #fbcfe8; }
@@ -8041,7 +8041,7 @@ h3 {
 .lectura-cobertura-pill {
   font-size: var(--fs-xs); font-weight: 700; padding: 2px 8px; border-radius: 4px;
 }
-.lectura-cobertura-pill--presente { background: #e8fdf0; color: #047857; border: 1px solid #a7f3d0; }
+.lectura-cobertura-pill--presente { background: var(--fondo-principal); color: var(--texto-principal); border: 1px solid var(--borde); }
 .lectura-cobertura-pill--ausente  { background: #fff7e6; color: #92400e; border: 1px solid #fde68a; }
 .lectura-tension-pill {
   font-size: var(--fs-xs); font-weight: 700; padding: 2px 8px; border-radius: 4px;
@@ -8185,12 +8185,12 @@ h3 {
 
 .ges-status-badge { font-size: var(--fs-xs); font-weight: 700; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.06em; }
 .ges-status-badge--draft    { background: #fefce8; color: #854d0e; border: 1px solid #fde68a; }
-.ges-status-badge--ready    { background: #e8fdf0; color: #047857; border: 1px solid #a7f3d0; }
+.ges-status-badge--ready    { background: var(--fondo-principal); color: var(--texto-principal); border: 1px solid var(--borde); }
 .ges-status-badge--archived { background: var(--fondo-secundario); color: var(--texto-secundario); border: 1px solid var(--borde); }
 
 .ges-badge { font-size: var(--fs-2xs); font-weight: 700; padding: 1px 7px; border-radius: 4px; border: 1px solid; white-space: nowrap; }
 .ges-badge--status-draft      { background: #fefce8; color: #854d0e; border-color: #fde68a; }
-.ges-badge--status-validated  { background: #e8fdf0; color: #047857; border-color: #a7f3d0; }
+.ges-badge--status-validated  { background: var(--fondo-principal); color: var(--texto-principal); border-color: var(--borde); }
 .ges-badge--status-deprecated { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
 .ges-badge--status-planned    { background: var(--fondo-secundario); color: var(--texto-secundario); border-color: var(--borde); }
 .ges-badge--eas  { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
@@ -8284,7 +8284,7 @@ h3 {
 .ges-import-item__source { padding: 2px 8px; border-radius: 4px; font-size: var(--fs-sm); font-weight: 600; }
 .ges-import-item__source--redcap { background: #eff6ff; color: #1d4ed8; }
 .ges-import-item__source--eas    { background: #f5f3ff; color: #6d28d9; }
-.ges-import-item__status { font-size: var(--fs-sm); color: #047857; margin-left: auto; }
+.ges-import-item__status { font-size: var(--fs-sm); color: var(--texto-principal); margin-left: auto; }
 
 .ges-library { display: flex; flex-direction: column; gap: 12px; }
 .ges-library__search-bar { display: flex; align-items: center; gap: 12px; }
@@ -9604,8 +9604,8 @@ h3 {
   color: #33404e;
 }
 .pslc-checklist__item:last-child { border-bottom: none; }
-.pslc-checklist__item--ok { color: #15803d; }
-.pslc-checklist__item--ok strong { color: #15803d; }
+.pslc-checklist__item--ok { color: var(--texto-principal); }
+.pslc-checklist__item--ok strong { color: var(--texto-principal); }
 .pslc-checklist__action {
   font-weight: 600;
   color: #1d4ed8;
@@ -12280,3 +12280,15 @@ h3 {
 .workspace-conflict__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
 .workspace-conflict__actions > div { flex: 1 1 260px; }
 .workspace-conflict__actions small { display: block; margin-top: 4px; color: var(--texto-secundario); }
+
+/* Estado «correcto» sin verde (decisión del responsable, 11/12/2026): el verde de
+   la paleta no se lee como texto; el estado se marca con ✓ y, si hay filete, en azul. */
+.diag-status__item--ok .diag-status__value::before,
+.lhpc__phase--completed .lhpc__phase-status::before,
+.exp-source--yes .exp-source__status::before,
+.pslc-checklist__item--ok::before,
+.ges-status-badge--ready::before,
+.ges-badge--status-validated::before,
+.lectura-cobertura-pill--presente::before,
+.study-report__quality-verdict--adecuada::before,
+.tp-study__status::before { content: "✓ "; color: var(--azul); font-weight: 700; }
