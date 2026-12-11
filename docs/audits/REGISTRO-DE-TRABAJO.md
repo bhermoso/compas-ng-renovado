@@ -7,6 +7,41 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-11 · Recorrido por los expedientes y escala tipográfica única
+
+Web publicada al empezar: aee4e3d (PR #373; el despliegue de la #374 falló por
+tiempo de espera de GitHub Pages). Recorrido con la sesión del responsable, en
+su Chrome, por los 11 expedientes reales de Firestore y las diez pestañas de
+cada uno, sin guardar nada.
+
+**Hechos observados.** Ningún error de JavaScript en 110 pantallas. La
+vigilancia programada, lanzada a mano a las 10:41 (hora de Madrid), comprobó 10
+expedientes, actualizó 4 y no tuvo incidencias. Terminó al límite de sus 45
+minutos y GitHub la registra como cancelada. En Atarfe preparó la revisión
+0.12.0 «en revisión», con 7 cambios; la vigente sigue siendo la 0.11.0
+validada. Las revisiones pendientes de Churriana (3), Fuente Vaqueros (3) y
+Padul (1) son del 3 y 5/12, anteriores a la autoactualización. Zagra tiene como
+única versión visible la 0.8.1, del 11/12, en revisión; no consta quién la creó.
+Expedientes sin Perfil: Alhama de Granada, La Zubia y Láchar.
+
+**Inferencia, no verificada.** Cada expediente que actualiza la vigilancia
+recibe una versión nueva en Firebase; una sesión abierta en ese expediente
+puede ver rechazado su guardado. Es la explicación más probable de la
+interferencia que observó el responsable.
+
+**Tipografía (PR #376).** `src/index.css` conservaba la plantilla de Vite (base
+de 18 px, `h1` de 56 px y `h2` de 24 px). Medido a 1920 px de ancho: logotipo de
+65 px, títulos de sección de 58,5 px, 33 tamaños en Diagnóstico territorial y
+cuerpo de 13,5 px, por debajo del mínimo de 14 px del VISUAL-CONTRACT §3. Se
+fija una escala única (`--fs-2xs` a `--fs-3xl`: de 12 a 30 px; `--fs-display`,
+de 40 a 50 px, solo para el logotipo y la cubierta del Perfil), y 1181
+declaraciones de pantalla pasan al paso más cercano; la impresión no cambia.
+
+**Pendiente.** Medir de nuevo en pantalla tras el despliegue. Auditoría visual
+completa (color, espaciado, botones, tarjetas). Pruebas de estrés y de
+funcionamiento. Revisar la duración de la vigilancia (45 minutos de límite) y
+el momento en que escribe en Firebase.
+
 ## 2026-12-11 · Estadística del INE y actualización automática de los expedientes
 
 **Hechos observados.** En Atarfe, la única descarga guardada (09/12/2026) tenía
