@@ -81,7 +81,7 @@ describe("presentación del proceso", () => {
     const previous = {...ws.externalProfileLibrary!.profiles[0], id: "p0", title: "Perfil anterior"};
     const processPresentation = {...readProcessPresentationPackage(JSON.stringify({
       schema: "compas-process-presentation/v1", municipalityId: "villa", profileTitle: previous.title,
-      pages: [{kind: "table", title: "Tabla anterior", source: "Informe", columns: ["Indicador"], rows: [["Asma"]]}],
+      pages: [{kind: "table", title: "Tabla anterior", source: "Informe", columns: ["Indicador", "Villa"], rows: [["Asma", "10"]]}],
     })), profileId: previous.id};
     ws.processPresentation = processPresentation;
     const activeId = ws.externalProfileLibrary!.activeId;
