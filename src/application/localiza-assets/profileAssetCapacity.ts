@@ -1,5 +1,5 @@
 import type { MunicipalityWorkspace } from "../../domain/workspace";
-import { readLocalizaAssets } from "./localizaAssetRecord";
+import { readLocalizaAssets, participationCounts } from "./localizaAssetRecord";
 import { capacityPatterns } from "./assetConnections";
 
 /** Material declarado del expediente, no una nueva interpretación ni un diagnóstico.
@@ -13,7 +13,7 @@ export function profileAssetCapacity(workspace: MunicipalityWorkspace) {
   const documentIds = new Set(activeLocaliza.map(d => d.id));
   const atoms = workspace.evidenceStore.atoms.filter(a => a.provenance?.documentId &&
     documentIds.has(a.provenance.documentId));
-  const reading = readLocalizaAssets(atoms, workspace.repository.assetValidations);
+  const reading = readLocalizaAssets(atoms, workspace.repository.assetValidations, workspace.repository.assetParticipationChecks);
   const records = reading.records.map(r => ({
     ...r,
     documentId: atoms.find(a => a.id === r.atomId)?.provenance?.documentId,
@@ -33,9 +33,10 @@ export function profileAssetCapacity(workspace: MunicipalityWorkspace) {
     municipalityId,
     localizaDocuments: activeLocaliza.map(d => ({ id: d.id, title: d.title, status: d.status })),
     records,
+    participationCounts: participationCounts(records),
     unstructured: reading.unstructured,
     validatedConnections: eligible.map(c => ({
-      ...c, asset: { atomId: c.asset.atomId, nombre: assetsById.get(c.asset.atomId)!.nombre },
+      ...c, asset: { atomId: c.asset.atomId, nombre: assetsById.get(c.asset.atomId)!.nombre, identificacionParticipativa: assetsById.get(c.asset.atomId)!.identificacionParticipativa },
       sourceDocumentId: assetsById.get(c.asset.atomId)!.documentId,
       effectStatus: c.evidence?.trim() ? "evidencia-citada-pendiente-de-cotejo" : "hipotesis",
     })),
@@ -44,6 +45,7 @@ export function profileAssetCapacity(workspace: MunicipalityWorkspace) {
     unavailableValidatedConnectionCount: validated.length - eligible.length,
     limitations: [
       "Los candidatos pendientes no cuentan como activos.",
+      "Distingue recursos (potencial), activos identificados participativamente (sí) y fichas sin constancia. Una validación documental histórica no sustituye el campo participativo. Integra los tres sin confundir su estatuto.",
       "Las conexiones son declaraciones técnicas; citar evidencia no acredita causalidad.",
       "La ausencia de conexión es una laguna del mapa declarado, no prueba de ausencia de recursos.",
       "No se calcula el patrón de activos conectados a determinantes sin problema documentado: falta la relación declarada de problemas.",

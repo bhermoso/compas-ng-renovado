@@ -1,6 +1,7 @@
 import { createContext, useContext, useRef, useState, type ReactNode } from 'react';
 import type { MunicipalityWorkspace } from '../../domain/workspace/MunicipalityWorkspace';
 import { evidenceHasDocument } from '../../domain/evidence';
+import { currentPredecessors } from '../../application/workspace/currentSources';
 import { PENDING_DOCUMENT_REVIEW } from '../../application/document-files/documentRevisions';
 import type { DocumentKind, MunicipalDocument } from '../../domain/repository';
 import { DocumentAccess } from './DocumentAccess.tsx';
@@ -175,7 +176,11 @@ export function DocumentationProvider({ workspace, children, canWrite = false, o
             </label>
             {selected.kind === 'health-report' && selected.status !== 'archived' && selected.status !== 'rejected' &&
               selected.tags.includes(PENDING_DOCUMENT_REVIEW) && onUseHealthReportRevision && <button type="button" onClick={async () => {
-                if (!window.confirm('¿Usar esta revisión en Diagnóstico? El Informe anterior se conservará archivado.')) return;
+                const replaced = currentPredecessors(workspace, { kind: 'health-report' }, selected.id);
+                const warning = replaced.length
+                  ? '\nSe eliminarán los ejemplares anteriores del ciclo actual junto con sus archivos: ' + replaced.map(document => document.title).join(', ') + '.'
+                  : '';
+                if (!window.confirm('¿Usar esta revisión en Diagnóstico?' + warning)) return;
                 try {
                   setOperationMessage('Procesando la revisión del Informe…');
                   await onUseHealthReportRevision(selected.id);

@@ -1,4 +1,6 @@
-import { readLocalizaAssets } from "./application/localiza-assets";
+import { readLocalizaAssets, recordParticipationCheck } from "./application/localiza-assets";
+import { LocalizaParticipationBatchPanel } from "./ui/components/LocalizaParticipationBatchPanel";
+import { applyParticipationBatch } from "./application/localiza-assets/localizaParticipationBatch";
 import { inspectProfileFreshness } from "./application/health-profile/profileFreshness";
 import { buildProfileUpdate, type ProfileUpdateKind } from "./application/health-profile/profileUpdater";
 import { compareProfileUpdate, profileUpdateBaseline, canApplyProfilePreview } from "./application/health-profile/profileUpdateDelta";
@@ -1970,20 +1972,8 @@ export default function App() {
       structure: declaresOpenAnswers ? "open-answers" : undefined,
     });
     if (result === null) return;
-    // El acto explícito de cargar bajo «Localiza Salud» por el responsable
-    // acredita la selección de las fichas incorporadas. No exigir otra validación.
-    const nextRepository = isLocaliza
-      ? addAssetValidation(result.repository, {
-          id: crypto.randomUUID(),
-          documentId: result.document.id,
-          atomIds: result.evidenceStore.atoms
-            .filter(a => evidenceHasDocument(a, result.document.id) && a.kind === "asset")
-            .map(a => a.id),
-          criteria: { title: "Selección expresa del inventario Activos Localiza Salud", version: "1" },
-          declaredBy: remoteClient.auth.currentUser?.email || "Responsable del expediente",
-          note: "Registro incorporado expresamente como listado de activos validados.",
-        })
-      : result.repository;
+    // La carga acredita procedencia, no identificación participativa. No crear validaciones globales.
+    const nextRepository = result.repository;
     setWorkspace(prev => {
       if (prev.municipality.identity.id !== workspace.municipality.identity.id) return prev;
       const next = { ...prev, repository: nextRepository, evidenceStore: result.evidenceStore, updatedAt: now };
@@ -4067,14 +4057,10 @@ export default function App() {
                 studiesLoaded: studies.map(Boolean),
                 studyEvidenceCount: atoms.filter(a => a.provenance.origin === "ibse" || a.provenance.origin === "complementary-study").length,
                 assetCount: assetDocs.flatMap(assetEntriesOfDocument).length,
-                ...((runtime.workspace.repository.assetValidations ?? []).length > 0
-                  ? {
-                      validatedAssetCount: readLocalizaAssets(
-                        atoms.filter((a) => a.kind === "asset" && assetDocs.some((d) => d.id === a.provenance?.documentId)),
-                        runtime.workspace.repository.assetValidations
-                      ).records.filter((r) => r.estado === "validado").length,
-                    }
-                  : {}),
+                validatedAssetCount: readLocalizaAssets(
+                  atoms.filter((a) => a.kind === "asset" && assetDocs.some((d) => d.kind === "localiza-salud" && d.id === a.provenance?.documentId)),
+                  runtime.workspace.repository.assetValidations, runtime.workspace.repository.assetParticipationChecks
+                ).records.filter((r) => r.identificacionParticipativa === "si").length,
               });
               return (
                 <DiagnosisControlRoom
@@ -4312,13 +4298,27 @@ export default function App() {
                 atoms={runtime.workspace.evidenceStore.atoms}
                 onDeleteDocument={handleDeleteDocument}
                 onRenameDocument={handleRenameDocument}
+                authorName={remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || ""}
+                {...(documentWriteAllowed ? { onParticipationCheck: (input: import("./ui/components/AssetParticipationCheckForm").ParticipationCheckInput) => {
+                  const repository = recordParticipationCheck(workspace.repository, workspace.evidenceStore.atoms, input);
+                  const next = { ...workspace, repository, updatedAt: repository.updatedAt };
+                  if (!saveWorkspaceToLocalStorage(next)) throw new Error("No se pudo guardar el cotejo. El expediente se conserva.");
+                  setWorkspace(next);
+                } } : {})}
               />
+              <LocalizaParticipationBatchPanel key={municipality.id} workspace={workspace} identity={municipality}
+                author={remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || ""}
+                {...(documentWriteAllowed ? {onApply: (raw: unknown) => {
+                  const next = applyParticipationBatch(workspace, raw, remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || "");
+                  if (!saveWorkspaceToLocalStorage(next)) throw new Error("No se pudo guardar el cotejo. El expediente se conserva.");
+                  setWorkspace(next);
+                }} : {})} />
               {(() => {
                 const localizaRecords = readLocalizaAssets(
                   runtime.workspace.evidenceStore.atoms.filter((a) => runtime.workspace.repository.documents.some((d) =>
                     d.kind === "localiza-salud" && d.status !== "archived" && d.status !== "rejected" && d.id === a.provenance?.documentId)),
-                  runtime.workspace.repository.assetValidations,
-                ).records.map((r) => ({ atomId: r.atomId, nombre: r.nombre }));
+                  runtime.workspace.repository.assetValidations, runtime.workspace.repository.assetParticipationChecks,
+                ).records.map((r) => ({ atomId: r.atomId, nombre: r.nombre, identificacionParticipativa: r.identificacionParticipativa }));
                 const author = remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || "";
                 return <>
               <AssetCandidatesPanel

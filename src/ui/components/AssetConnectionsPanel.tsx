@@ -4,6 +4,8 @@ import {
   type AssetConnection,
 } from "../../application/localiza-assets/assetConnections";
 
+import { PARTICIPATION_LABELS, type ParticipatoryIdentification } from "../../application/localiza-assets/localizaAssetRecord";
+
 const day = (iso: string) => new Date(iso).toLocaleDateString("es-ES");
 const STATUS_LABEL = { propuesta: "Propuesta", validada: "Validada", retirada: "Retirada" } as const;
 
@@ -14,7 +16,7 @@ const STATUS_LABEL = { propuesta: "Propuesta", validada: "Validada", retirada: "
 export function AssetConnectionsPanel({ municipalityId, connections, localizaRecords, authorName, onChange }: {
   municipalityId: string;
   connections: readonly AssetConnection[];
-  localizaRecords: readonly { atomId: string; nombre: string }[];
+  localizaRecords: readonly { atomId: string; nombre: string; identificacionParticipativa?: ParticipatoryIdentification }[];
   authorName: string;
   /** Sustituye la lista de conexiones del expediente; sin él, solo lectura. */
   onChange?: (next: AssetConnection[]) => void;
@@ -38,7 +40,7 @@ export function AssetConnectionsPanel({ municipalityId, connections, localizaRec
   function add(validate: boolean) {
     try {
       const asset = localizaRecords.find(r => r.atomId === atomId) ?? { atomId: "", nombre: "" };
-      const connection = createConnection({ municipalityId, asset, targetId, justification, population, gender, evidence, by: author, validate });
+      const connection = createConnection({ municipalityId, asset: { atomId: asset.atomId, nombre: asset.nombre }, targetId, justification, population, gender, evidence, by: author, validate });
       onChange?.([...connections, connection]);
       setJustification(""); setPopulation(""); setGender(""); setEvidence("");
       setMessage(validate ? "Conexión validada." : "Conexión registrada como propuesta: no cuenta hasta que se valide.");
@@ -51,9 +53,9 @@ export function AssetConnectionsPanel({ municipalityId, connections, localizaRec
     <div className="panel-header">
       <div>
         <p className="eyebrow">Activos para la salud</p>
-        <h3>Conexiones entre activos y determinantes</h3>
+        <h3>Conexiones entre recursos, activos y determinantes</h3>
       </div>
-      <p className="panel-note">El equipo técnico declara qué puede sostener cada recurso de Localiza Salud frente a un determinante o un tema. COMPÁS no deduce ninguna conexión. Sin evidencia citada, su efecto es una hipótesis. Solo las validadas cuentan.</p>
+      <p className="panel-note">El equipo técnico declara qué puede sostener cada recurso de Localiza Salud frente a un determinante o un tema. COMPÁS no deduce ninguna conexión. Sin evidencia citada, su efecto es una hipótesis. Solo cuentan las conexiones validadas; validar la conexión no convierte el recurso en activo comunitario.</p>
     </div>
 
     {patterns.unavailableConnections.length > 0 && <p role="status">{patterns.unavailableConnections.length} conexiones validadas no se cuentan porque su recurso no figura en el listado actual de Localiza Salud. Se conservan en el historial; requieren cotejo.</p>}
@@ -65,7 +67,7 @@ export function AssetConnectionsPanel({ municipalityId, connections, localizaRec
           ? "Ninguna conexión validada todavía."
           : `${patterns.connected.length} determinantes o temas con algún recurso conectado.`}</p>
         {patterns.connected.length > 0 && <ul>{patterns.connected.map(entry =>
-          <li key={`${entry.target.kind}:${entry.target.id}`}><strong>{entry.target.label}</strong>: {entry.assets.map(a => a.nombre).join(", ")}</li>)}</ul>}
+          <li key={`${entry.target.kind}:${entry.target.id}`}><strong>{entry.target.label}</strong>: {entry.assets.map(a => a.nombre + " (" + PARTICIPATION_LABELS[localizaRecords.find(r=>r.atomId===a.atomId)?.identificacionParticipativa ?? "no-consta"] + ")").join(", ")}</li>)}</ul>}
         <p><strong>Determinantes sin recurso conectado ({patterns.determinantsWithoutAsset.length}):</strong>{" "}
           {patterns.determinantsWithoutAsset.map(d => d.label).join(", ") || "ninguno"}. Es una laguna del mapa declarado, no la prueba de que no haya recursos.</p>
         <p><strong>Recursos sin conexión validada ({patterns.assetsWithoutConnection.length}):</strong>{" "}
@@ -77,7 +79,7 @@ export function AssetConnectionsPanel({ municipalityId, connections, localizaRec
           <label>Recurso{" "}
             <select value={atomId} onChange={event => setAtomId(event.currentTarget.value)}>
               <option value="">Recurso de Localiza Salud</option>
-              {localizaRecords.map(r => <option key={r.atomId} value={r.atomId}>{r.nombre}</option>)}
+              {localizaRecords.map(r => <option key={r.atomId} value={r.atomId}>{r.nombre} · {PARTICIPATION_LABELS[r.identificacionParticipativa ?? "no-consta"]}</option>)}
             </select>
           </label>
           <label>Determinante o tema{" "}

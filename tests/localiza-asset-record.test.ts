@@ -7,9 +7,14 @@ import {
   countAssetsByTematica,
   papeletaTopicsWithoutLocalizaTematica,
   parseLocalizaAssetAtom,
+  participationCounts,
+  recordParticipationCheck,
+  localizaResourceId,
   readLocalizaAssets,
   validatedCorrespondence,
 } from "../src/application/localiza-assets";
+import type { MunicipalDocumentRepository } from "../src/domain/repository";
+import type { EvidenceAtom } from "../src/domain/evidence";
 import { THEMATIC_TOPICS } from "../src/domain/thematic-prioritisation";
 
 const FIXTURE = resolve(
@@ -106,5 +111,51 @@ describe("tabla de correspondencia de temas", () => {
       "violencia-genero",
       "accidentes",
     ]);
+  });
+});
+
+describe("Distinción entre recurso y activo identificado participativamente", () => {
+  const url = "https://localizasalud.sanidad.gob.es/maparecursos/main/ResourcesSearchDetail.action?id=1234";
+  const row = ["Centro", "Descripción", "Cualquiera", "Mayores", "Bienestar emocional", "Municipio", "Localidad", url].join("\t");
+  const atom = { id:"a", municipalityId:"m", kind:"asset", title:"Centro", content:row, provenance:{documentId:"d",origin:"localiza-salud"} } as EvidenceAtom;
+  const repository = { municipalityId:"m", documents:[{id:"d",municipalityId:"m",kind:"localiza-salud",status:"uploaded"}], assetValidations:[] } as unknown as MunicipalDocumentRepository;
+  const input = {atomId:"a",documentId:"d",value:"si" as const,sourceUrl:url,checkedOn:"2026-12-09",declaredBy:"Equipo"};
+  const now = "2026-12-09T22:00:00Z";
+  it("distingue sí, no y no consta sin inferir por el título", () => {
+    const records = readLocalizaAssets([atom, {...atom,id:"b",content:row+"\tParticipativa: Sí"}, {...atom,id:"c",content:row+"\tParticipativa: No"}]).records;
+    expect(records.map(r=>r.identificacionParticipativa)).toEqual(["no-consta","si","no"]);
+    expect(participationCounts(records)).toEqual({total:3,activos:1,recursos:1,sinConstancia:1});
+    expect(readLocalizaAssets([{...atom,content:row+"\tSí"}]).unstructured).toHaveLength(1);
+  });
+  it("conserva una declaración documental anterior sin convertirla en reconocimiento comunitario", () => {
+    const validation={id:"v",documentId:"d",atomIds:["a"],criteria:{title:"Selección expresa",version:"1"},declaredBy:"Equipo",declaredAt:now};
+    const [r]=readLocalizaAssets([atom],[validation]).records;
+    expect(r.validacion?.criterios).toContain("Selección expresa");
+    expect(r.identificacionParticipativa).toBe("no-consta");
+  });
+  it("coteja individualmente sin mutar el documento ni el átomo; mantiene historial", () => {
+    const next=recordParticipationCheck(repository,[atom],input,now);
+    expect(next.documents).toBe(repository.documents);
+    expect(repository.assetParticipationChecks).toBeUndefined();
+    const [r]=readLocalizaAssets([atom],[],next.assetParticipationChecks).records;
+    expect(r.identificacionParticipativa).toBe("si");
+    expect(r.cotejoParticipativo?.sourceUrl).toBe(url);
+    const second=recordParticipationCheck(next,[atom],{...input,value:"no"}, "2026-12-09T22:01:00Z");
+    expect(second.assetParticipationChecks).toHaveLength(2);
+    expect(readLocalizaAssets([atom],[],second.assetParticipationChecks).records[0].identificacionParticipativa).toBe("no");
+  });
+  it("conserva la identidad establecida por el cotejo cuando el inventario no trae enlace", () => {
+    const withoutLink = { ...atom, content: row.replace(url, "") };
+    const next = recordParticipationCheck(repository, [withoutLink], input, now);
+    const changedId = { ...input, sourceUrl: url.replace("1234", "9999") };
+    expect(() => recordParticipationCheck(next, [withoutLink], changedId, now)).toThrow();
+    expect(next.assetParticipationChecks).toHaveLength(1);
+  });
+
+  it("rechaza fichas ajenas, enlaces no oficiales y fechas no válidas", () => {
+    for(const change of [{sourceUrl:url.replace("1234","9999")},{sourceUrl:"https://example.org/ResourcesSearchDetail.action?id=1234"},{checkedOn:"2026-12-10"},{checkedOn:"2026-02-31"},{documentId:"otro"},{declaredBy:""}]) {
+      expect(()=>recordParticipationCheck(repository,[atom],{...input,...change},now)).toThrow();
+    }
+    expect(localizaResourceId(url)).toBe("1234");
   });
 });

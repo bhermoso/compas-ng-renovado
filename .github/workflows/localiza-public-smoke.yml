@@ -1,0 +1,72 @@
+name: Localiza public smoke
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - 'scripts/localiza/read-details.mjs'
+      - 'scripts/localiza/read-territory.mjs'
+      - 'src/application/localiza-assets/localizaDetailText.ts'
+      - '.github/workflows/localiza-public-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Leer dos fichas públicas (Loja y Salamanca)
+        run: node --experimental-strip-types scripts/localiza/read-details.mjs --ids 11201,2022 --out "$RUNNER_TEMP/localiza-smoke.json"
+      - name: Cotejar estructura y campos sin publicar fichas
+        run: |
+          node --input-type=module -e '
+            import {readFileSync} from "node:fs";
+            const result=JSON.parse(readFileSync(process.env.RUNNER_TEMP+"/localiza-smoke.json","utf8"));
+            if(!result.completo || result.registros.length!==2) throw Error("Lectura incompleta");
+            if(result.registros.some(r=>r.identificacion_participativa==="no-consta"||!r.actividades.length||r.actividades.every(a=>a.identificacion_participativa==="no-consta"))) throw Error("No se han reconocido las casillas de recurso y actividad");
+            console.log("Estructura y casillas reconocidas en ambas fichas.");
+          '
+      - name: Inspeccionar formulario público de búsqueda territorial
+        run: |
+          node --input-type=module <<'JS'
+          import {chromium} from "playwright";
+          const b=await chromium.launch();
+          try{
+            const p=await b.newPage({locale:"es-ES"});
+            const r=await p.goto("https://localizasalud.sanidad.gob.es/maparecursos/main/ResourcesSearch%2Caction",{waitUntil:"domcontentloaded",timeout:30000});
+            if(!r?.ok()) throw Error("No se pudo consultar la búsqueda pública");
+            const controls=await p.locator("select,input,button").evaluateAll(els=>els.filter(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0).map(e=>({
+              tag:e.tagName,id:e.id,name:e.name,type:e.type,placeholder:e.placeholder,title:e.title,
+              label:Array.from(e.labels??[]).map(l=>l.innerText.trim()).join(" / "),
+              text:e.tagName==="BUTTON"?e.innerText:undefined,
+              ...(e.tagName==="SELECT"?{options:Array.from(e.options).slice(0,30).map(o=>({text:o.text,value:o.value})),count:e.options.length}:{}),
+              onclick:e.getAttribute("onclick"),onchange:e.getAttribute("onchange")
+            })));
+            console.log("PUBLIC_FORM "+JSON.stringify(controls));
+          }finally{await b.close();}
+          JS
+
+      - name: Descargar y verificar el listado completo de Zagra
+        run: |
+          cat > "$RUNNER_TEMP/localiza-zagra.json" <<'JSON'
+          {"schema":"compas-localiza-territorio/v1","expediente":{"id":"zagra","name":"Zagra"},"autonomousCommunity":"Andalucía","province":"Granada","members":[{"name":"Zagra","ineCode":"18913"}],"filters":{"identification":"all","resourceType":"all"}}
+          JSON
+          node scripts/localiza/read-territory.mjs --input "$RUNNER_TEMP/localiza-zagra.json" --out "$RUNNER_TEMP/localiza-zagra-listado.json"
+          node --input-type=module -e '
+            import {readFileSync} from "node:fs";
+            const result=JSON.parse(readFileSync(process.env.RUNNER_TEMP+"/localiza-zagra-listado.json","utf8"));
+            if(!result.completo || result.municipios.length!==1) throw Error("Falta el municipio consultado");
+            const [member]=result.municipios;
+            const ids=member.pages.flatMap(page=>page.ids);
+            if(member.name!=="Zagra" || !ids.length || ids.length!==member.expectedTotal ||
+               new Set(ids).size!==ids.length || member.registros.length!==ids.length ||
+               member.registros.some(row=>!ids.includes(row.id_localiza_salud))) throw Error("Listado incoherente o incompleto");
+            console.log("Listado territorial completo y consistente: "+ids.length+" fichas.");
+          '

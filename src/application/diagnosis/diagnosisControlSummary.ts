@@ -58,7 +58,7 @@ export interface DiagnosisControlSummary {
     studiesLoaded: number;
     totalStudies: number;
     assets: number;
-    /** Recursos con validación declarada; ausente si no consta ninguna declaración. */
+    /** Fichas con identificación participativa acreditada; ausente si no se ha calculado. */
     validatedAssets?: number;
     evidence: number;
     withoutTemporalDeclaration: number;
@@ -80,8 +80,8 @@ export interface DiagnosisControlInput {
   /** Recursos de activos incorporados (Localiza Salud u otro inventario). */
   assetCount: number;
   /**
-   * Recursos con declaración formal de validación como activos. Sin dato, no
-   * consta ninguna declaración y el recuento no distingue recursos de activos.
+   * Fichas con identificación participativa acreditada. Sin dato, no
+   * se ha calculado el recuento.
    */
   validatedAssetCount?: number;
 }
@@ -181,15 +181,15 @@ export function buildDiagnosisControlSummary(input: DiagnosisControlInput): Diag
     },
     {
       id: "assets",
-      label: "Activos para la salud",
+      label: "Recursos y activos para la salud",
       count: input.assetCount,
       value: input.validatedAssetCount !== undefined ? `${input.validatedAssetCount} de ${input.assetCount}` : String(input.assetCount),
-      state: input.assetCount === 0 ? "empty" : input.validatedAssetCount === undefined || input.validatedAssetCount === input.assetCount ? "ok" : "partial",
+      state: input.assetCount === 0 ? "empty" : "ok",
       detail: input.assetCount === 0
-        ? "Sin activos registrados."
+        ? "Sin registros de recursos."
         : input.validatedAssetCount !== undefined
-          ? `${input.assetCount} ${input.assetCount === 1 ? "recurso registrado" : "recursos registrados"}; ${input.validatedAssetCount} ${input.validatedAssetCount === 1 ? "validado" : "validados"} como ${input.validatedAssetCount === 1 ? "activo" : "activos"}.`
-          : "Recursos identificados en el territorio, sin declaración de validación.",
+          ? `${input.assetCount} ${input.assetCount === 1 ? "recurso registrado" : "recursos registrados"}; ${input.validatedAssetCount} ${input.validatedAssetCount === 1 ? "ficha con identificación participativa acreditada" : "fichas con identificación participativa acreditada"}.`
+          : "Registros de recursos; identificación participativa no calculada.",
     },
     {
       id: "frameworks",

@@ -33,7 +33,7 @@ describe("Diagnóstico territorial consolidado", () => {
     expect(html).not.toContain("Explorar el diagnóstico");
     expect(html).not.toContain("diagnosis-area-navigation");
     expect(html).toContain("Estudios complementarios");
-    expect(html).toContain("Activos para la salud");
+    expect(html).toContain("Recursos y activos para la salud");
     expect(html).toContain("Evidencias registradas");
     expect(html).toContain("Estado detallado de fuentes y módulos");
     expect(html).toContain("<details");
