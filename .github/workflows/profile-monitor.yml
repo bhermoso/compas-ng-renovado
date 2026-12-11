@@ -70,4 +70,6 @@ jobs:
       - name: Comprobar expedientes y guardar solo resultados en Firebase
         env:
           COMPAS_MONITOR_TOKEN: ${{ steps.auth.outputs.access_token }}
+          # Guarda descargas completas y prepara revisiones en borrador; «false» lo detiene.
+          COMPAS_MONITOR_AUTO_UPDATE: ${{ vars.COMPAS_MONITOR_AUTO_UPDATE }}
         run: node dist-monitor/monitor-profiles.js

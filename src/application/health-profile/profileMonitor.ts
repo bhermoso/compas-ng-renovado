@@ -41,7 +41,9 @@ export function monitorWorkspace(ws:MunicipalityWorkspace, workspaceRevision:str
  const state=!p?"no-profile":d.state==="review"||reviewIssues.length||evidenceChanged?"review":"partial";
  return {schema:"compas-profile-monitor/v1",checkedAt,workspaceRevision,profileId:p?.id??"",profileStatus:p?.status??"none",state,sourceState,sourceFailures:fresh?.failures.length??0,savedAt:saved?.retrievedAt??"",consultedAt:fresh?.retrievedAt??"",recommended:d.recommended,provisionalChanges:d.provisionalChanges,reviewFlagCount:d.flags.length,reviewIssues,evidenceChanged,evidenceFingerprint:evidenceFingerprint??"",pendingRevisions:d.stored.pendingRevisions,coverage:"INE/IECA sin malla; estructura y custodia parciales; no certifica razonamiento, fuentes no estructuradas ni salidas impresas."};
 }
-export type ProfileMonitorReport=ReturnType<typeof monitorWorkspace>;
+/** Lo que hizo la actualización automática en esa pasada (CONTRACT-PROFILE-UPDATER §12 bis). */
+export interface MonitorAutoUpdate { actions:string[]; savedDownload:boolean; revisionTitle?:string }
+export type ProfileMonitorReport=ReturnType<typeof monitorWorkspace>&{autoUpdate?:MonitorAutoUpdate};
 
 /** El cliente no confunde un informe mal formado con una comprobación válida. */
 export function parseMonitorReport(raw:unknown):ProfileMonitorReport|undefined {
@@ -50,6 +52,8 @@ export function parseMonitorReport(raw:unknown):ProfileMonitorReport|undefined {
   const r=JSON.parse(raw) as ProfileMonitorReport;
   const strings=(v:unknown):v is string[]=>Array.isArray(v)&&v.every(x=>typeof x==="string");
   if(!r||r.schema!=="compas-profile-monitor/v1"||!Number.isFinite(Date.parse(r.checkedAt))||typeof r.workspaceRevision!=="string"||!r.workspaceRevision||typeof r.profileId!=="string"||!["review","validated","none"].includes(r.profileStatus)||!["review","partial","no-profile"].includes(r.state)||!["same","changed","incomplete"].includes(r.sourceState)||!strings(r.reviewIssues)||!strings(r.recommended)||!strings(r.provisionalChanges)||typeof r.evidenceChanged!=="boolean"||typeof r.evidenceFingerprint!=="string"||typeof r.coverage!=="string"||typeof r.savedAt!=="string"||typeof r.consultedAt!=="string"||![r.sourceFailures,r.reviewFlagCount,r.pendingRevisions].every(v=>Number.isInteger(v)&&v>=0))return undefined;
+  const a=r.autoUpdate;
+  if(a!==undefined&&(!a||!strings(a.actions)||typeof a.savedDownload!=="boolean"||(a.revisionTitle!==undefined&&typeof a.revisionTitle!=="string")))return undefined;
   return r;
  }catch{return undefined;}
 }
