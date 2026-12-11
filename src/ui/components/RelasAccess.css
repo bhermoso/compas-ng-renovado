@@ -67,3 +67,9 @@
 }
 .admin-full-nav--floating button:focus-visible{outline:3px solid var(--amarillo);outline-offset:2px}
 @media print{.admin-full-nav--floating{display:none}}
+/* En pantallas estrechas el botón flotante tapaba el contenido: pasa a una línea
+   propia sobre la aplicación, en el flujo de la página. */
+@media (max-width: 760px){
+  .admin-full-nav--floating{position:static;padding:6px 12px 0;}
+  .admin-full-nav--floating button{opacity:1;box-shadow:none}
+}
