@@ -11,7 +11,7 @@
  */
 import type { MunicipalityWorkspace } from "../../domain/workspace";
 import type { TerritorialStatisticsSnapshot } from "../../domain/territorial-statistics/TerritorialStatistics";
-import { latestSnapshot, replacementLossReason } from "../territorial-statistics/snapshots";
+import { blockingFailures, latestSnapshot, replacementLossReason } from "../territorial-statistics/snapshots";
 import { replaceTerritorialSnapshots } from "../document-files/expedienteArchive";
 import { appendExternalProfile } from "./externalProfiles";
 import { inspectProfileFreshness } from "./profileFreshness";
@@ -35,13 +35,14 @@ export interface AutoUpdatePlan {
 export function shouldSaveDownload(saved: TerritorialStatisticsSnapshot | undefined, fresh: TerritorialStatisticsSnapshot | undefined, ineCode: string | undefined, municipalityId: string): string | true {
   if (!fresh) return "Sin consulta oficial.";
   if (fresh.municipalityId !== municipalityId || fresh.ineCode !== ineCode) return "La consulta no corresponde al municipio del expediente.";
-  if (fresh.failures.length) return `Consulta oficial con ${fresh.failures.length} incidencias: no se guarda.`;
+  const blocking = blockingFailures(fresh);
+  if (blocking.length) return `Consulta oficial con ${blocking.length} incidencias: no se guarda.`;
   if (!fresh.observations.some(o => o.value !== null)) return "La consulta oficial no trae valores.";
   if (!saved) return true;
   if (fresh.retrievedAt <= saved.retrievedAt) return "La descarga guardada es posterior a la consulta.";
   const loss = replacementLossReason(saved, fresh);
   if (loss) return `No sustituye a la guardada (CONTRACT-TERRITORIAL-STATISTICS §9.5): ${loss}`;
-  if (saved.failures.length || saved.catalogVersion !== fresh.catalogVersion) return true;
+  if (blockingFailures(saved).length || saved.catalogVersion !== fresh.catalogVersion) return true;
   return compareMonitorSources(saved, fresh) === "changed" ? true : "La descarga guardada sigue al día.";
 }
 

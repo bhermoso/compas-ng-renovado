@@ -74,3 +74,8 @@
 }
 .diagnosis-page .tsp-block.workspace-disclosure > :not(summary) { margin-top: 8px; }
 .diagnosis-page .tsp-block.workspace-disclosure > summary { padding-block: 8px; }
+
+/* Aviso antes de guardar una descarga incompleta o menos completa que la guardada. */
+.tsp-save-warning { margin: 8px 0; padding: 8px 12px; border: 1px solid var(--borde); border-left: 3px solid var(--rojo); background: var(--blanco); font-size: var(--fs-sm); line-height: 1.5; }
+.tsp-save-warning p { margin: 0 0 6px; }
+.tsp-save-warning label { display: flex; gap: 6px; align-items: center; font-weight: 600; }
