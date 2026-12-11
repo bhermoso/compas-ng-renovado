@@ -61,3 +61,19 @@ export function replacementLossReason(
   ].filter(Boolean);
   return `La descarga nueva no sustituye a la guardada porque es menos completa: ${parts.join("; ")}. Repite la descarga cuando las fuentes respondan.`;
 }
+
+/**
+ * Aviso antes de guardar una descarga con incidencias: cuántas consultas fallaron
+ * por fuente y qué supone. Sin incidencias, nada.
+ */
+export function incompleteDownloadNotice(next: TerritorialStatisticsSnapshot): string | undefined {
+  if (!next.failures.length) return undefined;
+  const bySource = new Map<string, number>();
+  for (const f of next.failures) {
+    const source = /^INE\b/.test(f.scope) ? "del INE" : /^(IECA|BADEA)\b/.test(f.scope) ? "del IECA" : "de otras fuentes";
+    bySource.set(source, (bySource.get(source) ?? 0) + 1);
+  }
+  const parts = [...bySource.entries()].map(([source, n]) => `${n} ${n === 1 ? "consulta" : "consultas"} ${source}`);
+  const list = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} y ${parts.at(-1)}` : parts[0];
+  return `La descarga llega incompleta: no respondieron ${list}. Si la guardas, el Perfil no podrá contrastar las cifras de esas fuentes y la vigilancia programada no la sustituirá por otra menos completa. Lo normal es repetirla cuando las fuentes respondan.`;
+}

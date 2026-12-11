@@ -11,6 +11,7 @@ import {
   annotateMirroredSources, mergeTerritorialResults, retrieveTerritorialStatistics, withIneMirror, revisionPackage, revisionResults, sectionCsv, sectionTable, type CoverageStatus,
 } from '../../application/territorial-statistics';
 import { replaceTerritorialSnapshots } from '../../application/document-files/expedienteArchive';
+import { incompleteDownloadNotice, replacementLossReason } from '../../application/territorial-statistics/snapshots';
 import './TerritorialStatisticsPanel.css';
 
 interface Props {
@@ -66,8 +67,14 @@ export function TerritorialStatisticsPanel({ municipalityId, municipalityName, i
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [candidates, setCandidates] = useState<Array<{ code: string; name: string }>>();
+  const [acceptIncomplete, setAcceptIncomplete] = useState<string>();
 
   const saved = snapshots ?? [];
+  // Antes de guardar: una descarga menos completa no sustituye a la guardada, y una
+  // con incidencias solo se guarda si la persona lo confirma sabiendo lo que falta.
+  const loss = fresh ? replacementLossReason(latestSnapshot(saved), fresh) : undefined;
+  const incomplete = fresh && !loss ? incompleteDownloadNotice(fresh) : undefined;
+  const canSave = !!fresh && !loss && (!incomplete || acceptIncomplete === fresh.id);
   const shown = fresh ?? saved.find(s => s.id === selectedId) ?? latestSnapshot(saved);
   const coverage = useMemo(() => shown ? profileCoverage(shown, activeProfile) : [], [shown, activeProfile]);
   const results = useMemo(() => shown ? revisionResults(shown) : [], [shown]);
@@ -125,9 +132,11 @@ export function TerritorialStatisticsPanel({ municipalityId, municipalityName, i
           <input value={code} onChange={e => setCode(e.target.value)} inputMode="numeric" maxLength={5} disabled={busy} placeholder="18011"/>
         </label>
         <button type="button" className="ep-primary" disabled={busy || !/^\d{5}$/.test(code.trim())} onClick={() => void run()}>Descargar indicadores</button>
-        {fresh && onSave && <button type="button" className="ep-primary" disabled={busy} onClick={() => void save()}>{saved.length ? 'Guardar y sustituir la anterior' : 'Guardar en el expediente'}</button>}
+        {fresh && onSave && <button type="button" className="ep-primary" disabled={busy || !canSave} onClick={() => void save()}>{saved.length ? 'Guardar y sustituir la anterior' : 'Guardar en el expediente'}</button>}
         {fresh && <button type="button" disabled={busy} onClick={() => { setFresh(undefined); setMessage(''); }}>Descartar descarga</button>}
       </div>
+      {fresh && loss && <p className="tsp-save-warning" role="alert">{loss}</p>}
+      {fresh && incomplete && <div className="tsp-save-warning" role="alert"><p>{incomplete}</p><label><input type="checkbox" checked={acceptIncomplete === fresh.id} onChange={e => setAcceptIncomplete(e.target.checked ? fresh.id : undefined)} disabled={busy}/> Guardar igualmente, sabiendo que está incompleta</label></div>}
       {!ineCode && <p className="ep-help">El expediente no tiene código INE registrado: indícalo para esta descarga o búscalo por el nombre del municipio. El código usado queda guardado con la descarga. <button type="button" disabled={busy} onClick={() => void lookup()}>Buscar el código de «{municipalityName}»</button></p>}
       {candidates && <p className="ep-help" role="status">{candidates.length === 0 ? `El INE no publica ningún municipio andaluz llamado «${municipalityName}». Si el ámbito no es un municipio, indica el código del municipio matriz.` : candidates.length === 1 ? `Código encontrado: ${candidates[0].code} (${candidates[0].name}). Compruébalo antes de descargar.` : `Varios municipios con ese nombre: ${candidates.map(c => `${c.code} (${c.name})`).join(', ')}.`}</p>}
       {progress && <div className="tsp-progress" role="status"><progress max={progress.total} value={progress.done}/> <span>{progress.label} ({progress.done + 1} de {progress.total})</span></div>}
