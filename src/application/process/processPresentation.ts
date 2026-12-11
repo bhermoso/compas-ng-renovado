@@ -1,3 +1,4 @@
+import { recoverProcessMeeting } from "./recoveredProcessMeeting";
 import { buildProcessMeeting, type ProcessMeeting } from "./processMeeting";
 import type { MunicipalityWorkspace } from "../../domain/workspace";
 import type { ExternalHealthProfile, ProfileResult } from "../../domain/health-profile/ExternalHealthProfile";
@@ -35,7 +36,7 @@ export interface TimelineItem { date: string; kindLabel: string; title: string; 
 export type Slide =
   | { type: "cover"; municipality: string; province?: string; profileTitle?: string; validatedAt?: string; inReview?: boolean; historical?: boolean }
   | { type: "journey"; items: Array<{ label: string; detail: string }> }
-  | { type: "meeting"; meeting: ProcessMeeting }
+  | { type: "meeting"; meeting: ProcessMeeting; historicalSource?: string }
   | { type: "timeline"; items: TimelineItem[]; page?: number; pages?: number }
   | { type: "figures"; eyebrow: string; title: string; figures: Figure[]; source: string }
   | { type: "comparison"; eyebrow: string; title: string; rows: Figure[]; source: string }
@@ -49,7 +50,7 @@ export type Slide =
   | { type: "youth-factors"; analysis: IBSEYouthAnalysis }
   | { type: "conclusions"; items: Array<{ id: string; headline: string }>; total: number; profileTitle: string }
   | { type: "recommendations"; items: Array<{ id: string; name: string; kind: string }>; profileTitle: string }
-  | { type: "documentary-page"; page: ProcessPresentationPage }
+  | { type: "documentary-page"; page: ProcessPresentationPage; historicalSource?: string }
   | { type: "closing"; municipality: string; goToPrioritization?: boolean; pendingChoices?: number; historical?: boolean };
 
 /** «1.508,96» → 1508.96; «+16,4» → 16.4. Sin número legible, undefined. */
@@ -202,16 +203,19 @@ export function buildProcessPresentation(workspace: MunicipalityWorkspace, optio
     ...(custom && profile?.status === "review" ? { inReview: true } : {}),
   }];
 
+  const recovered = recoverProcessMeeting(workspace, profile?.id);
+  const documented = (pages: ProcessPresentationPage[]): Slide[] =>
+    pages.map(page => ({ type: "documentary-page", page, historicalSource: recovered?.profileTitle }));
   const timeline = processTimeline(workspace, profile);
   const milestones = workspace.processMilestones?.length ?? 0;
   slides.push({
     type: "journey",
     items: [
-      { label: "Hitos", detail: milestones ? `${milestones} ${milestones === 1 ? "hito registrado" : "hitos registrados"}` : "Sin hitos registrados en el expediente." },
+      { label: "Hitos", detail: milestones ? `${milestones} ${milestones === 1 ? "hito registrado" : "hitos registrados"}` : recovered ? "El recorrido consta en la presentación anterior y se recupera a continuación." : "Sin hitos registrados en el expediente." },
       { label: "Diagnóstico", detail: workspace.healthReport ? "Informe de Salud incorporado." : "Sin Informe de Salud incorporado." },
       { label: "Perfil de Salud Local", detail: profile ? `${profile.title} · ${profile.status === "validated" ? "Validado" : "En revisión"}` : "Sin Perfil vigente." },
     ],
-  }, ...timeline);
+  }, ...timeline, ...documented(recovered?.history ?? []));
 
   if (custom && profile) {
     slides.push(...custom.pages.map(page => ({ type: "documentary-page" as const, page })));
@@ -290,6 +294,10 @@ export function buildProcessPresentation(workspace: MunicipalityWorkspace, optio
   }
 
   slides.push({ type: "meeting", meeting: buildProcessMeeting(workspace, profile) });
+  if (recovered) {
+    slides.push({ type: "meeting", meeting: recovered.meeting, historicalSource: recovered.profileTitle });
+    slides.push(...documented(recovered.supportingPages));
+  }
   slides.push({ type: "closing", municipality: identity.name });
   return slides;
 }

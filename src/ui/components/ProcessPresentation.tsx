@@ -372,6 +372,7 @@ function SlideView({ slide, onGoToCycle, step }: { slide: Slide; onGoToCycle: ()
       const { page } = slide;
       return (
         <section className="pp-slide pp-documentary">
+          {slide.historicalSource && <p className="pp-eyebrow">Recuperada de {slide.historicalSource}</p>}
           <h2>{page.title}</h2>
           {page.introduction && <p className="pp-documentary__intro">{page.introduction}</p>}
           {page.kind === "notes" ? (
@@ -406,12 +407,13 @@ function SlideView({ slide, onGoToCycle, step }: { slide: Slide; onGoToCycle: ()
       return (
         <section className="pp-slide">
           <p className="pp-eyebrow">Propuesta de trabajo · {slide.meeting.phase}</p>
-          <h2>Próxima reunión</h2>
+          <h2>{slide.historicalSource ? "Deliberación de la próxima reunión" : "Próxima reunión"}</h2>
           <p className="pp-meeting__progress">{slide.meeting.progress}</p>
           <ol className="pp-meeting__work">
             {slide.meeting.work.map(item => <li key={item}>{item}</li>)}
           </ol>
           <p className="pp-meeting__agreement"><strong>Acuerdo que se busca</strong> {slide.meeting.agreement}</p>
+          {slide.historicalSource && <Foot>{`Guion recuperado de ${slide.historicalSource}. Confirmar su vigencia en la sesión.`}</Foot>}
         </section>
       );
     case "closing":
