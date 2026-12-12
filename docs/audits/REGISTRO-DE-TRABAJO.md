@@ -78,11 +78,40 @@ historial de aprobaciones conservaba una de la revisión 0.11.0 con sesión del
 pide eliminarla. Se añade «Eliminar del historial» para entradas que no son la
 vigente y que ninguna consulta «elige» cita.
 
-**Pendiente.** Comprobar en Atarfe, Loja y Zagra la preselección de
-Priorización: depende de que cada Perfil vigente tenga su tabla de
-correspondencias validada. Leer en la web el informe de vigilancia de cada
-expediente y el expediente omitido. Decidir cómo garantizar la pasada de
-madrugada.
+**Cierre del día.** Web publicada al terminar: 5f9365f (PR #408). PR del día:
+#405 (preselección COMPÁS), #406 (borradores de versión incompatible), #407
+(la priorización COMPÁS no sustituye una decisión del Grupo Motor), #408
+(eliminar entradas del historial de aprobaciones). Suite: 3.338 pruebas
+superadas y 2 omitidas; lint con los 3 errores y el aviso previos.
+
+Estado de los expedientes tocados, observado en la web:
+
+- Zagra: Perfil 0.9.0 validado; tabla de correspondencias validada (R1, R2,
+  R3); decisión del Grupo Motor del 28/10/2026 restablecida (Envejecimiento
+  saludable; Bienestar emocional y salud mental), con la motivación y la
+  influencia originales perdidas; Plan de Acción con borradores de ambas
+  líneas, el de Hábitos saludables conservado y no adoptado; marco de
+  evaluación sin definir; necesidades no priorizadas sin documentar.
+- Atarfe: Perfil 0.12.0 validado y aprobado por el Grupo Motor en la sesión
+  del 26/11/2026; decisión del Grupo Motor del 26/11/2026 (Bienestar emocional
+  y salud mental); historial de aprobaciones depurado. La vigilancia señala
+  cambios pendientes para el Actualizador de perfiles.
+- Mientras el Perfil de Atarfe estuvo recién validado, Priorización mostró el
+  aviso de que la decisión del Grupo Motor debía confirmarse y no ofreció la
+  priorización COMPÁS: comprobación de la PR #407 con un expediente real.
+
+**Pendiente.**
+
+- Zagra y Atarfe: marco de evaluación de cada línea y necesidades no
+  priorizadas, exigibles para validar el Plan de Acción.
+- Atarfe: revisar los cambios detectados por la vigilancia en el Actualizador.
+- Comprobar la priorización COMPÁS en un expediente sin decisión del Grupo
+  Motor (Alfacar, Padul, Fuente Vaqueros o Churriana), con su tabla validada.
+- Leer en la web el informe de vigilancia por expediente y el omitido.
+- Decidir cómo garantizar la pasada de madrugada, que GitHub lanza con 9 a 15
+  horas de retraso.
+- Las aceptaciones de la priorización COMPÁS anteriores a la PR #407 pudieron
+  sustituir decisiones sin archivarlas; solo se aceptó en Zagra.
 
 
 ## 2026-12-11 · Integración de Localiza Salud y auditoría de ramas
