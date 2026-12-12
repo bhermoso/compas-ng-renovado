@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { archivedHealthReportCandidates } from "../../application/health-report/linkArchivedHealthReport";
 import { institutionalHealthReportTitle } from "../../application/health-profile";
 import type { HealthReportDocument, HealthReportSection } from "../../domain/health-report";
 import type { MunicipalDocumentRepository } from '../../domain/repository';
@@ -8,11 +9,28 @@ import { DocumentReference } from './Documentation';
 interface HealthReportViewerProps {
   healthReport?: HealthReportDocument;
   repository?: MunicipalDocumentRepository;
+  onLinkArchivedReport?: (id: string) => Promise<void>;
 }
 
-export function HealthReportViewer({ healthReport, repository }: HealthReportViewerProps) {
+export function HealthReportViewer({ healthReport, repository, onLinkArchivedReport }: HealthReportViewerProps) {
   const [open, setOpen] = useState(false);
 
+  const [selectedId, setSelectedId] = useState("");
+  const [linking, setLinking] = useState(false);
+  const [linkError, setLinkError] = useState("");
+  const candidates = healthReport ? [] : archivedHealthReportCandidates(repository);
+  async function linkReport() {
+    if (!selectedId || !onLinkArchivedReport) return;
+    setLinkError("");
+    setLinking(true);
+    try {
+      await onLinkArchivedReport(selectedId);
+    } catch (error) {
+      setLinkError(error instanceof Error ? error.message : "No se pudo vincular el Informe de Salud.");
+    } finally {
+      setLinking(false);
+    }
+  }
   const loaded = healthReport !== undefined;
   const sourceDocument = repository?.documents.find(d => d.id === healthReport?.linkedDocumentId);
 
@@ -29,7 +47,7 @@ export function HealthReportViewer({ healthReport, repository }: HealthReportVie
       <span className="fde-source-toggle__name">Informe de Salud</span>
       <span className="fde-source-toggle__subtitle">Fuente diagnóstica primaria</span>
       <span className="fde-source-toggle__status">
-        {healthReport ? institutionalHealthReportTitle(healthReport.municipalityId, healthReport.title) : "Sin informe"}
+        {healthReport ? institutionalHealthReportTitle(healthReport.municipalityId, healthReport.title) : candidates.length ? "Informes en el archivo pendientes de vincular" : "Sin informe"}
       </span>
       <span className="fde-source-toggle__arrow">{open ? "▲" : "▼"}</span>
     </button>
@@ -52,8 +70,20 @@ export function HealthReportViewer({ healthReport, repository }: HealthReportVie
               </p>
             </div>
             <p className="empty-state">
-              No hay ningún Informe de Salud cargado en este espacio de trabajo.
+              {candidates.length ? "Puedes vincular un informe cuyo texto se conserva en el archivo. La ficha y sus antecedentes seguirán disponibles." : "No hay ningún Informe de Salud cargado en este espacio de trabajo."}
             </p>
+            {candidates.length > 0 && <div>
+              <label>Informe del archivo{" "}
+                <select value={selectedId} onChange={event => setSelectedId(event.currentTarget.value)} disabled={linking || !onLinkArchivedReport}>
+                  <option value="">Seleccionar informe</option>
+                  {candidates.map(document => <option key={document.id} value={document.id}>{document.title}</option>)}
+                </select>
+              </label>{" "}
+              <button type="button" disabled={!selectedId || linking || !onLinkArchivedReport} onClick={() => void linkReport()}>
+                {linking ? "Guardando en Firebase…" : "Vincular como Informe de Salud"}
+              </button>
+              {linkError && <p role="alert">{linkError}</p>}
+            </div>}
           </div>
 
 

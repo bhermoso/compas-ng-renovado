@@ -1,3 +1,4 @@
+import { linkArchivedHealthReport } from "./application/health-report/linkArchivedHealthReport";
 import { applyTerritorialSearch } from "./application/localiza-assets/localizaTerritoryResult";
 import { localizaTerritoryScope } from "./application/localiza-assets/localizaTerritoryScope";
 import { readLocalizaAssets, recordParticipationCheck } from "./application/localiza-assets";
@@ -2247,6 +2248,26 @@ export default function App() {
   // DOCX → extrae texto vía mammoth → genera EvidenceAtoms del tipo correspondiente.
   // PDF → extrae texto; si no lo hay, conserva la referencia e informa de la limitación.
   // D-HR-01 no aplica aquí: estos tipos SÍ pueden generar EvidenceAtoms.
+  async function handleLinkArchivedHealthReport(documentId: string): Promise<void> {
+    const municipalityId = workspace.municipality.identity.id;
+    if (!documentWriteAllowed || remoteHydratedMunicipalityId !== municipalityId || pendingIndexedDbHydrationId) {
+      throw new Error("Recupera el expediente de Firebase con permiso de edición antes de vincular el informe.");
+    }
+    if (profileSaveInFlightRef.current) throw new Error("Hay otra operación documental en curso.");
+    const now = new Date().toISOString();
+    const next = linkArchivedHealthReport(workspace, documentId, now);
+    profileSaveInFlightRef.current = true;
+    try {
+      await saveReviewedWorkspace(next, undefined, workspace);
+      setWorkspace(current => current.municipality.identity.id === municipalityId && !current.healthReport
+        ? { ...current, healthReport: next.healthReport, updatedAt: now }
+        : current);
+      setRemotePersistenceMessage("Informe de Salud vinculado y guardado en Firebase.");
+    } finally {
+      profileSaveInFlightRef.current = false;
+    }
+  }
+
   async function handleUseHealthReportRevision(documentId: string): Promise<void> {
     if (!documentWriteAllowed) throw new Error("Necesitas permiso de edición sobre este expediente.");
     const original = workspace.documentOriginals?.find(file => file.documentId === documentId);
@@ -4224,6 +4245,7 @@ export default function App() {
               <HealthReportViewer
                 healthReport={runtime.workspace.healthReport}
                 repository={runtime.workspace.repository}
+                onLinkArchivedReport={documentWriteAllowed ? handleLinkArchivedHealthReport : undefined}
               />
             </DiagnosisModuleSection>
             <DiagnosisModuleSection id="diag-mod-studies" title="Estudios complementarios" description="Carga por instrumento, ajuste IBSE y resultados" open={openDiagModules.has("studies")} onToggle={(open) => toggleDiagnosisModule("studies", open)}>
@@ -4587,6 +4609,12 @@ export default function App() {
                   ? <>Vigente: <strong>{active.title}</strong>{profilePeriodLabel(active.title, active.period) && ` · ${profilePeriodLabel(active.title, active.period)}`} · {active.status === "validated" ? "validada" : "en revisión"}{pending > 0 && ` · ${pending} ${pending === 1 ? "revisión pendiente" : "revisiones pendientes"}`}</>
                   : "Ningún Perfil incorporado. El Perfil se elabora fuera de COMPÁS y condiciona la priorización y el Plan de Acción."}</p>}
               />
+              {!awaitingSharedWorkspace && !active && <p className="panel-note">
+                {workspace.healthReport
+                  ? "El expediente ya tiene un Informe de Salud disponible para preparar el Perfil."
+                  : "Puedes incorporar un Perfil existente o empezar por registrar las fuentes del diagnóstico."}{" "}
+                <button type="button" onClick={() => setView("repositorio")}>Ir a Diagnóstico territorial</button>
+              </p>}
               {awaitingSharedWorkspace ? <p role="status">{remotePersistenceMessage ?? "Recuperando el expediente…"}</p> : <ExternalProfileDashboard
                 auditWorkspace={workspace}
                 compact
