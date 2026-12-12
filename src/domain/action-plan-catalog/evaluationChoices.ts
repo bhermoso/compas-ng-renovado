@@ -84,3 +84,35 @@ export function frameworkFromChoices(
     objectiveChoices: kept,
   };
 }
+
+/**
+ * Preselección COMPÁS del marco (12/12/2026): la pregunta del semáforo
+ * respecto al punto de partida, medición al cierre de cada año del Plan, la
+ * línea base registrada en la ficha si existe o, si no, una primera medición
+ * antes de las actuaciones; responsable, la coordinación del Grupo Motor.
+ */
+export const PRESELECTED_RESPONSIBLE = "Coordinación del Grupo Motor";
+export function preselectedChoice(option: EvaluationChoiceOptions): Required<EvaluationObjectiveChoice> {
+  return {
+    question: option.questions[0],
+    moment: "Al cierre de cada año del Plan",
+    baseline: option.baselines.find(b => b.startsWith("Línea base registrada")) ??
+      option.baselines.find(b => b.startsWith("Primera medición")) ?? option.baselines[0],
+  };
+}
+
+/** Completa con la preselección lo que falte, sin tocar lo ya elegido. */
+export function acceptPreselectedChoices(
+  options: readonly EvaluationChoiceOptions[],
+  framework: PLSEvaluationFramework | undefined,
+): PLSEvaluationFramework | undefined {
+  const saved = framework?.objectiveChoices ?? {};
+  const choices: Record<string, EvaluationObjectiveChoice> = { ...saved };
+  for (const option of options) choices[option.code] = { ...preselectedChoice(option), ...stripEmpty(saved[option.code]) };
+  const responsible = framework?.objectiveChoices && framework.evaluationResponsible ? framework.evaluationResponsible : PRESELECTED_RESPONSIBLE;
+  return frameworkFromChoices(options, choices, responsible);
+}
+
+function stripEmpty(choice: EvaluationObjectiveChoice | undefined): EvaluationObjectiveChoice {
+  return Object.fromEntries(Object.entries(choice ?? {}).filter(([, v]) => v)) as EvaluationObjectiveChoice;
+}

@@ -1,5 +1,6 @@
 import { buildDefinitiveActionPlanProjection } from "../../domain/action-plan-catalog/DefinitiveActionPlanProjection";
-import { EVALUATION_RESPONSIBLES, evaluationChoiceOptions, frameworkFromChoices } from "../../domain/action-plan-catalog/evaluationChoices";
+import { compasPlanDraft } from "../../application/action-plan/compasPrioritisation";
+import { EVALUATION_RESPONSIBLES, PRESELECTED_RESPONSIBLE, acceptPreselectedChoices, evaluationChoiceOptions, frameworkFromChoices, preselectedChoice } from "../../domain/action-plan-catalog/evaluationChoices";
 import type { EvaluationObjectiveChoice } from "../../domain/health-plan/LocalHealthPlanDocument";
 import type { IndicatorWorksheet } from "../../domain/action-plan-catalog/IndicatorWorksheet";
 import { actionPlanElementCode } from "../../domain/action-plan-catalog/ActionPlanNotation";
@@ -68,11 +69,13 @@ function SavedDraftReadOnly({draft}: {draft: PlanPreparationDraft}) {
  </details>;
 }
 
-export function PlanPreparationPanel({module, municipalityId, municipalityName, draft, onChange, review, onReviewChange, canEditProposal=true, canReview=false, reviewIsCurrent=true, renderWorksheet, worksheets, persistenceMessage, adoption, adoptedByCompas = false, priorityTitles = []}: {
+export function PlanPreparationPanel({module, municipalityId, municipalityName, draft, onChange, review, onReviewChange, canEditProposal=true, canReview=false, reviewIsCurrent=true, renderWorksheet, worksheets, persistenceMessage, adoption, adoptedByCompas = false, compasObjectiveCodes, priorityTitles = []}: {
  /** Relación de la línea con la decisión del Grupo Motor; sin valor, no se muestra. */
  adoption?: "adopted" | "consultation";
  /** La adopción procede de la priorización COMPÁS aceptada, no de una decisión del Grupo Motor. */
  adoptedByCompas?: boolean;
+ /** Preselección COMPÁS de objetivos (tabla de correspondencias validada); se ofrece mientras la línea no tenga decisiones. */
+ compasObjectiveCodes?: readonly string[];
  priorityTitles?: readonly string[];
  persistenceMessage?: string;
  /** Nombre visible del ámbito; si falta, se usa su identificador. */
@@ -283,6 +286,14 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
  const supportDocs = (module.supportDocumentIds ?? []).map(getSupportDocument).filter(doc => doc !== undefined);
  const specificCount = module.generalObjectives.reduce((sum, general) => sum + general.specificObjectives.length, 0);
  const framework = evaluationFrameworkStatus(draft?.evaluationFramework, requiredObjectives);
+ const noDecisions = !draft || Object.values(draft.decisions).every(d => d.status === "pending");
+ const compasCodes = new Set(compasObjectiveCodes ?? []);
+ const compasOffered = !consultation && canEditProposal && noDecisions && compasCodes.has(module.id);
+ const compasSpecifics = module.generalObjectives.flatMap(g => g.specificObjectives).filter(sp => compasCodes.has(sp.code));
+ function acceptCompasObjectives() {
+  const proposal = compasPlanDraft(module, municipalityId, compasCodes, new Date().toISOString());
+  onChange({...proposal, unaddressedNeeds: draft?.unaddressedNeeds, evaluationFramework: draft?.evaluationFramework});
+ }
  const legacyFramework = draft?.evaluationFramework && !draft.evaluationFramework.objectiveChoices ? draft.evaluationFramework : undefined;
  const evaluationReference = module.evaluationReference;
  const referenceObjective = evaluationReference && repertoireEntry(evaluationReference.objective);
@@ -307,6 +318,12 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
    {module.cautions.length > 0 && <details className="pcm-guidance-fold"><summary>Alcance de la línea</summary><ul>{module.cautions.map(caution => <li key={caution}>{caution}</li>)}</ul></details>}
    {supportDocs.length > 0 && <p className="pcm-element-provenance">Documentos de apoyo: {supportDocs.map((doc, i) => <span key={doc.id} className="pcm-support-doc">{i > 0 && " · "}<SupportDocumentLink doc={doc}/></span>)}</p>}
   </header>
+  {compasOffered && <div className="pcm-compas-preselection" role="status">
+   <p><strong>Preselección COMPÁS.</strong> {compasSpecifics.length
+    ? `La tabla de correspondencias validada relaciona esta línea con ${compasSpecifics.length} objetivo${compasSpecifics.length === 1 ? "" : "s"} específico${compasSpecifics.length === 1 ? "" : "s"}: ${compasSpecifics.map(sp => actionPlanElementCode(module, sp.code)).join(", ")}. Al aceptarla entran con su indicador; el resto queda excluido y se puede incluir después.`
+    : "La tabla de correspondencias validada relaciona esta línea sin precisar objetivos: al aceptarla entran todos, con sus indicadores."}</p>
+   <button type="button" className="tp-panel__open-btn" onClick={acceptCompasObjectives}>Aceptar preselección COMPÁS</button>
+  </div>}
   {consultation && <p className="panel-note">El Grupo Motor no ha adoptado esta línea. Puedes consultar sus objetivos, indicadores y fichas; para incorporarla al Plan, el Grupo Motor debe adoptarla en «Priorización».</p>}
   {!consultation && <details className="pcm-guidance-fold"><summary>Cómo revisar y editar</summary>
   <aside className="pcm-guidance" aria-label="Cómo revisar la propuesta">
@@ -399,9 +416,13 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
     {evaluationOptions.length === 0
      ? <p className="panel-note">Incluye al menos un objetivo específico para definir su evaluación.</p>
      : <>
+      {canEditProposal && !consultation && framework.state !== "complete" && <div className="pcm-compas-preselection" role="status">
+       <p><strong>Preselección COMPÁS.</strong> Los menús sin elección muestran la propuesta: la pregunta del semáforo respecto al punto de partida, medición al cierre de cada año del Plan, la línea base registrada en la ficha del indicador o, si no la hay, una primera medición antes de las actuaciones, y la coordinación del Grupo Motor como responsable. Se registra al aceptarla o al cambiar cada menú.</p>
+       <button type="button" className="tp-panel__open-btn" onClick={() => emitDraftPatch({evaluationFramework: acceptPreselectedChoices(evaluationOptions, draft?.evaluationFramework)})}>Aceptar preselección COMPÁS</button>
+      </div>}
       <label>Responsable de evaluación de la línea
        <select aria-label="Responsable de evaluación" disabled={!canEditProposal || consultation}
-        value={draft?.evaluationFramework?.objectiveChoices ? draft.evaluationFramework.evaluationResponsible : ""}
+        value={draft?.evaluationFramework?.objectiveChoices && draft.evaluationFramework.evaluationResponsible ? draft.evaluationFramework.evaluationResponsible : PRESELECTED_RESPONSIBLE}
         onChange={e => updateEvaluationChoice(null, "responsible", e.target.value)}>
         <option value="">Elige una opción</option>
         {EVALUATION_RESPONSIBLES.map(option => <option key={option} value={option}>{option}</option>)}
@@ -411,14 +432,14 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
        const choice = draft?.evaluationFramework?.objectiveChoices?.[option.code];
        const select = (field: keyof EvaluationObjectiveChoice, label: string, values: string[]) => <label>{label}
         <select aria-label={`${label} · ${option.objective.split(" · ")[0]}`} disabled={!canEditProposal || consultation}
-         value={choice?.[field] && values.includes(choice[field]!) ? choice[field] : ""}
+         value={choice?.[field] && values.includes(choice[field]!) ? choice[field] : preselectedChoice(option)[field]}
          onChange={e => updateEvaluationChoice(option.code, field, e.target.value)}>
          <option value="">Elige una opción</option>
          {values.map(value => <option key={value} value={value}>{value}</option>)}
         </select>
        </label>;
        return <fieldset key={option.code} className="pcm-framework__objective">
-        <legend>{option.objective}</legend>
+        <legend>{option.objective}{(!choice?.question || !choice.moment || !choice.baseline) && <small> · preselección sin registrar</small>}</legend>
         <p className="panel-note">Indicador · {option.indicator}</p>
         {select("question", "Pregunta de evaluación", option.questions)}
         {select("moment", "Momento de medición", option.moments)}

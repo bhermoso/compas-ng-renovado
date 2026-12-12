@@ -72,6 +72,7 @@ import {
   appliedCorrespondence, latestCorrespondence, proposedMarks, type RecommendationLineCorrespondence,
 } from "./application/action-plan/recommendationLineCorrespondence";
 import { compasPlanDrafts, compasPrioritisation } from "./application/action-plan/compasPrioritisation";
+import { proposeUnaddressedNeeds } from "./application/action-plan/correspondenceProposal";
 import { choicesByTarget } from "./application/health-profile/profileChoices";
 import { CompasPrioritisationPanel } from "./ui/components/CompasPrioritisationPanel";
 import { MunicipalChoicePanel, MunicipalChoiceSpace } from "./ui/components/MunicipalChoice";
@@ -4565,6 +4566,16 @@ export default function App() {
                 return true;
               }}
               drafts={workspace.planPreparationDrafts ?? []}
+              compasObjectiveCodes={compasPrioritisation(choiceCatalogLines, correspondenceApplied, compasRecommendationIds)?.codes}
+              proposedNeeds={(() => {
+                const selection = workspace.deliberativePrioritySelection;
+                if (!selection || !runtime.lectura || runtime.prioritySelectionIsStale || correspondenceApplied?.status !== "validated") return [];
+                return proposeUnaddressedNeeds({
+                  recommendations: (choiceProfile?.recommendations ?? []).filter(r => compasRecommendationIds.includes(r.id)),
+                  rows: correspondenceApplied.rows, lines: choiceCatalogLines,
+                  adoptedModuleIds: selection.adoptedModuleIds ?? [], decision: { decidedAt: selection.decidedAt, compas: selection.modality === "compas" },
+                });
+              })()}
               onDraftChange={handlePlanPreparationChange}
               worksheets={workspace.indicatorWorksheets ?? []}
               onWorksheetChange={handleIndicatorWorksheetChange}

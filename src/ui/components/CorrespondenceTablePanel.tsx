@@ -5,13 +5,15 @@ import {
   createCorrespondence, normaliseRows,
   type CorrespondenceRow, type RecommendationLineCorrespondence,
 } from "../../application/action-plan/recommendationLineCorrespondence";
+import { proposeCorrespondenceRows } from "../../application/action-plan/correspondenceProposal";
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("es-ES");
 
 /**
  * Tabla de correspondencias entre recomendaciones del Perfil y líneas del
  * catálogo (CONTRACT-ACTION-PLAN-CATALOG §15 bis). La declara y valida una
- * persona; COMPÁS solo la aplica a la propuesta de partida de «<Municipio> elige».
+ * persona. Sin tabla registrada, llega con la propuesta de COMPÁS (§15 bis,
+ * 12/12/2026), que se valida tal cual o se cambia antes.
  */
 export function CorrespondenceTablePanel({ municipalityId, profileId, profileValidated, recommendations, lines, latest, authorName, onSave }: {
   municipalityId: string;
@@ -26,7 +28,8 @@ export function CorrespondenceTablePanel({ municipalityId, profileId, profileVal
   /** Guarda una tabla nueva en el historial del expediente; sin él, solo lectura. */
   onSave?: (table: RecommendationLineCorrespondence) => Promise<void> | void;
 }) {
-  const [rows, setRows] = useState<CorrespondenceRow[]>(() => latest?.rows ?? []);
+  const [rows, setRows] = useState<CorrespondenceRow[]>(() => latest?.rows ?? proposeCorrespondenceRows(recommendations, lines));
+  const proposed = !latest;
   const [author, setAuthor] = useState(authorName);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -45,7 +48,7 @@ export function CorrespondenceTablePanel({ municipalityId, profileId, profileVal
     setRows(current => current.map(row => row.recommendationId !== recommendationId || row.moduleId !== moduleId ? row : {
       ...row, specificCodes: on ? [...row.specificCodes, code] : row.specificCodes.filter(item => item !== code),
     }));
-  const changed = JSON.stringify(normaliseRows(rows, lines)) !== JSON.stringify(latest?.rows ?? []);
+  const changed = proposed || JSON.stringify(normaliseRows(rows, lines)) !== JSON.stringify(latest?.rows ?? []);
 
   async function save(validate: boolean) {
     if (!onSave || !profileId) return;
@@ -66,7 +69,8 @@ export function CorrespondenceTablePanel({ municipalityId, profileId, profileVal
   }
 
   return <div className="mce-correspondence">
-    <p>Relaciona cada recomendación del Perfil vigente con las líneas del catálogo que justifica y, si procede, con sus objetivos específicos. Una línea sin objetivos marcados entra en la propuesta solo como línea. COMPÁS no propone ninguna relación: aplica la tabla validada a la propuesta de partida de «elige», que el equipo técnico puede cambiar antes de generar el diccionario.</p>
+    <p>Relaciona cada recomendación del Perfil vigente con las líneas del catálogo que justifica y, si procede, con sus objetivos específicos. Una línea sin objetivos marcados entra en la propuesta solo como línea. La tabla validada sirve de partida a la priorización COMPÁS, a los objetivos de las líneas adoptadas y a la consulta «elige».</p>
+    {proposed && <p className="mce-note"><strong>Propuesta de COMPÁS.</strong> Cada recomendación va a la línea del catálogo que nombra su encabezado, con los objetivos específicos que comparten vocabulario con su texto (hasta tres). Las recomendaciones de método no nombran ninguna línea y quedan sin marcar. Nada queda registrado hasta guardar: valídala tal cual o cambia las marcas antes.</p>}
     <p role="status">{latest
       ? latest.status === "validated"
         ? `Tabla vigente validada por ${latest.validatedBy} el ${day(latest.validatedAt ?? latest.recordedAt)}.`
@@ -100,7 +104,7 @@ export function CorrespondenceTablePanel({ municipalityId, profileId, profileVal
         <label>Quién registra <input value={author} disabled={busy} onChange={event => setAuthor(event.currentTarget.value)} /></label>
         <p>
           <button type="button" disabled={busy || (!changed && latest?.status === "draft")} onClick={() => void save(false)}>Guardar borrador</button>{" "}
-          <button type="button" className="tp-panel__open-btn" disabled={busy || (!changed && latest?.status === "validated")} onClick={() => void save(true)}>Validar la tabla</button>
+          <button type="button" className="tp-panel__open-btn" disabled={busy || (!changed && latest?.status === "validated")} onClick={() => void save(true)}>{proposed ? "Aceptar la propuesta COMPÁS y validar la tabla" : "Validar la tabla"}</button>
         </p>
       </div>
       : <p className="mce-note">Para registrar la tabla hace falta recuperar el expediente compartido con permiso de edición.</p>}

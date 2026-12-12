@@ -27,9 +27,12 @@ function fichaStatusLabel(status: ActionPlanTraceabilityLink["indicatorFichaStat
 function UnaddressedNeedsEditor({
   active,
   onDraftChange,
+  proposedNeeds = [],
 }: {
   active: DefinitiveActionPlanModuleProjection[];
   onDraftChange: (draft: PlanPreparationDraft) => void;
+  /** Propuesta de COMPÁS: recomendaciones del Perfil sin línea adoptada. */
+  proposedNeeds?: readonly UnaddressedNeed[];
 }) {
   const targetItem = active.find((item) => item.draft);
   const currentNeeds = targetItem?.draft?.unaddressedNeeds;
@@ -37,6 +40,7 @@ function UnaddressedNeedsEditor({
   const [newTitle, setNewTitle] = useState("");
   const [newJustification, setNewJustification] = useState("");
   const [message, setMessage] = useState("");
+  const [discarded, setDiscarded] = useState<string[]>([]);
 
   if (!targetItem?.draft) return null;
   const draft = targetItem.draft;
@@ -79,6 +83,13 @@ function UnaddressedNeedsEditor({
   }
 
   const noneLeft = currentNeeds !== undefined && currentNeeds.length === 0;
+  const pendingProposals = proposedNeeds.filter(p => !(currentNeeds ?? []).some(n => n.id === p.id));
+  const selectedProposals = pendingProposals.filter(p => !discarded.includes(p.id));
+  function acceptProposals() {
+    onDraftChange({ ...draft, unaddressedNeeds: [...(currentNeeds ?? []), ...selectedProposals.map(p => ({ ...p }))] });
+    setDiscarded([]);
+    setMessage(`${selectedProposals.length === 1 ? "Necesidad registrada" : `${selectedProposals.length} necesidades registradas`}. Se pueden editar o eliminar una a una.`);
+  }
 
   return (
     <section
@@ -135,6 +146,25 @@ function UnaddressedNeedsEditor({
           Pendiente de documentar. Usa el formulario o declara que todas están incluidas.
         </p>
       ) : null}
+
+      {pendingProposals.length > 0 && (
+        <div className="pcm-compas-preselection" role="status">
+          <p><strong>Preselección COMPÁS.</strong> Recomendaciones del Perfil vigente que la tabla de correspondencias validada no relaciona con ninguna línea adoptada. La justificación solo recoge lo que consta; las razones del Grupo Motor, si las hay, se añaden después.</p>
+          <ul style={{ listStyle: "none", padding: 0 }}>
+            {pendingProposals.map(p => (
+              <li key={p.id}>
+                <label>
+                  <input type="checkbox" checked={!discarded.includes(p.id)}
+                    onChange={e => setDiscarded(d => e.currentTarget.checked ? d.filter(x => x !== p.id) : [...d, p.id])} />{" "}
+                  <strong>{p.title}</strong>
+                </label>
+                <p className="panel-note" style={{ margin: "0.2rem 0 0.5rem 1.6rem" }}>{p.justification}</p>
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="tp-panel__open-btn" disabled={!selectedProposals.length} onClick={acceptProposals}>Aceptar preselección COMPÁS</button>
+        </div>
+      )}
 
       {/* El formulario se pliega: el estado de G-PLS-7 queda visible arriba. */}
       <details className="pcm-unaddressed-form">
@@ -207,7 +237,9 @@ function groupTraceabilityByBlock(links: ActionPlanTraceabilityLink[]): Array<{
   return Array.from(byBlock.values());
 }
 
-export function DefinitiveActionPlanPreview({municipalityId, municipalityName: visibleName, modules, drafts, worksheets = [], agendaActuations = [], validatedActionPlans, onValidatePlan, onDeletePlanVersion, withdrawnPlans, onWithdrawPlanVersion, onRestorePlanVersion, onDraftChange, profileTrace, onOpenIndicatorFicha}: {
+export function DefinitiveActionPlanPreview({municipalityId, municipalityName: visibleName, modules, drafts, worksheets = [], agendaActuations = [], validatedActionPlans, onValidatePlan, onDeletePlanVersion, withdrawnPlans, onWithdrawPlanVersion, onRestorePlanVersion, onDraftChange, profileTrace, onOpenIndicatorFicha, proposedNeeds}: {
+  /** Propuesta de COMPÁS de necesidades no priorizadas. */
+  proposedNeeds?: readonly UnaddressedNeed[];
   /** Muestra la ficha del indicador, que está en otra sección del Plan. */
   onOpenIndicatorFicha?: (indicatorCode: string) => void;
   validatedActionPlans?: import("../../domain/action-plan-catalog/PlanDocument").PlanDocument[];
@@ -270,7 +302,7 @@ export function DefinitiveActionPlanPreview({municipalityId, municipalityName: v
       onSave={profileTrace?.onChange ? saveLink : undefined}
       onRemove={profileTrace?.onChange && (link => profileTrace.onChange!(links.filter(item => profilePlanLinkKey(item) !== profilePlanLinkKey(link))))} />}
     {onDraftChange && active.some((item) => item.draft) && (
-      <UnaddressedNeedsEditor active={active} onDraftChange={onDraftChange} />
+      <UnaddressedNeedsEditor active={active} onDraftChange={onDraftChange} proposedNeeds={proposedNeeds} />
     )}
     <div className="pcm-module__header">
       <div>
