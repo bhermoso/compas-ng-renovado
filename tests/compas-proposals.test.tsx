@@ -53,3 +53,16 @@ describe("Propuestas de COMPÁS en cada paso", () => {
     expect(done).not.toContain("La tabla de correspondencias validada relaciona esta línea");
   });
 });
+
+import { CompasAssistantPanel } from "../src/ui/components/CompasAssistantPanel";
+describe("Asistente de propuestas en Inicio", () => {
+  it("muestra cada paso con su propuesta y oculta los botones sin permiso de escritura", () => {
+    const props = { municipalityName: "Loja", profile: { title: "Perfil", pending: 18, total: 18, validated: false },
+      planPreview: { applied: ["Tabla de correspondencias propuesta y validada (5 relaciones)."] }, planValidated: 0, onOpen: () => {} };
+    const html = renderToStaticMarkup(createElement(CompasAssistantPanel, { ...props, onAcceptProfileChoices: async () => {}, onApplyPlan: async () => {} }));
+    expect(html).toContain("18 de 18 propuestas sin resolver");
+    expect(html).toContain("Aceptar las propuestas de COMPÁS");
+    const readOnly = renderToStaticMarkup(createElement(CompasAssistantPanel, props));
+    expect(readOnly).not.toContain("Aceptar las propuestas de COMPÁS");
+  });
+});

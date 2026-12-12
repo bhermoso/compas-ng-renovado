@@ -121,8 +121,21 @@ por el Grupo Motor, marco de evaluación preseleccionado y necesidades no
 priorizadas propuestas. Comprobado con datos sintéticos (3.344 pruebas); sin
 comprobar con expedientes reales. Primer expediente previsto: Loja.
 
+**Asistente de propuestas en Inicio (12/12, tarde; §18).** Encargo del
+responsable: aumentar la automaticidad. Inicio enumera lo pendiente y acepta en
+un clic la preselección del Perfil, su validación y todas las propuestas del
+Perfil al Plan (una sola escritura). Comprobado con datos sintéticos (3.348
+pruebas); pendiente con expedientes reales.
+
+**Loja (12/12, 18:05).** Elección del equipo técnico de la revisión vigente
+0.10.0 (08/12/2026) guardada: 18 de 18. Hay una segunda revisión 0.10.0
+preparada hoy con el cotejo de trazabilidad, no vigente; establecerla como
+vigente requiere confirmación del responsable (no se hizo).
+
 **Pendiente.**
 
+- Loja: decidir qué revisión 0.10.0 es la vigente y validarla; después,
+  «Aceptar las propuestas de COMPÁS» en Inicio.
 - Atarfe: objetivos de su línea y marco por menús; necesidades no
   priorizadas, exigibles para validar el Plan de Acción.
 - Atarfe: revisar los cambios detectados por la vigilancia en el Actualizador.
