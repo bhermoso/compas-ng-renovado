@@ -7,6 +7,34 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-12 · Preselección por el Perfil, los activos y la equidad (§19)
+
+**Decisión del responsable.** En cualquier expediente, COMPÁS preselecciona
+líneas y objetivos en función del Perfil y de los activos, siempre con
+perspectiva de reducción de las desigualdades en salud. Después, el Grupo
+Motor, o el responsable, acepta o no la preselección. Queda contratada en
+CONTRACT-ACTION-PLAN-CATALOG §19.
+
+**Cambios.**
+- Nueva tabla declarada «temática de Localiza Salud → línea»
+  (`src/application/action-plan/lineProposalSources.ts`, versión 1.0.0).
+- `proposeCorrespondence` incorpora los activos validados y la garantía de
+  equidad, y deja constancia del motivo de cada objetivo preseleccionado.
+  También devuelve las líneas apoyadas solo por activos (que se sugieren sin
+  preseleccionar) y las líneas sin objetivo de equidad en el catálogo.
+- La tabla de correspondencias muestra las fuentes y los motivos. El asistente
+  de Inicio usa los mismos activos.
+
+**Hechos observados.**
+- Envejecimiento saludable y Prevención y abordaje de las adicciones no tienen
+  ningún objetivo que nombre un eje de desigualdad. En esas líneas, la
+  perspectiva la aporta la línea de Equidad.
+- Suite: 3354 pruebas y 2 omitidas. Lint en la línea base (3 errores, 1 aviso).
+
+**No verificado.** Comportamiento con los expedientes reales en Firebase. Las
+tablas ya validadas (Zagra, Atarfe) no cambian: la preselección solo se
+presenta cuando no hay tabla registrada.
+
 ## 2026-12-12 · Vigilancia manual, ramas y preselección COMPÁS en Priorización y Plan
 
 Web publicada al empezar: commit 8488156 (fusión de la PR #404).

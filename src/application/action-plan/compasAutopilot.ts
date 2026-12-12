@@ -7,6 +7,7 @@ import { createDeliberativePrioritySelection } from "../../domain/deliberative-p
 import type { LecturaEstrategicaLocal } from "../../domain/strategic-scenario/LecturaEstrategicaLocal";
 import type { MunicipalityWorkspace } from "../../domain/workspace";
 import { compasPlanDrafts, compasPrioritisation } from "./compasPrioritisation";
+import type { ProposalAsset } from "./lineProposalSources";
 import { proposeCorrespondenceRows, proposeUnaddressedNeeds } from "./correspondenceProposal";
 import type { MunicipalChoiceLine } from "./municipalChoice";
 import { appliedCorrespondence, createCorrespondence } from "./recommendationLineCorrespondence";
@@ -40,6 +41,8 @@ export interface AutopilotContext {
   decisionStale: boolean;
   author: string;
   now: string;
+  /** Activos validados de Localiza Salud (§19). */
+  assets?: readonly ProposalAsset[];
 }
 
 export interface AutopilotStep { id: string; label: string; done: boolean; blocked?: string }
@@ -65,7 +68,7 @@ export function runCompasAutopilot(ctx: AutopilotContext): AutopilotResult {
   let table = appliedCorrespondence(ws.recommendationLineCorrespondences, ctx.municipalityId, ctx.profileId);
   if (table?.status === "validated") steps.push({ id: "tabla", label: "Tabla de correspondencias validada", done: true });
   else {
-    const rows = proposeCorrespondenceRows(ctx.recommendations, ctx.lines);
+    const rows = proposeCorrespondenceRows(ctx.recommendations, ctx.lines, ctx.assets ?? []);
     table = createCorrespondence({ municipalityId: ctx.municipalityId, profileId: ctx.profileId, rows, lines: ctx.lines, recordedBy: author, validate: true, now: ctx.now });
     ws = { ...ws, recommendationLineCorrespondences: [...(ws.recommendationLineCorrespondences ?? []), table] };
     applied.push(`Tabla de correspondencias propuesta y validada (${table.rows.length} relaciones).`);

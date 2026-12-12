@@ -5,7 +5,8 @@ import {
   createCorrespondence, normaliseRows,
   type CorrespondenceRow, type RecommendationLineCorrespondence,
 } from "../../application/action-plan/recommendationLineCorrespondence";
-import { proposeCorrespondenceRows } from "../../application/action-plan/correspondenceProposal";
+import { proposeCorrespondence } from "../../application/action-plan/correspondenceProposal";
+import type { ProposalAsset } from "../../application/action-plan/lineProposalSources";
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("es-ES");
 
@@ -15,7 +16,9 @@ const day = (iso: string) => new Date(iso).toLocaleDateString("es-ES");
  * persona. Sin tabla registrada, llega con la propuesta de COMPÁS (§15 bis,
  * 12/12/2026), que se valida tal cual o se cambia antes.
  */
-export function CorrespondenceTablePanel({ municipalityId, profileId, profileValidated, recommendations, lines, latest, authorName, onSave }: {
+export function CorrespondenceTablePanel({ municipalityId, profileId, profileValidated, recommendations, lines, latest, authorName, onSave, assets = [] }: {
+  /** Activos validados del expediente: fuente de la preselección junto al Perfil (§19). */
+  assets?: readonly ProposalAsset[];
   municipalityId: string;
   profileId?: string;
   profileValidated: boolean;
@@ -28,7 +31,8 @@ export function CorrespondenceTablePanel({ municipalityId, profileId, profileVal
   /** Guarda una tabla nueva en el historial del expediente; sin él, solo lectura. */
   onSave?: (table: RecommendationLineCorrespondence) => Promise<void> | void;
 }) {
-  const [rows, setRows] = useState<CorrespondenceRow[]>(() => latest?.rows ?? proposeCorrespondenceRows(recommendations, lines));
+  const [proposal] = useState(() => proposeCorrespondence(recommendations, lines, assets));
+  const [rows, setRows] = useState<CorrespondenceRow[]>(() => latest?.rows ?? proposal.rows);
   const proposed = !latest;
   const [author, setAuthor] = useState(authorName);
   const [message, setMessage] = useState("");
@@ -70,7 +74,8 @@ export function CorrespondenceTablePanel({ municipalityId, profileId, profileVal
 
   return <div className="mce-correspondence">
     <p>Relaciona cada recomendación del Perfil vigente con las líneas del catálogo que justifica y, si procede, con sus objetivos específicos. Una línea sin objetivos marcados entra en la propuesta solo como línea. La tabla validada sirve de partida a la priorización COMPÁS, a los objetivos de las líneas adoptadas y a la consulta «elige».</p>
-    {proposed && <p className="mce-note"><strong>Propuesta de COMPÁS.</strong> Cada recomendación va a la línea del catálogo que nombra su encabezado, con los objetivos específicos que comparten vocabulario con su texto (hasta tres). Las recomendaciones de método no nombran ninguna línea y quedan sin marcar. Nada queda registrado hasta guardar: valídala tal cual o cambia las marcas antes.</p>}
+    {proposed && <p className="mce-note"><strong>Propuesta de COMPÁS.</strong> Cada recomendación va a la línea del catálogo que nombra su encabezado, con los objetivos específicos que mejor apoyan la recomendación y los activos validados (hasta tres, más uno de equidad). Las recomendaciones de método no nombran ninguna línea y quedan sin marcar. Nada queda registrado hasta guardar: valídala tal cual o cambia las marcas antes.</p>}
+    {proposed && <p className="mce-note"><strong>Fuentes de la preselección.</strong> El Perfil vigente y {assets.length ? `${assets.length} activo${assets.length === 1 ? "" : "s"} validado${assets.length === 1 ? "" : "s"} de Localiza Salud` : "ningún activo validado de Localiza Salud"}, siempre con perspectiva de reducción de las desigualdades: en cada línea entra al menos un objetivo de equidad si el catálogo lo tiene. Junto a cada objetivo preseleccionado consta por qué.{proposal.assetOnlyLines.length ? ` Líneas con activos que ninguna recomendación nombra, para que el Grupo Motor las considere: ${proposal.assetOnlyLines.map(l => `${l.title} (${l.assets.join(", ")})`).join("; ")}.` : ""}{proposal.equityGaps.length ? ` El catálogo no tiene objetivos de equidad en ${proposal.equityGaps.join(", ")}: la perspectiva la aporta la línea de Equidad, que se propone para toda recomendación que nombre un eje de desigualdad.` : ""}</p>}
     <p role="status">{latest
       ? latest.status === "validated"
         ? `Tabla vigente validada por ${latest.validatedBy} el ${day(latest.validatedAt ?? latest.recordedAt)}.`
@@ -93,6 +98,7 @@ export function CorrespondenceTablePanel({ municipalityId, profileId, profileVal
                 <input type="checkbox" checked={row.specificCodes.includes(specific.code)} disabled={readOnly}
                   onChange={event => toggleSpecific(recommendation.id, line.moduleId, specific.code, event.currentTarget.checked)} />{" "}
                 <span>{specific.label}</span>
+                {proposed && proposal.reasons[`${recommendation.id}|${specific.code}`] && <small className="mce-note"> · preselección: {proposal.reasons[`${recommendation.id}|${specific.code}`].join("; ")}</small>}
               </label>
             </li>))}</ul>}
           </li>;
