@@ -2,7 +2,7 @@ import type { AgendaActuation } from "../../domain/agenda/AgendaActuation";
 import type { EvaluationRound } from "../../domain/evaluation";
 import { useState } from "react";
 import type { DefinitiveActionPlanModuleProjection } from "../../domain/action-plan-catalog/DefinitiveActionPlanProjection";
-import { buildPlanDocument, canRemoveValidatedPlan, latestValidatedPlan, planHasEvaluation, validatePlanDocument, type PlanDocument } from "../../domain/action-plan-catalog/PlanDocument";
+import { buildPlanDocument, canRemoveValidatedPlan, latestValidatedPlan, objectiveCodes, planHasEvaluation, validatePlanDocument, type PlanDocument } from "../../domain/action-plan-catalog/PlanDocument";
 import type { IndicatorWorksheet } from "../../domain/action-plan-catalog/IndicatorWorksheet";
 import type { ProfilePlanLinkDetail } from "../../application/action-plan/profilePlanLinks";
 import { evaluationFrameworkStatus } from "../../domain/action-plan-catalog/PlanPreparationDraft";
@@ -87,11 +87,11 @@ export function PlanDocumentActions({municipalityId,active,versions=[],worksheet
    <p role="status" className="phase-blocked-notice">La última versión validada se basó en otra decisión de Priorización. La copia sigue disponible. Revisa el borrador con la decisión vigente antes de generar una nueva versión.</p>}
   {catalogueChanged && <p role="status" className="phase-blocked-notice">Una línea de la última versión validada ha cambiado de versión o ha dejado de estar adoptada. Revisa el borrador con el catálogo vigente.</p>}
   {(()=>{
-   const lines=active.map(({module,draft})=>({id:module.id,title:module.title,status:evaluationFrameworkStatus(draft?.evaluationFramework)}));
+   const lines=active.map(({module,draft,rows})=>({id:module.id,title:module.title,status:evaluationFrameworkStatus(draft?.evaluationFramework,objectiveCodes(rows))}));
    const pending=lines.filter(l=>l.status.state!=="complete");
    return <>
     {lines.length>0&&<div className="plan-document-framework" aria-label="Marco de evaluación por línea">
-     <p><strong>Marco de evaluación</strong> · exigible para validar: cada línea debe tener preguntas, momentos de medición, responsable y nota sobre línea base.</p>
+     <p><strong>Marco de evaluación</strong> · exigible para validar: en cada línea, pregunta, momento de medición y línea base de cada objetivo incluido, y responsable de evaluación.</p>
      <ul>{lines.map(l=><li key={l.id}>{l.title}: {l.status.state==="complete"?"completo":l.status.state==="missing"?"sin definir":`incompleto, falta ${l.status.missing.join(", ")}`}</li>)}</ul>
      {pending.length>0&&<p role="alert" className="phase-blocked-notice">No se puede validar hasta completar el marco de {pending.length===1?"la línea":"las líneas"} {pending.map(l=>`«${l.title}»`).join(", ")}.
       Se completa en «Líneas e indicadores», dentro de cada línea, en «Marco de evaluación de la línea».</p>}

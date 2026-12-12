@@ -157,6 +157,7 @@ export function normaliseUnaddressedNeedsForPlan(needs: UnaddressedNeed[] | unde
 
 export function normaliseEvaluationFramework(framework: PLSEvaluationFramework | undefined): PLSEvaluationFramework | undefined {
  if (!framework) return undefined;
+ const choices = framework.objectiveChoices && Object.keys(framework.objectiveChoices).length ? framework.objectiveChoices : undefined;
  const evaluationQuestions = framework.evaluationQuestions
   .map(cleanActionPlanProposalText)
   .filter(Boolean);
@@ -165,8 +166,8 @@ export function normaliseEvaluationFramework(framework: PLSEvaluationFramework |
   .filter(Boolean);
  const evaluationResponsible = cleanActionPlanProposalText(framework.evaluationResponsible);
  const baselineNote = cleanActionPlanProposalText(framework.baselineNote);
- if (!evaluationQuestions.length && !evaluationMoments.length && !evaluationResponsible && !baselineNote) return undefined;
- return { evaluationQuestions, evaluationMoments, evaluationResponsible, baselineNote };
+ if (!evaluationQuestions.length && !evaluationMoments.length && !evaluationResponsible && !baselineNote && !choices) return undefined;
+ return { evaluationQuestions, evaluationMoments, evaluationResponsible, baselineNote, ...(choices ? { objectiveChoices: choices } : {}) };
 }
 
 export type EvaluationFrameworkState = "missing" | "incomplete" | "complete";
@@ -180,9 +181,22 @@ export const EVALUATION_FRAMEWORK_PARTS = [
  * Estado del marco de evaluación de una línea y lo que le falta. Desde el
  * 29/11/2026 el marco completo es exigible para validar el Plan de Acción.
  */
-export function evaluationFrameworkStatus(framework: PLSEvaluationFramework | undefined): { state: EvaluationFrameworkState; missing: string[] } {
+export function evaluationFrameworkStatus(framework: PLSEvaluationFramework | undefined, requiredObjectives?: readonly string[]): { state: EvaluationFrameworkState; missing: string[] } {
  const clean = normaliseEvaluationFramework(framework);
  if (!clean) return { state: "missing", missing: [...EVALUATION_FRAMEWORK_PARTS] };
+ // Marco por menús (12/12/2026): completo si cada objetivo incluido tiene sus tres elecciones y hay responsable.
+ if (clean.objectiveChoices && requiredObjectives) {
+  const pending = requiredObjectives.filter(code => {
+   const c = clean.objectiveChoices?.[code];
+   return !c?.question || !c.moment || !c.baseline;
+  });
+  const missing = [
+   pending.length ? `elecciones de ${pending.length} objetivo${pending.length === 1 ? "" : "s"}` : "",
+   clean.evaluationResponsible ? "" : EVALUATION_FRAMEWORK_PARTS[2],
+  ].filter(Boolean);
+  const anything = Object.values(clean.objectiveChoices).some(c => c.question || c.moment || c.baseline) || !!clean.evaluationResponsible;
+  return { state: missing.length ? (anything ? "incomplete" : "missing") : "complete", missing };
+ }
  const missing = [
   clean.evaluationQuestions.length === 0 ? EVALUATION_FRAMEWORK_PARTS[0] : "",
   clean.evaluationMoments.length === 0 ? EVALUATION_FRAMEWORK_PARTS[1] : "",
@@ -192,7 +206,8 @@ export function evaluationFrameworkStatus(framework: PLSEvaluationFramework | un
  return { state: missing.length ? "incomplete" : "complete", missing };
 }
 
-export function hasCompleteEvaluationFramework(framework: PLSEvaluationFramework | undefined): boolean {
+export function hasCompleteEvaluationFramework(framework: PLSEvaluationFramework | undefined, requiredObjectives?: readonly string[]): boolean {
+ if (framework?.objectiveChoices && requiredObjectives) return evaluationFrameworkStatus(framework, requiredObjectives).state === "complete";
  const clean = normaliseEvaluationFramework(framework);
  return !!clean &&
   clean.evaluationQuestions.length > 0 &&

@@ -131,41 +131,37 @@ describe("Preparación independiente del Plan", () => {
  });
  it("guarda el marco de evaluación de la línea; las necesidades no priorizadas se documentan en el Plan resultante", () => {
  const changes: PlanPreparationDraft[] = [];
- const withNeeds: PlanPreparationDraft = {...draft, unaddressedNeeds: [{id: "necesidad-movilidad-segura", title: "Movilidad segura", justification: "Queda fuera por falta de recursos este ciclo"}]};
+ const withNeeds: PlanPreparationDraft = {...createIncludedActionPlanDraft(AGING_FOUR_BLOCKS_BASE, draft.municipalityId, undefined, "2026-12-12"), unaddressedNeeds: [{id: "necesidad-movilidad-segura", title: "Movilidad segura", justification: "Queda fuera por falta de recursos este ciclo"}]};
  changes.push(withNeeds);
  const first = PlanPreparationPanel({module: AGING_FOUR_BLOCKS_BASE, municipalityId: draft.municipalityId, draft, onChange: next => changes.push(next), renderWorksheet: () => null});
  expect(findElement(first, element => element.type === "textarea" && element.props["aria-label"] === "Necesidades diagnosticadas no priorizadas")).toBeUndefined();
 
  const second = PlanPreparationPanel({module: AGING_FOUR_BLOCKS_BASE, municipalityId: draft.municipalityId, draft: changes[0], onChange: next => changes.push(next), renderWorksheet: () => null});
- const questions = findElement(second, element => element.type === "textarea" && element.props["aria-label"] === "Preguntas de evaluación");
- expect(questions).toBeDefined();
- (questions!.props.onChange as (event: {target: {value: string}}) => void)({target: {value: "¿Se reduce la soledad?\n¿Mejora la participación?"}});
+ const question = findElement(second, element => element.type === "select" && String(element.props["aria-label"] ?? "").startsWith("Pregunta de evaluación · "));
+ expect(question).toBeDefined();
+ const option = findElement(question!.props.children as ReactNode, element => element.type === "option" && element.props.value !== "")!;
+ (question!.props.onChange as (event: {target: {value: string}}) => void)({target: {value: String(option.props.value)}});
  expect(changes[1].unaddressedNeeds).toEqual(changes[0].unaddressedNeeds);
- expect(changes[1].evaluationFramework?.evaluationQuestions).toEqual(["¿Se reduce la soledad?","¿Mejora la participación?"]);
+ const choices = changes[1].evaluationFramework?.objectiveChoices ?? {};
+ expect(Object.values(choices).map(c => c.question)).toEqual([option.props.value]);
+ expect(changes[1].evaluationFramework?.evaluationQuestions[0]).toContain(String(option.props.value));
  });
- it("el marco de evaluación se escribe con normalidad: no pierde el espacio final ni la línea nueva mientras se escribe", () => {
- const changes: PlanPreparationDraft[] = [];
- const panel = PlanPreparationPanel({module: AGING_FOUR_BLOCKS_BASE, municipalityId: draft.municipalityId, draft, onChange: next => changes.push(next), renderWorksheet: () => null});
- const questions = findElement(panel, element => element.type === "textarea" && element.props["aria-label"] === "Preguntas de evaluación")!;
- (questions.props.onChange as (event: {target: {value: string}}) => void)({target: {value: "¿Se reduce "}});
- expect(changes[0].evaluationFramework?.evaluationQuestions).toEqual(["¿Se reduce "]);
- const moments = findElement(panel, element => element.type === "textarea" && element.props["aria-label"] === "Momentos de medición")!;
- (moments.props.onChange as (event: {target: {value: string}}) => void)({target: {value: "Evaluación intermedia, 2028\n"}});
- expect(changes[1].evaluationFramework?.evaluationMoments).toEqual(["Evaluación intermedia, 2028", ""]);
- });
- it("ofrece cuatro desplegables de partida en todas las líneas editables de un expediente nuevo", () => {
+ it("el marco son menús de opción única: uno de cada clase por objetivo incluido y un responsable por línea", () => {
   for (const module of ACTION_PLAN_CATALOG) {
-   const html = renderToStaticMarkup(<PlanPreparationPanel module={module} municipalityId="otro-expediente"
+   const full = createIncludedActionPlanDraft(module, "otro-expediente", undefined, "2026-12-12");
+   const html = renderToStaticMarkup(<PlanPreparationPanel module={module} municipalityId="otro-expediente" draft={full}
     adoption="adopted" onChange={() => {}} renderWorksheet={() => null}/>);
-   expect(html).toContain("Añadir pregunta de evaluación");
-   expect(html).toContain("Añadir momento de medición");
-   expect(html).toContain("Añadir responsable de evaluación");
-   expect(html).toContain("Añadir nota sobre línea base");
+   const specifics = module.generalObjectives.reduce((n, g) => n + g.specificObjectives.length, 0);
+   expect(html.match(/aria-label="Pregunta de evaluación · /g)?.length).toBe(specifics);
+   expect(html.match(/aria-label="Momento de medición · /g)?.length).toBe(specifics);
+   expect(html.match(/aria-label="Línea base · /g)?.length).toBe(specifics);
+   expect(html.match(/aria-label="Responsable de evaluación"/g)?.length).toBe(1);
+   expect(html).not.toContain("<textarea aria-label=\"Preguntas de evaluación\"");
    expect(html).toContain("Equipo técnico municipal de salud");
   }
-  const readOnly = renderToStaticMarkup(<PlanPreparationPanel module={HEALTHY_HABITS_MODULE} municipalityId="otro-expediente"
-   adoption="consultation" onChange={() => {}} renderWorksheet={() => null}/>);
-  expect(readOnly).not.toContain("Añadir responsable de evaluación");
+  const none = renderToStaticMarkup(<PlanPreparationPanel module={HEALTHY_HABITS_MODULE} municipalityId="otro-expediente"
+   adoption="adopted" onChange={() => {}} renderWorksheet={() => null}/>);
+  expect(none).toContain("Incluye al menos un objetivo específico");
  });
  it("dice si el marco de evaluación de la línea existe, qué le falta y que es exigible", () => {
  const none = renderToStaticMarkup(<PlanPreparationPanel module={AGING_FOUR_BLOCKS_BASE} municipalityId={draft.municipalityId} draft={{...draft, evaluationFramework: undefined}} onChange={() => {}} renderWorksheet={() => null}/>);

@@ -75,13 +75,18 @@ export function mergeLineEvaluationFrameworks(lines: ReadonlyArray<{ title: stri
  };
 }
 
+/** Objetivos específicos incluidos de una línea: los que reciben menús en el marco de evaluación. */
+export function objectiveCodes(rows: DefinitiveActionPlanModuleProjection["rows"]): string[] {
+ return rows.map(row => row.specific.code);
+}
+
 function optionsFromDrafts(active: DefinitiveActionPlanModuleProjection[]): PlanDocumentOptions {
  const drafts = active.map((item) => item.draft).filter(Boolean);
  const evaluationFramework = mergeLineEvaluationFrameworks(active.map(({ module, draft }) => ({ title: module.title, framework: draft?.evaluationFramework })));
  return {
   unaddressedNeeds: drafts.find((draft) => draft?.unaddressedNeeds !== undefined)?.unaddressedNeeds,
   ...(evaluationFramework ? { evaluationFramework } : {}),
-  lineEvaluationFrameworks: active.map(({ module, draft }) => ({ moduleId: module.id, moduleTitle: module.title, complete: hasCompleteEvaluationFramework(draft?.evaluationFramework) })),
+  lineEvaluationFrameworks: active.map(({ module, draft, rows }) => ({ moduleId: module.id, moduleTitle: module.title, complete: hasCompleteEvaluationFramework(draft?.evaluationFramework, objectiveCodes(rows)) })),
  };
 }
 
@@ -160,7 +165,7 @@ export function validatePlanDocument(
   if (draft && draft.version !== module.version) throw new Error("La referencia del borrador ha cambiado. Revisa su versión antes de validar.");
   if (Object.values(draft?.decisions??{}).some(d=>d.status==="modified"&&!d.text?.trim())) throw new Error("Completa las redacciones modificadas vacías.");
  }
- const withoutFramework = active.map(({module,draft}) => ({ title: module.title, status: evaluationFrameworkStatus(draft?.evaluationFramework) })).filter(x => x.status.state !== "complete");
+ const withoutFramework = active.map(({module,draft,rows}) => ({ title: module.title, status: evaluationFrameworkStatus(draft?.evaluationFramework, objectiveCodes(rows)) })).filter(x => x.status.state !== "complete");
  if (withoutFramework.length) throw new Error(
   `Completa el marco de evaluación antes de validar: ${withoutFramework.map(x => `«${x.title}» (falta ${x.status.missing.join(", ")})`).join("; ")}. Se completa en «Líneas e indicadores», en cada línea, «Marco de evaluación de la línea».`
  );
