@@ -139,6 +139,23 @@ describe("presentación del proceso", () => {
     expect(JSON.stringify(ws)).toBe(before);
   });
 
+  it.each(["alfacar", "atarfe", "churriana", "loja", "padul", "zagra"])("prepara el guion y las fichas para %s con el Perfil en revisión", id => {
+    const ws = workspace();
+    ws.municipality.identity.id = id;
+    const profile = ws.externalProfileLibrary!.profiles[0];
+    profile.municipalityId = id;
+    profile.status = "review";
+    profile.choices = [];
+    profile.findings = ["C1. El envejecimiento requiere apoyo a la autonomía."];
+    const pages = buildProcessPresentation(ws).flatMap(slide => slide.type === "meeting-page" ? [slide.page] : []);
+    expect(pages.map(page => page.title)).toEqual(expect.arrayContaining([
+      "Orden de trabajo de la próxima reunión", "Conclusiones del Perfil", "Recomendaciones del Perfil", "Priorización de líneas estratégicas",
+    ]));
+    expect(pages.some(page => page.title.startsWith("Plan de Acción ·"))).toBe(true);
+    expect(pages.some(page => page.title.startsWith("Ficha de medición ·"))).toBe(true);
+    expect(profile.choices).toEqual([]);
+  });
+
   it("rechaza las tablas con filas que no corresponden a sus encabezados", () => {
     const raw = { schema: "compas-process-presentation/v1", municipalityId: "villa", profileTitle: "Perfil",
       pages: [{ kind: "table", title: "Informe", source: "Fuente", columns: ["Indicador", "Villa"], rows: [["Asma"]] }] };

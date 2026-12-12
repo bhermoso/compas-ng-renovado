@@ -1,3 +1,4 @@
+import { municipalMeetingPages } from "./municipalMeetingPages";
 import { recoverProcessMeeting } from "./recoveredProcessMeeting";
 import { buildProcessMeeting, type ProcessMeeting } from "./processMeeting";
 import type { MunicipalityWorkspace } from "../../domain/workspace";
@@ -50,6 +51,7 @@ export type Slide =
   | { type: "youth-factors"; analysis: IBSEYouthAnalysis }
   | { type: "conclusions"; items: Array<{ id: string; headline: string }>; total: number; profileTitle: string }
   | { type: "recommendations"; items: Array<{ id: string; name: string; kind: string }>; profileTitle: string }
+  | { type: "meeting-page"; page: ProcessPresentationPage; historicalSource?: never }
   | { type: "documentary-page"; page: ProcessPresentationPage; historicalSource?: string }
   | { type: "closing"; municipality: string; goToPrioritization?: boolean; pendingChoices?: number; historical?: boolean };
 
@@ -217,9 +219,12 @@ export function buildProcessPresentation(workspace: MunicipalityWorkspace, optio
     ],
   }, ...timeline, ...documented(recovered?.history ?? []));
 
+  const meetingPages: Slide[] = municipalMeetingPages(workspace, profile, custom).map(page => ({ type: "meeting-page", page }));
+
   if (custom && profile) {
     slides.push(...custom.pages.map(page => ({ type: "documentary-page" as const, page })));
-    addChosenProposals(slides, profile);
+    if (meetingPages.length) slides.push(...meetingPages);
+    else addChosenProposals(slides, profile);
     slides.push({ type: "meeting", meeting: buildProcessMeeting(workspace, profile) });
     slides.push({ type: "closing", municipality: identity.name, goToPrioritization: true, pendingChoices: pendingProposals(profile).length });
     return slides;
@@ -290,7 +295,8 @@ export function buildProcessPresentation(workspace: MunicipalityWorkspace, optio
       slides.push({ type: "sections", eyebrow: "Perfil de Salud Local · secciones censales", title: s.title, unit: s.unit, period: s.period, bars: s.bars, source: `${s.source} · ${profileSource}` });
     }
 
-    addChosenProposals(slides, profile);
+    if (meetingPages.length) slides.push(...meetingPages);
+    else addChosenProposals(slides, profile);
   }
 
   slides.push({ type: "meeting", meeting: buildProcessMeeting(workspace, profile) });
