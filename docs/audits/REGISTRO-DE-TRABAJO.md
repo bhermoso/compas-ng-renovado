@@ -48,6 +48,17 @@ muestra la herramienta. Comprobado con datos sintéticos (3.335 pruebas
 superadas y 2 omitidas; compilación correcta; lint sin errores nuevos). Sin
 comprobar con expedientes reales.
 
+**Zagra (tarde del 12/12, con autorización del responsable).** Elección del
+equipo técnico aceptada (19 propuestas elegidas) y validación técnica de la
+revisión 0.9.0. Tabla de correspondencias validada: R1 → Bienestar emocional
+(BEM-OE2.1, 2.2, 2.3), R2 → Hábitos saludables (alimentación, instalaciones
+deportivas, descanso), R3 → Envejecimiento saludable (soledad no deseada); R5
+a R9 sin línea. Priorización COMPÁS aceptada. Envejecimiento quedó sin borrador
+nuevo porque se conservó el de octubre en versión incompatible; corregido en
+la PR siguiente: un borrador de otra versión pasa al historial y lo sustituye
+el preseleccionado. Las líneas muestran «Priorización COMPÁS aceptada» en vez
+de «Adoptada por el Grupo Motor».
+
 **Pendiente.** Comprobar en Atarfe, Loja y Zagra la preselección de
 Priorización: depende de que cada Perfil vigente tenga su tabla de
 correspondencias validada. Leer en la web el informe de vigilancia de cada

@@ -105,6 +105,46 @@ export function compasPlanDraft(
   return { ...draft, decisions };
 }
 
+export interface CompasPlanDraftsResult {
+  drafts: PlanPreparationDraft[];
+  /** Borradores de otra versión del catálogo que se sustituyen; van al historial del expediente. */
+  archived: { replacedAt: string; replacementVersion: string; draft: PlanPreparationDraft }[];
+}
+
+/**
+ * Borradores del Plan tras aceptar la priorización COMPÁS. Un borrador de la
+ * misma versión del catálogo es trabajo vigente y se conserva. Uno de otra
+ * versión no se puede editar: pasa al historial y lo sustituye el
+ * preseleccionado (decisión del responsable, 12/12/2026).
+ */
+export function compasPlanDrafts(
+  drafts: readonly PlanPreparationDraft[],
+  moduleIds: readonly string[],
+  catalog: readonly ActionPlanCatalogModule[],
+  municipalityId: string,
+  codes: ReadonlySet<string>,
+  now: string,
+): CompasPlanDraftsResult {
+  const archived: CompasPlanDraftsResult["archived"] = [];
+  const replaced = new Set<string>();
+  const created: PlanPreparationDraft[] = [];
+  for (const moduleId of moduleIds) {
+    const module = catalog.find(m => m.id === moduleId);
+    if (!module) continue;
+    const prior = drafts.find(d => d.municipalityId === municipalityId && d.moduleId === moduleId);
+    if (prior && prior.version === module.version) continue;
+    if (prior) {
+      archived.push({ replacedAt: now, replacementVersion: module.version, draft: JSON.parse(JSON.stringify(prior)) as PlanPreparationDraft });
+      replaced.add(moduleId);
+    }
+    created.push(compasPlanDraft(module, municipalityId, codes, now));
+  }
+  return {
+    drafts: [...drafts.filter(d => d.municipalityId !== municipalityId || !replaced.has(d.moduleId)), ...created],
+    archived,
+  };
+}
+
 /** Herramienta de medición de un indicador: la de su ficha de referencia o, si no hay ficha, su fuente propuesta. */
 export function indicatorMeasurementTool(indicator: ActionPlanCatalogModule["generalObjectives"][number]["specificObjectives"][number]["indicator"]): string {
   return indicator.measureReference?.instrument || indicator.suggestedSource;

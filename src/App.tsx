@@ -71,7 +71,7 @@ import type { AssetConnection } from "./application/localiza-assets/assetConnect
 import {
   appliedCorrespondence, latestCorrespondence, proposedMarks, type RecommendationLineCorrespondence,
 } from "./application/action-plan/recommendationLineCorrespondence";
-import { compasPlanDraft, compasPrioritisation } from "./application/action-plan/compasPrioritisation";
+import { compasPlanDrafts, compasPrioritisation } from "./application/action-plan/compasPrioritisation";
 import { choicesByTarget } from "./application/health-profile/profileChoices";
 import { CompasPrioritisationPanel } from "./ui/components/CompasPrioritisationPanel";
 import { MunicipalChoicePanel, MunicipalChoiceSpace } from "./ui/components/MunicipalChoice";
@@ -1666,17 +1666,12 @@ export default function App() {
       now,
     });
     if (!result.ok) throw new Error(result.violations.join(" "));
-    const codes = new Set(compasProposal.codes);
-    const drafts = workspace.planPreparationDrafts ?? [];
-    const created = compasProposal.lines
-      .filter(line => !drafts.some(d => d.municipalityId === municipalityId && d.moduleId === line.moduleId))
-      .flatMap(line => {
-        const module = choiceCatalog.find(m => m.id === line.moduleId);
-        return module ? [compasPlanDraft(module, municipalityId, codes, now)] : [];
-      });
+    const plan = compasPlanDrafts(workspace.planPreparationDrafts ?? [], compasProposal.lines.map(line => line.moduleId),
+      choiceCatalog, municipalityId, new Set(compasProposal.codes), now);
     const patch = {
       deliberativePrioritySelection: result.selection,
-      planPreparationDrafts: [...drafts, ...created],
+      planPreparationDrafts: plan.drafts,
+      ...(plan.archived.length ? { planPreparationDraftHistory: [...(workspace.planPreparationDraftHistory ?? []), ...plan.archived] } : {}),
       updatedAt: now,
     };
     const next = { ...workspace, ...patch };

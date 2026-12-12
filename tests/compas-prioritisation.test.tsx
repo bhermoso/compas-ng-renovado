@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { municipalChoiceLine } from "../src/application/action-plan/municipalChoice";
 import { createCorrespondence } from "../src/application/action-plan/recommendationLineCorrespondence";
-import { compasPlanDraft, compasPrioritisation, indicatorMeasurementTool } from "../src/application/action-plan/compasPrioritisation";
+import { compasPlanDraft, compasPlanDrafts, compasPrioritisation, indicatorMeasurementTool } from "../src/application/action-plan/compasPrioritisation";
 import { ACTION_PLAN_CATALOG, EMOTIONAL_WELLBEING_MODULE, HEALTHY_AGING_MODULE } from "../src/domain/action-plan-catalog/ActionPlanCatalog";
 import { PRIORITISATION_MODALITY_LABELS, GROUP_MOTOR_MODALITIES } from "../src/domain/deliberative-prioritisation";
 import { CompasPrioritisationPanel } from "../src/ui/components/CompasPrioritisationPanel";
@@ -87,5 +87,24 @@ describe("Priorización COMPÁS", () => {
     }));
     expect(html).toContain("Plan de Acción preseleccionado por COMPÁS");
     expect(html).toContain("herramienta de medición");
+  });
+});
+
+describe("Priorización COMPÁS · borradores existentes", () => {
+  it("conserva el borrador de la misma versión y archiva y sustituye el de otra versión", () => {
+    const codes = new Set(compasPrioritisation(lines, table(true), ["R1", "R2"])!.codes);
+    const sameVersion = { ...compasPlanDraft(emotional, "ficticio", new Set([emotional.id]), "2026-10-01T00:00:00.000Z") };
+    const oldVersion = { ...compasPlanDraft(HEALTHY_AGING_MODULE, "ficticio", new Set([HEALTHY_AGING_MODULE.id]), "2026-10-01T00:00:00.000Z"), version: "zagra-cuatro-bloques-2026-10-28" };
+    const other = { ...oldVersion, municipalityId: "otro" };
+    const r = compasPlanDrafts([sameVersion, oldVersion, other], [emotional.id, HEALTHY_AGING_MODULE.id], ACTION_PLAN_CATALOG, "ficticio", codes, AT);
+    expect(r.drafts).toContain(sameVersion);
+    expect(r.drafts).toContain(other);
+    expect(r.drafts).not.toContain(oldVersion);
+    const aging = r.drafts.find(d => d.municipalityId === "ficticio" && d.moduleId === HEALTHY_AGING_MODULE.id)!;
+    const agingVersion = ACTION_PLAN_CATALOG.find(m => m.id === HEALTHY_AGING_MODULE.id)!.version;
+    expect(aging.version).toBe(agingVersion);
+    expect(r.archived).toHaveLength(1);
+    expect(r.archived[0].draft).toEqual(oldVersion);
+    expect(r.archived[0].replacementVersion).toBe(agingVersion);
   });
 });

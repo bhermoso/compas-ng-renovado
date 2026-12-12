@@ -631,8 +631,11 @@ Grupo Motor la sustituye.
   de medición de cada indicador. La herramienta es el instrumento de la ficha
   de referencia del indicador o, si no tiene ficha, su fuente propuesta. Lo no
   preseleccionado queda excluido y se puede volver a incluir. Una línea que la
-  tabla relaciona sin precisar objetivos entra entera. Los borradores que ya
-  existían se conservan sin cambios. Priorización solo trata líneas y
+  tabla relaciona sin precisar objetivos entra entera. Un borrador que ya
+  existía en la misma versión del catálogo se conserva sin cambios. Uno de
+  otra versión, que no se puede editar, pasa al historial de borradores del
+  expediente, como al pasar a la redacción literal, y lo sustituye el
+  preseleccionado. Priorización solo trata líneas y
   objetivos; los indicadores y las herramientas pertenecen al Plan de Acción.
 - **Validación.** El Plan preseleccionado se revisa y se valida por el
   procedimiento ordinario. La preselección no valida nada.
