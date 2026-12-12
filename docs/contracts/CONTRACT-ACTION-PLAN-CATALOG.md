@@ -683,3 +683,53 @@ Todo se registra con autoría y fecha y se puede deshacer.
   No sustituye una decisión del Grupo Motor, aunque se tomara sobre otra revisión
   del Perfil: en ese caso se detiene y remite a Priorización. No valida el Perfil
   ni el Plan; ofrece sus botones de validación por separado.
+
+## 19. Preselección de líneas y objetivos por el Perfil y los activos, con perspectiva de equidad — decisión del responsable de 2026-12-12
+
+Rige para cualquier expediente. COMPÁS preselecciona líneas y objetivos del
+catálogo (cinco líneas: Envejecimiento saludable; Prevención y abordaje de las
+adicciones; Bienestar emocional y salud mental; Hábitos saludables; Equidad y
+reducción de las desigualdades en salud) en función del Perfil vigente y de los
+activos del municipio, siempre con perspectiva de reducción de las
+desigualdades en salud. Después, el Grupo Motor, o el responsable, acepta o no
+la preselección. COMPÁS propone; no decide ni valida.
+
+19.1 Fuentes. Son dos y solo dos:
+- las recomendaciones del Perfil vigente que el equipo técnico no descartó;
+- los activos de Localiza Salud del municipio con validación declarada.
+  Un activo aporta a una línea según la tabla declarada y versionada
+  «temática de Localiza Salud → línea» (`lineProposalSources.ts`, versión
+  1.0.0). Esa tabla no se deduce del texto de cada activo. Una temática sin
+  línea no aporta.
+
+19.2 Líneas.
+- Se preselecciona la línea que nombra el encabezado de la recomendación.
+- Las líneas que solo apoyan los activos se presentan, con los activos que las
+  apoyan, para que el Grupo Motor las considere, pero no se preseleccionan:
+  la existencia de un recurso no es una necesidad identificada.
+
+19.3 Objetivos. En cada línea se preseleccionan hasta tres objetivos
+específicos: los que comparten vocabulario propio con la recomendación o con
+los activos validados que aportan a esa línea. Junto a cada objetivo consta por
+qué se preselecciona: la recomendación, los activos (por su nombre) o la
+perspectiva de equidad.
+
+19.4 Perspectiva de reducción de las desigualdades. Se aplica siempre:
+- Equidad dentro de cada línea. Si ningún objetivo preseleccionado de una línea
+  nombra la desigualdad, la vulnerabilidad, la exclusión, el género, la
+  brecha, la accesibilidad o un eje de desigualdad (renta, nivel educativo,
+  origen, discapacidad), se añade el objetivo de equidad de esa línea mejor
+  apoyado por la recomendación y los activos.
+- Línea de Equidad. Toda recomendación que nombre un eje de desigualdad se
+  relaciona también con la línea de Equidad, con todos sus objetivos.
+- Líneas sin objetivo de equidad. Si una línea propuesta no tiene ningún
+  objetivo de equidad en el catálogo, COMPÁS lo dice expresamente.
+
+19.5 Límites.
+- La preselección se presenta en la tabla de correspondencias (§15 bis) y, una
+  vez validada esa tabla, en la priorización COMPÁS (§17). Nada queda registrado
+  hasta que una persona la valida o la cambia. Se deshace por el procedimiento
+  ordinario.
+- Una decisión del Grupo Motor no se sustituye nunca (§17).
+- La coincidencia de vocabulario es un criterio de propuesta. No acredita que
+  un objetivo o un activo vaya a producir efecto alguno.
