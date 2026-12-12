@@ -368,6 +368,7 @@ function SlideView({ slide, onGoToCycle, step }: { slide: Slide; onGoToCycle: ()
           <Foot>{`${slide.profileTitle}. Propuestas para la deliberación del Grupo Motor, no prioridades adoptadas.`}</Foot>
         </section>
       );
+    case "meeting-page":
     case "documentary-page": {
       const { page } = slide;
       return (
