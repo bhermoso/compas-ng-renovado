@@ -122,7 +122,7 @@ export function compileLocalHealthPlan(
   sections.push(cards("1. El Plan de un vistazo", [
     ...glance,
     { texto: `${lines.length} ${lines.length === 1 ? "línea estratégica" : "líneas estratégicas"} · ${lines.reduce((n, l) => n + l.generals.length, 0)} objetivos generales · ${lines.reduce((n, l) => n + l.generals.reduce((m, g) => m + g.specifics.length, 0), 0)} objetivos específicos · ${indicators.length} indicadores` },
-    { texto: `Periodo ${PLAN_PERIOD}.${selection ? ` Líneas adoptadas por el Grupo Motor el ${esDate(selection.decidedAt)}${selection.modality ? ` (${PRIORITISATION_MODALITY_LABELS[selection.modality].toLowerCase()})` : ""}.` : ""}` },
+    { texto: `Periodo ${PLAN_PERIOD}.${selection ? ` ${selection.modality === "compas" ? `Líneas de la priorización COMPÁS aceptada el ${esDate(selection.decidedAt)}` : `Líneas adoptadas por el Grupo Motor el ${esDate(selection.decidedAt)}${selection.modality ? ` (${PRIORITISATION_MODALITY_LABELS[selection.modality].toLowerCase()})` : ""}`}.` : ""}` },
   ], [`Plan Local de Salud de ${name} para el periodo ${PLAN_PERIOD}. Parte del Perfil de Salud Local, que describe la salud del municipio y sus determinantes; recoge las líneas que el Grupo Motor decidió abordar, con sus objetivos e indicadores, y cómo se comprobará si mejoran.`], 1));
 
   // ── 2. De dónde partimos: síntesis del Perfil ─────────────────────────────

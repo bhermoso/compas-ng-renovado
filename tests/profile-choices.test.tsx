@@ -253,3 +253,12 @@ describe("Preselección de COMPÁS (decisión del responsable, 11/12/2026)", () 
     expect(validated).not.toContain("Preselección de COMPÁS");
   });
 });
+
+describe("Aceptar preselección COMPÁS", () => {
+  it("el menú ofrece aceptar la preselección tal cual, salvo en una revisión validada", () => {
+    const html = renderToStaticMarkup(createElement(ProfileChoiceMenu, { profile: profile(), authorName: "Blas", busy: false, onSave: () => {} }));
+    expect(html).toContain("Aceptar preselección COMPÁS");
+    const validated = renderToStaticMarkup(createElement(ProfileChoiceMenu, { profile: profile({ status: "validated", validatedBy: "B", validatedAt: AT }), authorName: "Blas", busy: false, onSave: () => {} }));
+    expect(validated).not.toContain("Aceptar preselección COMPÁS");
+  });
+});

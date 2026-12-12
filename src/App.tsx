@@ -71,6 +71,9 @@ import type { AssetConnection } from "./application/localiza-assets/assetConnect
 import {
   appliedCorrespondence, latestCorrespondence, proposedMarks, type RecommendationLineCorrespondence,
 } from "./application/action-plan/recommendationLineCorrespondence";
+import { compasPlanDraft, compasPrioritisation } from "./application/action-plan/compasPrioritisation";
+import { choicesByTarget } from "./application/health-profile/profileChoices";
+import { CompasPrioritisationPanel } from "./ui/components/CompasPrioritisationPanel";
 import { MunicipalChoicePanel, MunicipalChoiceSpace } from "./ui/components/MunicipalChoice";
 import { currentProfileApproval, currentMunicipalChoice, municipalChoiceBlockedReason, municipalChoiceIsCurrent, municipalChoiceLine, municipalChoiceOffer, municipalChoiceProfile, type GroupMotorProfileApproval, type MunicipalChoiceConsultation } from "./application/action-plan/municipalChoice";
 import { GroupMotorProfileApprovalPanel } from "./ui/components/GroupMotorProfileApprovalPanel";
@@ -1234,6 +1237,27 @@ export default function App() {
   const choiceProposal = choiceOffer && correspondenceApplied
     ? proposedMarks(choiceOffer.lines, correspondenceApplied, (choiceProfile?.recommendations ?? []).map(r => r.id))
     : undefined;
+  // Priorización COMPÁS (12/12/2026): sin decisión vigente del Grupo Motor, la tabla validada aplicada a
+  // las recomendaciones del Perfil vigente que el equipo técnico no ha descartado.
+  const compasRecommendationIds = (() => {
+    const discarded = choiceExternalProfile ? new Set([...choicesByTarget(choiceExternalProfile)]
+      .filter(([, choice]) => choice.decision === "discarded").map(([id]) => id)) : new Set<string>();
+    return (choiceProfile?.recommendations ?? []).map(r => r.id).filter(id => !discarded.has(id));
+  })();
+  const compasProposal = compasPrioritisation(choiceCatalogLines, correspondenceApplied, compasRecommendationIds);
+  const currentDecisionExists = Boolean(workspace.deliberativePrioritySelection && runtime.lectura &&
+    !runtime.prioritySelectionIsStale && !selectionNeedsLineAdoption(workspace.deliberativePrioritySelection));
+  const compasUnavailableReason = !choiceExternalProfile
+    ? "Para preseleccionar hace falta un Perfil de Salud Local vigente."
+    : !runtime.lectura
+      ? "El Perfil vigente todavía no se ha leído en el expediente."
+      : compasRecommendationIds.length === 0
+        ? "El Perfil vigente no tiene recomendaciones sin descartar."
+        : !correspondenceLatest
+          ? "No hay tabla de correspondencias entre las recomendaciones del Perfil vigente y las líneas del Plan. Declárala y valídala abajo."
+          : correspondenceLatest.status !== "validated"
+            ? "La tabla de correspondencias de este Perfil está en borrador. Valídala abajo para que COMPÁS preseleccione."
+            : "La tabla validada no relaciona ninguna recomendación vigente con líneas del catálogo.";
   // Por qué se ofrece cada línea: las prioridades de la decisión vigente que la vinculan.
   const choiceLineSources: Record<string, string[]> = Object.fromEntries(runtime.eligibleActionPlanModules.map(({module, sourceScenarioIds}) => [
     module.id,
@@ -1613,6 +1637,61 @@ export default function App() {
     }));
     return [];
   }, [runtime.lectura, setWorkspace, workspace.thematicPrioritisation]);
+
+  /** Acepta la priorización COMPÁS: registra la decisión y crea los borradores de las líneas que no lo tienen. */
+  async function handleAcceptCompasPrioritisation() {
+    const municipalityId = workspace.municipality.identity.id;
+    if (!documentWriteAllowed || !remoteClient.auth.currentUser || remoteHydratedMunicipalityId !== municipalityId) {
+      throw new Error("Recupera el expediente compartido con permiso de edición.");
+    }
+    if (profileSaveInFlightRef.current) throw new Error("Espera a que termine el guardado en curso.");
+    if (!runtime.lectura || !compasProposal) throw new Error("La preselección ya no está disponible. Recarga el expediente.");
+    if (currentDecisionExists) throw new Error("Ya hay una decisión vigente del Grupo Motor.");
+    const now = new Date().toISOString();
+    const author = actorName();
+    const validated = compasProposal.validatedBy
+      ? ` validada por ${compasProposal.validatedBy}${compasProposal.validatedAt ? ` el ${new Date(compasProposal.validatedAt).toLocaleDateString("es-ES")}` : ""}` : "";
+    const result = createDeliberativePrioritySelection({
+      lectura: runtime.lectura,
+      citizenPrioritisation: workspace.thematicPrioritisation,
+      selectedScenarioIds: [],
+      catalogModuleLinks: [],
+      adoptedModuleIds: compasProposal.lines.map(line => line.moduleId),
+      modality: "compas",
+      compasProposal: { correspondenceId: compasProposal.correspondenceId, codes: compasProposal.codes },
+      deliberationRationale: `Priorización COMPÁS aceptada sin decisión del Grupo Motor: tabla de correspondencias${validated}, aplicada a las recomendaciones ${compasRecommendationIds.join(", ")} del Perfil vigente.`,
+      citizenInfluenceStatement: "La priorización COMPÁS no incorpora aportaciones de profesionales ni de la ciudadanía.",
+      decidedBy: author,
+      decisionDate: now.slice(0, 10),
+      now,
+    });
+    if (!result.ok) throw new Error(result.violations.join(" "));
+    const codes = new Set(compasProposal.codes);
+    const drafts = workspace.planPreparationDrafts ?? [];
+    const created = compasProposal.lines
+      .filter(line => !drafts.some(d => d.municipalityId === municipalityId && d.moduleId === line.moduleId))
+      .flatMap(line => {
+        const module = choiceCatalog.find(m => m.id === line.moduleId);
+        return module ? [compasPlanDraft(module, municipalityId, codes, now)] : [];
+      });
+    const patch = {
+      deliberativePrioritySelection: result.selection,
+      planPreparationDrafts: [...drafts, ...created],
+      updatedAt: now,
+    };
+    const next = { ...workspace, ...patch };
+    profileSaveInFlightRef.current = true;
+    try {
+      await saveReviewedWorkspace(next, undefined, workspace);
+      setWorkspace(current => current.municipality.identity.id === municipalityId
+        ? current === workspace ? next : { ...current, ...patch } : current);
+    } finally {
+      profileSaveInFlightRef.current = false;
+    }
+    setRemotePersistenceMessage("Priorización COMPÁS aceptada y Plan de Acción generado; confirmado en Firebase.");
+    setPlanTab("lineas");
+    setView("plan");
+  }
 
   async function handleProfilePlanLinksChange(profilePlanLinks: ProfilePlanLink[]) {
     const municipalityId = workspace.municipality.identity.id;
@@ -4493,7 +4572,7 @@ export default function App() {
                 const onOpenPrioritization = () => { setFocusGroupMotorDecision(true); setView("priorizacion"); };
                 if (!selection) return { state: "none" as const, onOpenPrioritization };
                 if (!runtime.lectura || runtime.prioritySelectionIsStale) return { state: "stale" as const, onOpenPrioritization };
-                return { state: "current" as const, decidedAt: selection.decidedAt, pendingAdoption: selectionNeedsLineAdoption(selection), onOpenPrioritization };
+                return { state: "current" as const, decidedAt: selection.decidedAt, decidedBy: selection.decidedBy, pendingAdoption: selectionNeedsLineAdoption(selection), compas: selection.modality === "compas", onOpenPrioritization };
               })()}
             />
           );
@@ -4742,6 +4821,31 @@ export default function App() {
               })()}
             />
             </WorkspaceDisclosure>
+            {!currentDecisionExists && (
+              <WorkspaceDisclosure title="Priorización COMPÁS" open>
+                <CompasPrioritisationPanel
+                  key={`${municipality.id}-${correspondenceApplied?.id ?? "sin-tabla"}`}
+                  {...(compasProposal ? { proposal: compasProposal } : { unavailableReason: compasUnavailableReason })}
+                  authorName={remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || ""}
+                  {...(canWriteConsultations ? { onAccept: handleAcceptCompasPrioritisation } : {})}
+                  correspondenceSlot={choiceExternalProfile ? <CorrespondenceTablePanel
+                    key={`prio-${consultationMunicipalityId}-${choiceExternalProfile.id}-${correspondenceLatest?.id ?? "nueva"}`}
+                    municipalityId={consultationMunicipalityId}
+                    profileId={choiceExternalProfile.id}
+                    profileValidated={choiceExternalProfile.status === "validated"}
+                    recommendations={choiceProfile?.recommendations ?? []}
+                    lines={choiceCatalogLines}
+                    {...(correspondenceLatest ? { latest: correspondenceLatest } : {})}
+                    authorName={remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || ""}
+                    {...(canWriteConsultations ? { onSave: (table: RecommendationLineCorrespondence) => setWorkspace((prev) => ({
+                      ...prev,
+                      recommendationLineCorrespondences: [...(prev.recommendationLineCorrespondences ?? []), table],
+                      updatedAt: new Date().toISOString(),
+                    })) } : {})}
+                  /> : undefined}
+                />
+              </WorkspaceDisclosure>
+            )}
             <WorkspaceDisclosure title="Decisión del Grupo Motor" open={focusGroupMotorDecision || undefined}>
               <GroupMotorProfileApprovalPanel
                 key={`${municipality.id}-${choiceExternalProfile?.id ?? "sin-perfil"}`}

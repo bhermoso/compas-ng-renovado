@@ -66,6 +66,18 @@ export function ProfileChoiceMenu({ profile, previous, authorName, busy, onSave 
     }
   }
 
+  /** Guarda la preselección tal como la propone COMPÁS, aunque se haya cambiado alguna marca sin guardar. */
+  async function acceptPreselection() {
+    setError("");
+    const accepted: ChoiceInput[] = [...preselection].map(([target, p]) => ({ target, decision: p.decision, reason: "" }));
+    try {
+      const saved = await onSave(recordProfileChoices(profile, accepted, authorName, new Date().toISOString()));
+      if (saved !== false) setDraft({});
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "No se ha podido registrar la preselección.");
+    }
+  }
+
   const item = (p: ProfileProposal) => {
     const decision = current(p.id);
     const saved = recorded.get(p.id);
@@ -102,7 +114,8 @@ export function ProfileChoiceMenu({ profile, previous, authorName, busy, onSave 
     <p className="ep-review-status" role="status">{resolved} de {proposals.length} resueltas y guardadas{locked ? (profile.status === "validated" ? " · revisión validada, elección cerrada; para cambiarla, retira la validación en «Gestión y versiones»" : " · revisión archivada") : ""}</p>
     {error && <p className="ep-error" role="alert">{error}</p>}
     {!locked && preselection.size > 0 && <p className="ep-choice__bulk" role="note">
-      <strong>Preselección de COMPÁS.</strong> {preselection.size === 1 ? "Una propuesta sin decisión llega marcada" : `${preselection.size} propuestas sin decisión llegan marcadas`}: como en la revisión anterior, si se decidió allí; si no, elegidas. Desmarca o cambia las que quieras; nada queda registrado hasta guardar.
+      <strong>Preselección de COMPÁS.</strong> {preselection.size === 1 ? "Una propuesta sin decisión llega marcada" : `${preselection.size} propuestas sin decisión llegan marcadas`}: como en la revisión anterior, si se decidió allí; si no, elegidas. Acéptala tal cual o desmarca y cambia las que quieras; nada queda registrado hasta guardar.
+      {" "}<button type="button" className="ep-primary" disabled={busy || !authorName.trim()} onClick={() => void acceptPreselection()}>{busy ? "Guardando en Firebase…" : "Aceptar preselección COMPÁS"}</button>
       {" "}<button type="button" disabled={busy} onClick={() => setDraft(d => Object.fromEntries(Object.entries(d).filter(([id]) => !preselection.has(id))))}>Quitar la preselección</button>
     </p>}
     {!locked && <div className="ep-editor__footer">

@@ -602,3 +602,37 @@ Cuando un expediente requiere un ajuste del procedimiento, se comprueba en un
 segundo expediente si el mismo ajuste debe estar disponible. Las mejoras de
 método se incorporan al flujo común y se prueban sin copiar los datos ni las
 decisiones de un municipio a otro.
+
+## 17. Preselección de COMPÁS en Priorización y en el Plan de Acción — decisión del responsable de 2026-12-12
+
+COMPÁS ofrece una preselección en cada paso de la cadena que va del Perfil al
+Plan de Acción. Una persona la acepta tal cual o la cambia. Una decisión del
+Grupo Motor la sustituye.
+
+- **Perfil.** El menú de elección ofrece «Aceptar preselección COMPÁS», que
+  registra la preselección del Art. 16 ter.1 ter tal como llega, con autoría y
+  fecha.
+- **Priorización.** Sin decisión vigente del Grupo Motor, COMPÁS preselecciona
+  líneas y objetivos. Aplica la tabla de correspondencias validada (§15 bis) a
+  las recomendaciones del Perfil vigente que el equipo técnico no ha
+  descartado; COMPÁS no infiere la relación. Sin tabla validada no hay
+  preselección y la pantalla lo dice; la tabla se declara y valida en la misma
+  pantalla. Con una decisión vigente del Grupo Motor (soberana o ampliada) no
+  se presenta preselección.
+- **Aceptación.** «Aceptar la priorización COMPÁS y generar Plan de acción»
+  registra la decisión con la modalidad «Priorización COMPÁS aceptada», el
+  nombre de quien la acepta, la fecha, la tabla aplicada y los códigos
+  preseleccionados. Las líneas preseleccionadas quedan adoptadas. Se retira y
+  se restaura como cualquier decisión, con historial, y una decisión posterior
+  del Grupo Motor la sustituye.
+- **Plan de Acción.** Para cada línea adoptada que no tenía borrador, COMPÁS
+  crea uno completo: objetivo estratégico, objetivos generales y específicos
+  preseleccionados, el indicador de cada objetivo específico y la herramienta
+  de medición de cada indicador. La herramienta es el instrumento de la ficha
+  de referencia del indicador o, si no tiene ficha, su fuente propuesta. Lo no
+  preseleccionado queda excluido y se puede volver a incluir. Una línea que la
+  tabla relaciona sin precisar objetivos entra entera. Los borradores que ya
+  existían se conservan sin cambios. Priorización solo trata líneas y
+  objetivos; los indicadores y las herramientas pertenecen al Plan de Acción.
+- **Validación.** El Plan preseleccionado se revisa y se valida por el
+  procedimiento ordinario. La preselección no valida nada.

@@ -7,6 +7,54 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-12 · Vigilancia manual, ramas y preselección COMPÁS en Priorización y Plan
+
+Web publicada al empezar: commit 8488156 (fusión de la PR #404).
+
+**Hechos observados.** Ninguna PR abierta. Ninguna rama con trabajo sin
+fusionar: `fix/ine-copia-publicada` y `feat/actualizacion-automatica` se
+fusionaron aplastadas (#373, #374); `docs/readme-lint` (#222, cerrada) quedó
+obsoleta; `datos-ine` es la rama de datos de la copia del INE. Las PR #396 a
+#404 (11 y 12/12) no tenían entrada propia: recorrido y deliberación de Zagra y
+Alfacar en el guion vigente (#396); menús de propuestas del marco de evaluación
+(#397); guardado previo a la validación del Perfil (#398); vincular un Informe
+de Salud conservado en el archivo (#399); guion de las seis reuniones
+municipales y acceso desde la próxima reunión (#400, #401); propuestas de Padul
+y Churriana y trazabilidad por conclusión (#402, #403); validación del Plan
+confirmada en Firebase (#404).
+
+**Vigilancia.** El horario de madrugada (02:07 y 03:37 UTC, desde el 11/12) no
+produjo ninguna ejecución el 12/12. Las ejecuciones programadas anteriores
+llegaron entre 9 y 15 horas tarde (13:31 a 19:56 UTC para un horario de 04:23
+UTC). Ejecución manual con escritura (`escribir=true`) el 12/12 a las 09:14 UTC,
+con los expedientes cerrados: 10 comprobados, 0 actualizados, 1 omitido, 0
+incidencias. El detalle por expediente está en Firebase
+(`profile_monitor/current`) y no se ha leído en esta sesión.
+
+**Inferencia, no verificada.** Con ese retraso, una ejecución programada cae
+fuera de la ventana de escritura y solo comprueba. Mientras GitHub no cumpla el
+horario, la actualización automática depende de lanzarla a mano.
+
+**Cambio (decisión del responsable, 12/12/2026; CONTRACT-ACTION-PLAN-CATALOG
+§17).** Perfil: botón «Aceptar preselección COMPÁS» en la elección del equipo
+técnico. Priorización: sin decisión vigente del Grupo Motor, preselección de
+líneas y objetivos desde la tabla de correspondencias validada, aplicada a las
+recomendaciones no descartadas; la tabla se declara y valida en la misma
+pantalla; «Aceptar la priorización COMPÁS y generar Plan de acción» registra la
+decisión con la modalidad «Priorización COMPÁS aceptada» y crea el borrador de
+cada línea que no lo tenía. Plan de Acción: borrador completo con objetivos,
+indicadores y herramienta de medición de cada indicador; el Plan resultante
+muestra la herramienta. Comprobado con datos sintéticos (3.335 pruebas
+superadas y 2 omitidas; compilación correcta; lint sin errores nuevos). Sin
+comprobar con expedientes reales.
+
+**Pendiente.** Comprobar en Atarfe, Loja y Zagra la preselección de
+Priorización: depende de que cada Perfil vigente tenga su tabla de
+correspondencias validada. Leer en la web el informe de vigilancia de cada
+expediente y el expediente omitido. Decidir cómo garantizar la pasada de
+madrugada.
+
+
 ## 2026-12-11 · Integración de Localiza Salud y auditoría de ramas
 
 El [inventario de ramas](RAMAS-2026-12-11.md) identifica la punta y el criterio de
