@@ -1,3 +1,4 @@
+import { auditConclusionTrace, traceReviewFor } from "../health-profile/conclusionTraceAudit";
 import { localMeetingProposals } from "./localMeetingProposals";
 import { ACTION_PLAN_CATALOG } from "../../domain/action-plan-catalog/ActionPlanCatalog";
 import { municipalActionPlanModule } from "../../domain/action-plan-catalog/MunicipalActionPlanModule";
@@ -25,6 +26,8 @@ export function municipalMeetingPages(workspace: MunicipalityWorkspace, profile?
   const decisions = choicesByTarget(profile);
   const proposals = profileProposals(profile).filter(item => decisions.get(item.id)?.decision !== "discarded");
   const source = `Perfil vigente · ${profile.title}`;
+  const traceReview = traceReviewFor(profile, workspace.externalProfileLibrary?.profiles ?? []);
+  const trace = auditConclusionTrace(traceReview ?? profile);
   const pages: ProcessPresentationPage[] = [{
     kind: "notes", title: "Orden de trabajo de la próxima reunión", source,
     introduction: profile.status === "validated" ? "El Perfil vigente tiene validación técnica." : "El Perfil vigente está en revisión técnica.",
@@ -32,6 +35,7 @@ export function municipalMeetingPages(workspace: MunicipalityWorkspace, profile?
       { heading: "1. Perfil de Salud Local", text: "Presentar hallazgos, conclusiones y recomendaciones y contrastar las propuestas pendientes." },
       { heading: "2. Líneas estratégicas", text: "Debatir qué líneas adopta el Grupo Motor y con qué justificación." },
       { heading: "3. Plan de Acción", text: "Acordar qué objetivos e indicadores pasan al Plan, cómo se medirán y quién aportará los datos." },
+      ...(traceReview ? [{ heading: "Trazabilidad para la reunión", text: "Indicadores vinculados según la revisión de cotejo guardada. Las decisiones se muestran según el Perfil vigente." }] : []),
     ],
   }];
   for (const [kind, title] of [["conclusion", "Conclusiones del Perfil"], ["recommendation", "Recomendaciones del Perfil"]] as const) {
@@ -41,6 +45,21 @@ export function municipalMeetingPages(workspace: MunicipalityWorkspace, profile?
         heading: `${item.id} · ${decisions.has(item.id) ? "Elegida" : "Para revisión"}`,
         text: item.text,
       })) });
+    }
+  }
+
+  if (traceReview) {
+    for (const item of proposals.filter(item => item.kind === "conclusion")) {
+      const results = trace.links.get(item.id) ?? [];
+      pages.push({
+        kind: "notes", title: `Evidencia vinculada · ${item.id}`,
+        source: traceReview.title,
+        introduction: results.length ? `${results.length} indicadores vinculados en la revisión de cotejo.` : "La revisión de cotejo no tiene indicadores vinculados a esta conclusión.",
+        entries: results.slice(0, 3).map(result => ({
+          heading: result.title,
+          text: `${result.value} ${result.unit} · ${result.period} · ${result.source}${result.page ? ` · ${result.page}` : ""}`,
+        })),
+      });
     }
   }
 
