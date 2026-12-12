@@ -108,9 +108,22 @@ de texto libre y a los menús de propuestas de la #397. Comprobado con datos
 sintéticos (3.340 pruebas superadas y 2 omitidas); sin comprobar todavía con
 expedientes reales.
 
+**Zagra, Plan de Acción validado (12/12, 17:27).** Marco de evaluación
+elegido en los menús (pregunta del semáforo, cierre de cada año, primera
+medición como línea base, coordinación del Grupo Motor) y cuatro necesidades no
+priorizadas (C3-R2, C4-R8, R9, C5/C9-C11-R6). Versión validada por Blas
+Hermoso.
+
+**Propuesta de COMPÁS en cada paso (CONTRACT-ACTION-PLAN-CATALOG §18).**
+Decisión del responsable, para todos los expedientes: tabla de
+correspondencias propuesta, preselección de objetivos en las líneas adoptadas
+por el Grupo Motor, marco de evaluación preseleccionado y necesidades no
+priorizadas propuestas. Comprobado con datos sintéticos (3.344 pruebas); sin
+comprobar con expedientes reales. Primer expediente previsto: Loja.
+
 **Pendiente.**
 
-- Zagra y Atarfe: marco de evaluación de cada línea y necesidades no
+- Atarfe: objetivos de su línea y marco por menús; necesidades no
   priorizadas, exigibles para validar el Plan de Acción.
 - Atarfe: revisar los cambios detectados por la vigilancia en el Actualizador.
 - Comprobar la priorización COMPÁS en un expediente sin decisión del Grupo

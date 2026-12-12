@@ -643,3 +643,32 @@ Grupo Motor la sustituye.
   objetivos; los indicadores y las herramientas pertenecen al Plan de Acción.
 - **Validación.** El Plan preseleccionado se revisa y se valida por el
   procedimiento ordinario. La preselección no valida nada.
+
+## 18. Una propuesta de COMPÁS para seleccionar en cada paso — decisión del responsable de 2026-12-12
+
+En todos los expedientes, cada paso de la cadena del Perfil al Plan de Acción
+llega con una propuesta de COMPÁS que se acepta en un clic o se cambia antes.
+Todo se registra con autoría y fecha y se puede deshacer.
+
+- **Tabla de correspondencias.** Sin tabla registrada, la tabla llega
+  propuesta: cada recomendación va a la línea del catálogo que nombra su
+  encabezado (bienestar emocional, actividad física y alimentación, cuidados y
+  personas mayores, tabaco y alcohol, equidad); dentro de la línea, hasta tres
+  objetivos específicos que comparten vocabulario propio con el texto de la
+  recomendación, sin contar el nombre de la línea ni las palabras que comparten
+  la mayoría de sus objetivos. Las recomendaciones de método no nombran
+  ninguna línea y quedan sin fila. Nada se registra hasta validar. Modifica la
+  regla del §15 bis según la cual COMPÁS no propone relaciones: COMPÁS propone,
+  una persona valida.
+- **Objetivos de las líneas adoptadas por el Grupo Motor.** Mientras una
+  línea adoptada no tenga decisiones, ofrece «Aceptar preselección COMPÁS» con
+  los objetivos que la tabla validada relaciona con las recomendaciones
+  vigentes; entran con su indicador y el resto queda excluido.
+- **Marco de evaluación.** Los menús sin elección muestran la preselección
+  (pregunta del semáforo, cierre de cada año del Plan, línea base de la ficha o
+  primera medición, coordinación del Grupo Motor) y «Aceptar preselección
+  COMPÁS» la registra sin tocar lo ya elegido.
+- **Necesidades no priorizadas.** COMPÁS propone, para seleccionar, una por
+  cada recomendación vigente que la tabla validada no relaciona con ninguna
+  línea adoptada; su justificación recoge solo la recomendación y la decisión
+  con su fecha.

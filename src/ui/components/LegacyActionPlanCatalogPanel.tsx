@@ -35,6 +35,10 @@ export interface LegacyActionPlanCatalogPanelProps {
   onRestorePlanVersion?: (withdrawalId: string) => Promise<boolean>;
   municipalityId: string;
   drafts?: PlanPreparationDraft[];
+  /** Objetivos que la tabla de correspondencias validada relaciona con las recomendaciones vigentes: preselección COMPÁS. */
+  compasObjectiveCodes?: readonly string[];
+  /** Propuesta de COMPÁS de necesidades no priorizadas (Plan resultante). */
+  proposedNeeds?: readonly import("../../domain/health-plan/LocalHealthPlanDocument").UnaddressedNeed[];
   onDraftChange?: (draft: PlanPreparationDraft) => void;
   lectura?: LecturaEstrategicaLocal;
   selection?: DeliberativePrioritySelection;
@@ -439,7 +443,7 @@ export function LegacyActionPlanCatalogPanel(props: LegacyActionPlanCatalogPanel
               draft={savedDraft} onChange={props.onDraftChange!} canEditProposal={false} renderWorksheet={consultationWorksheet}/>
           </details>}
           <PlanPreparationPanel municipalityId={props.municipalityId} municipalityName={props.municipalityName} module={module}
-            draft={incompatible ? undefined : savedDraft} onChange={props.onDraftChange!} canEditProposal={editable && !incompatible} adoption={editable && !incompatible ? "adopted" : "consultation"} adoptedByCompas={props.groupMotor?.compas === true}
+            draft={incompatible ? undefined : savedDraft} onChange={props.onDraftChange!} canEditProposal={editable && !incompatible} adoption={editable && !incompatible ? "adopted" : "consultation"} adoptedByCompas={props.groupMotor?.compas === true} compasObjectiveCodes={props.compasObjectiveCodes}
             worksheets={props.worksheets} priorityTitles={priorityTitles} renderWorksheet={editable && !incompatible ? worksheetRenderer(true) : consultationWorksheet}/>
         </div>;
       })}

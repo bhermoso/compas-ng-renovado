@@ -1,0 +1,55 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { ACTION_PLAN_CATALOG, EMOTIONAL_WELLBEING_MODULE } from "../src/domain/action-plan-catalog/ActionPlanCatalog";
+import { municipalChoiceLine } from "../src/application/action-plan/municipalChoice";
+import { proposeCorrespondenceRows, proposeUnaddressedNeeds, recommendationTheme } from "../src/application/action-plan/correspondenceProposal";
+import { acceptPreselectedChoices, evaluationChoiceOptions, PRESELECTED_RESPONSIBLE } from "../src/domain/action-plan-catalog/evaluationChoices";
+import { evaluationFrameworkStatus } from "../src/domain/action-plan-catalog/PlanPreparationDraft";
+import { createIncludedActionPlanDraft } from "../src/domain/action-plan-catalog/PlanPreparationDraft";
+import { PlanPreparationPanel } from "../src/ui/components/PlanPreparationPanel";
+import { CorrespondenceTablePanel } from "../src/ui/components/CorrespondenceTablePanel";
+
+const lines = ACTION_PLAN_CATALOG.map(municipalChoiceLine);
+const recs = [
+  { id: "R1", text: "Contrastar. Bienestar emocional y relaciones. Comprobar qué hay detrás de la preferencia, partiendo de la soledad y de los apoyos que existen." },
+  { id: "R5", text: "Participación de quienes no estuvieron en la consulta. Comprobar las preferencias con vecinas y vecinos." },
+  { id: "R9", text: "Tabaco, alcohol, otras drogas y pantallas. Conocer el consumo." },
+];
+const lineOf = (re: RegExp) => lines.find(l => re.test(l.title))!.moduleId;
+
+describe("Propuestas de COMPÁS en cada paso", () => {
+  it("la tabla propone la línea que nombra el encabezado y deja sin fila las de método", () => {
+    expect(recommendationTheme(recs[0].text)).toBe("Bienestar emocional y relaciones");
+    const rows = proposeCorrespondenceRows(recs, lines);
+    expect(rows.map(r => [r.recommendationId, r.moduleId])).toEqual([["R1", lineOf(/bienestar emocional/i)], ["R9", lineOf(/adicciones/i)]]);
+    expect(rows[0].specificCodes.length).toBeLessThanOrEqual(3);
+    const html = renderToStaticMarkup(createElement(CorrespondenceTablePanel, { municipalityId: "m", profileId: "p", profileValidated: true, recommendations: recs, lines, authorName: "Blas", onSave: () => {} }));
+    expect(html).toContain("Propuesta de COMPÁS");
+    expect(html).toContain("Aceptar la propuesta COMPÁS y validar la tabla");
+  });
+  it("propone como necesidades no priorizadas las recomendaciones sin línea adoptada", () => {
+    const rows = proposeCorrespondenceRows(recs, lines);
+    const needs = proposeUnaddressedNeeds({ recommendations: recs, rows, lines, adoptedModuleIds: [lineOf(/bienestar emocional/i)], decision: { decidedAt: "2026-10-28T00:00:00Z", compas: false } });
+    expect(needs.map(n => n.sourceAreaId)).toEqual(["R5", "R9"]);
+    expect(needs[1].justification).toContain("Prevención y abordaje de las adicciones");
+    expect(needs[0].justification).toContain("no la relaciona con ninguna línea");
+  });
+  it("el marco llega preseleccionado y se acepta en un clic", () => {
+    const specifics = EMOTIONAL_WELLBEING_MODULE.generalObjectives.flatMap(g => g.specificObjectives).slice(0, 2);
+    const options = specifics.map(s => evaluationChoiceOptions(EMOTIONAL_WELLBEING_MODULE, s));
+    const accepted = acceptPreselectedChoices(options, undefined)!;
+    expect(accepted.evaluationResponsible).toBe(PRESELECTED_RESPONSIBLE);
+    expect(evaluationFrameworkStatus(accepted, options.map(o => o.code)).state).toBe("complete");
+    const kept = acceptPreselectedChoices(options, { ...accepted, objectiveChoices: { [options[0].code]: { moment: "Evaluación final" } } })!;
+    expect(kept.objectiveChoices![options[0].code].moment).toBe("Evaluación final");
+  });
+  it("una línea adoptada sin decisiones ofrece la preselección de objetivos de la tabla", () => {
+    const module = EMOTIONAL_WELLBEING_MODULE;
+    const specific = module.generalObjectives[0].specificObjectives[0];
+    const html = renderToStaticMarkup(createElement(PlanPreparationPanel, { module: ACTION_PLAN_CATALOG.find(m => m.id === module.id)!, municipalityId: "m", adoption: "adopted", compasObjectiveCodes: [module.id, specific.code], onChange: () => {}, renderWorksheet: () => null }));
+    expect(html).toContain("Preselección COMPÁS");
+    const done = renderToStaticMarkup(createElement(PlanPreparationPanel, { module: ACTION_PLAN_CATALOG.find(m => m.id === module.id)!, municipalityId: "m", adoption: "adopted", draft: createIncludedActionPlanDraft(ACTION_PLAN_CATALOG.find(m => m.id === module.id)!, "m", undefined, "2026-12-12"), compasObjectiveCodes: [module.id, specific.code], onChange: () => {}, renderWorksheet: () => null }));
+    expect(done).not.toContain("La tabla de correspondencias validada relaciona esta línea");
+  });
+});
