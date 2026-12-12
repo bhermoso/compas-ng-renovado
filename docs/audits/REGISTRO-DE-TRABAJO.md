@@ -7,6 +7,34 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-12 · Tabla general de correspondencias (§20)
+
+**Decisión del responsable.** Una tabla de correspondencias para todos los
+expedientes, sobre todas las líneas y objetivos actuales del Plan de Acción.
+Se valida una vez y vale hasta que cambie el catálogo, cosa que COMPÁS avisará
+con un botón. Queda contratada en CONTRACT-ACTION-PLAN-CATALOG §20. El §19.3
+pasa a apoyarse en la tabla general, y no en la coincidencia de vocabulario.
+
+**Cambios.**
+- `generalCorrespondence.ts` (versión 1.0.0): los 32 objetivos específicos de
+  las cinco líneas, cada uno con sus temas de recomendación, sus temáticas de
+  Localiza Salud y su marca de equidad.
+- Huella del catálogo y estado de la tabla: propuesta, validada o catálogo
+  cambiado.
+- `correspondenceFromGeneral`: tabla validada del expediente derivada de la
+  general. La aplican Priorización y el asistente de Inicio cuando el
+  expediente no tiene tabla propia.
+- Panel «Tabla general de correspondencias» en Priorización.
+
+**Validación.** El responsable validó la tabla general el 12/12/2026, con la
+prevención cardiometabólica en Hábitos saludables y sin objetivos de equidad
+en Adicciones (la perspectiva la aporta la línea de Equidad). Queda registrada
+con la huella del catálogo de ese día. Se aplica a los expedientes sin tabla
+propia; Zagra y Atarfe conservan la suya.
+
+**Comprobaciones.** Suite: 3361 pruebas y 2 omitidas. Lint en la línea base
+(3 errores, 1 aviso).
+
 ## 2026-12-12 · Preselección por el Perfil, los activos y la equidad (§19)
 
 **Decisión del responsable.** En cualquier expediente, COMPÁS preselecciona

@@ -48,7 +48,7 @@ describe("Perspectiva de equidad en cualquier expediente", () => {
     expect(reasons[`R4|${row.specificCodes[0]}`][0]).toContain("perspectiva de equidad");
   });
   it("señala las líneas sin objetivos de equidad en el catálogo", () => {
-    const { equityGaps } = proposeCorrespondence([{ id: "R3", text: "Abordar. Cuidados y personas mayores. Apoyo a cuidadoras." }], lines);
-    expect(equityGaps).toEqual([lineOf(/envejecimiento/i).title]);
+    const { equityGaps } = proposeCorrespondence([{ id: "R9", text: "Conocer. Tabaco, alcohol y otras drogas. Conocer el consumo." }], lines);
+    expect(equityGaps).toEqual([lineOf(/adicciones/i).title]);
   });
 });

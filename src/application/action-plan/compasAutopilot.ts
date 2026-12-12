@@ -8,9 +8,9 @@ import type { LecturaEstrategicaLocal } from "../../domain/strategic-scenario/Le
 import type { MunicipalityWorkspace } from "../../domain/workspace";
 import { compasPlanDrafts, compasPrioritisation } from "./compasPrioritisation";
 import type { ProposalAsset } from "./lineProposalSources";
-import { proposeCorrespondenceRows, proposeUnaddressedNeeds } from "./correspondenceProposal";
+import { correspondenceFromGeneral, proposeCorrespondenceRows, proposeUnaddressedNeeds } from "./correspondenceProposal";
 import type { MunicipalChoiceLine } from "./municipalChoice";
-import { appliedCorrespondence, createCorrespondence } from "./recommendationLineCorrespondence";
+import { appliedCorrespondence, createCorrespondence, latestCorrespondence } from "./recommendationLineCorrespondence";
 
 /**
  * Asistente de propuestas de COMPÁS (decisión del responsable, 12/12/2026;
@@ -67,7 +67,12 @@ export function runCompasAutopilot(ctx: AutopilotContext): AutopilotResult {
   // 1. Tabla de correspondencias.
   let table = appliedCorrespondence(ws.recommendationLineCorrespondences, ctx.municipalityId, ctx.profileId);
   if (table?.status === "validated") steps.push({ id: "tabla", label: "Tabla de correspondencias validada", done: true });
-  else {
+  else if (!latestCorrespondence(ws.recommendationLineCorrespondences, ctx.municipalityId, ctx.profileId) &&
+    (table = correspondenceFromGeneral({ municipalityId: ctx.municipalityId, profileId: ctx.profileId, recommendations: ctx.recommendations, lines: ctx.lines, assets: ctx.assets ?? [] }))) {
+    ws = { ...ws, recommendationLineCorrespondences: [...(ws.recommendationLineCorrespondences ?? []), table] };
+    applied.push(`Tabla general de correspondencias aplicada (${table.rows.length} relaciones).`);
+    steps.push({ id: "tabla", label: "Tabla general de correspondencias", done: true });
+  } else {
     const rows = proposeCorrespondenceRows(ctx.recommendations, ctx.lines, ctx.assets ?? []);
     table = createCorrespondence({ municipalityId: ctx.municipalityId, profileId: ctx.profileId, rows, lines: ctx.lines, recordedBy: author, validate: true, now: ctx.now });
     ws = { ...ws, recommendationLineCorrespondences: [...(ws.recommendationLineCorrespondences ?? []), table] };

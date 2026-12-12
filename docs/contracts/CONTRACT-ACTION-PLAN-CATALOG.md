@@ -709,17 +709,16 @@ la preselección. COMPÁS propone; no decide ni valida.
   la existencia de un recurso no es una necesidad identificada.
 
 19.3 Objetivos. En cada línea se preseleccionan hasta tres objetivos
-específicos: los que comparten vocabulario propio con la recomendación o con
-los activos validados que aportan a esa línea. Junto a cada objetivo consta por
-qué se preselecciona: la recomendación, los activos (por su nombre) o la
-perspectiva de equidad.
+específicos: los que la tabla general de correspondencias (§20) relaciona con
+los temas de la recomendación o con las temáticas de los activos validados.
+Junto a cada objetivo consta por qué se preselecciona: la recomendación, los
+activos (por su nombre) o la perspectiva de equidad.
 
 19.4 Perspectiva de reducción de las desigualdades. Se aplica siempre:
 - Equidad dentro de cada línea. Si ningún objetivo preseleccionado de una línea
-  nombra la desigualdad, la vulnerabilidad, la exclusión, el género, la
-  brecha, la accesibilidad o un eje de desigualdad (renta, nivel educativo,
-  origen, discapacidad), se añade el objetivo de equidad de esa línea mejor
-  apoyado por la recomendación y los activos.
+  tiene perspectiva de equidad según la tabla general (§20), se añade el
+  objetivo de equidad de esa línea mejor apoyado por la recomendación y los
+  activos.
 - Línea de Equidad. Toda recomendación que nombre un eje de desigualdad se
   relaciona también con la línea de Equidad, con todos sus objetivos.
 - Líneas sin objetivo de equidad. Si una línea propuesta no tiene ningún
@@ -731,5 +730,35 @@ perspectiva de equidad.
   hasta que una persona la valida o la cambia. Se deshace por el procedimiento
   ordinario.
 - Una decisión del Grupo Motor no se sustituye nunca (§17).
-- La coincidencia de vocabulario es un criterio de propuesta. No acredita que
-  un objetivo o un activo vaya a producir efecto alguno.
+- La correspondencia es un criterio de propuesta. No acredita que un objetivo
+  o un activo vaya a producir efecto alguno.
+
+## 20. Tabla general de correspondencias — decisión del responsable de 2026-12-12
+
+20.1 Una tabla para todos los expedientes. COMPÁS mantiene una tabla general
+de correspondencias (`generalCorrespondence.ts`, versión 1.0.0). La tabla
+recorre todas las líneas y todos los objetivos específicos del catálogo vigente
+del Plan de Acción. Para cada objetivo declara:
+- los temas de una recomendación del Perfil que lo justifican;
+- las temáticas de Localiza Salud cuyos activos le aportan capacidad;
+- si tiene perspectiva de reducción de las desigualdades.
+
+20.2 Validación. La valida el responsable una vez, y la validación queda
+registrada en el repositorio con su nombre, la fecha y la huella del catálogo.
+Mientras no se valide, es una propuesta y cada expediente valida su propia
+tabla (§15 bis).
+
+20.3 Aplicación. Validada, vale para cualquier expediente. Un expediente sin
+tabla propia aplica la tabla general a las recomendaciones de su Perfil vigente
+y a sus activos validados. El resultado cuenta como tabla validada a efectos de
+la priorización COMPÁS (§17). Un expediente puede registrar una tabla propia,
+que prevalece sobre la general.
+
+20.4 Cambio del catálogo. Si cambia una línea, un objetivo o su redacción, la
+huella deja de coincidir. La tabla general deja de aplicarse, y Priorización lo
+avisa con el botón «Revisar la tabla general», que muestra los objetivos sin
+correspondencia y los retirados. Se aplica de nuevo cuando el responsable la
+revisa y la valida.
+
+20.5 Lugar. La tabla general se presenta en Priorización, desplegable
+«Priorización COMPÁS», encima de la tabla de correspondencias del expediente.
