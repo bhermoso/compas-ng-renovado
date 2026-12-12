@@ -3802,6 +3802,9 @@ export default function App() {
 
   // ── Render ──────────────────────────────────────────────────
 
+  const awaitingSharedWorkspace = !!remoteClient.auth.currentUser &&
+    (remoteHydratedMunicipalityId !== municipality.id || !!pendingIndexedDbHydrationId);
+  const awaitingPlanWorkspace = awaitingSharedWorkspace && (view === "plan" || view === "plan-local" || view === "proceso");
   return (
     <DocumentationProvider key={municipality.id} workspace={workspace} canWrite={documentWriteAllowed} onStoreOriginal={handleStoreDocumentOriginal} onStoreDerivative={handleStoreDocumentDerivative} onCreateRevision={handleCreateDocumentRevision} onUseHealthReportRevision={handleUseHealthReportRevision} onArchiveDocument={handleArchiveDocument} onDeleteDocument={documentWriteAllowed ? handleDeleteDocument : undefined}>
       {municipalityToDelete && <DeleteWorkspaceDialog
@@ -4434,7 +4437,8 @@ export default function App() {
         )}
 
         {/* ── ⑦ Plan de Acción: portada común y una columna por sección, como Diagnóstico ── */}
-        {view === "plan" && (() => {
+        {awaitingPlanWorkspace && <p role="status">{remotePersistenceMessage ?? "Recuperando el expediente compartido…"}</p>}
+        {view === "plan" && !awaitingPlanWorkspace && (() => {
           const catalog = (section: "lineas" | "resultante") => (
             <ActionPlanCatalogPanel
               section={section}
@@ -4459,16 +4463,21 @@ export default function App() {
               onRestorePlanVersion={documentWriteAllowed ? (id) => handlePlanValidationChange(
                 ws => restoreActionPlan(ws, id, actorName(), new Date().toISOString()),
                 "Versión del Plan restaurada y confirmada en Firebase.") : undefined}
-              onValidatePlan={async (document) => {
+              onValidatePlan={remoteClient.auth.currentUser && !documentWriteAllowed ? undefined : async (document) => {
                 const decision = workspace.deliberativePrioritySelection;
                 if (document.municipalityId !== workspace.municipality.identity.id || !consultationPriorityId || !decision) return false;
                 const validatedDocument = { ...document, prioritySelectionId: decision.id };
-                const next = {...workspace, validatedActionPlans: [...(workspace.validatedActionPlans ?? []), validatedDocument], updatedAt: new Date().toISOString()};
-                return persistWorkspaceInBrowser(next).then((stored) => {
-                  if (stored === "failed") return false;
-                  setWorkspace(next);
-                  return true;
+                const appendVersion = (current: MunicipalityWorkspace): MunicipalityWorkspace => ({
+                  ...current, validatedActionPlans: [...(current.validatedActionPlans ?? []), validatedDocument],
+                  updatedAt: new Date().toISOString(),
                 });
+                if (remoteClient.auth.currentUser) {
+                  return handlePlanValidationChange(appendVersion, "Versión del Plan de Acción guardada y confirmada en Firebase.");
+                }
+                const next = appendVersion(workspace);
+                if (await persistWorkspaceInBrowser(next) === "failed") return false;
+                setWorkspace(next);
+                return true;
               }}
               drafts={workspace.planPreparationDrafts ?? []}
               onDraftChange={handlePlanPreparationChange}
@@ -4592,8 +4601,6 @@ export default function App() {
 
         {/* ── Perfil de Salud Local: portada común y una columna por espacio, como Diagnóstico ── */}
         {view === "psl" && (() => {
-          const awaitingSharedWorkspace = !!remoteClient.auth.currentUser &&
-            (remoteHydratedMunicipalityId !== municipality.id || !!pendingIndexedDbHydrationId);
           const library = workspace.externalProfileLibrary;
           const active = library?.profiles.find(p => p.id === library.activeId);
           const pending = (library?.profiles ?? []).filter(p => p.id !== library?.activeId && p.status === "review" && !p.archivedAt).length;
@@ -4640,7 +4647,7 @@ export default function App() {
         })()}
 
         {/* ── 00 Proceso: portada común y una columna por sección, como Diagnóstico ── */}
-        {view === "proceso" && (() => {
+        {view === "proceso" && !awaitingPlanWorkspace && (() => {
           const milestones = sortMilestones(workspace.processMilestones ?? []);
           const yearSpan = milestones.length ? `${milestones[0].date.slice(0, 4)}${milestones[milestones.length - 1].date.slice(0, 4) !== milestones[0].date.slice(0, 4) ? `–${milestones[milestones.length - 1].date.slice(0, 4)}` : ""}` : "";
           const hasOwnPresentation = processSlides.some(slide => slide.type === "documentary-page" && !slide.historicalSource);
@@ -4814,7 +4821,7 @@ export default function App() {
         )}
 
         {/* ── ⑧ Plan Local de Salud — esbozo previo a las actuaciones ── */}
-        {view === "plan-local" && (
+        {view === "plan-local" && !awaitingPlanWorkspace && (
           <>
           <WorkspaceDisclosure title="Documento del Plan Local de Salud">
             <InitialLocalHealthPlanPanel workspace={workspace} pslIsStale={runtime.pslIsStale} groupMotor={groupMotorPlanContext} />
