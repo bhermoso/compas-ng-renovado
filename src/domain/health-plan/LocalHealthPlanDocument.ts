@@ -165,6 +165,18 @@ export interface PLSEvaluationFramework {
   evaluationMoments: string[];     // Cuándo se mide: "final del período", "año 2"
   evaluationResponsible: string;
   baselineNote: string;            // Nota sobre la documentación del tiempo cero
+  /**
+   * Elección de opción única por objetivo específico incluido (12/12/2026):
+   * clave, código del objetivo; valores, la pregunta, el momento y la línea
+   * base elegidos en los menús. Las cuatro piezas de texto se derivan de aquí.
+   */
+  objectiveChoices?: Record<string, EvaluationObjectiveChoice>;
+}
+
+export interface EvaluationObjectiveChoice {
+  question?: string;
+  moment?: string;
+  baseline?: string;
 }
 
 export interface PLSSectionSeguimiento {

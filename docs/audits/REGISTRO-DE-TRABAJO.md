@@ -100,6 +100,14 @@ Estado de los expedientes tocados, observado en la web:
   aviso de que la decisión del Grupo Motor debía confirmarse y no ofreció la
   priorización COMPÁS: comprobación de la PR #407 con un expediente real.
 
+**Marco de evaluación por menús (12/12, 17:00; CONTRACT-ACTION-PLAN-CATALOG
+§13.5).** Decisión del responsable: el marco se elige en menús de opción
+única, tantos como objetivos del Plan: pregunta, momento y línea base por cada
+objetivo específico incluido, y responsable por línea. Sustituye a los campos
+de texto libre y a los menús de propuestas de la #397. Comprobado con datos
+sintéticos (3.340 pruebas superadas y 2 omitidas); sin comprobar todavía con
+expedientes reales.
+
 **Pendiente.**
 
 - Zagra y Atarfe: marco de evaluación de cada línea y necesidades no

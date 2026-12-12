@@ -1,5 +1,6 @@
-import { EvaluationFrameworkSuggestions } from "./EvaluationFrameworkSuggestions";
 import { buildDefinitiveActionPlanProjection } from "../../domain/action-plan-catalog/DefinitiveActionPlanProjection";
+import { EVALUATION_RESPONSIBLES, evaluationChoiceOptions, frameworkFromChoices } from "../../domain/action-plan-catalog/evaluationChoices";
+import type { EvaluationObjectiveChoice } from "../../domain/health-plan/LocalHealthPlanDocument";
 import type { IndicatorWorksheet } from "../../domain/action-plan-catalog/IndicatorWorksheet";
 import { actionPlanElementCode } from "../../domain/action-plan-catalog/ActionPlanNotation";
 import type { ReactNode } from "react";
@@ -7,7 +8,6 @@ import { getSupportDocument, type SupportDocument } from "../../domain/strategy/
 import { repertoireEntry } from "../../domain/strategy/StrategicRepertoire";
 import { documentAccessUrl } from "./documentAccessUtils";
 import type { ActionPlanCatalogModule, CatalogElementProvenance, CatalogGeneralObjectiveTemplate, CatalogSpecificObjectiveTemplate } from "../../domain/action-plan-catalog/ActionPlanCatalog";
-import type { PLSEvaluationFramework } from "../../domain/health-plan";
 import { planDecisionWithStatus } from "../../domain/action-plan-catalog/PlanPreparationDraft";
 import {
   evaluationFrameworkStatus,
@@ -96,23 +96,15 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
   </section>;
  }
  const selectedIndicators = buildDefinitiveActionPlanProjection(municipalityId, [module], draft ? [draft] : [])[0]?.rows ?? [];
- const evaluationQuestions = selectedIndicators.map(({specific, indicatorIncluded}) =>
-  indicatorIncluded
-   ? `¿Qué cambio muestra el indicador ${actionPlanElementCode(module, specific.indicator.code)} respecto al punto de partida?`
-   : `¿Qué evidencia tenemos de avance en el objetivo ${actionPlanElementCode(module, specific.code)}?`
- );
- const baselineNotes = selectedIndicators.flatMap(({specific, indicatorIncluded}) => {
-  if (!indicatorIncluded) return [];
+ const evaluationOptions = selectedIndicators.map(({specific}) => {
   const sheet = worksheets?.find(item => item.context.municipalityId === municipalityId &&
    item.context.moduleId === module.id && item.context.moduleVersion === module.version &&
    item.context.indicatorCode === specific.indicator.code);
-  const code = actionPlanElementCode(module, specific.indicator.code);
   const baseline = sheet?.baselineValues?.map(value =>
    `${value.series}: ${value.value} (${value.period}, ${value.source})`).join(" · ");
-  return [baseline
-   ? `${code} · Línea base registrada en la ficha: ${baseline}.`
-   : `${code} · Cotejar si existe una medición municipal comparable anterior a la implantación.`];
+  return evaluationChoiceOptions(module, specific, baseline || undefined);
  });
+ const requiredObjectives = evaluationOptions.map(o => o.code);
 
  const fourBlocks = module.generalObjectives.length === 4 && module.generalObjectives.every(general => Boolean(general.thematicBlockName));
  const literal = module.strategicObjectiveProvenance?.kind === "literal";
@@ -144,20 +136,13 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
   });
  }
 
- function updateEvaluationFramework(patch: Partial<PLSEvaluationFramework>) {
+ function updateEvaluationChoice(code: string | null, field: keyof EvaluationObjectiveChoice | "responsible", value: string) {
   const previous = draft?.evaluationFramework;
-  const next: PLSEvaluationFramework = {
-   evaluationQuestions: previous?.evaluationQuestions ?? [],
-   evaluationMoments: previous?.evaluationMoments ?? [],
-   evaluationResponsible: previous?.evaluationResponsible ?? "",
-   baselineNote: previous?.baselineNote ?? "",
-   ...patch,
-  };
-  const empty = next.evaluationQuestions.every(q => !q.trim()) &&
-   next.evaluationMoments.every(m => !m.trim()) &&
-   !next.evaluationResponsible.trim() &&
-   !next.baselineNote.trim();
-  emitDraftPatch({evaluationFramework: empty ? undefined : next});
+  const choices: Record<string, EvaluationObjectiveChoice> = {...(previous?.objectiveChoices ?? {})};
+  let responsible = previous?.objectiveChoices ? previous.evaluationResponsible : "";
+  if (field === "responsible") responsible = value;
+  else if (code) choices[code] = {...choices[code], [field]: value || undefined};
+  emitDraftPatch({evaluationFramework: frameworkFromChoices(evaluationOptions, choices, responsible)});
  }
 
  function updateDraftDecision(id: string, source: string, status: PlanPreparationDecision["status"], textOverride?: string, ancestors: string[] = []) {
@@ -297,7 +282,8 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
 
  const supportDocs = (module.supportDocumentIds ?? []).map(getSupportDocument).filter(doc => doc !== undefined);
  const specificCount = module.generalObjectives.reduce((sum, general) => sum + general.specificObjectives.length, 0);
- const framework = evaluationFrameworkStatus(draft?.evaluationFramework);
+ const framework = evaluationFrameworkStatus(draft?.evaluationFramework, requiredObjectives);
+ const legacyFramework = draft?.evaluationFramework && !draft.evaluationFramework.objectiveChoices ? draft.evaluationFramework : undefined;
  const evaluationReference = module.evaluationReference;
  const referenceObjective = evaluationReference && repertoireEntry(evaluationReference.objective);
  const referenceIndicator = evaluationReference && repertoireEntry(evaluationReference.indicator);
@@ -392,12 +378,7 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
     ? <p>Esta línea no la ha adoptado el Grupo Motor: no forma parte del Plan de Acción y su marco no se exige ni se edita. Si el Grupo Motor la adopta en «Priorización», su marco pasará a ser exigible para validar el Plan.</p>
     : <p>El marco dice cómo se evaluará esta línea. Es exigible: el Plan de Acción no se valida mientras alguna línea no lo tenga completo.
     Al validar el Plan queda fijado en esa versión, y la evaluación lee el de la versión validada. Para cambiarlo después hay que validar una versión nueva.</p>}
-   <ul className="panel-note">
-    <li><strong>Preguntas de evaluación</strong> · una por renglón. Elige las que ayuden a decidir sobre los objetivos incluidos.</li>
-    <li><strong>Momentos de medición</strong> · uno por renglón. Puedes concretar las fechas al preparar la implantación.</li>
-    <li><strong>Responsable de evaluación</strong>: persona o entidad que coordina la evaluación.</li>
-    <li><strong>Nota sobre línea base</strong>: de dónde sale el tiempo cero de los indicadores y si ya está medido antes de ejecutar.</li>
-   </ul>
+   <p className="panel-note">Un juego de menús por cada objetivo específico incluido en la línea: la pregunta que se responderá, cuándo se mide y de dónde sale la línea base. El responsable se elige una vez para toda la línea. Cada menú admite una sola opción. Si incluyes o excluyes un objetivo, sus menús aparecen o desaparecen.</p>
    <p className="panel-note">Las necesidades diagnosticadas que no se priorizan se documentan una sola vez, para todo el Plan, en «Plan resultante».</p>
    <fieldset className="pcm-admin-review pcm-framework__fields">
     <legend>Marco de evaluación</legend>
@@ -407,16 +388,44 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
       {referenceIndicator && <p><strong>Indicador</strong> · {referenceIndicator.text}</p>}
       {referenceDocument && <p className="panel-note">Texto literal. <SupportDocumentLink doc={referenceDocument}/> · {[referenceObjective?.reference, referenceIndicator?.reference].filter(Boolean).join("; ")}.</p>}
     </details>}
-    {canEditProposal && !consultation && <EvaluationFrameworkSuggestions
-      framework={draft?.evaluationFramework}
-      questions={evaluationQuestions}
-      baselineNotes={baselineNotes}
-      onAdd={updateEvaluationFramework}
-    />}
-    <label>Preguntas de evaluación<textarea aria-label="Preguntas de evaluación" rows={3} disabled={!canEditProposal || consultation} value={(draft?.evaluationFramework?.evaluationQuestions ?? []).join("\n")} onChange={e => updateEvaluationFramework({evaluationQuestions: e.target.value.split(/\r?\n/g)})}/></label>
-    <label>Momentos de medición<textarea aria-label="Momentos de medición" rows={2} disabled={!canEditProposal || consultation} value={(draft?.evaluationFramework?.evaluationMoments ?? []).join("\n")} onChange={e => updateEvaluationFramework({evaluationMoments: e.target.value.split(/\r?\n/g)})}/></label>
-    <label>Responsable de evaluación<input aria-label="Responsable de evaluación" disabled={!canEditProposal || consultation} value={draft?.evaluationFramework?.evaluationResponsible ?? ""} onChange={e => updateEvaluationFramework({evaluationResponsible: e.target.value})}/></label>
-    <label>Nota sobre línea base<textarea aria-label="Nota sobre línea base" rows={2} disabled={!canEditProposal || consultation} value={draft?.evaluationFramework?.baselineNote ?? ""} onChange={e => updateEvaluationFramework({baselineNote: e.target.value})}/></label>
+    {legacyFramework && <details>
+     <summary>Marco anterior, en texto libre · solo lectura</summary>
+     <p className="panel-note">Se conserva y cuenta como marco hasta que elijas en los menús; la primera elección lo sustituye.</p>
+     {legacyFramework.evaluationQuestions.length > 0 && <p><strong>Preguntas</strong> · {legacyFramework.evaluationQuestions.join(" · ")}</p>}
+     {legacyFramework.evaluationMoments.length > 0 && <p><strong>Momentos</strong> · {legacyFramework.evaluationMoments.join(" · ")}</p>}
+     {legacyFramework.evaluationResponsible && <p><strong>Responsable</strong> · {legacyFramework.evaluationResponsible}</p>}
+     {legacyFramework.baselineNote && <p><strong>Línea base</strong> · {legacyFramework.baselineNote}</p>}
+    </details>}
+    {evaluationOptions.length === 0
+     ? <p className="panel-note">Incluye al menos un objetivo específico para definir su evaluación.</p>
+     : <>
+      <label>Responsable de evaluación de la línea
+       <select aria-label="Responsable de evaluación" disabled={!canEditProposal || consultation}
+        value={draft?.evaluationFramework?.objectiveChoices ? draft.evaluationFramework.evaluationResponsible : ""}
+        onChange={e => updateEvaluationChoice(null, "responsible", e.target.value)}>
+        <option value="">Elige una opción</option>
+        {EVALUATION_RESPONSIBLES.map(option => <option key={option} value={option}>{option}</option>)}
+       </select>
+      </label>
+      {evaluationOptions.map(option => {
+       const choice = draft?.evaluationFramework?.objectiveChoices?.[option.code];
+       const select = (field: keyof EvaluationObjectiveChoice, label: string, values: string[]) => <label>{label}
+        <select aria-label={`${label} · ${option.objective.split(" · ")[0]}`} disabled={!canEditProposal || consultation}
+         value={choice?.[field] && values.includes(choice[field]!) ? choice[field] : ""}
+         onChange={e => updateEvaluationChoice(option.code, field, e.target.value)}>
+         <option value="">Elige una opción</option>
+         {values.map(value => <option key={value} value={value}>{value}</option>)}
+        </select>
+       </label>;
+       return <fieldset key={option.code} className="pcm-framework__objective">
+        <legend>{option.objective}</legend>
+        <p className="panel-note">Indicador · {option.indicator}</p>
+        {select("question", "Pregunta de evaluación", option.questions)}
+        {select("moment", "Momento de medición", option.moments)}
+        {select("baseline", "Línea base", option.baselines)}
+       </fieldset>;
+      })}
+     </>}
    </fieldset>
   </section>
   </details>
