@@ -4438,7 +4438,8 @@ export default function App() {
 
         {/* ── ⑦ Plan de Acción: portada común y una columna por sección, como Diagnóstico ── */}
         {awaitingPlanWorkspace && <p role="status">{remotePersistenceMessage ?? "Recuperando el expediente compartido…"}</p>}
-        {view === "plan" && !awaitingPlanWorkspace && (() => {
+        {view === "plan" && (() => {
+          if (awaitingPlanWorkspace) return null;
           const catalog = (section: "lineas" | "resultante") => (
             <ActionPlanCatalogPanel
               section={section}
