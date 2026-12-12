@@ -672,3 +672,14 @@ Todo se registra con autoría y fecha y se puede deshacer.
   cada recomendación vigente que la tabla validada no relaciona con ninguna
   línea adoptada; su justificación recoge solo la recomendación y la decisión
   con su fecha.
+- **Asistente en Inicio.** Inicio reúne lo que queda por decidir en el
+  expediente vigente: la elección del Perfil (aceptar su preselección), su
+  validación técnica, el paso del Perfil al Plan y la validación del Plan. «Aceptar
+  las propuestas de COMPÁS» calcula y guarda de una vez, en una sola escritura,
+  la tabla de correspondencias propuesta y validada, la priorización COMPÁS si no
+  hay ninguna decisión registrada, los objetivos preseleccionados de las líneas
+  adoptadas sin decisiones, el marco de evaluación preseleccionado y las
+  necesidades no priorizadas propuestas. Antes de guardar enumera lo que hará.
+  No sustituye una decisión del Grupo Motor, aunque se tomara sobre otra revisión
+  del Perfil: en ese caso se detiene y remite a Priorización. No valida el Perfil
+  ni el Plan; ofrece sus botones de validación por separado.

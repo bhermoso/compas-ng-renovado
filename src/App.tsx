@@ -73,6 +73,10 @@ import {
 } from "./application/action-plan/recommendationLineCorrespondence";
 import { compasPlanDrafts, compasPrioritisation } from "./application/action-plan/compasPrioritisation";
 import { proposeUnaddressedNeeds } from "./application/action-plan/correspondenceProposal";
+import { runCompasAutopilot } from "./application/action-plan/compasAutopilot";
+import { pendingProposals, preselectProfileChoices, profileProposals, recordProfileChoices } from "./application/health-profile/profileChoices";
+import { validateProfileRevision } from "./application/validation/validationWithdrawals";
+import { CompasAssistantPanel } from "./ui/components/CompasAssistantPanel";
 import { choicesByTarget } from "./application/health-profile/profileChoices";
 import { CompasPrioritisationPanel } from "./ui/components/CompasPrioritisationPanel";
 import { MunicipalChoicePanel, MunicipalChoiceSpace } from "./ui/components/MunicipalChoice";
@@ -1267,6 +1271,15 @@ export default function App() {
           : correspondenceLatest.status !== "validated"
             ? "La tabla de correspondencias de este Perfil está en borrador. Valídala abajo para que COMPÁS preseleccione."
             : "La tabla validada no relaciona ninguna recomendación vigente con líneas del catálogo.";
+  // Asistente de propuestas (12/12/2026, §18): lo que aceptaría COMPÁS sobre el Plan, calculado sin guardar.
+  const assistantDecisionStale = Boolean(workspace.deliberativePrioritySelection) && (!runtime.lectura || runtime.prioritySelectionIsStale ||
+    selectionNeedsLineAdoption(workspace.deliberativePrioritySelection!));
+  const assistantRun = (now: string) => runCompasAutopilot({
+    workspace, municipalityId: consultationMunicipalityId, profileId: choiceExternalProfile?.id,
+    recommendations: (choiceProfile?.recommendations ?? []).filter(r => compasRecommendationIds.includes(r.id)),
+    catalog: choiceCatalog, lines: choiceCatalogLines, lectura: runtime.lectura ?? undefined,
+    decisionStale: assistantDecisionStale, author: actorName(), now,
+  });
   // Por qué se ofrece cada línea: las prioridades de la decisión vigente que la vinculan.
   const choiceLineSources: Record<string, string[]> = Object.fromEntries(runtime.eligibleActionPlanModules.map(({module, sourceScenarioIds}) => [
     module.id,
@@ -1697,6 +1710,43 @@ export default function App() {
     setRemotePersistenceMessage("Priorización COMPÁS aceptada y Plan de Acción generado; confirmado en Firebase.");
     setPlanTab("lineas");
     setView("plan");
+  }
+
+  /** Asistente: guarda de una vez las propuestas de COMPÁS del Perfil al Plan. */
+  async function handleAssistantApplyPlan() {
+    const municipalityId = workspace.municipality.identity.id;
+    if (!documentWriteAllowed || !remoteClient.auth.currentUser || remoteHydratedMunicipalityId !== municipalityId) {
+      throw new Error("Recupera el expediente compartido con permiso de edición.");
+    }
+    if (profileSaveInFlightRef.current) throw new Error("Espera a que termine el guardado en curso.");
+    const result = assistantRun(new Date().toISOString());
+    if (!result.applied.length) return;
+    const next = result.next;
+    profileSaveInFlightRef.current = true;
+    try {
+      await saveReviewedWorkspace(next, undefined, workspace);
+      setWorkspace(current => current.municipality.identity.id === municipalityId ? (current === workspace ? next : { ...current, ...next }) : current);
+    } finally {
+      profileSaveInFlightRef.current = false;
+    }
+  }
+
+  /** Asistente: registra la preselección de la elección del equipo técnico del Perfil vigente. */
+  async function handleAssistantAcceptProfileChoices() {
+    const library = workspace.externalProfileLibrary;
+    const profile = choiceExternalProfile;
+    if (!library || !profile) throw new Error("No hay Perfil vigente.");
+    const previous = profile.revisionOf ? library.profiles.find(p => p.id === profile.revisionOf) : undefined;
+    const inputs = [...preselectProfileChoices(profile, previous)].map(([target, p]) => ({ target, decision: p.decision, reason: "" }));
+    const updated = recordProfileChoices(profile, inputs, actorName(), new Date().toISOString());
+    await handleSaveExternalProfiles({ ...library, profiles: library.profiles.map(p => p.id === updated.id ? updated : p) });
+  }
+
+  async function handleAssistantValidateProfile() {
+    const library = workspace.externalProfileLibrary;
+    const profile = choiceExternalProfile;
+    if (!library || !profile) throw new Error("No hay Perfil vigente.");
+    await handleSaveExternalProfiles(validateProfileRevision(library, profile.id, actorName(), new Date().toISOString()));
   }
 
   async function handleProfilePlanLinksChange(profilePlanLinks: ProfilePlanLink[]) {
@@ -4131,6 +4181,27 @@ export default function App() {
 
         {/* ── ① Inicio — Portada institucional de COMPÁS, en una sola pantalla */}
         {view === "inicio" && <HomePortada onNavigate={(v) => setView(v)} municipality={{name:municipality.name, province:municipality.province, ineCode:municipality.ineCode}} onChangeMunicipality={() => setShowMunicipalitySelector(v => !v)} />}
+        {view === "inicio" && !awaitingSharedWorkspace && (() => {
+          const preview = assistantRun(new Date().toISOString());
+          const blocked = preview.steps.find(step => step.blocked)?.blocked;
+          return <CompasAssistantPanel
+            municipalityName={municipality.name}
+            {...(choiceExternalProfile ? { profile: {
+              title: choiceExternalProfile.title,
+              pending: pendingProposals(choiceExternalProfile).length,
+              total: profileProposals(choiceExternalProfile).length,
+              validated: choiceExternalProfile.status === "validated",
+            } } : {})}
+            planPreview={{ applied: preview.applied, ...(blocked ? { blocked } : {}) }}
+            planValidated={(workspace.validatedActionPlans ?? []).length}
+            {...(documentWriteAllowed && remoteClient.auth.currentUser ? {
+              onAcceptProfileChoices: handleAssistantAcceptProfileChoices,
+              onValidateProfile: handleAssistantValidateProfile,
+              onApplyPlan: handleAssistantApplyPlan,
+            } : {})}
+            onOpen={target => { if (target === "plan") setPlanTab("resultante"); setView(target === "perfil" ? "psl" : target); }}
+          />;
+        })()}
 
         {/* ── ② Repositorio documental ─────────────────────── */}
         {view === "repositorio" && (
