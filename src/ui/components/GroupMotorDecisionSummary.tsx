@@ -60,11 +60,11 @@ export function GroupMotorDecisionSummary({ selection, lectura, isStale, registe
 
   return (
     <section className="workspace-panel priority-decision">
-      <p className="eyebrow">Decisión del Grupo Motor</p>
+      <p className="eyebrow">{selection.modality === "compas" ? "Priorización COMPÁS aceptada" : "Decisión del Grupo Motor"}</p>
       <h2>Líneas adoptadas</h2>
       <p className="panel-note">
-        Registrada por {selection.decidedBy} el {new Date(selection.decidedAt).toLocaleDateString("es-ES")}
-        {selection.modality ? ` · ${PRIORITISATION_MODALITY_LABELS[selection.modality]}` : ""}.
+        {selection.modality === "compas" ? "Aceptada" : "Registrada"} por {selection.decidedBy} el {new Date(selection.decidedAt).toLocaleDateString("es-ES")}
+        {selection.modality && selection.modality !== "compas" ? ` · ${PRIORITISATION_MODALITY_LABELS[selection.modality]}` : ""}.
         {registerHint ? ` ${registerHint}` : ""}
       </p>
       {isStale && (

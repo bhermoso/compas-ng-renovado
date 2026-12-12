@@ -3,6 +3,7 @@ import type { LecturaEstrategicaLocal } from "../../domain/strategic-scenario";
 import type { ThematicPrioritisation } from "../../domain/thematic-prioritisation";
 import { THEMATIC_TOPICS } from "../../domain/thematic-prioritisation";
 import {
+  GROUP_MOTOR_MODALITIES,
   PRIORITISATION_MODALITY_LABELS,
   type DeliberativePrioritySelection,
   type GroupMotorOwnPriority,
@@ -52,7 +53,8 @@ export function DeliberativePrioritySelectionPanel({
   const [supports, setSupports] = useState(() =>
     (selection?.catalogModuleLinks ?? []).filter((link) =>
       candidateIds.has(link.scenarioId) && (selection?.adoptedModuleIds ?? []).includes(link.moduleId)));
-  const [modality, setModality] = useState<PrioritisationModality | undefined>(selection?.modality);
+  const [modality, setModality] = useState<PrioritisationModality | undefined>(
+    selection?.modality && GROUP_MOTOR_MODALITIES.includes(selection.modality) ? selection.modality : undefined);
   const [rationale, setRationale] = useState(selection?.deliberationRationale ?? "");
   const [citizenInfluence, setCitizenInfluence] = useState(selection?.citizenInfluenceStatement ?? "");
   const [decidedBy, setDecidedBy] = useState(selection?.decidedBy ?? "");
@@ -112,7 +114,7 @@ export function DeliberativePrioritySelectionPanel({
       <p className="panel-note">
         El Grupo Motor decide qué líneas del catálogo trabaja el Plan de Acción. Las recomendaciones del Perfil
         están resumidas más arriba, en «Recomendaciones del Perfil vigente»; al adoptar una línea se pueden citar las
-        que la apoyan. COMPÁS no selecciona nada por su cuenta.
+        que la apoyan. Una decisión del Grupo Motor sustituye a la priorización COMPÁS.
       </p>
 
       {selection != null && !isStale && (
@@ -138,7 +140,7 @@ export function DeliberativePrioritySelectionPanel({
       <form className="deliberative-selection__form" onSubmit={submit}>
         <fieldset className="deliberative-selection__modality" role="radiogroup" aria-label="Modalidad de la priorización">
           <legend>Cómo se ha priorizado</legend>
-          {(Object.keys(PRIORITISATION_MODALITY_LABELS) as PrioritisationModality[]).map((value) => (
+          {GROUP_MOTOR_MODALITIES.map((value) => (
             <label key={value}>
               <input type="radio" name="prioritisation-modality" checked={modality === value} onChange={() => setModality(value)} />
               <span>{PRIORITISATION_MODALITY_LABELS[value]}</span>

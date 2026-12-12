@@ -1,0 +1,111 @@
+import type { ActionPlanCatalogModule } from "../../domain/action-plan-catalog/ActionPlanCatalog";
+import { createIncludedActionPlanDraft, type PlanPreparationDecision, type PlanPreparationDraft } from "../../domain/action-plan-catalog/PlanPreparationDraft";
+import type { MunicipalChoiceLine } from "./municipalChoice";
+import { proposedMarks, type RecommendationLineCorrespondence } from "./recommendationLineCorrespondence";
+
+/**
+ * Priorización COMPÁS (decisión del responsable, 12/12/2026).
+ *
+ * Sin decisión vigente del Grupo Motor, Priorización presenta una preselección
+ * de líneas y objetivos. COMPÁS no la infiere: aplica la tabla de
+ * correspondencias recomendación → línea validada por una persona
+ * (CONTRACT-ACTION-PLAN-CATALOG §15 bis) a las recomendaciones del Perfil
+ * vigente que el equipo técnico no ha descartado.
+ */
+export interface CompasPrioritisationLine {
+  moduleId: string;
+  title: string;
+  /** Recomendaciones del Perfil que justifican la línea. */
+  recommendationIds: string[];
+  /** Objetivos generales y específicos preseleccionados. Vacío: la línea entera. */
+  generals: Array<{
+    code: string;
+    label: string;
+    recommendationIds: string[];
+    specifics: Array<{ code: string; label: string; indicator?: string; recommendationIds: string[] }>;
+  }>;
+  /** La tabla relaciona la línea sin precisar objetivos: entran todos. */
+  wholeLine: boolean;
+}
+
+export interface CompasPrioritisation {
+  correspondenceId: string;
+  validatedBy?: string;
+  validatedAt?: string;
+  lines: CompasPrioritisationLine[];
+  /** Códigos preseleccionados (línea, objetivos generales y específicos). */
+  codes: string[];
+}
+
+export function compasPrioritisation(
+  lines: readonly MunicipalChoiceLine[],
+  table: RecommendationLineCorrespondence | undefined,
+  recommendationIds: readonly string[],
+): CompasPrioritisation | undefined {
+  if (!table || table.status !== "validated") return undefined;
+  const { marked, reasons } = proposedMarks(lines, table, recommendationIds);
+  const out: CompasPrioritisationLine[] = [];
+  for (const line of lines) {
+    if (!marked.has(line.moduleId)) continue;
+    const generals = line.generals
+      .filter(general => marked.has(general.code))
+      .map(general => ({
+        code: general.code,
+        label: general.label,
+        recommendationIds: reasons.get(general.code) ?? [],
+        specifics: general.specifics.filter(s => marked.has(s.code)).map(s => ({
+          code: s.code, label: s.label, ...(s.indicator ? { indicator: s.indicator } : {}),
+          recommendationIds: reasons.get(s.code) ?? [],
+        })),
+      }));
+    out.push({
+      moduleId: line.moduleId,
+      title: line.title,
+      recommendationIds: reasons.get(line.moduleId) ?? [],
+      generals,
+      wholeLine: generals.length === 0,
+    });
+  }
+  if (out.length === 0) return undefined;
+  return {
+    correspondenceId: table.id,
+    ...(table.validatedBy ? { validatedBy: table.validatedBy } : {}),
+    ...(table.validatedAt ? { validatedAt: table.validatedAt } : {}),
+    lines: out,
+    codes: [...marked].sort(),
+  };
+}
+
+/**
+ * Borrador del Plan de Acción de una línea preseleccionada: entran el objetivo
+ * estratégico, los objetivos preseleccionados y el indicador de cada objetivo
+ * específico. Lo no preseleccionado queda excluido y se puede volver a incluir.
+ * Una línea preseleccionada sin objetivos entra entera.
+ */
+export function compasPlanDraft(
+  module: ActionPlanCatalogModule,
+  municipalityId: string,
+  codes: ReadonlySet<string>,
+  updatedAt: string,
+): PlanPreparationDraft {
+  const whole = !module.generalObjectives.some(general =>
+    codes.has(general.code) || general.specificObjectives.some(s => codes.has(s.code)));
+  const draft = createIncludedActionPlanDraft(module, municipalityId, undefined, updatedAt);
+  if (whole) return draft;
+  const decisions: Record<string, PlanPreparationDecision> = { [module.id]: draft.decisions[module.id] };
+  for (const general of module.generalObjectives) {
+    const generalIn = codes.has(general.code);
+    decisions[general.code] = { status: generalIn ? "included" : "excluded", sourceText: general.title };
+    for (const specific of general.specificObjectives) {
+      const specificIn = generalIn && codes.has(specific.code);
+      decisions[specific.code] = { status: specificIn ? "included" : "excluded", sourceText: specific.title };
+      decisions[specific.indicator.code] = { status: specificIn ? "included" : "excluded", sourceText: specific.indicator.title };
+    }
+  }
+  return { ...draft, decisions };
+}
+
+/** Herramienta de medición de un indicador: la de su ficha de referencia o, si no hay ficha, su fuente propuesta. */
+export function indicatorMeasurementTool(indicator: ActionPlanCatalogModule["generalObjectives"][number]["specificObjectives"][number]["indicator"]): string {
+  return indicator.measureReference?.instrument || indicator.suggestedSource;
+}

@@ -29,13 +29,21 @@ export const OWN_PRIORITY_ORIGIN_LABELS: Record<GroupMotorOwnPriority["origin"],
   "group-motor-deliberation": "Deliberación del Grupo Motor",
 };
 
-/** Quién prioriza: el Grupo Motor solo, o con profesionales y ciudadanía. */
-export type PrioritisationModality = "grupo-motor" | "ampliada";
+/**
+ * Quién prioriza: el Grupo Motor solo, o con profesionales y ciudadanía; o,
+ * sin decisión del Grupo Motor, la priorización que propone COMPÁS desde la
+ * tabla de correspondencias validada y que acepta una persona (12/12/2026).
+ */
+export type PrioritisationModality = "grupo-motor" | "ampliada" | "compas";
 
 export const PRIORITISATION_MODALITY_LABELS: Record<PrioritisationModality, string> = {
   "grupo-motor": "Priorización soberana del Grupo Motor",
   ampliada: "Priorización ampliada con profesionales y ciudadanía",
+  compas: "Priorización COMPÁS aceptada",
 };
+
+/** Modalidades que registra el Grupo Motor en su decisión. La de COMPÁS se acepta con su propio botón. */
+export const GROUP_MOTOR_MODALITIES: readonly PrioritisationModality[] = ["grupo-motor", "ampliada"];
 
 export interface DeliberativePrioritySelection {
   id: string;
@@ -69,7 +77,10 @@ export interface DeliberativePrioritySelection {
   deliberationRationale: string;
   citizenInfluenceStatement: string;
   decidedBy: string;
-  decidedByRole: "group-motor";
+  /** «technical-team»: la persona que acepta la priorización COMPÁS. */
+  decidedByRole: "group-motor" | "technical-team";
+  /** Preselección aceptada: tabla de correspondencias aplicada y códigos de línea y objetivos. */
+  compasProposal?: { correspondenceId: string; codes: string[] };
   decidedAt: string;
   requiresHumanValidation: true;
 }
@@ -86,6 +97,7 @@ export interface CreateDeliberativePrioritySelectionInput {
   /** Líneas que adopta el Grupo Motor. */
   adoptedModuleIds?: readonly string[];
   modality?: PrioritisationModality;
+  compasProposal?: { correspondenceId: string; codes: readonly string[] };
   ownPriorities?: readonly Omit<GroupMotorOwnPriority, "id">[];
   deliberationRationale: string;
   citizenInfluenceStatement: string;
@@ -185,7 +197,9 @@ export function createDeliberativePrioritySelection(
       deliberationRationale: input.deliberationRationale.trim(),
       citizenInfluenceStatement: input.citizenInfluenceStatement.trim(),
       decidedBy: input.decidedBy.trim(),
-      decidedByRole: "group-motor",
+      decidedByRole: input.modality === "compas" ? "technical-team" : "group-motor",
+      ...(input.modality === "compas" && input.compasProposal
+        ? { compasProposal: { correspondenceId: input.compasProposal.correspondenceId, codes: [...input.compasProposal.codes] } } : {}),
       decidedAt,
       requiresHumanValidation: true,
     },

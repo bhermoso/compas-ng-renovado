@@ -63,6 +63,8 @@ export interface GroupMotorPlanState {
   decidedAt?: string;
   /** La decisión es anterior a la separación entre relacionar y adoptar líneas. */
   pendingAdoption?: boolean;
+  /** La decisión vigente es la priorización COMPÁS aceptada, no una decisión del Grupo Motor. */
+  compas?: boolean;
   onOpenPrioritization?: () => void;
 }
 
@@ -75,6 +77,14 @@ export function GroupMotorPlanNotice({ groupMotor, adoptedTitles }: { groupMotor
       <strong>Falta decidir qué líneas adopta el Grupo Motor.</strong>
       {" "}La decisión{date ? ` del ${date}` : ""} relaciona recomendaciones con líneas, pero se registró cuando relacionar equivalía a adoptar. Hasta que se marquen en «Priorización» las líneas adoptadas, las líneas quedan para consulta. El trabajo guardado se conserva.
       {groupMotor.onOpenPrioritization && <> <button type="button" onClick={groupMotor.onOpenPrioritization}>Abrir decisión en Priorización</button></>}
+    </p>;
+  }
+  if (state === "current" && groupMotor?.compas) {
+    const date = groupMotor.decidedAt ? new Date(groupMotor.decidedAt).toLocaleDateString("es-ES") : undefined;
+    return <p className="pcm-group-motor-notice" data-state="current">
+      <strong>Plan de Acción preseleccionado por COMPÁS</strong>, desde la priorización aceptada{groupMotor.decidedBy ? ` por ${groupMotor.decidedBy}` : ""}{date ? ` el ${date}` : ""}: {adoptedTitles.join(" · ")}.
+      {" "}Incluye los objetivos preseleccionados, sus indicadores y la herramienta de medición de cada indicador. Revísalo, inclúyelo o exclúyelo donde haga falta y valídalo. Una decisión del Grupo Motor la sustituye.
+      {groupMotor.onOpenPrioritization && <> <button type="button" onClick={groupMotor.onOpenPrioritization}>Abrir Priorización</button></>}
     </p>;
   }
   if (state === "current") {

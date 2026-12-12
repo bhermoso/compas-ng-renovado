@@ -15,6 +15,7 @@ import type { IndicatorWorksheet } from "../../domain/action-plan-catalog/Indica
 import { compareActionPlanNotation, thematicBlockNameFor } from "../../domain/action-plan-catalog/PlanPreparationDraft";
 import type { ActionPlanTraceabilityLink } from "../../domain/action-plan-catalog/ActionPlanTraceability";
 import { validateActionPlanUnaddressedNeeds } from "../../application/action-plan/ActionPlanEngine";
+import { indicatorMeasurementTool } from "../../application/action-plan/compasPrioritisation";
 import type { UnaddressedNeed } from "../../domain/health-plan";
 import { describeProfilePlanLink, profilePlanLinkKey, profilePlanOptions, type ProfilePlanLink } from "../../application/action-plan/profilePlanLinks";
 import { ProfilePlanTracePanel, type ProfilePlanLinkInput, type ProfilePlanTraceContext } from "./ProfilePlanTracePanel";
@@ -398,6 +399,7 @@ export function DefinitiveActionPlanPreview({municipalityId, municipalityName: v
                     return <li key={`${row.specific.code}-${row.specific.indicator.code}`} className="pcm-specific">
                       <p><strong>Objetivo específico · {row.specific.displayCode ?? row.specific.code}</strong> · {objectiveText} {row.objectiveDecision?.status === "modified" && <span className="status-pill">Modificado</span>}</p>
                       {row.indicatorIncluded ? <p className="pcm-preview-indicator"><strong>Indicador · {row.specific.indicator.displayCode ?? row.specific.indicator.code}</strong> · {indicatorText} {row.indicatorDecision?.status === "modified" && <span className="status-pill">Modificado</span>}</p> : <p className="panel-note">Indicador todavía no seleccionado para este objetivo.</p>}
+                      {row.indicatorIncluded && <p className="panel-note pcm-preview-tool"><strong>Herramienta de medición:</strong> {indicatorMeasurementTool(row.specific.indicator)}</p>}
                       {row.indicatorIncluded && (() => {
                         const link = traceability.find((item) => item.indicatorCode === row.specific.indicator.code);
                         return link ? <p className="panel-note pcm-preview-ficha">

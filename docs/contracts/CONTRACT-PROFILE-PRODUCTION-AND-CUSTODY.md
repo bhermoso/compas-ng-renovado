@@ -1,6 +1,6 @@
 # Contrato de elaboración, entrega y conservación del Perfil de Salud Local
 
-> Versión 1.3 — 2026-12-11. Estado: VIGENTE (aprobado por el responsable el 2026-11-23).
+> Versión 1.4 — 2026-12-12. Estado: VIGENTE (aprobado por el responsable el 2026-11-23).
 >
 > Subordinado a [`CONTRACT-LOCAL-HEALTH-PROFILE-METHODOLOGY`](CONTRACT-LOCAL-HEALTH-PROFILE-METHODOLOGY.md) v3.4.0. Si lo contradice, prevalece el contrato metodológico.
 >
@@ -107,7 +107,7 @@ COMPÁS distingue cuatro estados: original aportado; texto derivado para consult
 
 ## 7. Menú de elección
 
-1. Cargada una revisión, COMPÁS presenta como menú sus conclusiones (C1…) y recomendaciones (R1…) (Art. 16 ter), con una preselección: lo decidido en la revisión anterior, si consta; si no, elegida. La preselección se distingue en pantalla y no se registra hasta que una persona la guarda; ninguna propuesta nace registrada como elegida (Art. 16 ter.1 ter).
+1. Cargada una revisión, COMPÁS presenta como menú sus conclusiones (C1…) y recomendaciones (R1…) (Art. 16 ter), con una preselección: lo decidido en la revisión anterior, si consta; si no, elegida. La preselección se distingue en pantalla y no se registra hasta que una persona la guarda; ninguna propuesta nace registrada como elegida (Art. 16 ter.1 ter). «Aceptar preselección COMPÁS» la registra tal como llega, con autoría y fecha (decisión del responsable, 12/12/2026).
 2. El equipo técnico elige o descarta cada una, con autoría y fecha; el descarte admite un motivo. Las elecciones quedan registradas sobre esa revisión. En borrador, una decisión puede cambiarse o dejarse sin resolver; cada cambio queda en el historial de la revisión.
 3. El texto conserva todas las propuestas. El equipo redactor no retira las descartadas de las revisiones posteriores, y COMPÁS no suprime texto del original. En borrador, la representación rotula como descartadas las que lo están; validada la revisión, la versión institucional (pantalla, impresión y Word) las omite.
 4. Una revisión no puede validarse con propuestas sin resolver.
@@ -159,6 +159,7 @@ Las revisiones se conservan. Eliminar una es una operación explícita, con conf
 | 2026-11-03 | Propuesta 1.0 | Elaboración externa, custodia y fidelidad de representaciones (contrato externo) |
 | 2026-11-12 | Propuesta 1.1 | Entrega reproducible, distinción entre vigente e histórico, renta, activos, participación, aceptación y dependencias; guía de entrega |
 | 2026-12-11 | 1.3 | §7.1: preselección de COMPÁS. §8.5: la validación de la revisión vigente se retira y se vuelve a poner, con historial. Decisión del responsable |
+| 2026-12-12 | 1.4 | §7.1: botón «Aceptar preselección COMPÁS». Priorización y Plan de Acción preseleccionados: CONTRACT-ACTION-PLAN-CATALOG §17. Decisión del responsable |
 | 2026-11-29 | 1.2 | §7.2, 7.3 y 7.6: elección reversible. El texto conserva todas las propuestas; validada la revisión, la versión institucional omite las descartadas; historial de decisiones; la revisión nueva muestra la decisión anterior. Metodológico v3.2.0. Decisión del responsable del 2026-11-29 | COMPÁS |
 | 2026-11-24 | 1.1 | §7: menú de elección implementado; regla 6 (una revisión nueva no hereda elecciones). §11 sin el menú. Encargo del responsable del 2026-11-24 («acepto la secuencia propuesta») | COMPÁS |
 | 2026-11-23 | 1.0 | Contrato único de elaboración, entrega y conservación. Integra el contrato externo, la guía de entrega, EXTERNAL-PROFILE y el criterio de calidad «Perfil validado». Seis páginas de datos (metodológico v2.5.0); menú de elección en COMPÁS sobre el Perfil cargado; Localiza Salud, fuente exclusiva de activos. Aprobado por el responsable |
