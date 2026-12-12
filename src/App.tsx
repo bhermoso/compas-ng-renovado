@@ -62,6 +62,7 @@ import { municipalActionPlanModule } from "./domain/action-plan-catalog/Municipa
 import { consultationIsCurrent, planConsultationPriorityKey, prepareConsultationDraft, type ConsultationResult, type PlanConsultation } from "./application/action-plan/planConsultation";
 import { PlanConsultationPanel } from "./ui/components/PlanConsultationPanel";
 import { CorrespondenceTablePanel } from "./ui/components/CorrespondenceTablePanel";
+import { GeneralCorrespondencePanel } from "./ui/components/GeneralCorrespondencePanel";
 import { AssetCandidatesPanel } from "./ui/components/AssetCandidatesPanel";
 import type { AssetCandidate } from "./application/localiza-assets/assetCandidates";
 import { AssetConnectionsPanel } from "./ui/components/AssetConnectionsPanel";
@@ -74,6 +75,7 @@ import {
 import { compasPlanDrafts, compasPrioritisation } from "./application/action-plan/compasPrioritisation";
 import { proposeUnaddressedNeeds } from "./application/action-plan/correspondenceProposal";
 import { runCompasAutopilot } from "./application/action-plan/compasAutopilot";
+import { correspondenceFromGeneral } from "./application/action-plan/correspondenceProposal";
 import { pendingProposals, preselectProfileChoices, profileProposals, recordProfileChoices } from "./application/health-profile/profileChoices";
 import { validateProfileRevision } from "./application/validation/validationWithdrawals";
 import { CompasAssistantPanel } from "./ui/components/CompasAssistantPanel";
@@ -1237,11 +1239,6 @@ export default function App() {
   const choiceOffer = choiceStale ? undefined : municipalChoiceOffer(choiceCatalog, consultationModules, consultationPriorityId, choiceApproval);
   // Tabla de correspondencias recomendación → línea (§15 bis): la declara y valida una persona; COMPÁS solo la aplica.
   const choiceCatalogLines = useMemo(() => choiceCatalog.map(municipalChoiceLine), [choiceCatalog]);
-  const correspondenceLatest = latestCorrespondence(workspace.recommendationLineCorrespondences, consultationMunicipalityId, choiceExternalProfile?.id);
-  const correspondenceApplied = appliedCorrespondence(workspace.recommendationLineCorrespondences, consultationMunicipalityId, choiceExternalProfile?.id);
-  const choiceProposal = choiceOffer && correspondenceApplied
-    ? proposedMarks(choiceOffer.lines, correspondenceApplied, (choiceProfile?.recommendations ?? []).map(r => r.id))
-    : undefined;
   // Priorización COMPÁS (12/12/2026): sin decisión vigente del Grupo Motor, la tabla validada aplicada a
   // las recomendaciones del Perfil vigente que el equipo técnico no ha descartado.
   const compasRecommendationIds = (() => {
@@ -1249,6 +1246,24 @@ export default function App() {
       .filter(([, choice]) => choice.decision === "discarded").map(([id]) => id)) : new Set<string>();
     return (choiceProfile?.recommendations ?? []).map(r => r.id).filter(id => !discarded.has(id));
   })();
+  // Activos validados de Localiza Salud: fuente de la preselección junto al Perfil (§19, 12/12/2026).
+  const proposalAssets = readLocalizaAssets(
+    runtime.workspace.evidenceStore.atoms.filter((a) => runtime.workspace.repository.documents.some((d) =>
+      d.kind === "localiza-salud" && d.status !== "archived" && d.status !== "rejected" && d.id === a.provenance?.documentId)),
+    runtime.workspace.repository.assetValidations, runtime.workspace.repository.assetParticipationChecks,
+  ).records.filter((r) => r.estado === "validado")
+    .map((r) => ({ nombre: r.nombre, tematicas: r.tematicas, descripcion: r.descripcion, poblacionDestinataria: r.poblacionDestinataria }));
+  const correspondenceLatest = latestCorrespondence(workspace.recommendationLineCorrespondences, consultationMunicipalityId, choiceExternalProfile?.id);
+  // Sin tabla propia del expediente, se aplica la tabla general validada (§20, 12/12/2026).
+  const correspondenceApplied = appliedCorrespondence(workspace.recommendationLineCorrespondences, consultationMunicipalityId, choiceExternalProfile?.id)
+    ?? (correspondenceLatest ? undefined : correspondenceFromGeneral({
+      municipalityId: consultationMunicipalityId, profileId: choiceExternalProfile?.id,
+      recommendations: (choiceProfile?.recommendations ?? []).filter(r => compasRecommendationIds.includes(r.id)),
+      lines: choiceCatalogLines, assets: proposalAssets,
+    }));
+  const choiceProposal = choiceOffer && correspondenceApplied
+    ? proposedMarks(choiceOffer.lines, correspondenceApplied, (choiceProfile?.recommendations ?? []).map(r => r.id))
+    : undefined;
   const compasProposal = compasPrioritisation(choiceCatalogLines, correspondenceApplied, compasRecommendationIds);
   const currentDecisionExists = Boolean(workspace.deliberativePrioritySelection && runtime.lectura &&
     !runtime.prioritySelectionIsStale && !selectionNeedsLineAdoption(workspace.deliberativePrioritySelection));
@@ -1274,13 +1289,6 @@ export default function App() {
   // Asistente de propuestas (12/12/2026, §18): lo que aceptaría COMPÁS sobre el Plan, calculado sin guardar.
   const assistantDecisionStale = Boolean(workspace.deliberativePrioritySelection) && (!runtime.lectura || runtime.prioritySelectionIsStale ||
     selectionNeedsLineAdoption(workspace.deliberativePrioritySelection!));
-  // Activos validados de Localiza Salud: fuente de la preselección junto al Perfil (§19, 12/12/2026).
-  const proposalAssets = readLocalizaAssets(
-    runtime.workspace.evidenceStore.atoms.filter((a) => runtime.workspace.repository.documents.some((d) =>
-      d.kind === "localiza-salud" && d.status !== "archived" && d.status !== "rejected" && d.id === a.provenance?.documentId)),
-    runtime.workspace.repository.assetValidations, runtime.workspace.repository.assetParticipationChecks,
-  ).records.filter((r) => r.estado === "validado")
-    .map((r) => ({ nombre: r.nombre, tematicas: r.tematicas, descripcion: r.descripcion, poblacionDestinataria: r.poblacionDestinataria }));
   const assistantRun = (now: string) => runCompasAutopilot({
     workspace, municipalityId: consultationMunicipalityId, profileId: choiceExternalProfile?.id,
     recommendations: (choiceProfile?.recommendations ?? []).filter(r => compasRecommendationIds.includes(r.id)),
@@ -4923,7 +4931,7 @@ export default function App() {
                   {...(compasProposal && !groupMotorDecision ? { proposal: compasProposal } : { unavailableReason: compasUnavailableReason })}
                   authorName={remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || ""}
                   {...(canWriteConsultations ? { onAccept: handleAcceptCompasPrioritisation } : {})}
-                  correspondenceSlot={choiceExternalProfile ? <CorrespondenceTablePanel
+                  correspondenceSlot={choiceExternalProfile ? <><GeneralCorrespondencePanel lines={choiceCatalogLines} /><CorrespondenceTablePanel
                     key={`prio-${consultationMunicipalityId}-${choiceExternalProfile.id}-${correspondenceLatest?.id ?? "nueva"}`}
                     municipalityId={consultationMunicipalityId}
                     profileId={choiceExternalProfile.id}
@@ -4938,7 +4946,7 @@ export default function App() {
                       recommendationLineCorrespondences: [...(prev.recommendationLineCorrespondences ?? []), table],
                       updatedAt: new Date().toISOString(),
                     })) } : {})}
-                  /> : undefined}
+                  /></> : undefined}
                 />
               </WorkspaceDisclosure>
             )}

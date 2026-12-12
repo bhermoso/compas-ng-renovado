@@ -1,6 +1,7 @@
 import type { MunicipalChoiceLine } from "./municipalChoice";
-import type { CorrespondenceRow } from "./recommendationLineCorrespondence";
+import { createCorrespondence, type CorrespondenceRow, type RecommendationLineCorrespondence } from "./recommendationLineCorrespondence";
 import { assetsByLine, EQUITY_PATTERN, type ProposalAsset } from "./lineProposalSources";
+import { GENERAL_CORRESPONDENCE_VERSION, generalCorrespondenceStatus, generalEntry, type GeneralCorrespondenceEntry, type GeneralCorrespondenceValidation } from "./generalCorrespondence";
 
 /**
  * Propuesta de COMPÁS para la tabla de correspondencias (decisión del
@@ -10,26 +11,16 @@ import { assetsByLine, EQUITY_PATTERN, type ProposalAsset } from "./lineProposal
  * («Bienestar emocional y relaciones», «Tabaco, alcohol…»), no de su
  * argumento. Las recomendaciones de método (participación, activos,
  * actualización de datos) no nombran ninguna línea y quedan sin fila. Dentro
- * de la línea se proponen los objetivos específicos que comparten vocabulario
- * propio con el texto de la recomendación (sin contar el nombre de la línea ni
- * del tema), hasta tres. Es una propuesta: una persona
- * la cambia y la valida.
+ * de la línea, los objetivos salen de la tabla general de correspondencias
+ * (§20): temas de la recomendación, activos por temática y equidad declarada.
  */
 const LINE_THEMES: readonly { line: RegExp; theme: RegExp }[] = [
   { line: /bienestar emocional/i, theme: /bienestar emocional|salud mental|soledad/i },
-  { line: /h[aá]bitos saludables/i, theme: /actividad f[ií]sica|alimentaci[oó]n|descanso|sedentari|h[aá]bitos/i },
+  { line: /h[aá]bitos saludables/i, theme: /actividad f[ií]sica|alimentaci[oó]n|descanso|sue[ñn]o|sedentari|h[aá]bitos|cardiometab|obesidad|sobrepeso/i },
   { line: /envejecimiento/i, theme: /cuidad|personas mayores|envejecimiento/i },
   { line: /adicciones/i, theme: /tabaco|alcohol|drogas|adicci|pantallas|juego/i },
   { line: /equidad|desigualdades/i, theme: /equidad|desigualdad/i },
 ];
-
-const STOP = new Set(("para como entre sobre desde hasta donde cuando quienes cuales tiene tienen esta este estos estas todas todos " +
-  "personas poblacion andaluza andalucia municipio municipal comprobar contrastar conocer abordar permite grupo motor decidir " +
-  "priorizacion porcentaje numero aumentar mejorar reducir fomentar favorecer potenciar impulsar generar desarrollo existen " +
-  "vecinas vecinos residentes senaladas partiendo propuestas").split(" "));
-
-const stems = (text: string, exclude: ReadonlySet<string> = new Set()) => new Set(text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
-  .split(/[^a-zñ]+/).filter(w => w.length > 4 && !STOP.has(w)).map(w => w.slice(0, 5)).filter(w => !exclude.has(w)));
 
 /** Encabezado temático de una recomendación, sin el verbo de tipo («Contrastar.», «Conocer.»…). */
 export function recommendationTheme(text: string): string {
@@ -52,9 +43,8 @@ export interface CorrespondenceProposal {
  * con perspectiva de reducción de las desigualdades (§19, 12/12/2026):
  *
  * - línea: la que nombra el encabezado de la recomendación;
- * - objetivos, hasta tres: los que comparten vocabulario propio con la
- *   recomendación o con los activos validados que aportan a esa línea según la
- *   tabla declarada de temáticas de Localiza Salud;
+ * - objetivos, hasta tres: los que la tabla general relaciona con los temas
+ *   de la recomendación o con las temáticas de los activos validados;
  * - equidad: si ninguno de los elegidos la tiene, se añade el objetivo de la
  *   línea que nombra la desigualdad, la vulnerabilidad, el género, la brecha o
  *   la accesibilidad mejor apoyado por la recomendación y los activos.
@@ -67,28 +57,23 @@ export function proposeCorrespondence(
   const rows: CorrespondenceRow[] = [];
   const reasons: Record<string, string[]> = {};
   const support = assetsByLine(assets, lines);
+  const assetsOf = (entry: GeneralCorrespondenceEntry) => assets.filter(a => a.tematicas.some(t => entry.localiza.some(l => l.toLowerCase() === t.trim().toLowerCase())));
   for (const recommendation of recommendations) {
     const theme = recommendationTheme(recommendation.text);
     if (!theme) continue;
-    const words = stems(recommendation.text);
     for (const { line: linePattern, theme: themePattern } of LINE_THEMES) {
       if (!themePattern.test(theme)) continue;
       const line = lines.find(l => linePattern.test(l.title));
       if (!line || rows.some(r => r.recommendationId === recommendation.id && r.moduleId === line.moduleId)) continue;
-      const specifics = line.generals.flatMap(g => g.specifics);
-      const frequency = new Map<string, number>();
-      for (const sp of specifics) for (const w of stems(`${sp.label} ${sp.indicator ?? ""}`)) frequency.set(w, (frequency.get(w) ?? 0) + 1);
-      // No cuentan las palabras del nombre de la línea, del tema ni las que comparten la mayoría de sus objetivos.
-      const lineWords = new Set([...stems(`${line.title} ${theme}`),
-        ...[...frequency].filter(([, n]) => specifics.length > 2 && n > specifics.length / 2).map(([w]) => w)]);
-      const lineAssets = support.get(line.moduleId) ?? [];
-      const scored = specifics.map(sp => {
-        const own = stems(`${sp.label} ${sp.indicator ?? ""}`, lineWords);
-        const fromRecommendation = [...own].filter(w => words.has(w)).length;
-        const byAssets = lineAssets.filter(a => [...own].some(w => stems(`${a.descripcion} ${a.tematicas.join(" ")} ${a.poblacionDestinataria.join(" ")}`).has(w)));
-        return { code: sp.code, fromRecommendation, assets: byAssets.map(a => a.nombre), equity: EQUITY_PATTERN.test(`${sp.label} ${sp.indicator ?? ""}`) };
+      // Objetivos según la tabla general (§20): temas de la recomendación, activos por temática, equidad declarada.
+      const scored = line.generals.flatMap(g => g.specifics).flatMap(sp => {
+        const entry = generalEntry(sp.code);
+        if (!entry) return [];
+        const fromRecommendation = entry.temas.test(recommendation.text);
+        const byAssets = support.get(line.moduleId) ? assetsOf(entry) : [];
+        return [{ code: sp.code, fromRecommendation, assets: byAssets.map(a => a.nombre), equity: entry.equidad }];
       });
-      const total = (x: typeof scored[number]) => x.fromRecommendation + Math.min(x.assets.length, 2);
+      const total = (x: typeof scored[number]) => (x.fromRecommendation ? 2 : 0) + Math.min(x.assets.length, 1);
       const chosen = scored.filter(x => total(x) >= 1).sort((a, b) => total(b) - total(a)).slice(0, 3);
       if (!chosen.some(x => x.equity)) {
         const equity = scored.filter(x => x.equity).sort((a, b) => total(b) - total(a))[0];
@@ -117,7 +102,7 @@ export function proposeCorrespondence(
     }
   }
   const equityGaps = [...new Set(rows.map(r => r.moduleId))].filter(id => id !== equityLine?.moduleId && !lines.find(l => l.moduleId === id)!
-    .generals.some(g => g.specifics.some(sp => EQUITY_PATTERN.test(`${sp.label} ${sp.indicator ?? ""}`))))
+    .generals.some(g => g.specifics.some(sp => generalEntry(sp.code)?.equidad)))
     .map(id => lines.find(l => l.moduleId === id)!.title);
   const named = new Set(rows.map(r => r.moduleId));
   const assetOnlyLines = [...support].filter(([id]) => !named.has(id))
@@ -165,4 +150,28 @@ export function proposeUnaddressedNeeds(input: {
       justification: `El Perfil vigente formula la recomendación ${recommendation.id}. ${reason}`,
     }];
   });
+}
+
+/**
+ * Tabla del expediente derivada de la tabla general validada (§20). Vale como
+ * tabla validada mientras el expediente no registre una propia y el catálogo
+ * no haya cambiado desde la validación.
+ */
+export function correspondenceFromGeneral(input: {
+  municipalityId: string;
+  profileId: string | undefined;
+  recommendations: readonly { id: string; text: string }[];
+  lines: readonly MunicipalChoiceLine[];
+  assets?: readonly ProposalAsset[];
+  validation?: GeneralCorrespondenceValidation;
+}): RecommendationLineCorrespondence | undefined {
+  const status = input.validation === undefined ? generalCorrespondenceStatus(input.lines) : generalCorrespondenceStatus(input.lines, input.validation);
+  if (status.state !== "validada" || !input.profileId) return undefined;
+  const rows = proposeCorrespondenceRows(input.recommendations, input.lines, input.assets ?? []);
+  if (!rows.length) return undefined;
+  const table = createCorrespondence({
+    municipalityId: input.municipalityId, profileId: input.profileId, rows, lines: input.lines,
+    recordedBy: `${status.validatedBy} (tabla general ${GENERAL_CORRESPONDENCE_VERSION})`, validate: true, now: `${status.validatedAt}T00:00:00.000Z`,
+  });
+  return { ...table, id: `general-${GENERAL_CORRESPONDENCE_VERSION}-${input.municipalityId}-${input.profileId}` };
 }
