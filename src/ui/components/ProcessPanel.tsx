@@ -120,7 +120,7 @@ export function ProcessPanel({ milestones, slides, historicalSlides, authorName,
       {presenting && (
         <ProcessPresentation
           slides={presenting === "historical" && historicalSlides ? historicalSlides : slides}
-          initialIndex={presenting === "meeting" ? slides.findIndex(slide => slide.type === "meeting") : 0}
+          initialIndex={presenting === "meeting" ? slides.findIndex(slide => slide.type === "meeting-page" || slide.type === "meeting") : 0}
           onClose={() => setPresenting(null)}
           onGoToCycle={() => { setPresenting(null); onGoToCycle(); }}
         />
