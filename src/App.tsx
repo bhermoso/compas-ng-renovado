@@ -4856,6 +4856,7 @@ export default function App() {
                 key={`${municipality.id}-${choiceExternalProfile?.id ?? "sin-perfil"}`}
                 profile={choiceExternalProfile}
                 approvals={workspace.groupMotorProfileApprovals ?? []}
+                citing={JSON.stringify(workspace.municipalChoiceConsultations ?? [])}
                 authorName={remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || ""}
                 onChange={documentWriteAllowed ? (approvals: GroupMotorProfileApproval[]) => setWorkspace((prev) => ({
                   ...prev, groupMotorProfileApprovals: approvals, updatedAt: new Date().toISOString(),

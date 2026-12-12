@@ -68,6 +68,16 @@ y el texto íntegro de su motivación se ha perdido. Corrección: una decisión 
 Grupo Motor, vigente o no, impide la preselección y su aceptación; la
 priorización COMPÁS solo se acepta sin ninguna decisión registrada.
 
+**Atarfe (12/12, tarde).** Elección del equipo técnico aceptada (20 propuestas)
+y validación técnica de la revisión 0.12.0. Decisión del Grupo Motor
+confirmada sobre ese Perfil con la fecha de su sesión, 26/11/2026 (constaba
+10/11/2026, que no coincidía con su motivación). Aprobación del Perfil por el
+Grupo Motor registrada con sesión del 26/11/2026 (hito del proceso). El
+historial de aprobaciones conservaba una de la revisión 0.11.0 con sesión del
+08/12/2026, sin hito que la respalde y sin nada que la cite: el responsable
+pide eliminarla. Se añade «Eliminar del historial» para entradas que no son la
+vigente y que ninguna consulta «elige» cita.
+
 **Pendiente.** Comprobar en Atarfe, Loja y Zagra la preselección de
 Priorización: depende de que cada Perfil vigente tenga su tabla de
 correspondencias validada. Leer en la web el informe de vigilancia de cada

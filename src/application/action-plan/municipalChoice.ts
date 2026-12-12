@@ -92,6 +92,19 @@ export function createGroupMotorProfileApproval(
 }
 
 /** Aprobación en vigor para la revisión vigente del Perfil, si la hay. */
+/**
+ * Una aprobación del historial se puede eliminar si no es la vigente y nada del
+ * expediente la cita (decisión del responsable, 12/12/2026). `citing` es el
+ * texto serializado de lo que podría citarla: las consultas «elige».
+ */
+export function canDeleteProfileApproval(
+  approval: GroupMotorProfileApproval,
+  current: GroupMotorProfileApproval | undefined,
+  citing: string,
+): boolean {
+  return approval !== current && !citing.includes(approval.id);
+}
+
 export function currentProfileApproval(
   approvals: readonly GroupMotorProfileApproval[] | undefined,
   profileId: string | undefined,
