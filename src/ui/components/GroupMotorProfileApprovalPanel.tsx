@@ -1,7 +1,7 @@
 import { useState } from "react";
 import "./MunicipalChoice.css";
 import {
-  createGroupMotorProfileApproval, currentProfileApproval, type GroupMotorProfileApproval,
+  canDeleteProfileApproval, createGroupMotorProfileApproval, currentProfileApproval, type GroupMotorProfileApproval,
 } from "../../application/action-plan/municipalChoice";
 
 const day = (iso: string) => iso.slice(0, 10).split("-").reverse().join("/");
@@ -9,11 +9,14 @@ const day = (iso: string) => iso.slice(0, 10).split("-").reverse().join("/");
 /**
  * Aprobación del Perfil vigente por el Grupo Motor (CONTRACT-ACTION-PLAN-CATALOG
  * §15). Sin priorización, habilita la consulta «<Municipio> elige» de elección
- * popular. Retirar la aprobación la conserva en el historial.
+ * popular. Retirar la aprobación la conserva en el historial; una entrada del
+ * historial que nada cita se puede eliminar (12/12/2026).
  */
-export function GroupMotorProfileApprovalPanel({ profile, approvals, authorName, onChange }: {
+export function GroupMotorProfileApprovalPanel({ profile, approvals, authorName, onChange, citing = "" }: {
   profile?: { id: string; title: string; status: string };
   approvals: readonly GroupMotorProfileApproval[];
+  /** Texto serializado de lo que puede citar una aprobación (consultas «elige»). */
+  citing?: string;
   authorName: string;
   onChange?: (approvals: GroupMotorProfileApproval[]) => void;
 }) {
@@ -63,6 +66,11 @@ export function GroupMotorProfileApprovalPanel({ profile, approvals, authorName,
         {a.profileTitle} · sesión del {day(a.sessionDate)} · registrada por {a.recordedBy}{a.withdrawnAt
           ? ` · retirada el ${day(a.withdrawnAt)}${a.withdrawnBy ? ` por ${a.withdrawnBy}` : ""}`
           : " · de una revisión anterior del Perfil"}
+        {onChange && canDeleteProfileApproval(a, current, citing) && <> <button type="button" onClick={() => {
+          if (!window.confirm(`¿Eliminar del historial la aprobación de «${a.profileTitle}», sesión del ${day(a.sessionDate)}? Nada del expediente la cita. No se puede deshacer.`)) return;
+          onChange(approvals.filter(x => x.id !== a.id));
+          setMessage("Aprobación eliminada del historial.");
+        }}>Eliminar del historial</button></>}
       </li>)}</ul>
     </details>}
   </section>;
