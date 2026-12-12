@@ -97,7 +97,7 @@ export function PlanDocumentActions({municipalityId,active,versions=[],worksheet
       Se completa en «Líneas e indicadores», dentro de cada línea, en «Marco de evaluación de la línea».</p>}
     </div>}
     <label>Persona que valida técnicamente<input value={name} onChange={e=>setName(e.target.value)}/></label>
-    <button type="button" disabled={busy||!onValidate||pending.length>0} onClick={validate}>Validar y guardar versión actual</button>
+    <button type="button" disabled={busy||!onValidate||!active.length||pending.length>0} onClick={validate}>Validar y guardar versión actual</button>
    </>;
   })()}
   <div className="backup-panel__actions">
