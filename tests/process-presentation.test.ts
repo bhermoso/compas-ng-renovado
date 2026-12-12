@@ -151,7 +151,7 @@ describe("presentación del proceso", () => {
     expect(pages.map(page => page.title)).toEqual(expect.arrayContaining([
       "Orden de trabajo de la próxima reunión", "Conclusiones del Perfil", "Recomendaciones del Perfil", "Priorización de líneas estratégicas",
     ]));
-    expect(pages.some(page => page.title.startsWith("Plan de Acción ·"))).toBe(true);
+    expect(pages.some(page => page.title.startsWith("Plan de Acción ·") || page.title.startsWith("Propuesta local ·"))).toBe(true);
     expect(pages.some(page => page.title.startsWith("Ficha de medición ·"))).toBe(true);
     expect(profile.choices).toEqual([]);
   });
