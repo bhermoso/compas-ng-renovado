@@ -1,5 +1,6 @@
 import type { MunicipalChoiceLine } from "./municipalChoice";
 import type { CorrespondenceRow } from "./recommendationLineCorrespondence";
+import { assetsByLine, EQUITY_PATTERN, type ProposalAsset } from "./lineProposalSources";
 
 /**
  * Propuesta de COMPÁS para la tabla de correspondencias (decisión del
@@ -36,11 +37,36 @@ export function recommendationTheme(text: string): string {
   return /^([^.]{3,100})\./.exec(clean)?.[1] ?? "";
 }
 
-export function proposeCorrespondenceRows(
+export interface CorrespondenceProposal {
+  rows: CorrespondenceRow[];
+  /** Por qué se preselecciona cada objetivo: clave «recomendación|código». */
+  reasons: Record<string, string[]>;
+  /** Líneas con activos validados que ninguna recomendación del Perfil nombra: se sugieren sin preseleccionar. */
+  assetOnlyLines: { moduleId: string; title: string; assets: string[] }[];
+  /** Líneas propuestas cuyo catálogo no tiene ningún objetivo de equidad: lo cubre la línea de Equidad. */
+  equityGaps: string[];
+}
+
+/**
+ * Preselección de líneas y objetivos en función del Perfil y de los activos,
+ * con perspectiva de reducción de las desigualdades (§19, 12/12/2026):
+ *
+ * - línea: la que nombra el encabezado de la recomendación;
+ * - objetivos, hasta tres: los que comparten vocabulario propio con la
+ *   recomendación o con los activos validados que aportan a esa línea según la
+ *   tabla declarada de temáticas de Localiza Salud;
+ * - equidad: si ninguno de los elegidos la tiene, se añade el objetivo de la
+ *   línea que nombra la desigualdad, la vulnerabilidad, el género, la brecha o
+ *   la accesibilidad mejor apoyado por la recomendación y los activos.
+ */
+export function proposeCorrespondence(
   recommendations: readonly { id: string; text: string }[],
   lines: readonly MunicipalChoiceLine[],
-): CorrespondenceRow[] {
+  assets: readonly ProposalAsset[] = [],
+): CorrespondenceProposal {
   const rows: CorrespondenceRow[] = [];
+  const reasons: Record<string, string[]> = {};
+  const support = assetsByLine(assets, lines);
   for (const recommendation of recommendations) {
     const theme = recommendationTheme(recommendation.text);
     if (!theme) continue;
@@ -49,20 +75,62 @@ export function proposeCorrespondenceRows(
       if (!themePattern.test(theme)) continue;
       const line = lines.find(l => linePattern.test(l.title));
       if (!line || rows.some(r => r.recommendationId === recommendation.id && r.moduleId === line.moduleId)) continue;
-      // No cuentan las palabras del nombre de la línea, del tema ni las que comparten la mayoría de sus objetivos.
       const specifics = line.generals.flatMap(g => g.specifics);
       const frequency = new Map<string, number>();
       for (const sp of specifics) for (const w of stems(`${sp.label} ${sp.indicator ?? ""}`)) frequency.set(w, (frequency.get(w) ?? 0) + 1);
+      // No cuentan las palabras del nombre de la línea, del tema ni las que comparten la mayoría de sus objetivos.
       const lineWords = new Set([...stems(`${line.title} ${theme}`),
         ...[...frequency].filter(([, n]) => specifics.length > 2 && n > specifics.length / 2).map(([w]) => w)]);
-      const scored = specifics.map(s => ({
-        code: s.code,
-        score: [...stems(`${s.label} ${s.indicator ?? ""}`, lineWords)].filter(w => words.has(w)).length,
-      })).filter(s => s.score >= 1).sort((a, b) => b.score - a.score).slice(0, 3);
-      rows.push({ recommendationId: recommendation.id, moduleId: line.moduleId, specificCodes: scored.map(s => s.code) });
+      const lineAssets = support.get(line.moduleId) ?? [];
+      const scored = specifics.map(sp => {
+        const own = stems(`${sp.label} ${sp.indicator ?? ""}`, lineWords);
+        const fromRecommendation = [...own].filter(w => words.has(w)).length;
+        const byAssets = lineAssets.filter(a => [...own].some(w => stems(`${a.descripcion} ${a.tematicas.join(" ")} ${a.poblacionDestinataria.join(" ")}`).has(w)));
+        return { code: sp.code, fromRecommendation, assets: byAssets.map(a => a.nombre), equity: EQUITY_PATTERN.test(`${sp.label} ${sp.indicator ?? ""}`) };
+      });
+      const total = (x: typeof scored[number]) => x.fromRecommendation + Math.min(x.assets.length, 2);
+      const chosen = scored.filter(x => total(x) >= 1).sort((a, b) => total(b) - total(a)).slice(0, 3);
+      if (!chosen.some(x => x.equity)) {
+        const equity = scored.filter(x => x.equity).sort((a, b) => total(b) - total(a))[0];
+        if (equity) chosen.push(equity);
+      }
+      rows.push({ recommendationId: recommendation.id, moduleId: line.moduleId, specificCodes: chosen.map(x => x.code) });
+      for (const x of chosen) reasons[`${recommendation.id}|${x.code}`] = [
+        ...(x.fromRecommendation ? [`recomendación ${recommendation.id}`] : []),
+        ...(x.assets.length ? [`activos: ${x.assets.join(", ")}`] : []),
+        ...(x.equity ? ["perspectiva de equidad"] : []),
+      ];
     }
   }
-  return rows;
+  // Perspectiva de reducción de las desigualdades: la recomendación que nombra un eje de desigualdad
+  // se relaciona también con la línea de Equidad, con sus objetivos de equidad.
+  const equityLine = lines.find(l => /equidad|desigualdades/i.test(l.title));
+  if (equityLine) {
+    const equitySpecifics = equityLine.generals.flatMap(g => g.specifics);
+    for (const recommendation of recommendations) {
+      const axis = recommendation.text.match(EQUITY_PATTERN)?.[0];
+      if (!axis || !recommendationTheme(recommendation.text)) continue;
+      if (rows.some(r => r.recommendationId === recommendation.id && r.moduleId === equityLine.moduleId)) continue;
+      const codes = equitySpecifics.map(sp => sp.code);
+      rows.push({ recommendationId: recommendation.id, moduleId: equityLine.moduleId, specificCodes: codes });
+      for (const code of codes) reasons[`${recommendation.id}|${code}`] = [`perspectiva de equidad: la recomendación nombra «${axis.toLowerCase()}»`];
+    }
+  }
+  const equityGaps = [...new Set(rows.map(r => r.moduleId))].filter(id => id !== equityLine?.moduleId && !lines.find(l => l.moduleId === id)!
+    .generals.some(g => g.specifics.some(sp => EQUITY_PATTERN.test(`${sp.label} ${sp.indicator ?? ""}`))))
+    .map(id => lines.find(l => l.moduleId === id)!.title);
+  const named = new Set(rows.map(r => r.moduleId));
+  const assetOnlyLines = [...support].filter(([id]) => !named.has(id))
+    .map(([moduleId, list]) => ({ moduleId, title: lines.find(l => l.moduleId === moduleId)?.title ?? moduleId, assets: list.map(a => a.nombre) }));
+  return { rows, reasons, assetOnlyLines, equityGaps };
+}
+
+export function proposeCorrespondenceRows(
+  recommendations: readonly { id: string; text: string }[],
+  lines: readonly MunicipalChoiceLine[],
+  assets: readonly ProposalAsset[] = [],
+): CorrespondenceRow[] {
+  return proposeCorrespondence(recommendations, lines, assets).rows;
 }
 
 /**

@@ -1274,11 +1274,18 @@ export default function App() {
   // Asistente de propuestas (12/12/2026, §18): lo que aceptaría COMPÁS sobre el Plan, calculado sin guardar.
   const assistantDecisionStale = Boolean(workspace.deliberativePrioritySelection) && (!runtime.lectura || runtime.prioritySelectionIsStale ||
     selectionNeedsLineAdoption(workspace.deliberativePrioritySelection!));
+  // Activos validados de Localiza Salud: fuente de la preselección junto al Perfil (§19, 12/12/2026).
+  const proposalAssets = readLocalizaAssets(
+    runtime.workspace.evidenceStore.atoms.filter((a) => runtime.workspace.repository.documents.some((d) =>
+      d.kind === "localiza-salud" && d.status !== "archived" && d.status !== "rejected" && d.id === a.provenance?.documentId)),
+    runtime.workspace.repository.assetValidations, runtime.workspace.repository.assetParticipationChecks,
+  ).records.filter((r) => r.estado === "validado")
+    .map((r) => ({ nombre: r.nombre, tematicas: r.tematicas, descripcion: r.descripcion, poblacionDestinataria: r.poblacionDestinataria }));
   const assistantRun = (now: string) => runCompasAutopilot({
     workspace, municipalityId: consultationMunicipalityId, profileId: choiceExternalProfile?.id,
     recommendations: (choiceProfile?.recommendations ?? []).filter(r => compasRecommendationIds.includes(r.id)),
     catalog: choiceCatalog, lines: choiceCatalogLines, lectura: runtime.lectura ?? undefined,
-    decisionStale: assistantDecisionStale, author: actorName(), now,
+    decisionStale: assistantDecisionStale, author: actorName(), now, assets: proposalAssets,
   });
   // Por qué se ofrece cada línea: las prioridades de la decisión vigente que la vinculan.
   const choiceLineSources: Record<string, string[]> = Object.fromEntries(runtime.eligibleActionPlanModules.map(({module, sourceScenarioIds}) => [
@@ -4727,6 +4734,7 @@ export default function App() {
                   profileValidated={choiceExternalProfile?.status === "validated"}
                   recommendations={choiceProfile?.recommendations ?? []}
                   lines={choiceCatalogLines}
+                  assets={proposalAssets}
                   {...(correspondenceLatest ? { latest: correspondenceLatest } : {})}
                   authorName={remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || ""}
                   {...(canWriteConsultations ? { onSave: (table: RecommendationLineCorrespondence) => setWorkspace((prev) => ({
@@ -4922,6 +4930,7 @@ export default function App() {
                     profileValidated={choiceExternalProfile.status === "validated"}
                     recommendations={choiceProfile?.recommendations ?? []}
                     lines={choiceCatalogLines}
+                    assets={proposalAssets}
                     {...(correspondenceLatest ? { latest: correspondenceLatest } : {})}
                     authorName={remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || ""}
                     {...(canWriteConsultations ? { onSave: (table: RecommendationLineCorrespondence) => setWorkspace((prev) => ({
