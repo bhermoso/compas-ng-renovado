@@ -59,6 +59,15 @@ la PR siguiente: un borrador de otra versión pasa al historial y lo sustituye
 el preseleccionado. Las líneas muestran «Priorización COMPÁS aceptada» en vez
 de «Adoptada por el Grupo Motor».
 
+**Error y corrección (12/12, 15:15).** La priorización COMPÁS se ofreció en
+Zagra porque la decisión del Grupo Motor del 28/10/2026 (Envejecimiento
+saludable; Bienestar emocional y salud mental) había quedado no vigente al
+validar la revisión 0.9.0 del Perfil. Al aceptarla, el código sustituyó esa
+decisión sin archivarla; Firebase no conserva la copia anterior del expediente
+y el texto íntegro de su motivación se ha perdido. Corrección: una decisión del
+Grupo Motor, vigente o no, impide la preselección y su aceptación; la
+priorización COMPÁS solo se acepta sin ninguna decisión registrada.
+
 **Pendiente.** Comprobar en Atarfe, Loja y Zagra la preselección de
 Priorización: depende de que cada Perfil vigente tenga su tabla de
 correspondencias validada. Leer en la web el informe de vigilancia de cada

@@ -108,3 +108,13 @@ describe("Priorización COMPÁS · borradores existentes", () => {
     expect(r.archived[0].replacementVersion).toBe(agingVersion);
   });
 });
+
+describe("Priorización COMPÁS · decisión del Grupo Motor", () => {
+  it("el panel explica por qué no hay preselección cuando hay una decisión del Grupo Motor", () => {
+    const html = renderToStaticMarkup(createElement(CompasPrioritisationPanel, {
+      unavailableReason: "El Grupo Motor decidió el 28/10/2026: Envejecimiento saludable. COMPÁS no la sustituye.", authorName: "Blas", onAccept: () => {},
+    }));
+    expect(html).toContain("COMPÁS no la sustituye");
+    expect(html).not.toContain("Aceptar la priorización");
+  });
+});
