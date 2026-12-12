@@ -44,3 +44,11 @@ describe("Tabla general de correspondencias (§20)", () => {
     expect(rows.map(r => r.moduleId)).toContain(lines.find(l => /h[aá]bitos/i.test(l.title))!.moduleId);
   });
 });
+
+describe("Validación registrada de la tabla general", () => {
+  it("está validada por el responsable sobre el catálogo vigente", () => {
+    const status = generalCorrespondenceStatus(lines);
+    expect(status.state).toBe("validada");
+    expect(status.validatedBy).toBe("Blas Ramón Hermoso Rico");
+  });
+});

@@ -74,9 +74,9 @@ export const GENERAL_CORRESPONDENCE: readonly GeneralCorrespondenceEntry[] = [
   e("EQ-OE3.1", "educación para la salud grupal con enfoque de determinantes", /determinantes|grupal|educaci[oó]n para la salud|renta|mujeres|g[eé]nero/i, ["Personas en riesgo de exclusión", "Escuela de salud/formación"], true),
 ];
 
-/** Validación del responsable. Null mientras la tabla sea una propuesta. */
 export type GeneralCorrespondenceValidation = { person: string; date: string; catalogFingerprint: string } | null;
-export const GENERAL_CORRESPONDENCE_VALIDATION: GeneralCorrespondenceValidation = null;
+/** Validada por el responsable el 12/12/2026, sobre el catálogo vigente ese día. */
+export const GENERAL_CORRESPONDENCE_VALIDATION: GeneralCorrespondenceValidation = { person: "Blas Ramón Hermoso Rico", date: "2026-12-12", catalogFingerprint: "6630b720" };
 
 /** Huella del catálogo: líneas, versiones, objetivos y su redacción. */
 export function catalogFingerprint(lines: readonly MunicipalChoiceLine[]): string {

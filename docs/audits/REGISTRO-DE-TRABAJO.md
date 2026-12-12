@@ -26,8 +26,14 @@ pasa a apoyarse en la tabla general, y no en la coincidencia de vocabulario.
   expediente no tiene tabla propia.
 - Panel «Tabla general de correspondencias» en Priorización.
 
-**Estado.** Propuesta pendiente de validar por el responsable. Suite: 3360
-pruebas y 2 omitidas. Lint en la línea base (3 errores, 1 aviso).
+**Validación.** El responsable validó la tabla general el 12/12/2026, con la
+prevención cardiometabólica en Hábitos saludables y sin objetivos de equidad
+en Adicciones (la perspectiva la aporta la línea de Equidad). Queda registrada
+con la huella del catálogo de ese día. Se aplica a los expedientes sin tabla
+propia; Zagra y Atarfe conservan la suya.
+
+**Comprobaciones.** Suite: 3361 pruebas y 2 omitidas. Lint en la línea base
+(3 errores, 1 aviso).
 
 ## 2026-12-12 · Preselección por el Perfil, los activos y la equidad (§19)
 
