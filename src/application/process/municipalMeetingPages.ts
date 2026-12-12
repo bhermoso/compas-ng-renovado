@@ -1,3 +1,4 @@
+import { localMeetingProposals } from "./localMeetingProposals";
 import { ACTION_PLAN_CATALOG } from "../../domain/action-plan-catalog/ActionPlanCatalog";
 import { municipalActionPlanModule } from "../../domain/action-plan-catalog/MunicipalActionPlanModule";
 import { plainProposalText } from "../../domain/action-plan-catalog/PlanPreparationDraft";
@@ -43,6 +44,7 @@ export function municipalMeetingPages(workspace: MunicipalityWorkspace, profile?
     }
   }
 
+  const localPages = localMeetingProposals(id, proposals, source);
   const decision = workspace.deliberativePrioritySelection;
   const adopted = decision?.municipalityId === id && decision.sourcePSLId === profile.id ? decision.adoptedModuleIds ?? [] : [];
   const correspondence = latestCorrespondence(workspace.recommendationLineCorrespondences, id, profile.id);
@@ -52,7 +54,7 @@ export function municipalMeetingPages(workspace: MunicipalityWorkspace, profile?
     const stored = presentation?.actionPlanProposal?.filter(entry => entry.moduleId === module.id && entry.moduleVersion === module.version) ?? [];
     const matches = proposals.filter(item => themes[module.id]?.test(item.text));
     const isAdopted = adopted.includes(module.id);
-    if (!isAdopted && !rows.length && !stored.length && !matches.length) return [];
+    if (!isAdopted && !rows.length && !stored.length && (!matches.length || localPages.length > 0)) return [];
     return [{ module, rows, stored, matches, isAdopted }];
   });
   const priorityEntries = lines.map(({ module, rows, stored, matches, isAdopted }) => ({
@@ -63,12 +65,16 @@ export function municipalMeetingPages(workspace: MunicipalityWorkspace, profile?
       : matches.length ? `Afinidad temática con ${matches.map(item => item.id).join(", ")}. Contrastar el vínculo en la reunión.`
       : "Adopción registrada en el expediente."}`,
   }));
+  for (const page of localPages.filter(item => item.title.startsWith("Propuesta local"))) {
+    priorityEntries.push({ heading: page.title.replace("Propuesta local · ", ""), text: page.introduction! });
+  }
   for (let offset = 0; offset < Math.max(1, priorityEntries.length); offset += 3) {
     pages.push({ kind: "notes", title: "Priorización de líneas estratégicas", source, entries: priorityEntries.length
       ? priorityEntries.slice(offset, offset + 3)
       : [{ heading: "Líneas para deliberar", text: "Revisar el catálogo con el Grupo Motor y documentar qué conclusiones o recomendaciones justifican cada línea." }] });
   }
 
+  pages.push(...localPages);
   for (const { module, rows, stored } of lines) {
     const draft = workspace.planPreparationDrafts?.find(item =>
       item.municipalityId === id && item.moduleId === module.id && item.version === module.version);

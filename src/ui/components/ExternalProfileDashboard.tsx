@@ -59,7 +59,12 @@ export function ExternalProfileDashboard({auditWorkspace,compact=false,municipal
  useEffect(()=>{if(maintenanceRequest)setTab('updater');},[maintenanceRequest]);
  const [draft,setDraft]=useState<ExternalHealthProfile>();
  const draftText = draft?.text;
+ const [traceConclusionId, setTraceConclusionId] = useState('');
+ const [traceIndicatorQuery, setTraceIndicatorQuery] = useState('');
  const draftStructure = useMemo(() => draftText ? parseProfileStructure(draftText) : undefined, [draftText]);
+ const traceConclusions = draftStructure?.conclusions ?? [];
+ const traceConclusion = traceConclusions.find(item => item.id === traceConclusionId) ?? traceConclusions[0];
+
  const [newFiles,setNewFiles]=useState<ProfileAttachment[]>([]);
  const [busy,setBusy]=useState(false); const [message,setMessage]=useState(''); const [error,setError]=useState('');
  const [fileUrls,setFileUrls]=useState<Record<string,string>>({});
@@ -322,16 +327,34 @@ export function ExternalProfileDashboard({auditWorkspace,compact=false,municipal
    <section className="ep-link-editor" aria-label="Vínculos entre indicadores y conclusiones">
     <h3>Trazabilidad de la revisión</h3>
     <p className="ep-help">Relaciona cada indicador únicamente con las conclusiones que lo citan o fundamentan expresamente. No se proponen vínculos automáticamente. Los cambios se guardan como una revisión nueva y no modifican el documento original.</p>
-    {!draftStructure?.conclusions.length
+    {!traceConclusion
       ? <p className="ep-help">El texto de esta revisión no contiene conclusiones C1, C2… reconocibles. No es posible añadir vínculos hasta incorporarlas al documento.</p>
-      : <div className="ep-link-editor__list">{draft.results.map(r=><fieldset key={r.id} className="ep-link-editor__item">
-         <legend>{r.title} · {r.value} {r.unit}</legend>
-         <div className="ep-link-editor__options">{draftStructure.conclusions.map(c=><label key={c.id}>
-           <input type="checkbox" checked={(r.supportsConclusions??[]).includes(c.id)}
-             onChange={e=>patch({results:draft.results.map(item=>item.id!==r.id?item:{...item,supportsConclusions:e.target.checked?[...new Set([...(item.supportsConclusions??[]),c.id])]: (item.supportsConclusions??[]).filter(id=>id!==c.id)})})}/>
-           <span><strong>{c.id}</strong> · {c.title}</span>
-         </label>)}</div>
-       </fieldset>)}</div>}
+      : <>
+        <label>Conclusión <select value={traceConclusion.id} onChange={event => {
+          setTraceConclusionId(event.currentTarget.value);
+          setTraceIndicatorQuery('');
+        }}>
+          {traceConclusions.map(conclusion => <option key={conclusion.id} value={conclusion.id}>{conclusion.id} · {conclusion.title}</option>)}
+        </select></label>
+        <p>{draft.results.filter(result => result.supportsConclusions?.includes(traceConclusion.id)).length} indicadores vinculados a {traceConclusion.id}.</p>
+        <label>Filtrar indicadores <input type="search" value={traceIndicatorQuery} onChange={event => setTraceIndicatorQuery(event.currentTarget.value)} /></label>
+        <fieldset className="ep-link-editor__item">
+          <legend>Indicadores que fundamentan {traceConclusion.id}</legend>
+          <div className="ep-link-editor__options">{draft.results.filter(result =>
+            result.title.toLocaleLowerCase('es').includes(traceIndicatorQuery.trim().toLocaleLowerCase('es'))
+          ).map(result => <label key={result.id}>
+            <input type="checkbox" checked={result.supportsConclusions?.includes(traceConclusion.id) ?? false}
+              onChange={event => {
+                const links = result.supportsConclusions ?? [];
+                const supportsConclusions = event.target.checked
+                  ? [...new Set([...links, traceConclusion.id])]
+                  : links.filter(id => id !== traceConclusion.id);
+                patch({results: draft.results.map(item => item.id === result.id ? {...item, supportsConclusions} : item)});
+              }} />
+            <span>{result.title} · {result.value} {result.unit}{result.period && ` · ${result.period}`}</span>
+          </label>)}</div>
+        </fieldset>
+      </>}
    </section>
    <section className="ep-attached" aria-label="Archivos de esta revisión">
       <div className="ep-document-toolbar__top"><strong>Archivos de esta revisión</strong><button type="button" disabled={busy} onClick={()=>openDraftFilePicker()}>Añadir archivo</button></div>
