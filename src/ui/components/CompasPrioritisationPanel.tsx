@@ -86,7 +86,7 @@ export function CompasPrioritisationPanel({ proposal, unavailableReason, authorN
           <p className="panel-note">
             Se registra como «Priorización COMPÁS aceptada», con tu nombre y la fecha de hoy. El Plan de Acción recibe las
             líneas con los objetivos preseleccionados, sus indicadores y la herramienta de medición de cada indicador. Lo
-            no preseleccionado queda excluido y se puede incluir después. Las líneas que ya tenían borrador lo conservan.
+            no preseleccionado queda excluido y se puede incluir después. Las líneas que ya tenían borrador en la versión vigente del catálogo lo conservan; un borrador de una versión anterior pasa al historial del expediente.
           </p>
         </>
       ) : (

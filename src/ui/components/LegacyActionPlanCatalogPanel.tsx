@@ -439,7 +439,7 @@ export function LegacyActionPlanCatalogPanel(props: LegacyActionPlanCatalogPanel
               draft={savedDraft} onChange={props.onDraftChange!} canEditProposal={false} renderWorksheet={consultationWorksheet}/>
           </details>}
           <PlanPreparationPanel municipalityId={props.municipalityId} municipalityName={props.municipalityName} module={module}
-            draft={incompatible ? undefined : savedDraft} onChange={props.onDraftChange!} canEditProposal={editable && !incompatible} adoption={editable && !incompatible ? "adopted" : "consultation"}
+            draft={incompatible ? undefined : savedDraft} onChange={props.onDraftChange!} canEditProposal={editable && !incompatible} adoption={editable && !incompatible ? "adopted" : "consultation"} adoptedByCompas={props.groupMotor?.compas === true}
             worksheets={props.worksheets} priorityTitles={priorityTitles} renderWorksheet={editable && !incompatible ? worksheetRenderer(true) : consultationWorksheet}/>
         </div>;
       })}
