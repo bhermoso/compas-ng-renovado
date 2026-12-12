@@ -156,6 +156,28 @@ describe("presentación del proceso", () => {
     expect(profile.choices).toEqual([]);
   });
 
+  it("usa los enlaces del cotejo directo en el guion sin sustituir el Perfil vigente", () => {
+    const ws = workspace();
+    ws.municipality.identity.id = "atarfe";
+    const library = ws.externalProfileLibrary!;
+    const active = library.profiles[0];
+    active.municipalityId = "atarfe";
+    const audit = {
+      ...active, id: "cotejo", revisionOf: active.id, title: active.title + " · cotejo de trazabilidad",
+      status: "review" as const, results: active.results.map((result, index) => ({
+        ...result, supportsConclusions: index === 0 ? ["C1"] : [],
+      })),
+    };
+    library.profiles.push(audit);
+    const tracePages = () => buildProcessPresentation(ws).flatMap(slide =>
+      slide.type === "meeting-page" && slide.page.title.startsWith("Evidencia vinculada") ? [slide.page] : []);
+    expect(tracePages()[0]).toMatchObject({ title: "Evidencia vinculada · C1", source: audit.title,
+      entries: [{ heading: active.results[0].title }] });
+    expect(library.activeId).toBe(active.id);
+    audit.results[0].value = "Cifra distinta";
+    expect(tracePages()).toEqual([]);
+  });
+
   it("rechaza las tablas con filas que no corresponden a sus encabezados", () => {
     const raw = { schema: "compas-process-presentation/v1", municipalityId: "villa", profileTitle: "Perfil",
       pages: [{ kind: "table", title: "Informe", source: "Fuente", columns: ["Indicador", "Villa"], rows: [["Asma"]] }] };

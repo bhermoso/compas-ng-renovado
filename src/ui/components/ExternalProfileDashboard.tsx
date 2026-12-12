@@ -1,3 +1,4 @@
+import { auditConclusionTrace } from "../../application/health-profile/conclusionTraceAudit";
 import { ProfileMethodologyAudit } from './ProfileMethodologyAudit';
 import { inspectStoredRevision } from '../../application/health-profile/profileFreshness';
 import type { TerritorialStatisticsSnapshot } from '../../domain/territorial-statistics/TerritorialStatistics';
@@ -75,6 +76,7 @@ export function ExternalProfileDashboard({auditWorkspace,compact=false,municipal
  const fullProfileRef=useRef<HTMLDivElement>(null);
  const active=library.profiles.find(p=>p.id===library.activeId&&!p.archivedAt);
  const selected=library.profiles.find(p=>p.id===(selectedId ?? library.activeId)) ?? active;
+ const traceAudit = useMemo(() => selected ? auditConclusionTrace(selected) : undefined, [selected]);
  const custody=selected ? auditProfileCustody(selected,library) : undefined;
  const numericConflicts=selected ? findUnpublishedValueConflicts(selected.text) : [];
  // La descarga nace en Diagnóstico; aquí se prepara una nueva revisión sin alterar la vigente.
@@ -448,6 +450,16 @@ export function ExternalProfileDashboard({auditWorkspace,compact=false,municipal
    {tab==='choice'&&<main className="ep-main ep-main--choice"><ProfileChoiceMenu key={selected.id} profile={selected} previous={previousRevision} authorName={authorName} busy={busy} onSave={next=>commit({...library,profiles:library.profiles.map(p=>p.id===next.id?next:p)},'Elección registrada en Firebase.')}/></main>}
    {tab==='updater'&&onRunProfileUpdates&&<main className="ep-main ep-main--statistics"><ProfileUpdaterPanel key={maintenanceRequest?.nonce} initialKinds={maintenanceRequest?.kinds} municipalities={updaterMunicipalities??[]} currentId={municipalityId} onRun={onRunProfileUpdates}/></main>}
    {tab==='versions'&&<main className="ep-main ep-main--management">
+    {traceAudit && <details>
+      <summary>Comprobaciones automáticas de trazabilidad</summary>
+      <p>Revisión seleccionada: {selected.title}. Los avisos requieren cotejo con las fuentes.</p>
+      <p>{traceAudit.orphaned.length} vínculos a conclusiones inexistentes · {traceAudit.duplicateIndicators.length} fichas con datos y referencia repetidos · {traceAudit.missingMetadata.length} fichas vinculadas sin fuente o periodo declarado.</p>
+      <ul>{[...traceAudit.links].map(([id, results]) => <li key={id}>{id}: {results.length} indicadores vinculados</li>)}</ul>
+      {traceAudit.orphaned.length > 0 && <ul>{traceAudit.orphaned.map(({result, conclusionId}) => <li key={result.id + conclusionId}>{result.title} → {conclusionId}</li>)}</ul>}
+      {traceAudit.duplicateIndicators.length > 0 && <ul>{traceAudit.duplicateIndicators.map(result => <li key={result.id}>Posible duplicado: {result.title} · {result.period}</li>)}</ul>}
+      {traceAudit.missingMetadata.length > 0 && <ul>{traceAudit.missingMetadata.map(result => <li key={result.id}>Fuente o periodo sin declarar: {result.title}</li>)}</ul>}
+    </details>}
+
     <section className="ep-management-upload"><div><p className="ep-eyebrow">ADMINISTRACIÓN DOCUMENTAL</p><h2>Gestionar el perfil de {municipalityName}</h2><p>Para incorporar una revisión, selecciona conjuntamente su PDF original y su paquete JSON de resultados. Se conservará la versión anterior y la nueva quedará en revisión, sin validación automática.</p></div><button type="button" className="ep-primary" disabled={busy} onClick={()=>fileInput.current?.click()}>↑ Incorporar nueva revisión</button></section>
     {selected.id===library.activeId&&selected.status==='review'&&<section className="ep-validation"><div><h3>Revisión técnica</h3><p>Registra la validación cuando el equipo técnico haya revisado esta versión. Quedará vinculada a tu cuenta y a la fecha del registro.</p>{pendingChoices.length>0&&<p role="note" className="ep-validation__blocked"><strong>No se puede validar todavía.</strong> Antes, revisa y guarda la decisión sobre {pendingChoices.length===1?'la propuesta pendiente':`las ${pendingChoices.length} propuestas pendientes`} ({pendingChoices.join(', ')}) en «Elección del equipo técnico». <button type="button" onClick={()=>setTab('choice')}>Ir a la elección</button></p>}</div><button disabled={busy||pendingChoices.length>0} onClick={()=>{if(pendingChoices.length){setError('Quedan conclusiones o recomendaciones sin elegir ni descartar.');return;}if(!authorName.trim()){setError('Identifícate para registrar la validación.');return;}if(window.confirm('¿Registrar la validación técnica de esta versión con tu cuenta?'))void commit(validateProfileRevision(library,selected.id,authorName,new Date().toISOString()),'Validación técnica registrada en Firebase.');}}>Registrar validación técnica</button></section>}
     {selected.id===library.activeId&&selected.status==='validated'&&<section className="ep-validation ep-validation--withdraw"><div><h3>Retirar la validación</h3><p>La revisión vuelve a «en revisión», tal como estaba: se conservan el texto y la elección, que se puede cambiar de nuevo. La retirada queda registrada con tu cuenta y la fecha, y la revisión se puede volver a validar. Mientras no se valide de nuevo, la priorización, el Plan y el documento del Plan Local de Salud declaran que el Perfil vigente no está validado.</p>{(selected.validationHistory?.length??0)>0&&<ol className="ep-validation__history">{selected.validationHistory!.map((e,i)=><li key={i}>{e.action==='validated'?'Validada':'Validación retirada'} por {e.by} · {new Date(e.at).toLocaleString('es-ES')}</li>)}</ol>}</div><button type="button" disabled={busy} onClick={()=>{if(!authorName.trim()){setError('Identifícate para retirar la validación.');return;}if(window.confirm(`¿Retirar la validación técnica de «${selected.title}»? Podrás volver a validarla.`))void commit(withdrawProfileValidation(library,selected.id,authorName,new Date().toISOString()),'Validación retirada y registrada en Firebase.');}}>Retirar la validación</button></section>}
