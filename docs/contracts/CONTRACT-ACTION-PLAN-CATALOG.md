@@ -617,8 +617,11 @@ Grupo Motor la sustituye.
   las recomendaciones del Perfil vigente que el equipo técnico no ha
   descartado; COMPÁS no infiere la relación. Sin tabla validada no hay
   preselección y la pantalla lo dice; la tabla se declara y valida en la misma
-  pantalla. Con una decisión vigente del Grupo Motor (soberana o ampliada) no
-  se presenta preselección.
+  pantalla. Con una decisión del Grupo Motor (soberana o ampliada) no se
+  presenta preselección, aunque se tomara sobre otra revisión del Perfil: esa
+  decisión no caduca, se confirma o se actualiza sobre el Perfil vigente.
+  Aceptar la priorización COMPÁS exige que no haya ninguna decisión registrada;
+  nunca sustituye una.
 - **Aceptación.** «Aceptar la priorización COMPÁS y generar Plan de acción»
   registra la decisión con la modalidad «Priorización COMPÁS aceptada», el
   nombre de quien la acepta, la fecha, la tabla aplicada y los códigos

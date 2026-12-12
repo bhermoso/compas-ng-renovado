@@ -1247,7 +1247,15 @@ export default function App() {
   const compasProposal = compasPrioritisation(choiceCatalogLines, correspondenceApplied, compasRecommendationIds);
   const currentDecisionExists = Boolean(workspace.deliberativePrioritySelection && runtime.lectura &&
     !runtime.prioritySelectionIsStale && !selectionNeedsLineAdoption(workspace.deliberativePrioritySelection));
-  const compasUnavailableReason = !choiceExternalProfile
+  // Una decisión del Grupo Motor no caduca porque cambie la revisión del Perfil: se confirma o se
+  // actualiza sobre el Perfil vigente, y la priorización COMPÁS no la sustituye (12/12/2026).
+  const groupMotorDecision = workspace.deliberativePrioritySelection?.modality !== "compas"
+    ? workspace.deliberativePrioritySelection : undefined;
+  const groupMotorLineTitles = (groupMotorDecision?.adoptedModuleIds ?? [])
+    .map(id => choiceCatalog.find(m => m.id === id)?.title ?? id);
+  const compasUnavailableReason = groupMotorDecision
+    ? `El Grupo Motor decidió el ${new Date(groupMotorDecision.decidedAt).toLocaleDateString("es-ES")}${groupMotorLineTitles.length ? `: ${groupMotorLineTitles.join(" · ")}` : ""}. Esa decisión se tomó sobre otra revisión del Perfil: confírmala o actualízala abajo, en «Decisión del Grupo Motor». COMPÁS no la sustituye.`
+    : !choiceExternalProfile
     ? "Para preseleccionar hace falta un Perfil de Salud Local vigente."
     : !runtime.lectura
       ? "El Perfil vigente todavía no se ha leído en el expediente."
@@ -1646,7 +1654,9 @@ export default function App() {
     }
     if (profileSaveInFlightRef.current) throw new Error("Espera a que termine el guardado en curso.");
     if (!runtime.lectura || !compasProposal) throw new Error("La preselección ya no está disponible. Recarga el expediente.");
-    if (currentDecisionExists) throw new Error("Ya hay una decisión vigente del Grupo Motor.");
+    if (workspace.deliberativePrioritySelection) {
+      throw new Error("Ya hay una decisión registrada. La priorización COMPÁS no sustituye una decisión: confírmala, actualízala o retírala antes.");
+    }
     const now = new Date().toISOString();
     const author = actorName();
     const validated = compasProposal.validatedBy
@@ -4820,7 +4830,7 @@ export default function App() {
               <WorkspaceDisclosure title="Priorización COMPÁS" open>
                 <CompasPrioritisationPanel
                   key={`${municipality.id}-${correspondenceApplied?.id ?? "sin-tabla"}`}
-                  {...(compasProposal ? { proposal: compasProposal } : { unavailableReason: compasUnavailableReason })}
+                  {...(compasProposal && !groupMotorDecision ? { proposal: compasProposal } : { unavailableReason: compasUnavailableReason })}
                   authorName={remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || ""}
                   {...(canWriteConsultations ? { onAccept: handleAcceptCompasPrioritisation } : {})}
                   correspondenceSlot={choiceExternalProfile ? <CorrespondenceTablePanel
