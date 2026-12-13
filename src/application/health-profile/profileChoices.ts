@@ -22,6 +22,8 @@ export interface ProfileProposal {
   text: string;
   /** Tipo de la recomendación (Conocer, Contrastar, Abordar), si lo declara. */
   type?: string;
+  /** Cuerpo de la recomendación (su fundamento), cuando el texto lo separa del encabezado. */
+  body?: string;
 }
 
 type ProposalSource = Pick<ExternalHealthProfile, "text" | "findings" | "areas">;
@@ -46,7 +48,8 @@ export function profileProposals(profile: ProposalSource): ProfileProposal[] {
   if (structure?.recommendations.length) {
     // El título derivado del texto (§8 del actualizador) conserva la puntuación del encabezado.
     const titled = new Map(profile.areas.filter(a => RECOMMENDATION_ID.test(a.id)).map(a => [a.id, a.title.replace(/^R\d+\.\s*/, "")]));
-    for (const r of structure.recommendations) push({ id: r.id, kind: "recommendation", text: titled.get(r.id) ?? r.text, type: r.type });
+    // Un título vacío no sustituye al texto (13/12/2026): la recomendación se reconocía solo por su número.
+    for (const r of structure.recommendations) push({ id: r.id, kind: "recommendation", text: titled.get(r.id) || r.title?.replace(/^R\d+\.\s*/, "") || r.text, type: r.type, ...(r.text ? { body: r.text } : {}) });
   } else {
     for (const a of profile.areas) {
       if (RECOMMENDATION_ID.test(a.id)) push({ id: a.id, kind: "recommendation", text: a.title.replace(/^R\d+\.\s*/, "") });
