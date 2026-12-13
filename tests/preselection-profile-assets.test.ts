@@ -71,3 +71,10 @@ describe("Recomendación titulada solo con su tipo (Padul, 13/12/2026)", () => {
     expect(rows.map(r => r.moduleId)).toContain(lineOf(/bienestar emocional/i).moduleId);
   });
 });
+
+describe("Padul: el fundamento no convierte en recomendación de método (13/12/2026)", () => {
+  it("una recomendación «Contrastar» sobre prevención cardiovascular va a Hábitos saludables", () => {
+    const { rows } = proposeCorrespondence([{ id: "R2", text: "Contrastar", body: "Contrastar. Revisar la cobertura de las actuaciones de prevención y seguimiento cardiovascular que ya se realizan y contrastar la morbilidad con un corte municipal reciente." }], lines);
+    expect(rows.map(r => r.moduleId)).toContain(lineOf(/h[aá]bitos/i).moduleId);
+  });
+});
