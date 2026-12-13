@@ -11,6 +11,7 @@ import {
 } from "../../domain/agenda/historicEpvsaStructure";
 import { emptyResult, emptyTracking } from "./agendaActuations";
 import { EPVSA_PROGRAMS, EPVSA_PROGRAM_MEASURES } from "../../domain/agenda/epvsaProgramMeasures";
+import { ACTION_TYPE_IDS } from "../../domain/agenda/actionTypeSelection";
 
 /**
  * Repositorio de actuaciones-tipo (CONTRACT-ACTUATION-TEMPLATES). Funciones puras.
@@ -72,8 +73,11 @@ function measureLabel(text: string): string {
   return `${cut.slice(0, cut.lastIndexOf(" "))}…`;
 }
 
-/** Medidas literales de los quince programas de la EPVSA, verificadas contra sus PDF (13/12/2026). */
-export function epvsaTemplates(): ActuationTemplate[] {
+/**
+ * Medidas literales de los quince programas de la EPVSA, verificadas contra sus PDF (13/12/2026).
+ * Solo las que son acciones-tipo según la selección (§3 bis); con «all», todas.
+ */
+export function epvsaTemplates(all = false): ActuationTemplate[] {
   const historic = new Map(HISTORIC_PROGRAMS.map((p) => [p.code, p]));
   return EPVSA_PROGRAM_MEASURES.map((m) => {
     const program = EPVSA_PROGRAMS.find((p) => p.code === m.program);
@@ -88,7 +92,7 @@ export function epvsaTemplates(): ActuationTemplate[] {
       description: m.text,
       epvsaLine: lineLabel(HISTORIC_PROGRAM_LINKS[m.program]?.lineCode),
     };
-  });
+  }).filter((t) => all || ACTION_TYPE_IDS.has(t.id));
 }
 
 export interface TemplateFilter {

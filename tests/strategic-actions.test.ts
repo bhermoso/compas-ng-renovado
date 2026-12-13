@@ -32,8 +32,11 @@ import { strategicTemplateGroups, strategicTemplates } from "../src/application/
 import { instantiateTemplate } from "../src/application/agenda/actuationTemplates";
 describe("Acciones-tipo estratégicas en el repositorio", () => {
   it("se agrupan por instrumento, se buscan y se añaden a la agenda con su procedencia", () => {
-    const all = strategicTemplates();
+    const all = strategicTemplates(true);
     expect(all).toHaveLength(STRATEGIC_ACTIONS.length);
+    // Solo se ofrecen las acciones-tipo de la selección (13/12/2026).
+    expect(strategicTemplates().length).toBeLessThan(80);
+    expect(strategicTemplates().some(t => t.description?.startsWith("Generación de espacios y actividades"))).toBe(false);
     expect(new Set(all.map(t => t.id)).size).toBe(all.length);
     const found = strategicTemplateGroups({ query: "Ciudades ante las Adicciones", instrument: "pesma-a" });
     expect(found[0].templates.length).toBeGreaterThan(0);

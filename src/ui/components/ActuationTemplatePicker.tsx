@@ -52,7 +52,8 @@ export function ActuationTemplatePicker({ own, onUse, onRemoveOwn, onClose }: Pr
       </header>
       <p className="panel-note">
         Elige una actuación-tipo para crear tu actuación a partir de ella y adáptala a tu municipio. La plantilla no cambia.
-        Las medidas de la EPVSA reproducen literalmente los quince programas de la Estrategia (versión de 2 de abril de 2024), con programa, número y página.
+        Solo se ofrecen como actuaciones-tipo las intervenciones concretas que un municipio o su centro de salud pueden poner en marcha: un formato reconocible (taller, grupo, ruta, campaña, consulta, curso…) o un programa con nombre propio, de ámbito local o comunitario.
+        Las de la EPVSA y de los demás instrumentos reproducen su texto literal, con su fuente y su página.
         El catálogo heredado del histórico no está verificado contra la EPVSA; las propias las crea el equipo desde la ficha de una actuación.
       </p>
       <div className="agenda-filters" role="group" aria-label="Vista del repositorio">
@@ -111,7 +112,7 @@ export function ActuationTemplatePicker({ own, onUse, onRemoveOwn, onClose }: Pr
         !strategic ? <p className="panel-note" role="status">Cargando las acciones de los instrumentos estratégicos…</p> : <>
           <p className="panel-note" role="status">
             {groups.reduce((n, g) => n + g.templates.length, 0)} acciones-tipo de {groups.length} instrumentos, en su redacción literal, con su código, su página y el lugar que ocupan en la fuente.
-            Muchas corresponden a la Consejería, al SAS o al Ministerio: al añadir una a la agenda se adapta al municipio en su ficha.
+            Lo que estos instrumentos formulan como objetivo u orientación, o corresponde a la planificación de la Consejería, el SAS o el Ministerio, no se ofrece aquí.
           </p>
           <div className="agenda-catalog">
             {groups.map((g) => (

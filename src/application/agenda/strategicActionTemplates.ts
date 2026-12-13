@@ -1,5 +1,6 @@
 import type { ActuationTemplate } from "../../domain/agenda/ActuationTemplate";
 import { STRATEGIC_ACTIONS, STRATEGIC_INSTRUMENTS } from "../../domain/agenda/strategicActions";
+import { ACTION_TYPE_IDS } from "../../domain/agenda/actionTypeSelection";
 
 /**
  * Acciones-tipo literales de los instrumentos estratégicos distintos de la EPVSA (13/12/2026;
@@ -16,7 +17,8 @@ function label(text: string): string {
 
 export interface StrategicTemplateGroup { id: string; title: string; scope: string; templates: ActuationTemplate[] }
 
-export function strategicTemplates(): ActuationTemplate[] {
+/** Solo las acciones-tipo de la selección (§3 bis); con «all», todas las entradas literales. */
+export function strategicTemplates(all = false): ActuationTemplate[] {
   return STRATEGIC_ACTIONS.map((a, index) => {
     const instrument = STRATEGIC_INSTRUMENTS.find((i) => i.id === a.instrument)!;
     const where = Object.values(a.context).join(" · ");
@@ -29,7 +31,7 @@ export function strategicTemplates(): ActuationTemplate[] {
       sourceLabel: `${instrument.title}${a.code ? `, ${a.code}` : ""}, p. ${a.page}. Texto literal.${where ? ` ${where}` : ""}`,
       description: a.text,
     };
-  });
+  }).filter((t) => all || ACTION_TYPE_IDS.has(t.id));
 }
 
 export function strategicTemplateGroups(filter: { query?: string; instrument?: string } = {}): StrategicTemplateGroup[] {
