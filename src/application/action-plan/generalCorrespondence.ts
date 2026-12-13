@@ -16,7 +16,7 @@
  */
 import type { MunicipalChoiceLine } from "./municipalChoice";
 
-export const GENERAL_CORRESPONDENCE_VERSION = "1.0.0";
+export const GENERAL_CORRESPONDENCE_VERSION = "1.1.0";
 
 export interface GeneralCorrespondenceEntry {
   /** Código del objetivo específico del catálogo. */
@@ -63,8 +63,8 @@ export const GENERAL_CORRESPONDENCE: readonly GeneralCorrespondenceEntry[] = [
   e("BEM-L-OE7.2", "apoyo mutuo entre personas usuarias, recuperación", /apoyo mutuo|recuperaci[oó]n|personas usuarias|experiencia propia/i, ["Bienestar emocional", "Participación y acción comunitaria"]),
   // Hábitos saludables
   e("HAB-OE1.1", "alimentos frescos, mercados y comercio local", /alimenta|dieta|fruta|verdura|mercado|comercio/i, ["Alimentación saludable"]),
-  e("HAB-OE1.2", "entorno promotor de la alimentación saludable, cardiometabólico", /alimenta|dieta|obesidad|sobrepeso|cardiometab|lactancia/i, ["Alimentación saludable", "Enfermedades crónicas"]),
-  e("HAB-OE2.1", "actividad física en instalaciones y espacios públicos al aire libre", /actividad f[ií]sica|ejercicio|sedentari|deporte|paseo|espacios? (p[uú]blicos|verdes)|aire libre|cardiometab/i, ["Actividad física", "Naturaleza"]),
+  e("HAB-OE1.2", "entorno promotor de la alimentación saludable, cardiometabólico, cardiovascular", /alimenta|dieta|obesidad|sobrepeso|cardiometab|cardiovascular|lactancia/i, ["Alimentación saludable", "Enfermedades crónicas"]),
+  e("HAB-OE2.1", "actividad física en instalaciones y espacios públicos al aire libre, cardiovascular", /actividad f[ií]sica|ejercicio|sedentari|deporte|paseo|espacios? (p[uú]blicos|verdes)|aire libre|cardiometab|cardiovascular/i, ["Actividad física", "Naturaleza"]),
   e("HAB-OE2.2", "oferta deportiva atractiva para las mujeres", /actividad f[ií]sica|deporte|mujeres|ni[ñn]as|g[eé]nero/i, ["Actividad física"], true),
   e("HAB-OE3.1", "descanso, sueño, bienestar emocional", /sue[ñn]o|descanso|dormir/i, ["Bienestar emocional"]),
   e("HAB-OE3.2", "abordaje psicosocial del sueño en centros sanitarios", /sue[ñn]o|insomnio|psicosocial/i, []),

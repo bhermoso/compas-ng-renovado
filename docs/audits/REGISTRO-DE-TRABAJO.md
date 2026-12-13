@@ -7,6 +7,23 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-13 · Preselección por contenido; tabla general 1.1.0
+
+- Si el encabezado de una recomendación no nombra ninguna línea, la preselección
+  la reconoce por su contenido: su encabezado y su fundamento (PR #426 a #428,
+  CONTRACT-ACTION-PLAN-CATALOG §19.2).
+- Se propone la línea con más objetivos que reconocen ese contenido, y también la
+  que se queda a uno de ella, hasta dos. Las recomendaciones de método no se
+  relacionan así.
+- Tabla general 1.1.0, validada por el responsable el 13/12/2026: «cardiovascular»
+  se añade a los temas de HAB-OE1.2 y HAB-OE2.1.
+- Resultado en la web antes de esta última versión:
+  - Alfacar: 6 relaciones.
+  - Churriana de la Vega: 4.
+  - Loja: 8.
+  - Fuente Vaqueros: 1 (Equidad).
+  - Padul: ninguna, pendiente de comprobar tras la PR #428.
+
 ## 2026-12-13 · Actualizador de perfiles: «Crear las revisiones» no se activaba
 
 **Hechos observados.**
