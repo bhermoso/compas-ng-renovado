@@ -7,6 +7,23 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-13 · Actualizador de perfiles: «Crear las revisiones» no se activaba
+
+**Hechos observados.**
+- Al abrir el Actualizador desde «Abrir Actualizador con cambios detectados» sin
+  cambios recomendados, no quedaba marcado ningún cambio. La vista previa estaba
+  desactivada, y con ella «Crear las revisiones».
+- Con los cambios habituales, la vista previa bloqueaba Alfacar, Zagra y Prueba:
+  «el texto actualizado deja sin reconocer» alguna recomendación (R4, R3, R1-R3).
+- Padul quedaba bloqueado por indicadores con varias filas compatibles.
+
+**Cambios (CONTRACT-PROFILE-UPDATER §8.5 y §8.6).**
+- Sin cambios recomendados, el Actualizador parte de los habituales.
+- Una propuesta que el texto actualizado no deja reconocer conserva su redacción
+  anterior y queda marcada para revisar.
+- Un indicador ambiguo no se actualiza y queda marcado. En ninguno de los dos
+  casos se bloquea la revisión.
+
 ## 2026-12-13 · Medidas literales de los quince programas de la EPVSA
 
 **Hechos observados.**

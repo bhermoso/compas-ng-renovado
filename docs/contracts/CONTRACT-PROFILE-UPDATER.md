@@ -104,6 +104,15 @@ expediente de forma reproducible.
 3. El cambio «Resumen, conclusiones y recomendaciones del paquete a partir del texto»
    corrige un Perfil cuyos campos no siguen a su texto. Como el texto no cambia,
    produce una revisión de corrección: sube solo el último número («0.9.0» → «0.9.1»).
+5. Propuesta que el texto actualizado no deja reconocer (decisión del responsable de
+   2026-12-13). Si al rehacer los campos una conclusión «Cn.» o una recomendación «Rn.»
+   del Perfil de partida no se reconoce en el texto, la revisión no se bloquea: esa
+   propuesta conserva su redacción anterior y queda marcada para revisar, con el
+   motivo, en la revisión nueva. El equipo técnico la confirma, la corrige o la
+   descarta en la elección de propuestas antes de validar.
+6. Indicador con varias filas compatibles en el Perfil (13/12/2026). Tampoco bloquea
+   la revisión: ese indicador no se actualiza y queda marcado para revisar, con las
+   filas compatibles, hasta que el equipo técnico elija la que corresponde.
 4. La nota de limitaciones de cada revisión generada nombra los archivos originales
    adjuntos por su nombre de archivo, no por un número de revisión: una revisión
    generada hereda los originales de la última que se incorporó con PDF, que no es
