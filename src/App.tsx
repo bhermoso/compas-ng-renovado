@@ -4195,9 +4195,14 @@ export default function App() {
         )}
 
         {/* ── ① Inicio — Portada institucional de COMPÁS, en una sola pantalla */}
-        {view === "inicio" && <HomePortada onNavigate={(v) => setView(v)} municipality={{name:municipality.name, province:municipality.province, ineCode:municipality.ineCode}} onChangeMunicipality={() => setShowMunicipalitySelector(v => !v)} />}
-        {view === "inicio" && !awaitingSharedWorkspace && (() => {
-          const preview = assistantRun(new Date().toISOString());
+        {/* Portada y asistente en una columna: «main» es flexible en fila y los pondría lado a lado (13/12/2026). */}
+        {view === "inicio" && <div className="home-inicio">
+        <HomePortada onNavigate={(v) => setView(v)} municipality={{name:municipality.name, province:municipality.province, ineCode:municipality.ineCode}} onChangeMunicipality={() => setShowMunicipalitySelector(v => !v)} />
+        {!awaitingSharedWorkspace && (() => {
+          // El asistente nunca debe impedir que se abra la aplicación (13/12/2026).
+          let preview: ReturnType<typeof assistantRun>;
+          try { preview = assistantRun(new Date().toISOString()); }
+          catch (error) { preview = { next: workspace, applied: [], steps: [{ id: "error", label: "Propuestas", done: false, blocked: `COMPÁS no ha podido preparar las propuestas: ${error instanceof Error ? error.message : String(error)}` }] }; }
           const blocked = preview.steps.find(step => step.blocked)?.blocked;
           return <CompasAssistantPanel
             municipalityName={municipality.name}
@@ -4217,6 +4222,7 @@ export default function App() {
             onOpen={target => { if (target === "plan") setPlanTab("resultante"); setView(target === "perfil" ? "psl" : target); }}
           />;
         })()}
+        </div>}
 
         {/* ── ② Repositorio documental ─────────────────────── */}
         {view === "repositorio" && (

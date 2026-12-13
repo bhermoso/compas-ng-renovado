@@ -12292,3 +12292,7 @@ h3 {
 .lectura-cobertura-pill--presente::before,
 .study-report__quality-verdict--adecuada::before,
 .tp-study__status::before { content: "✓ "; color: var(--azul); font-weight: 700; }
+
+/* Inicio: portada y asistente de propuestas, uno debajo del otro (13/12/2026). */
+.home-inicio { display: block; width: 100%; min-width: 0; }
+.home-inicio > .compas-assistant { margin-top: 24px; }
