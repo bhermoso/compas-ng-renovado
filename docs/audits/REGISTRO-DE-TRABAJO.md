@@ -7,6 +7,27 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-13 · Medidas literales de los quince programas de la EPVSA
+
+**Hechos observados.**
+- El catálogo de actuaciones-tipo procedía del histórico, sin verificar contra
+  la EPVSA, y el repositorio solo tenía los programas P01 y P03.
+- Se descargaron de la ficha oficial de la Estrategia los programas P02 y P04
+  a P15 (versión de 2 de abril de 2024) y el documento de programas.
+
+**Cambios.**
+- `epvsaProgramMeasures.ts`: 326 medidas literales, con su programa, número,
+  apartado y página.
+- Una prueba comprueba el inicio y el final de cada medida contra el texto
+  extraído.
+- El repositorio de actuaciones-tipo las ofrece con el origen «EPVSA, texto
+  literal», en cada programa antes que las heredadas.
+- Contrato: CONTRACT-ACTUATION-TEMPLATES §3.
+
+**Pendiente.** Acciones de otros instrumentos (PESMA-A, Plan de mayores, Marco
+de las Soledades, ESCA, ESA 2030, Plan de Infancia) con el mismo criterio
+literal, empezando por las de ámbito local.
+
 ## 2026-12-13 · Marco de evaluación por menús en todos los expedientes
 
 **Decisión del responsable.** Tiene que haber armonía entre expedientes: el
