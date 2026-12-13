@@ -666,8 +666,9 @@ Todo se registra con autoría y fecha y se puede deshacer.
   línea adoptada; su justificación recoge solo la recomendación y la decisión
   con su fecha.
 - **Asistente en Inicio.** Inicio reúne lo que queda por decidir en el
-  expediente vigente: la elección del Perfil (aceptar su preselección), su
-  validación técnica, el paso del Perfil al Plan y la validación del Plan. «Aceptar
+  expediente vigente: la elección del Perfil (aceptar su preselección, o elegir y
+  descartar una a una en el mismo paso con el menú de elección, mientras el Perfil
+  no esté validado; 13/12/2026), su validación técnica, el paso del Perfil al Plan y la validación del Plan. «Aceptar
   las propuestas de COMPÁS» calcula y guarda de una vez, en una sola escritura,
   sobre la tabla de correspondencias validada por el responsable, la priorización COMPÁS si no
   hay ninguna decisión registrada, los objetivos preseleccionados de las líneas

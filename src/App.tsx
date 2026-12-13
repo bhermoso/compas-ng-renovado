@@ -62,6 +62,7 @@ import { municipalActionPlanModule } from "./domain/action-plan-catalog/Municipa
 import { consultationIsCurrent, planConsultationPriorityKey, prepareConsultationDraft, type ConsultationResult, type PlanConsultation } from "./application/action-plan/planConsultation";
 import { PlanConsultationPanel } from "./ui/components/PlanConsultationPanel";
 import { CorrespondenceTablePanel } from "./ui/components/CorrespondenceTablePanel";
+import { ProfileChoiceMenu } from "./ui/components/ProfileChoiceMenu";
 import { AuthorNameContext } from "./ui/context/AuthorName";
 import { AssetCandidatesPanel } from "./ui/components/AssetCandidatesPanel";
 import type { AssetCandidate } from "./application/localiza-assets/assetCandidates";
@@ -461,6 +462,7 @@ export default function App() {
   const [agendaFocusId, setAgendaFocusId] = useState<string | undefined>(undefined);
   // Plan de Acción abre de partida «Plan resultante»: el Plan generado, su validación y sus descargas (13/12/2026).
   const [planTab, setPlanTab] = useState<PlanSection | null>("resultante");
+  const [inicioChoiceBusy, setInicioChoiceBusy] = useState(false);
   const [processTab, setProcessTab] = useState<ProcessSection | null>(null);
   // Desde «<Municipio> elige»: abrir «Decisión del Grupo Motor» y llevar a la aprobación del Perfil.
   const [focusGroupMotorDecision, setFocusGroupMotorDecision] = useState(false);
@@ -1751,6 +1753,10 @@ export default function App() {
     const updated = recordProfileChoices(profile, inputs, actorName(), new Date().toISOString());
     await handleSaveExternalProfiles({ ...library, profiles: library.profiles.map(p => p.id === updated.id ? updated : p) });
   }
+
+  /** Revisión de la que procede el Perfil vigente: muestra en Inicio la decisión que se tomó allí. */
+  const inicioPreviousProfile = choiceExternalProfile?.revisionOf
+    ? workspace.externalProfileLibrary?.profiles.find(p => p.id === choiceExternalProfile.revisionOf) : undefined;
 
   /** Revisión creada a partir de la vigente (Actualizador), aún no vigente: la más reciente. */
   const newerProfileRevision = (() => {
@@ -4237,6 +4243,19 @@ export default function App() {
               onValidateProfile: handleAssistantValidateProfile,
               onApplyPlan: handleAssistantApplyPlan,
             } : {})}
+            {...(documentWriteAllowed && remoteClient.auth.currentUser && choiceExternalProfile && workspace.externalProfileLibrary ? { choiceTool: <ProfileChoiceMenu
+              key={choiceExternalProfile.id}
+              profile={choiceExternalProfile}
+              {...(inicioPreviousProfile ? { previous: inicioPreviousProfile } : {})}
+              authorName={actorName()}
+              busy={inicioChoiceBusy}
+              onSave={async next => {
+                const library = workspace.externalProfileLibrary!;
+                setInicioChoiceBusy(true);
+                try { await handleSaveExternalProfiles({ ...library, profiles: library.profiles.map(p => p.id === next.id ? next : p) }); return true; }
+                finally { setInicioChoiceBusy(false); }
+              }}
+            /> } : {})}
             onOpen={target => { if (target === "plan") setPlanTab("resultante"); setView(target === "perfil" ? "psl" : target); }}
           />;
         })()}

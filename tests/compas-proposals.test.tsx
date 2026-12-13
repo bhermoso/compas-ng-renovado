@@ -67,6 +67,19 @@ describe("Asistente de propuestas en Inicio", () => {
     const readOnly = renderToStaticMarkup(createElement(CompasAssistantPanel, props));
     expect(readOnly).not.toContain("Aceptar las propuestas de COMPÁS");
   });
+  it("ofrece en Inicio la elección una a una hasta que el Perfil se valida (13/12/2026)", () => {
+    const props = { municipalityName: "Alfacar", planPreview: { applied: [] }, planValidated: 0, onOpen: () => {},
+      choiceTool: createElement("p", null, "MENÚ DE ELECCIÓN") };
+    const pending = renderToStaticMarkup(createElement(CompasAssistantPanel, { ...props, profile: { title: "Perfil", pending: 21, total: 21, validated: false } }));
+    expect(pending).toContain("Elegir o descartar una a una");
+    expect(pending).toContain("MENÚ DE ELECCIÓN");
+    expect(pending).toContain("<details class=\"compas-assistant__tool\" open");
+    const done = renderToStaticMarkup(createElement(CompasAssistantPanel, { ...props, profile: { title: "Perfil", pending: 0, total: 21, validated: false } }));
+    expect(done).toContain("Elegir o descartar una a una");
+    expect(done).not.toContain("compas-assistant__tool\" open");
+    const validated = renderToStaticMarkup(createElement(CompasAssistantPanel, { ...props, profile: { title: "Perfil", pending: 0, total: 21, validated: true } }));
+    expect(validated).not.toContain("MENÚ DE ELECCIÓN");
+  });
 });
 
 describe("Marco pendiente visible sin abrir la línea (13/12/2026)", () => {

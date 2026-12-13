@@ -7,6 +7,18 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-13 · Elección del equipo técnico en Inicio
+
+- Decisión del responsable: la herramienta de elección de conclusiones y
+  recomendaciones, preceptiva antes de validar el Perfil, debe estar donde se
+  decide, en todos los expedientes.
+- Inicio, paso «Elección del equipo técnico»: desplegable «Elegir o descartar una
+  a una» con el mismo menú de la pestaña del Perfil (registro con autoría y
+  fecha, historial, motivo del descarte). Abierto mientras quedan propuestas sin
+  resolver; disponible hasta que el Perfil se valida.
+- Alfacar: la revisión 0.13.0 se estableció como vigente desde «Gestión y
+  versiones», sin registrar elecciones (autorización del responsable).
+
 ## 2026-12-13 · La tabla de correspondencias la declara el responsable
 
 **Decisión del responsable:** «no quiero heurística en compás»; la tabla de

@@ -21,6 +21,8 @@ interface CompasAssistantPanelProps {
   onValidateProfile?: () => Promise<void>;
   onApplyPlan?: () => Promise<void>;
   onOpen: (view: "perfil" | "priorizacion" | "plan") => void;
+  /** Menú de elección del Perfil vigente, para elegir o descartar una a una en Inicio (13/12/2026). */
+  choiceTool?: ReactNode;
 }
 
 /**
@@ -29,7 +31,7 @@ interface CompasAssistantPanelProps {
  * propuesta de COMPÁS para cada paso. Aceptar registra con autoría y fecha; todo
  * se deshace por su procedimiento ordinario.
  */
-export function CompasAssistantPanel({ municipalityName, profile, planPreview, planValidated, newerRevision, onAdoptRevision, onAcceptProfileChoices, onValidateProfile, onApplyPlan, onOpen }: CompasAssistantPanelProps) {
+export function CompasAssistantPanel({ municipalityName, profile, planPreview, planValidated, newerRevision, onAdoptRevision, onAcceptProfileChoices, onValidateProfile, onApplyPlan, onOpen, choiceTool }: CompasAssistantPanelProps) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -42,7 +44,7 @@ export function CompasAssistantPanel({ municipalityName, profile, planPreview, p
   }
 
   const profileDone = profile && profile.pending === 0;
-  const items: { key: string; title: string; state: string; done: boolean; action?: ReactNode }[] = [];
+  const items: { key: string; title: string; state: string; done: boolean; action?: ReactNode; tool?: ReactNode }[] = [];
   if (newerRevision) {
     items.push({
       key: "revision", title: "Revisión nueva del Perfil",
@@ -62,6 +64,10 @@ export function CompasAssistantPanel({ municipalityName, profile, planPreview, p
       state: profileDone ? `${profile.total} de ${profile.total} propuestas resueltas.` : `${profile.pending} de ${profile.total} propuestas sin resolver; COMPÁS las preselecciona.`,
       done: Boolean(profileDone),
       action: !profileDone && onAcceptProfileChoices ? <button type="button" disabled={busy} onClick={() => void run(onAcceptProfileChoices, "Preselección del Perfil registrada.")}>Aceptar preselección COMPÁS</button> : undefined,
+      // Elección preceptiva antes de validar: una a una, aquí mismo, mientras el Perfil no esté validado.
+      tool: choiceTool && !profile.validated
+        ? <details className="compas-assistant__tool" open={!profileDone}><summary>Elegir o descartar una a una</summary>{choiceTool}</details>
+        : undefined,
     });
     items.push({
       key: "validacion", title: "Validación técnica del Perfil",
@@ -102,6 +108,7 @@ export function CompasAssistantPanel({ municipalityName, profile, planPreview, p
           <li key={item.key} data-done={item.done}>
             <p><strong>{item.done ? "✓ " : ""}{item.title}</strong> · {item.state}</p>
             {item.action}
+            {item.tool}
           </li>
         ))}
       </ol>
