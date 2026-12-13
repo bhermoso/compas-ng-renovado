@@ -67,7 +67,8 @@ export function proposeCorrespondence(
     let candidates = LINE_THEMES.filter(t => theme && t.theme.test(theme))
       .map(t => lines.find(l => t.line.test(l.title))).filter((l): l is MunicipalChoiceLine => Boolean(l));
     // Las recomendaciones de método (participación, datos, activos, seguimiento) no se relacionan por contenido.
-    const method = /participaci|consulta|datos|activos|actualiz|seguimiento|evaluaci|m[eé]todo|colaboraci|continuidad|fuentes|informaci[oó]n/i.test(theme || recommendation.text);
+    // Solo el encabezado decide si es de método: el fundamento de una recomendación temática puede hablar de seguimiento o información.
+    const method = /participaci|consulta|datos|activos|actualiz|seguimiento|evaluaci|m[eé]todo|colaboraci|continuidad|fuentes|informaci[oó]n/i.test(recommendationTheme(recommendation.text) || recommendation.text);
     if (!candidates.length && !method) {
       // Las líneas con más objetivos que reconocen el contenido (al menos uno; también la que se queda a uno), hasta dos.
       const counted = lines.map(l => ({ l, n: l.generals.flatMap(g => g.specifics).filter(sp => generalEntry(sp.code)?.temas.test(full)).length }))
