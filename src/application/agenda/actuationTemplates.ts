@@ -207,7 +207,7 @@ export function instantiateTemplate(
         mainTopic: opt(template.mainTopic),
       },
       strategic: {
-        framework: opt(template.epvsaLine || template.epvsaObjective ? "EPVSA" : undefined),
+        framework: opt(template.framework || (template.epvsaLine || template.epvsaObjective ? "EPVSA" : undefined)),
         line: opt(template.epvsaLine),
         objective: opt(template.epvsaObjective),
         // El indicador de la plantilla es solo referencia: no se copia, porque la relación con el

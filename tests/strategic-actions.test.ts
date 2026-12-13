@@ -46,3 +46,15 @@ describe("Acciones-tipo estratégicas en el repositorio", () => {
     expect(a.templateRef?.origin).toBe("estrategico");
   });
 });
+
+describe("Ficha de una acción-tipo de otro instrumento", () => {
+  it("recoge el instrumento como marco, y su línea y objetivo", () => {
+    const t = strategicTemplates(true).find(x => x.id.startsWith("estrategico:esca:2.3.3"))!;
+    const a = instantiateTemplate([], t, { id: "a1", municipalityId: "m", now: "2026-12-13T00:00:00Z" })[0];
+    expect(a.strategic.framework).toBe("Estrategia de Salud Comunitaria de Andalucía 2026–2030");
+    expect(a.strategic.line).toMatch(/^7\.2\. Línea estratégica 2/);
+    expect(a.strategic.objective).toMatch(/^2\.3/);
+    const p = strategicTemplates(true).find(x => x.description?.startsWith("Talleres grupales con menores en riesgo"))!;
+    expect(instantiateTemplate([], p, { id: "a2", municipalityId: "m", now: "2026-12-13T00:00:00Z" })[0].strategic.line).toMatch(/^P\.01\.02/);
+  });
+});
