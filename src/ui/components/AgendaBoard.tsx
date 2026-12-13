@@ -43,7 +43,8 @@ const toSetting = (c: Column): AgendaSetting | null => (c === "unassigned" ? nul
 const newId = () => `act-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
 export function AgendaBoard({ municipalityId, municipalityName, actuations, worksheets, onChange, templates = [], onTemplatesChange, focusId, onGoToPlan, planIndicators = [] }: Props) {
-  const [tab, setTab] = useState<"municipio" | "tipo">("municipio");
+  // Sin actuaciones todavía, Implantación abre en el catálogo de actuaciones-tipo (13/12/2026).
+  const [tab, setTab] = useState<"municipio" | "tipo">(() => actuations.length ? "municipio" : "tipo");
   const [yearFilter, setYearFilter] = useState("");
   const [settingFilter, setSettingFilter] = useState<"" | AgendaSetting>("");
   const [openId, setOpenId] = useState<string | undefined>(focusId);
@@ -166,7 +167,7 @@ export function AgendaBoard({ municipalityId, municipalityName, actuations, work
       )}
 
       <div className="agenda-tabs" role="tablist" aria-label="Implantación">
-        <button type="button" role="tab" aria-selected={tab === "tipo"} className={tab === "tipo" ? "agenda-tabs__tab agenda-tabs__tab--on" : "agenda-tabs__tab"} onClick={() => setTab("tipo")}>Agenda anual tipo</button>
+        <button type="button" role="tab" aria-selected={tab === "tipo"} className={tab === "tipo" ? "agenda-tabs__tab agenda-tabs__tab--on" : "agenda-tabs__tab"} onClick={() => setTab("tipo")}>Catálogo de actuaciones-tipo · EPVSA y otros instrumentos</button>
         <button type="button" role="tab" aria-selected={tab === "municipio"} className={tab === "municipio" ? "agenda-tabs__tab agenda-tabs__tab--on" : "agenda-tabs__tab"} onClick={() => setTab("municipio")}>Agendas anuales · {municipalityName}</button>
       </div>
 
