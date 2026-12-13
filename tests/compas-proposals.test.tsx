@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ACTION_PLAN_CATALOG, EMOTIONAL_WELLBEING_MODULE } from "../src/domain/action-plan-catalog/ActionPlanCatalog";
 import { municipalChoiceLine } from "../src/application/action-plan/municipalChoice";
-import { proposeCorrespondenceRows, proposeUnaddressedNeeds, recommendationTheme } from "../src/application/action-plan/correspondenceProposal";
+import { proposeUnaddressedNeeds } from "../src/application/action-plan/correspondenceProposal";
 import { acceptPreselectedChoices, evaluationChoiceOptions, PRESELECTED_RESPONSIBLE } from "../src/domain/action-plan-catalog/evaluationChoices";
 import { evaluationFrameworkStatus } from "../src/domain/action-plan-catalog/PlanPreparationDraft";
 import { createIncludedActionPlanDraft } from "../src/domain/action-plan-catalog/PlanPreparationDraft";
@@ -19,21 +19,23 @@ const recs = [
 const lineOf = (re: RegExp) => lines.find(l => re.test(l.title))!.moduleId;
 
 describe("Propuestas de COMPÁS en cada paso", () => {
-  it("la tabla propone la línea que nombra el encabezado y deja sin fila las de método", () => {
-    expect(recommendationTheme(recs[0].text)).toBe("Bienestar emocional y relaciones");
-    const rows = proposeCorrespondenceRows(recs, lines);
-    expect(rows.map(r => [r.recommendationId, r.moduleId])).toEqual([["R1", lineOf(/bienestar emocional/i)], ["R9", lineOf(/adicciones/i)]]);
-    expect(rows[0].specificCodes.length).toBeLessThanOrEqual(3);
+  it("la tabla de correspondencias llega vacía: la declara el responsable", () => {
     const html = renderToStaticMarkup(createElement(CorrespondenceTablePanel, { municipalityId: "m", profileId: "p", profileValidated: true, recommendations: recs, lines, authorName: "Blas", onSave: () => {} }));
-    expect(html).toContain("Propuesta de COMPÁS");
-    expect(html).toContain("Aceptar la propuesta COMPÁS y validar la tabla");
+    expect(html).not.toContain("Propuesta de COMPÁS");
+    expect(html).not.toContain("checked");
+    expect(html).toContain("Validar la tabla");
+    expect(html).toContain("Comprobar qué hay detrás de la preferencia");
   });
-  it("propone como necesidades no priorizadas las recomendaciones sin línea adoptada", () => {
-    const rows = proposeCorrespondenceRows(recs, lines);
+  it("propone como necesidades no priorizadas las recomendaciones sin línea adoptada en la tabla declarada", () => {
+    const rows = [
+      { recommendationId: "R1", moduleId: lineOf(/bienestar emocional/i), specificCodes: [] },
+      { recommendationId: "R9", moduleId: lineOf(/adicciones/i), specificCodes: [] },
+    ];
     const needs = proposeUnaddressedNeeds({ recommendations: recs, rows, lines, adoptedModuleIds: [lineOf(/bienestar emocional/i)], decision: { decidedAt: "2026-10-28T00:00:00Z", compas: false } });
     expect(needs.map(n => n.sourceAreaId)).toEqual(["R5", "R9"]);
     expect(needs[1].justification).toContain("Prevención y abordaje de las adicciones");
     expect(needs[0].justification).toContain("no la relaciona con ninguna línea");
+    expect(needs[0].title).toBe("Participación de quienes no estuvieron en la consulta (R5)");
   });
   it("el marco llega preseleccionado y se acepta en un clic", () => {
     const specifics = EMOTIONAL_WELLBEING_MODULE.generalObjectives.flatMap(g => g.specificObjectives).slice(0, 2);

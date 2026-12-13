@@ -1,10 +1,7 @@
 /**
- * Fuentes declaradas de la preselección de líneas y objetivos (decisión del
- * responsable, 12/12/2026; CONTRACT-ACTION-PLAN-CATALOG §19).
- *
- * COMPÁS preselecciona en función del Perfil y de los activos, siempre con la
- * perspectiva de reducción de las desigualdades en salud. El Grupo Motor, o el
- * responsable, acepta o no la preselección.
+ * Activos validados de Localiza Salud por línea del catálogo
+ * (CONTRACT-ACTION-PLAN-CATALOG §19). Es información para quien declara la
+ * tabla de correspondencias: COMPÁS no preselecciona con ella.
  *
  * Esta tabla relaciona cada temática de Localiza Salud con las líneas del
  * catálogo a las que puede aportar capacidad. Es declarada y versionada: no se
@@ -37,13 +34,6 @@ export const LOCALIZA_LINE_CORRESPONDENCE: readonly { tematica: RegExp; lines: r
   { tematica: /^personas en riesgo de exclusi[oó]n/i, lines: ["equidad"] },
   { tematica: /adicci|tabaco|alcohol|drogas/i, lines: ["adicciones"] },
 ];
-
-/**
- * Perspectiva de reducción de las desigualdades: un objetivo la tiene si
- * nombra la desigualdad, la vulnerabilidad, la exclusión, el género, la
- * brecha, la accesibilidad o los grupos que el Perfil usa como ejes.
- */
-export const EQUITY_PATTERN = /desigual|equidad|vulnerab|exclusi|g[eé]nero|brecha|accesib|renta|nivel (educativo|de estudios)|mujeres|ni[ñn]as|origen|migra|discapacidad|pobreza/i;
 
 export interface ProposalAsset {
   nombre: string;

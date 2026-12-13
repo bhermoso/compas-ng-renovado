@@ -7,7 +7,29 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
-## 2026-12-13 · Preselección por contenido; tabla general 1.1.0
+## 2026-12-13 · La tabla de correspondencias la declara el responsable
+
+**Decisión del responsable:** «no quiero heurística en compás»; la tabla de
+correspondencias la declara él (CONTRACT-ACTION-PLAN-CATALOG §19 y §20).
+
+**Hechos observados antes del cambio** (web 1ca01eb, Alfacar, Perfil 0.12.0):
+la preselección por palabras proponía 15 relaciones, 5 sin fundamento (R5 a
+Adicciones por «cribado» y a Bienestar por «participación»; R7 a Bienestar; R9,
+de método, a Bienestar por «activos»; R10 a Hábitos por «género»).
+
+**Cambios.**
+- Retirados: la línea por el encabezado, la línea por el contenido, la detección
+  de recomendaciones de método y de ejes de equidad por palabras, y la tabla
+  general de correspondencias con su panel.
+- La tabla de correspondencias llega vacía, muestra el texto completo de cada
+  recomendación y, junto a cada línea, los activos validados de Localiza Salud.
+- El asistente de Inicio se detiene en la tabla mientras no esté validada.
+- Se conservan las tablas propias ya validadas (Atarfe, Zagra).
+
+**Pendiente.** Declarar y validar la tabla en Alfacar, Churriana de la Vega,
+Fuente Vaqueros, Loja, Padul y Prueba, según corresponda.
+
+## 2026-12-13 · Preselección por contenido; tabla general 1.1.0 (retirada el mismo día)
 
 - Si el encabezado de una recomendación no nombra ninguna línea, la preselección
   la reconoce por su contenido: su encabezado y su fundamento (PR #426 a #428,
