@@ -7,6 +7,26 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-13 · La web no abría; Inicio solapado; planes que no se generaban solos
+
+**Hechos observados.**
+- En un Chrome cuyo último expediente tiene un Perfil sin recomendaciones que
+  nombren una línea, la aplicación quedaba en blanco. La causa era el asistente
+  de Inicio, que lanzaba «Una tabla validada necesita al menos una
+  correspondencia». Corregido en #415: el paso queda bloqueado con su motivo,
+  y ningún fallo del asistente impide abrir la aplicación.
+- Inicio se veía solapado porque el contenedor flexible en fila ponía lado a
+  lado el selector de ámbito, la portada y el asistente. Pasa a columna.
+- En Zagra, con el Plan validado, el Plan de Acción solo se descargaba y el
+  Plan Local de Salud esperaba al botón «Generar».
+
+**Cambios.**
+- El Plan de Acción se genera solo con las líneas y los objetivos incluidos y
+  se lee en pantalla en «Plan resultante», con la fecha y la autoría de la
+  última validación.
+- El Plan Local de Salud se genera solo en cuanto hay Perfil y Plan de Acción
+  validado. Se muestra abierto, con sus pendientes y sus descargas.
+
 ## 2026-12-12 · Tabla general de correspondencias (§20)
 
 **Decisión del responsable.** Una tabla de correspondencias para todos los

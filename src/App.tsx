@@ -63,6 +63,7 @@ import { consultationIsCurrent, planConsultationPriorityKey, prepareConsultation
 import { PlanConsultationPanel } from "./ui/components/PlanConsultationPanel";
 import { CorrespondenceTablePanel } from "./ui/components/CorrespondenceTablePanel";
 import { GeneralCorrespondencePanel } from "./ui/components/GeneralCorrespondencePanel";
+import { AuthorNameContext } from "./ui/context/AuthorName";
 import { AssetCandidatesPanel } from "./ui/components/AssetCandidatesPanel";
 import type { AssetCandidate } from "./application/localiza-assets/assetCandidates";
 import { AssetConnectionsPanel } from "./ui/components/AssetConnectionsPanel";
@@ -4078,6 +4079,7 @@ export default function App() {
         />
       )}
 
+      <AuthorNameContext.Provider value={remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || ""}>
       <main className={`app-shell${view === "inicio" ? " app-shell--home" : " app-shell--workspace"}`}>
         {workspaceConflict && workspaceConflict.municipalityId === workspace.municipality.identity.id && <WorkspaceConflictNotice conflict={workspaceConflict} municipalityName={workspace.municipality.identity.name} onChoose={resolveWorkspaceConflict} />}
         {/* Selector de municipio (se muestra sobre cualquier vista) */}
@@ -5039,7 +5041,7 @@ export default function App() {
         {/* ── ⑧ Plan Local de Salud — esbozo previo a las actuaciones ── */}
         {view === "plan-local" && !awaitingPlanWorkspace && (
           <>
-          <WorkspaceDisclosure title="Documento del Plan Local de Salud">
+          <WorkspaceDisclosure title="Documento del Plan Local de Salud" open>
             <InitialLocalHealthPlanPanel workspace={workspace} pslIsStale={runtime.pslIsStale} groupMotor={groupMotorPlanContext} />
           </WorkspaceDisclosure>
           <WorkspaceDisclosure title="Estructura y contenido del Plan">
@@ -5140,6 +5142,7 @@ export default function App() {
           </section>
         )}
       </main>
+      </AuthorNameContext.Provider>
 
       <footer className="app-persistence-footer" aria-label="Herramientas de custodia del expediente">
         <WorkspacePersistenceIndicator
