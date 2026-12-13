@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ActuationTemplate } from "../../domain/agenda/ActuationTemplate";
 import {
   catalogAmbitos, epvsaCatalogTree, listTemplates, templatePrograms,
@@ -20,7 +20,17 @@ export function ActuationTemplatePicker({ own, onUse, onRemoveOwn, onClose }: Pr
   const [program, setProgram] = useState("");
   const [origin, setOrigin] = useState<"" | "historico" | "propia" | "epvsa">("");
   const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
-  const [view, setView] = useState<"tree" | "list">("tree");
+  const [view, setView] = useState<"tree" | "list" | "strategic">("tree");
+  // Otros instrumentos estratégicos: módulo aparte, cargado al abrir su vista.
+  const [strategic, setStrategic] = useState<typeof import("../../application/agenda/strategicActionTemplates") | null>(null);
+  const [instrument, setInstrument] = useState("");
+  useEffect(() => {
+    if (view !== "strategic" || strategic) return;
+    let alive = true;
+    void import("../../application/agenda/strategicActionTemplates").then((m) => { if (alive) setStrategic(m); });
+    return () => { alive = false; };
+  }, [view, strategic]);
+  const groups = useMemo(() => strategic ? strategic.strategicTemplateGroups({ query, instrument }) : [], [strategic, query, instrument]);
   const [lineCode, setLineCode] = useState("");
   const [ambito, setAmbito] = useState("");
   const [programCode, setProgramCode] = useState("");
@@ -48,12 +58,20 @@ export function ActuationTemplatePicker({ own, onUse, onRemoveOwn, onClose }: Pr
       <div className="agenda-filters" role="group" aria-label="Vista del repositorio">
         <button type="button" aria-pressed={view === "tree"} onClick={() => setView("tree")}>Catálogo EPVSA por línea y programa</button>
         <button type="button" aria-pressed={view === "list"} onClick={() => setView("list")}>Lista (incluye fichas completas y propias)</button>
+        <button type="button" aria-pressed={view === "strategic"} onClick={() => setView("strategic")}>Otros instrumentos estratégicos</button>
       </div>
       <div className="agenda-filters" role="search">
         <label><span className="agenda-sr">Buscar actuaciones-tipo</span>
           <input type="search" value={query} placeholder="Buscar: GRUSE, Puntos Vuela, taller…" onChange={(e) => setQuery(e.target.value)} />
         </label>
-        {view === "list" ? (<>
+        {view === "strategic" ? (
+          <label><span className="agenda-sr">Filtrar por instrumento</span>
+            <select value={instrument} onChange={(e) => setInstrument(e.target.value)}>
+              <option value="">Todos los instrumentos</option>
+              {(strategic?.strategicInstrumentOptions() ?? []).map((i) => <option key={i.id} value={i.id}>{i.title}</option>)}
+            </select>
+          </label>
+        ) : view === "list" ? (<>
           <label><span className="agenda-sr">Filtrar por programa</span>
             <select value={program} onChange={(e) => setProgram(e.target.value)}>
               <option value="">Todos los programas</option>
@@ -89,7 +107,31 @@ export function ActuationTemplatePicker({ own, onUse, onRemoveOwn, onClose }: Pr
           </label>
         </>)}
       </div>
-      {view === "tree" ? (
+      {view === "strategic" ? (
+        !strategic ? <p className="panel-note" role="status">Cargando las acciones de los instrumentos estratégicos…</p> : <>
+          <p className="panel-note" role="status">
+            {groups.reduce((n, g) => n + g.templates.length, 0)} acciones-tipo de {groups.length} instrumentos, en su redacción literal, con su código, su página y el lugar que ocupan en la fuente.
+            Muchas corresponden a la Consejería, al SAS o al Ministerio: al añadir una a la agenda se adapta al municipio en su ficha.
+          </p>
+          <div className="agenda-catalog">
+            {groups.map((g) => (
+              <details key={g.id} className="agenda-catalog__line" open={!!(query || instrument)}>
+                <summary><strong>{g.title}</strong> <small>· ámbito {g.scope} · {g.templates.length} acciones</small></summary>
+                <ul className="agenda-templates__list">
+                  {g.templates.map((t) => (
+                    <li key={t.id} className="agenda-templates__item">
+                      <div>{t.code && <strong>{t.code}</strong>}<small style={{ whiteSpace: "pre-line" }}>{t.description}</small><small>{t.sourceLabel}</small></div>
+                      <div className="agenda-templates__actions">
+                        <button type="button" onClick={() => onUse(t)} aria-label={`Añadir a agenda: ${t.name}`}>➕ Añadir a agenda</button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ))}
+          </div>
+        </>
+      ) : view === "tree" ? (
         <>
           <p className="panel-note" role="status">
             {treeCount} actuaciones-tipo del catálogo EPVSA en {tree.reduce((n, l) => n + l.programs.length, 0)} programas.

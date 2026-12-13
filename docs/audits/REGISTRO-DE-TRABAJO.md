@@ -24,9 +24,23 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
   literal», en cada programa antes que las heredadas.
 - Contrato: CONTRACT-ACTUATION-TEMPLATES §3.
 
-**Pendiente.** Acciones de otros instrumentos (PESMA-A, Plan de mayores, Marco
-de las Soledades, ESCA, ESA 2030, Plan de Infancia) con el mismo criterio
-literal, empezando por las de ámbito local.
+**Ampliación del mismo día (decisión del responsable: «cualquier acción-tipo
+que incluyan el resto de estrategias, planes estratégicos y documentación
+estratégica»).**
+- `strategicActions.ts` reúne 1.113 acciones literales de ocho instrumentos:
+  ESA 2030, ESCA, PESMA-A, Plan de mayores, Plan de Infancia, Marco de las
+  Soledades, Plan de Acción de Salud Mental y Plan de Prevención del Suicidio.
+- En el repositorio aparecen en la vista «Otros instrumentos estratégicos», que
+  se carga aparte.
+- Plan de mayores: el PDF no codifica los dígitos. Su texto se tomó por
+  reconocimiento óptico y se comprobó letra a letra; 13 medidas sin dígitos
+  recuperables quedan fuera.
+- Los instrumentos sin acciones propias constan en el contrato (§3,
+  «Instrumentos sin acciones-tipo»).
+
+**No verificado.** La extracción automática se comprueba en el inicio y el
+final de cada acción, no en su interior. Las acciones largas revisadas a mano
+no mostraban texto ajeno.
 
 ## 2026-12-13 · Marco de evaluación por menús en todos los expedientes
 

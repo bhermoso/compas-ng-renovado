@@ -6,7 +6,8 @@ import type { ActivityType, AgendaSetting } from "./AgendaActuation";
  * participantes ni resultados: esos son del municipio y se rellenan al adaptar.
  */
 /** «epvsa»: medida literal de un programa de la EPVSA, verificada contra su PDF (13/12/2026). */
-export type ActuationTemplateOrigin = "historico" | "propia" | "epvsa";
+/** «estrategico»: acción literal de otro instrumento estratégico (ESA, ESCA, PESMA-A, planes…), verificada contra su PDF. */
+export type ActuationTemplateOrigin = "historico" | "propia" | "epvsa" | "estrategico";
 
 export interface ActuationTemplate {
   id: string;
