@@ -1,6 +1,7 @@
 import type { AgendaActuation } from "../../domain/agenda/AgendaActuation";
 import type { EvaluationRound } from "../../domain/evaluation";
 import { useMemo, useState } from "react";
+import { useAuthorName } from "../context/AuthorName";
 import { planDocumentParagraphs } from "../../application/action-plan/exportPlanDocument";
 import type { DefinitiveActionPlanModuleProjection } from "../../domain/action-plan-catalog/DefinitiveActionPlanProjection";
 import { buildPlanDocument, canRemoveValidatedPlan, latestValidatedPlan, objectiveCodes, planHasEvaluation, validatePlanDocument, type PlanDocument } from "../../domain/action-plan-catalog/PlanDocument";
@@ -27,7 +28,8 @@ export function PlanDocumentActions({municipalityId,active,versions=[],worksheet
  onWithdrawVersion?:(document:PlanDocument)=>Promise<boolean>;
  onRestoreVersion?:(withdrawalId:string)=>Promise<boolean>;
 }){
- const [name,setName]=useState("");
+ const authorName=useAuthorName();
+ const [name,setName]=useState(authorName);
  const [message,setMessage]=useState("");
  const [busy,setBusy]=useState(false);
  const saved=versions.filter(d=>d.schemaVersion===1&&d.municipalityId===municipalityId&&d.status==="validated")

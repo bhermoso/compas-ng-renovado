@@ -75,7 +75,7 @@ export function CompasAssistantPanel({ municipalityName, profile, planPreview, p
     key: "validar-plan", title: "Validación del Plan de Acción",
     state: planValidated ? `${planValidated} ${planValidated === 1 ? "versión validada" : "versiones validadas"}.` : "Sin versión validada.",
     done: planValidated > 0,
-    action: <button type="button" onClick={() => onOpen("plan")}>Abrir Plan resultante</button>,
+    action: <button type="button" onClick={() => onOpen("plan")}>{planValidated ? "Abrir Plan resultante" : "Revisar y validar el Plan de Acción"}</button>,
   });
 
   return (
