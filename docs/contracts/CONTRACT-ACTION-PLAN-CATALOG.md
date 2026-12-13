@@ -704,6 +704,12 @@ la preselección. COMPÁS propone; no decide ni valida.
 
 19.2 Líneas.
 - Se preselecciona la línea que nombra el encabezado de la recomendación.
+- Si el encabezado no nombra ninguna línea, la línea se reconoce por el contenido de
+  la recomendación (su encabezado y su fundamento) con la tabla general (§20): se
+  proponen hasta dos líneas en las que al menos dos objetivos reconocen ese contenido,
+  y el motivo consta como «por su contenido». Las recomendaciones de método
+  (participación, datos, activos, seguimiento, continuidad) no se relacionan así
+  (13/12/2026).
 - Las líneas que solo apoyan los activos se presentan, con los activos que las
   apoyan, para que el Grupo Motor las considere, pero no se preseleccionan:
   la existencia de un recurso no es una necesidad identificada.

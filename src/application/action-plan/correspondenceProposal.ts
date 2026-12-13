@@ -50,7 +50,7 @@ export interface CorrespondenceProposal {
  *   la accesibilidad mejor apoyado por la recomendación y los activos.
  */
 export function proposeCorrespondence(
-  recommendations: readonly { id: string; text: string }[],
+  recommendations: readonly { id: string; text: string; body?: string }[],
   lines: readonly MunicipalChoiceLine[],
   assets: readonly ProposalAsset[] = [],
 ): CorrespondenceProposal {
@@ -58,18 +58,28 @@ export function proposeCorrespondence(
   const reasons: Record<string, string[]> = {};
   const support = assetsByLine(assets, lines);
   const assetsOf = (entry: GeneralCorrespondenceEntry) => assets.filter(a => a.tematicas.some(t => entry.localiza.some(l => l.toLowerCase() === t.trim().toLowerCase())));
+  const byContent = new Set<string>();
   for (const recommendation of recommendations) {
-    const theme = recommendationTheme(recommendation.text);
-    if (!theme) continue;
-    for (const { line: linePattern, theme: themePattern } of LINE_THEMES) {
-      if (!themePattern.test(theme)) continue;
-      const line = lines.find(l => linePattern.test(l.title));
-      if (!line || rows.some(r => r.recommendationId === recommendation.id && r.moduleId === line.moduleId)) continue;
+    const full = `${recommendation.text} ${recommendation.body ?? ""}`;
+    const theme = recommendationTheme(recommendation.text) || recommendationTheme(full);
+    // Línea por el tema del encabezado; si el encabezado no nombra ninguna, por el contenido de la
+    // recomendación según la tabla general (13/12/2026): al menos dos objetivos de la línea la reconocen.
+    let candidates = LINE_THEMES.filter(t => theme && t.theme.test(theme))
+      .map(t => lines.find(l => t.line.test(l.title))).filter((l): l is MunicipalChoiceLine => Boolean(l));
+    // Las recomendaciones de método (participación, datos, activos, seguimiento) no se relacionan por contenido.
+    const method = /participaci|consulta|datos|activos|actualiz|seguimiento|evaluaci|m[eé]todo|colaboraci|continuidad|fuentes|informaci[oó]n/i.test(theme || recommendation.text);
+    if (!candidates.length && !method) {
+      candidates = lines.map(l => ({ l, n: l.generals.flatMap(g => g.specifics).filter(sp => generalEntry(sp.code)?.temas.test(full)).length }))
+        .filter(x => x.n >= 2).sort((a, b) => b.n - a.n).slice(0, 2).map(x => x.l);
+      if (candidates.length) byContent.add(recommendation.id);
+    }
+    for (const line of candidates) {
+      if (rows.some(r => r.recommendationId === recommendation.id && r.moduleId === line.moduleId)) continue;
       // Objetivos según la tabla general (§20): temas de la recomendación, activos por temática, equidad declarada.
       const scored = line.generals.flatMap(g => g.specifics).flatMap(sp => {
         const entry = generalEntry(sp.code);
         if (!entry) return [];
-        const fromRecommendation = entry.temas.test(recommendation.text);
+        const fromRecommendation = entry.temas.test(full);
         const byAssets = support.get(line.moduleId) ? assetsOf(entry) : [];
         return [{ code: sp.code, fromRecommendation, assets: byAssets.map(a => a.nombre), equity: entry.equidad }];
       });
@@ -81,7 +91,7 @@ export function proposeCorrespondence(
       }
       rows.push({ recommendationId: recommendation.id, moduleId: line.moduleId, specificCodes: chosen.map(x => x.code) });
       for (const x of chosen) reasons[`${recommendation.id}|${x.code}`] = [
-        ...(x.fromRecommendation ? [`recomendación ${recommendation.id}`] : []),
+        ...(x.fromRecommendation ? [`recomendación ${recommendation.id}${byContent.has(recommendation.id) ? " (por su contenido)" : ""}`] : []),
         ...(x.assets.length ? [`activos: ${x.assets.join(", ")}`] : []),
         ...(x.equity ? ["perspectiva de equidad"] : []),
       ];
@@ -93,8 +103,8 @@ export function proposeCorrespondence(
   if (equityLine) {
     const equitySpecifics = equityLine.generals.flatMap(g => g.specifics);
     for (const recommendation of recommendations) {
-      const axis = recommendation.text.match(EQUITY_PATTERN)?.[0];
-      if (!axis || !recommendationTheme(recommendation.text)) continue;
+      const axis = `${recommendation.text} ${recommendation.body ?? ""}`.match(EQUITY_PATTERN)?.[0];
+      if (!axis || !rows.some(r => r.recommendationId === recommendation.id)) continue;
       if (rows.some(r => r.recommendationId === recommendation.id && r.moduleId === equityLine.moduleId)) continue;
       const codes = equitySpecifics.map(sp => sp.code);
       rows.push({ recommendationId: recommendation.id, moduleId: equityLine.moduleId, specificCodes: codes });
@@ -111,7 +121,7 @@ export function proposeCorrespondence(
 }
 
 export function proposeCorrespondenceRows(
-  recommendations: readonly { id: string; text: string }[],
+  recommendations: readonly { id: string; text: string; body?: string }[],
   lines: readonly MunicipalChoiceLine[],
   assets: readonly ProposalAsset[] = [],
 ): CorrespondenceRow[] {
@@ -160,7 +170,7 @@ export function proposeUnaddressedNeeds(input: {
 export function correspondenceFromGeneral(input: {
   municipalityId: string;
   profileId: string | undefined;
-  recommendations: readonly { id: string; text: string }[];
+  recommendations: readonly { id: string; text: string; body?: string }[];
   lines: readonly MunicipalChoiceLine[];
   assets?: readonly ProposalAsset[];
   validation?: GeneralCorrespondenceValidation;

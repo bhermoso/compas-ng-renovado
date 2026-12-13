@@ -471,7 +471,7 @@ export interface MunicipalChoiceProfile {
   figures: ProfileKeyFigure[];
   overallReading: string[];
   conclusions: { id: string; text: string }[];
-  recommendations: { id: string; text: string; type?: ProfileRecommendationType | string }[];
+  recommendations: { id: string; text: string; type?: ProfileRecommendationType | string; body?: string }[];
 }
 
 /**
@@ -493,6 +493,6 @@ export function municipalChoiceProfile(profile: ExternalHealthProfile | undefine
     figures: structure?.keyFigures ?? [],
     overallReading: structure?.overallReading ?? [],
     conclusions: proposals.filter(p => p.kind === "conclusion").map(p => ({ id: p.id, text: p.text })),
-    recommendations: proposals.filter(p => p.kind === "recommendation").map(p => ({ id: p.id, text: p.text, type: p.type })),
+    recommendations: proposals.filter(p => p.kind === "recommendation").map(p => ({ id: p.id, text: p.text, type: p.type, ...(p.body ? { body: p.body } : {}) })),
   };
 }
