@@ -10,6 +10,8 @@
   min-height: 0;
   flex: 1 1 auto;
   display: flex;
+  /* En columna: el selector de ámbito, la portada y el asistente van uno debajo del otro (13/12/2026). */
+  flex-direction: column;
   padding: 0;
 }
 
