@@ -43,8 +43,9 @@ objetivos».** Muchas «acciones» de la ESA, la ESCA, Soledades y los planes
 estatales, y parte de las medidas de la EPVSA, son objetivos u orientaciones.
 Se fija el criterio de acción-tipo (CONTRACT-ACTUATION-TEMPLATES §3 bis). COMPÁS
 propone una selección de 195 entradas (133 de la EPVSA y 62 de los demás
-instrumentos), pendiente de validar por el responsable; el repositorio solo
-ofrece esas.
+instrumentos), que el responsable validó ese mismo día; el repositorio solo
+ofrece esas. La ficha de una acción de otro instrumento recoge su marco, su
+línea y su objetivo.
 
 **No verificado.** La extracción automática se comprueba en el inicio y el
 final de cada acción, no en su interior. Las acciones largas revisadas a mano

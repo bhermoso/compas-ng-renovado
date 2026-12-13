@@ -7,10 +7,10 @@
  * ejecución es local o comunitario, no la planificación de la Consejería, el SAS o el Ministerio.
  * Lo que los instrumentos llaman «acción» o «medida» y es un objetivo u orientación no entra.
  *
- * La lista la propone COMPÁS sobre las 1.439 entradas literales; la valida el responsable.
+ * La lista la propuso COMPÁS sobre las 1.439 entradas literales y la validó el responsable el 13/12/2026.
  * Generado; no editar a mano.
  */
-export const ACTION_TYPE_SELECTION_STATUS = { proposedBy: "COMPÁS", proposedAt: "2026-12-13", validatedBy: null as string | null };
+export const ACTION_TYPE_SELECTION_STATUS = { proposedBy: "COMPÁS", proposedAt: "2026-12-13", validatedBy: "Blas Ramón Hermoso Rico" as string | null, validatedAt: "2026-12-13" };
 
 export const ACTION_TYPE_IDS: ReadonlySet<string> = new Set([
   "epvsa:P01-03",

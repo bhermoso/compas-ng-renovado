@@ -72,7 +72,7 @@ Una acción-tipo es una intervención concreta que un municipio o su centro de s
 - nombra un formato reconocible (taller, grupo, ruta, campaña, consulta, curso, visita, espacio…) o un programa con nombre propio;
 - su ámbito de ejecución es local o comunitario, no la planificación de la Consejería, el SAS o el Ministerio.
 
-Lo que los instrumentos llaman «acción», «medida» o «línea de acción» y es en realidad un objetivo u orientación no se ofrece como acción-tipo. Se conserva en los datos literales (`epvsaProgramMeasures.ts`, `strategicActions.ts`) como referencia del instrumento. La selección (`actionTypeSelection.ts`) la propone COMPÁS sobre las 1.439 entradas literales y la valida el responsable; hasta entonces consta como propuesta.
+Lo que los instrumentos llaman «acción», «medida» o «línea de acción» y es en realidad un objetivo u orientación no se ofrece como acción-tipo. Se conserva en los datos literales (`epvsaProgramMeasures.ts`, `strategicActions.ts`) como referencia del instrumento. La selección (`actionTypeSelection.ts`, 195 acciones-tipo: 133 de la EPVSA y 62 de los demás instrumentos) la propuso COMPÁS sobre las 1.439 entradas literales y la validó el responsable el 13/12/2026.
 
 ### Instrumentos sin acciones-tipo
 
