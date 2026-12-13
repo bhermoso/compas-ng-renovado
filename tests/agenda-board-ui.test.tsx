@@ -10,9 +10,18 @@ const base = (name: string, setting: "sanitario" | null = null) =>
   addManualActuation([], { id: "a1", municipalityId: "m", name, setting, now: "2026-01-01T00:00:00Z" });
 
 describe("AgendaBoard", () => {
-  it("muestra cinco columnas y avisa de plan vacío", () => {
+  it("sin actuaciones abre en el catálogo de actuaciones-tipo (13/12/2026)", () => {
     const html = renderToStaticMarkup(createElement(AgendaBoard, {
       municipalityId: "m", municipalityName: "X", actuations: [], worksheets: [], onChange: noop,
+    }));
+    expect(html).toContain("Repositorio de actuaciones-tipo");
+    expect(html).toContain("Otros instrumentos estratégicos");
+    expect(html).toContain("el Plan de Acción no tiene todavía indicadores incorporados");
+  });
+  it("muestra cinco columnas y avisa de plan vacío", () => {
+    const html = renderToStaticMarkup(createElement(AgendaBoard, {
+      municipalityId: "m", municipalityName: "X", worksheets: [], onChange: noop,
+      actuations: base("A"),
     }));
     for (const c of ["Sin asignar", "Entorno sanitario", "Entorno laboral"]) expect(html).toContain(c);
     // Desde el 28/11/2026 las actuaciones no se traen del Plan: se registran aquí y declaran su indicador.
