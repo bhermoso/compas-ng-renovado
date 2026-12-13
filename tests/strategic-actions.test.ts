@@ -32,8 +32,11 @@ import { strategicTemplateGroups, strategicTemplates } from "../src/application/
 import { instantiateTemplate } from "../src/application/agenda/actuationTemplates";
 describe("Acciones-tipo estratégicas en el repositorio", () => {
   it("se agrupan por instrumento, se buscan y se añaden a la agenda con su procedencia", () => {
-    const all = strategicTemplates();
+    const all = strategicTemplates(true);
     expect(all).toHaveLength(STRATEGIC_ACTIONS.length);
+    // Solo se ofrecen las acciones-tipo de la selección (13/12/2026).
+    expect(strategicTemplates().length).toBeLessThan(80);
+    expect(strategicTemplates().some(t => t.description?.startsWith("Generación de espacios y actividades"))).toBe(false);
     expect(new Set(all.map(t => t.id)).size).toBe(all.length);
     const found = strategicTemplateGroups({ query: "Ciudades ante las Adicciones", instrument: "pesma-a" });
     expect(found[0].templates.length).toBeGreaterThan(0);
@@ -41,5 +44,17 @@ describe("Acciones-tipo estratégicas en el repositorio", () => {
     expect(t.description).toContain("Planes Locales de Salud");
     const a = instantiateTemplate([], t, { id: "a1", municipalityId: "m", now: "2026-12-13T00:00:00Z" })[0];
     expect(a.templateRef?.origin).toBe("estrategico");
+  });
+});
+
+describe("Ficha de una acción-tipo de otro instrumento", () => {
+  it("recoge el instrumento como marco, y su línea y objetivo", () => {
+    const t = strategicTemplates(true).find(x => x.id.startsWith("estrategico:esca:2.3.3"))!;
+    const a = instantiateTemplate([], t, { id: "a1", municipalityId: "m", now: "2026-12-13T00:00:00Z" })[0];
+    expect(a.strategic.framework).toBe("Estrategia de Salud Comunitaria de Andalucía 2026–2030");
+    expect(a.strategic.line).toMatch(/^7\.2\. Línea estratégica 2/);
+    expect(a.strategic.objective).toMatch(/^2\.3/);
+    const p = strategicTemplates(true).find(x => x.description?.startsWith("Talleres grupales con menores en riesgo"))!;
+    expect(instantiateTemplate([], p, { id: "a2", municipalityId: "m", now: "2026-12-13T00:00:00Z" })[0].strategic.line).toMatch(/^P\.01\.02/);
   });
 });

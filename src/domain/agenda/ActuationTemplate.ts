@@ -27,7 +27,9 @@ export interface ActuationTemplate {
   suggestedSetting?: AgendaSetting;
   /** Población a la que se dirige, tal como la describe la fuente. */
   population?: string;
-  /** Línea y objetivo de la EPVSA que la fuente atribuye a la actuación. No verificados. */
+  /** Marco estratégico de la plantilla cuando no es la EPVSA (ESA 2030, ESCA, PESMA-A…). Sin él, la línea es de la EPVSA. */
+  framework?: string;
+  /** Línea y objetivo del marco que la fuente atribuye a la actuación (EPVSA, o el marco indicado). En las heredadas, no verificados. */
   epvsaLine?: string;
   epvsaObjective?: string;
   /** Indicador que la fuente atribuía. Solo referencia visible: no se copia a la actuación. */

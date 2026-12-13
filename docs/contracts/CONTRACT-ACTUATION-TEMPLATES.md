@@ -66,6 +66,14 @@ Decisión del autor (2026-10-21): una actuación-tipo puede indicar a qué objet
 - **I-ACT-TPL-4:** ninguna plantilla asigna entorno, trimestre ni prioridad por sí sola.
 - **I-ACT-TPL-5:** un vínculo potencial es una orientación declarada por el autor; no es contribución, no se convierte en vínculo real sin decisión del equipo y no se infiere por texto.
 
+### 3 bis. Qué es una acción-tipo — decisión del responsable de 2026-12-13
+
+Una acción-tipo es una intervención concreta que un municipio o su centro de salud pueden poner en marcha y reconocer. Cumple dos condiciones:
+- nombra un formato reconocible (taller, grupo, ruta, campaña, consulta, curso, visita, espacio…) o un programa con nombre propio;
+- su ámbito de ejecución es local o comunitario, no la planificación de la Consejería, el SAS o el Ministerio.
+
+Lo que los instrumentos llaman «acción», «medida» o «línea de acción» y es en realidad un objetivo u orientación no se ofrece como acción-tipo. Se conserva en los datos literales (`epvsaProgramMeasures.ts`, `strategicActions.ts`) como referencia del instrumento. La selección (`actionTypeSelection.ts`, 195 acciones-tipo: 133 de la EPVSA y 62 de los demás instrumentos) la propuso COMPÁS sobre las 1.439 entradas literales y la validó el responsable el 13/12/2026.
+
 ### Instrumentos sin acciones-tipo
 
 No traen acciones o medidas propias, y por eso no aportan acciones-tipo: el documento de líneas de la EPVSA (líneas y objetivos), su cuadro de indicadores y su informe de seguimiento; la Estrategia de Salud Mental del SNS 2022-2026 (objetivos y recomendaciones); la Estrategia Nacional sobre Adicciones 2017-2024 y su evaluación (objetivos; sus acciones estaban en planes de acción aparte que no están en el repertorio); el Programa OrbiTA (es en sí un programa asistencial); el extracto del Plan Estratégico Nacional para la Reducción de la Obesidad Infantil, y las referencias de apoyo (cuestionarios de la Encuesta Andaluza de Salud y guía de sueño).
