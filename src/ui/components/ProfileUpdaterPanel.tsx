@@ -50,7 +50,8 @@ function downloadPackage(o: ProfileUpdateOutcome) {
 }
 
 export function ProfileUpdaterPanel({ municipalities, currentId, onRun, initialKinds }: Props) {
-  const [kinds, setKinds] = useState<ProfileUpdateKind[]>(initialKinds ?? DEFAULT_KINDS);
+  // Sin cambios detectados que preseleccionar, se parte de los habituales: si no, la vista previa no se activa (13/12/2026).
+  const [kinds, setKinds] = useState<ProfileUpdateKind[]>(initialKinds?.length ? initialKinds : DEFAULT_KINDS);
   const [pkg, setPkg] = useState<ProfileTextPackage>();
   const [pkgName, setPkgName] = useState('');
   const [pkgError, setPkgError] = useState('');

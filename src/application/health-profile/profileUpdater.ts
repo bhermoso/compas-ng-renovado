@@ -215,6 +215,8 @@ export function buildProfileUpdate(input: ProfileUpdateInput): ProfileUpdateResu
   let conditions: ProfileCondition[] | undefined = base.conditions;
   const baseFlags = base.reviewFlags ?? [];
   let flags = baseFlags;
+  // Marcas que añade esta pasada y no dependen de las comprobaciones de cifras (indicadores ambiguos, propuestas conservadas).
+  const extraFlags: ProfileReviewFlag[] = [];
   const date = dmy(input.now);
 
   if (kinds.includes("paquete-texto")) {
@@ -252,8 +254,11 @@ export function buildProfileUpdate(input: ProfileUpdateInput): ProfileUpdateResu
       indicatorIssues.push(`Revisar «${issue.title}» (${issue.scale}). Filas compatibles: ${candidates}.`);
     }
     changes.push(...indicatorIssues);
+    // Las correspondencias ambiguas no bloquean la revisión (13/12/2026): esos indicadores no se
+    // actualizan y quedan marcados para que el equipo técnico elija la fila que corresponde.
     if (indicatorIssues.length) {
-      return { base, changes, blocked: "Hay correspondencias de indicadores pendientes. Resuélvelas antes de crear la revisión." };
+      extraFlags.push(...merged.changes.filter(c => c.issue === "ambiguo").map(c => ({ target: "Indicadores", reason: `«${c.title}» (${c.scale}): hay varias filas compatibles en el Perfil y no se ha actualizado. Elige la que corresponde.`, check: { kind: "binding" as const, key: `indicador-ambiguo:${c.indicatorId}:${c.scale}` } })));
+      changes.push(`${indicatorIssues.length} indicador${indicatorIssues.length === 1 ? "" : "es"} con varias filas compatibles: no se actualiza${indicatorIssues.length === 1 ? "" : "n"} y queda${indicatorIssues.length === 1 ? "" : "n"} marcado${indicatorIssues.length === 1 ? "" : "s"} para revisar.`);
     }
   }
   if (kinds.includes("rotulos")) {
@@ -308,7 +313,15 @@ export function buildProfileUpdate(input: ProfileUpdateInput): ProfileUpdateResu
     const available = new Set(proposalIds(next.findings, next.areas));
     const missing = proposalIds(base.findings, base.areas).filter(id => !available.has(id) && !removedByTextPackage.has(id));
     if (missing.length) {
-      return { base, changes, blocked: `El texto actualizado deja sin reconocer estas propuestas del Perfil: ${missing.join(", ")}. Revisa su redacción y su fundamento antes de guardar.` };
+      // No se bloquea la revisión (13/12/2026): la propuesta que el texto actualizado no deja reconocer
+      // conserva su redacción anterior y queda marcada para que el equipo técnico la revise.
+      const lost = new Set(missing);
+      const findingId = (finding: string) => /^C[1-9]\d*(?=\.\s)/.exec(finding)?.[0];
+      next.findings = [...next.findings, ...base.findings.filter(finding => lost.has(findingId(finding) ?? ""))];
+      next.areas = [...next.areas, ...base.areas.filter(area => lost.has(area.id))];
+      const kept = missing.map(id => ({ target: id, reason: "El texto actualizado no la deja reconocer: se conserva su redacción anterior. Revisa su redacción y su fundamento.", check: { kind: "recommendation" as const, key: `conservada:${id}` } }));
+      extraFlags.push(...kept);
+      changes.push(`Propuestas conservadas con su redacción anterior y marcadas para revisar: ${missing.join(", ")}.`);
     }
     const touched = [!same(next.summary, base.summary) ? "resumen (lectura de conjunto)" : "", !same(next.findings, base.findings) ? `conclusiones (${next.findings.length})` : "", !same(next.areas, base.areas) ? `recomendaciones (${next.areas.length})` : ""].filter(Boolean);
     if (touched.length) { derived = next; changes.push(`Campos del paquete derivados del texto: ${touched.join(", ")}.`); }
@@ -321,6 +334,10 @@ export function buildProfileUpdate(input: ProfileUpdateInput): ProfileUpdateResu
   const limitations = base.limitations.filter(Boolean).map(l => OLD_PDF_SENTENCE.test(l) ? l.replace(OLD_PDF_SENTENCE, filesSentence) : l);
   const limitationsFixed = limitations.some((l, i) => l !== base.limitations.filter(Boolean)[i]);
   if (limitationsFixed && kinds.includes("campos-derivados")) changes.push("Notas de limitaciones: los archivos originales adjuntos se nombran por su nombre.");
+  if (extraFlags.length) {
+    const keys = new Set(extraFlags.map(flag => flag.check?.key));
+    flags = [...flags.filter(flag => !keys.has(flag.check?.key)), ...extraFlags];
+  }
   const derivedChanged = derived.summary !== base.summary || derived.findings !== base.findings || derived.areas !== base.areas || (limitationsFixed && kinds.includes("campos-derivados"));
   const linksChanged = !same(bindings, base.bindings) || !same(conditions, base.conditions);
   const resultsChanged = !same(results, base.results);

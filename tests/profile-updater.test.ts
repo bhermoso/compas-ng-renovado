@@ -273,9 +273,10 @@ describe("custodia de las propuestas al actualizar", () => {
     expect(result.profile?.areas).toEqual(areas);
   });
 
-  it("bloquea la revisión si una recomendación existente queda sin reconocer", () => {
+  it("conserva y marca para revisar la recomendación que el texto actualizado no deja reconocer (13/12/2026)", () => {
     const result = update({ ...profile, text: profile.text.replace(" Deriva de C1.", "") }, ["campos-derivados"]);
-    expect(result.blocked).toContain("R1");
-    expect(result.profile).toBeUndefined();
+    expect(result.blocked).toBeUndefined();
+    expect(result.profile?.areas.some(a => a.id === "R1")).toBe(true);
+    expect(result.profile?.reviewFlags?.some(f => f.target === "R1" && /se conserva su redacción anterior/.test(f.reason))).toBe(true);
   });
 });
