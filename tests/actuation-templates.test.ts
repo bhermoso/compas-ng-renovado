@@ -109,10 +109,12 @@ describe("repositorio de actuaciones-tipo", () => {
     const tree = epvsaCatalogTree();
     expect(tree.map((l) => l.code)).toEqual(["LE1", "LE2", "LE3", "LE4"]);
     expect(tree.map((l) => l.programs.length)).toEqual([12, 1, 1, 1]);
-    expect(tree.flatMap((l) => l.programs.flatMap((p) => p.templates))).toHaveLength(125);
+    // 125 heredadas del histórico y 326 medidas literales de los quince programas de la EPVSA (13/12/2026).
+    expect(tree.flatMap((l) => l.programs.flatMap((p) => p.templates))).toHaveLength(451);
     const p01 = tree[0].programs[0];
     expect(p01.code).toBe("P01");
-    expect(p01.templates).toHaveLength(26);
+    expect(p01.templates).toHaveLength(52);
+    expect(p01.templates[0].origin).toBe("epvsa");
     expect(p01.objectiveCodes).toEqual(["OE 1.1", "OE 1.2", "OE 1.3", "OE 1.4", "OE 1.5", "OE 1.6", "OE 1.7"]);
     expect(tree[0].objectives).toHaveLength(7);
     expect(catalogAmbitos()).toContain("Comunitario");
@@ -125,7 +127,7 @@ describe("repositorio de actuaciones-tipo", () => {
     expect(sanitario.every((p) => p.ambito === "Sanitario")).toBe(true);
     expect(epvsaCatalogTree({ programCode: "P04" })[0].programs.map((p) => p.code)).toEqual(["P04"]);
     const found = epvsaCatalogTree({ query: "Consolidación de la Red local" }).flatMap((l) => l.programs.flatMap((p) => p.templates));
-    expect(found.map((t) => t.code)).toEqual(["P01-A01"]);
+    expect(found.map((t) => t.code)).toEqual(["P01 · medida 1", "P01-A01"]);
   });
 
   it("al añadir una actuación del catálogo queda indicada la línea EPVSA y no el objetivo ni el entorno", () => {

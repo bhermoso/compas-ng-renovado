@@ -18,7 +18,7 @@ const SHOWN = 40;
 export function ActuationTemplatePicker({ own, onUse, onRemoveOwn, onClose }: Props) {
   const [query, setQuery] = useState("");
   const [program, setProgram] = useState("");
-  const [origin, setOrigin] = useState<"" | "historico" | "propia">("");
+  const [origin, setOrigin] = useState<"" | "historico" | "propia" | "epvsa">("");
   const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
   const [view, setView] = useState<"tree" | "list">("tree");
   const [lineCode, setLineCode] = useState("");
@@ -42,6 +42,7 @@ export function ActuationTemplatePicker({ own, onUse, onRemoveOwn, onClose }: Pr
       </header>
       <p className="panel-note">
         Elige una actuación-tipo para crear tu actuación a partir de ella y adáptala a tu municipio. La plantilla no cambia.
+        Las medidas de la EPVSA reproducen literalmente los quince programas de la Estrategia (versión de 2 de abril de 2024), con programa, número y página.
         El catálogo heredado del histórico no está verificado contra la EPVSA; las propias las crea el equipo desde la ficha de una actuación.
       </p>
       <div className="agenda-filters" role="group" aria-label="Vista del repositorio">
@@ -62,6 +63,7 @@ export function ActuationTemplatePicker({ own, onUse, onRemoveOwn, onClose }: Pr
           <label><span className="agenda-sr">Filtrar por origen</span>
             <select value={origin} onChange={(e) => setOrigin(e.target.value as typeof origin)}>
               <option value="">Todas</option>
+              <option value="epvsa">EPVSA, texto literal</option>
               <option value="propia">Propias</option>
               <option value="historico">Heredadas del histórico</option>
             </select>
@@ -91,7 +93,7 @@ export function ActuationTemplatePicker({ own, onUse, onRemoveOwn, onClose }: Pr
         <>
           <p className="panel-note" role="status">
             {treeCount} actuaciones-tipo del catálogo EPVSA en {tree.reduce((n, l) => n + l.programs.length, 0)} programas.
-            Líneas y objetivos contrastados con el documento de la EPVSA; programas y actuaciones heredados del histórico, no verificados. Al añadir se abre la ficha para adaptarla; la línea queda
+            Líneas y objetivos contrastados con el documento de la EPVSA. En cada programa van primero sus medidas literales, verificadas contra el PDF del programa, y después las actuaciones heredadas del histórico, no verificadas. Al añadir se abre la ficha para adaptarla; la línea queda
             indicada y el objetivo lo eliges tú.
           </p>
           <div className="agenda-catalog">
@@ -115,7 +117,8 @@ export function ActuationTemplatePicker({ own, onUse, onRemoveOwn, onClose }: Pr
                     <ul className="agenda-templates__list">
                       {prog.templates.map((t) => (
                         <li key={t.id} className="agenda-templates__item">
-                          <div><strong>{t.code}</strong><small>{t.name}</small></div>
+                          <div><strong>{t.code}</strong><small>{t.origin === "epvsa" ? t.description : t.name}</small>
+                            <small>{t.origin === "epvsa" ? t.sourceLabel : "Heredada del histórico, no verificada"}</small></div>
                           <div className="agenda-templates__actions">
                             <button type="button" onClick={() => onUse(t)} aria-label={`Añadir a agenda: ${t.name}`}>➕ Añadir a agenda</button>
                           </div>
@@ -135,7 +138,7 @@ export function ActuationTemplatePicker({ own, onUse, onRemoveOwn, onClose }: Pr
           <li key={t.id} className="agenda-templates__item">
             <div>
               <strong>{t.name}</strong>
-              <small>{t.code ? `${t.code} · ` : ""}{t.program ?? ""}{t.origin === "propia" ? " · propia" : " · heredada del histórico"}</small>
+              <small>{t.code ? `${t.code} · ` : ""}{t.program ?? ""}{t.origin === "propia" ? " · propia" : t.origin === "epvsa" ? " · EPVSA, texto literal" : " · heredada del histórico"}</small>
               {t.description && <small>{t.description}</small>}
               {t.indicator && <small>Indicador que le atribuía el histórico (solo referencia): {t.indicator}</small>}
               {t.evidenceBase && <small>Base citada por la fuente: {t.evidenceBase}</small>}

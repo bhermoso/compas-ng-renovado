@@ -5,7 +5,8 @@ import type { ActivityType, AgendaSetting } from "./AgendaActuation";
  * Solo recoge lo descriptivo y transferible entre municipios. No lleva fechas, responsables,
  * participantes ni resultados: esos son del municipio y se rellenan al adaptar.
  */
-export type ActuationTemplateOrigin = "historico" | "propia";
+/** «epvsa»: medida literal de un programa de la EPVSA, verificada contra su PDF (13/12/2026). */
+export type ActuationTemplateOrigin = "historico" | "propia" | "epvsa";
 
 export interface ActuationTemplate {
   id: string;
