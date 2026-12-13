@@ -302,7 +302,13 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
  const referenceDocument = getSupportDocument(referenceObjective?.document ?? referenceIndicator?.document ?? "");
  const frameworkStateKey = consultation ? "consultation" : framework.state;
  const frameworkLabel = consultation ? "No exigible: la línea no forma parte del Plan" : framework.state === "complete" ? "Completo" : framework.state === "missing" ? "Sin definir · exigible para validar el Plan" : `Incompleto · falta ${framework.missing.join(", ")}`;
+ const frameworkAcceptable = canEditProposal && !consultation && framework.state !== "complete" && evaluationOptions.length > 0;
  return <article className="workspace-panel pcm-preparation">
+  {/* Visible sin abrir la línea (13/12/2026): el marco incompleto se resuelve aquí con un clic. */}
+  {frameworkAcceptable && <div className="pcm-compas-preselection" role="status">
+   <p><strong>Marco de evaluación pendiente en «{module.title}».</strong> COMPÁS preselecciona en los menús, para cada uno de los {evaluationOptions.length} objetivos incluidos, la pregunta del semáforo, la medición al cierre de cada año y la línea base de la ficha del indicador, y la coordinación del Grupo Motor como responsable.{legacyFramework && !legacyReplaced ? " El marco anterior en texto libre se conserva como historial." : ""} Se puede cambiar después menú a menú.</p>
+   <button type="button" className="tp-panel__open-btn" onClick={() => emitDraftPatch({evaluationFramework: acceptPreselectedChoices(evaluationOptions, draft?.evaluationFramework)})}>Aceptar preselección COMPÁS del marco</button>
+  </div>}
   <details className="pcm-line-fold">
   <summary className="pcm-line-fold__summary">
    <span className="eyebrow">Línea estratégica</span>

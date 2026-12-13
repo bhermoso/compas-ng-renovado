@@ -27,7 +27,7 @@ describe("Marco de evaluación exigible para validar el Plan de Acción", () => 
     const html = render(draft());
     expect(html).toContain(`${AGING_FOUR_BLOCKS_BASE.title}: sin definir`);
     expect(html).toContain("No se puede validar hasta completar el marco de la línea");
-    expect(html).toContain("«Marco de evaluación de la línea»");
+    expect(html).toContain("«Aceptar preselección COMPÁS del marco»");
     expect(html).toMatch(/<button type="button" disabled="">Validar y guardar versión actual<\/button>/);
   });
 

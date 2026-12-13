@@ -66,3 +66,12 @@ describe("Asistente de propuestas en Inicio", () => {
     expect(readOnly).not.toContain("Aceptar las propuestas de COMPÁS");
   });
 });
+
+describe("Marco pendiente visible sin abrir la línea (13/12/2026)", () => {
+  it("ofrece aceptar la preselección del marco en la cabecera de la línea", () => {
+    const module = ACTION_PLAN_CATALOG.find(m => m.id === EMOTIONAL_WELLBEING_MODULE.id)!;
+    const draft = createIncludedActionPlanDraft(module, "m", undefined, "2026-12-13");
+    const html = renderToStaticMarkup(createElement(PlanPreparationPanel, { module, municipalityId: "m", adoption: "adopted", draft, onChange: () => {}, renderWorksheet: () => null }));
+    expect(html.indexOf("Aceptar preselección COMPÁS del marco")).toBeLessThan(html.indexOf("pcm-line-fold"));
+  });
+});

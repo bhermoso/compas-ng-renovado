@@ -103,7 +103,7 @@ export function PlanDocumentActions({municipalityId,active,versions=[],worksheet
      <p><strong>Marco de evaluación</strong> · exigible para validar: en cada línea, pregunta, momento de medición y línea base de cada objetivo incluido, y responsable de evaluación.</p>
      <ul>{lines.map(l=><li key={l.id}>{l.title}: {l.status.state==="complete"?"completo":l.status.state==="missing"?"sin definir":`incompleto, falta ${l.status.missing.join(", ")}`}</li>)}</ul>
      {pending.length>0&&<p role="alert" className="phase-blocked-notice">No se puede validar hasta completar el marco de {pending.length===1?"la línea":"las líneas"} {pending.map(l=>`«${l.title}»`).join(", ")}.
-      Se completa en «Líneas e indicadores», dentro de cada línea, en «Marco de evaluación de la línea».</p>}
+      Se completa en «Líneas e indicadores» con el botón «Aceptar preselección COMPÁS del marco» de cada línea, o desde Inicio con «Aceptar las propuestas de COMPÁS».</p>}
     </div>}
     <label>Persona que valida técnicamente<input value={name} onChange={e=>setName(e.target.value)}/></label>
     <button type="button" disabled={busy||!onValidate||!active.length||pending.length>0} onClick={validate}>Validar y guardar versión actual</button>
