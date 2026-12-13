@@ -7,6 +7,7 @@ import { evaluationFrameworkStatus } from "../src/domain/action-plan-catalog/Pla
 import { buildDefinitiveActionPlanProjection } from "../src/domain/action-plan-catalog/DefinitiveActionPlanProjection";
 import type { LecturaEstrategicaLocal } from "../src/domain/strategic-scenario";
 import { LECTURA_COMPLEJA } from "./strategic-scenario-fixtures";
+import { createCorrespondence } from "../src/application/action-plan/recommendationLineCorrespondence";
 
 const LECTURA: LecturaEstrategicaLocal = { ...LECTURA_COMPLEJA, escenarios: [], hasTranslatableContent: false };
 const lines = ACTION_PLAN_CATALOG.map(municipalChoiceLine);
@@ -16,7 +17,13 @@ const recommendations = [
   { id: "R3", text: "Tabaco, alcohol, otras drogas y pantallas. Conocer el consumo." },
 ];
 const NOW = "2026-12-12T18:00:00.000Z";
-const base = () => ({ workspace: createCompleteMunicipalityWorkspace({ id: "m", name: "Ensayo" }), municipalityId: "m", profileId: "p1",
+const lineId = (re: RegExp) => lines.find(l => re.test(l.title))!;
+// Tabla declarada por el responsable: COMPÁS no la propone (13/12/2026).
+const declared = (validate: boolean) => createCorrespondence({ municipalityId: "m", profileId: "p1", lines, recordedBy: "Blas", validate, now: "2026-12-12T17:00:00.000Z", rows: [
+  { recommendationId: "R1", moduleId: lineId(/bienestar emocional/i).moduleId, specificCodes: lineId(/bienestar emocional/i).generals[0].specifics.slice(0, 2).map(s => s.code) },
+  { recommendationId: "R3", moduleId: lineId(/adicciones/i).moduleId, specificCodes: [] },
+] });
+const base = () => ({ workspace: { ...createCompleteMunicipalityWorkspace({ id: "m", name: "Ensayo" }), recommendationLineCorrespondences: [declared(true)] }, municipalityId: "m", profileId: "p1",
   recommendations, catalog: ACTION_PLAN_CATALOG, lines, lectura: LECTURA, decisionStale: false, author: "Blas", now: NOW });
 
 describe("Asistente de propuestas de COMPÁS", () => {
@@ -55,12 +62,19 @@ describe("Asistente de propuestas de COMPÁS", () => {
 import { runCompasAutopilot as runEmpty } from "../src/application/action-plan/compasAutopilot";
 import { ACTION_PLAN_CATALOG as CATALOG_EMPTY } from "../src/domain/action-plan-catalog/ActionPlanCatalog";
 import { municipalChoiceLine as lineEmpty } from "../src/application/action-plan/municipalChoice";
-describe("Perfil sin recomendaciones que nombren una línea", () => {
-  it("no lanza error: deja la tabla bloqueada", () => {
+describe("Sin tabla declarada por el responsable", () => {
+  it("se detiene en la tabla y no la propone", () => {
     const result = runEmpty({ workspace: {} as never, municipalityId: "m", profileId: "p",
       recommendations: [{ id: "R1", text: "Conocer. Salud sexual. Conocer la situación." }],
       catalog: CATALOG_EMPTY, lines: CATALOG_EMPTY.map(lineEmpty), decisionStale: false, author: "Blas", now: "2026-12-13T07:00:00Z" });
-    expect(result.steps[0].blocked).toContain("se declara a mano");
+    expect(result.steps[0].blocked).toContain("Falta la tabla de correspondencias");
     expect(result.applied).toEqual([]);
+  });
+});
+describe("Tabla en borrador", () => {
+  it("pide validarla y no avanza", () => {
+    const r = runCompasAutopilot({ ...base(), workspace: { ...base().workspace, recommendationLineCorrespondences: [declared(false)] } });
+    expect(r.steps[0].blocked).toContain("borrador");
+    expect(r.applied).toEqual([]);
   });
 });

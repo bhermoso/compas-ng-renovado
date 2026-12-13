@@ -7,10 +7,9 @@ import { createDeliberativePrioritySelection } from "../../domain/deliberative-p
 import type { LecturaEstrategicaLocal } from "../../domain/strategic-scenario/LecturaEstrategicaLocal";
 import type { MunicipalityWorkspace } from "../../domain/workspace";
 import { compasPlanDrafts, compasPrioritisation } from "./compasPrioritisation";
-import type { ProposalAsset } from "./lineProposalSources";
-import { correspondenceFromGeneral, proposeCorrespondenceRows, proposeUnaddressedNeeds } from "./correspondenceProposal";
+import { proposeUnaddressedNeeds } from "./correspondenceProposal";
 import type { MunicipalChoiceLine } from "./municipalChoice";
-import { appliedCorrespondence, createCorrespondence, latestCorrespondence } from "./recommendationLineCorrespondence";
+import { appliedCorrespondence, latestCorrespondence } from "./recommendationLineCorrespondence";
 
 /**
  * Asistente de propuestas de COMPÁS (decisión del responsable, 12/12/2026;
@@ -18,7 +17,8 @@ import { appliedCorrespondence, createCorrespondence, latestCorrespondence } fro
  * todas las propuestas pendientes del Perfil vigente al Plan de Acción y las
  * devuelve como un expediente nuevo, para guardarlo en una sola escritura:
  *
- * 1. tabla de correspondencias propuesta y validada, si no hay tabla validada;
+ * 1. tabla de correspondencias: no la propone; sin tabla validada por el
+ *    responsable, el asistente se detiene aquí;
  * 2. priorización COMPÁS aceptada, solo si no hay ninguna decisión registrada;
  * 3. objetivos preseleccionados en las líneas adoptadas sin decisiones;
  * 4. marco de evaluación preseleccionado donde falte;
@@ -41,8 +41,6 @@ export interface AutopilotContext {
   decisionStale: boolean;
   author: string;
   now: string;
-  /** Activos validados de Localiza Salud (§19). */
-  assets?: readonly ProposalAsset[];
 }
 
 export interface AutopilotStep { id: string; label: string; done: boolean; blocked?: string }
@@ -64,25 +62,16 @@ export function runCompasAutopilot(ctx: AutopilotContext): AutopilotResult {
     return { next: ws, applied, steps };
   }
 
-  // 1. Tabla de correspondencias.
-  let table = appliedCorrespondence(ws.recommendationLineCorrespondences, ctx.municipalityId, ctx.profileId);
-  if (table?.status === "validated") steps.push({ id: "tabla", label: "Tabla de correspondencias validada", done: true });
-  else if (!latestCorrespondence(ws.recommendationLineCorrespondences, ctx.municipalityId, ctx.profileId) &&
-    (table = correspondenceFromGeneral({ municipalityId: ctx.municipalityId, profileId: ctx.profileId, recommendations: ctx.recommendations, lines: ctx.lines, assets: ctx.assets ?? [] }))) {
-    ws = { ...ws, recommendationLineCorrespondences: [...(ws.recommendationLineCorrespondences ?? []), table] };
-    applied.push(`Tabla general de correspondencias aplicada (${table.rows.length} relaciones).`);
-    steps.push({ id: "tabla", label: "Tabla general de correspondencias", done: true });
-  } else {
-    const rows = proposeCorrespondenceRows(ctx.recommendations, ctx.lines, ctx.assets ?? []);
-    if (!rows.length) {
-      steps.push({ id: "tabla", label: "Tabla de correspondencias", done: false, blocked: "Ninguna recomendación del Perfil vigente nombra una línea del catálogo: la tabla se declara a mano en Priorización." });
-      return { next: ws, applied, steps };
-    }
-    table = createCorrespondence({ municipalityId: ctx.municipalityId, profileId: ctx.profileId, rows, lines: ctx.lines, recordedBy: author, validate: true, now: ctx.now });
-    ws = { ...ws, recommendationLineCorrespondences: [...(ws.recommendationLineCorrespondences ?? []), table] };
-    applied.push(`Tabla de correspondencias propuesta y validada (${table.rows.length} relaciones).`);
-    steps.push({ id: "tabla", label: "Tabla de correspondencias", done: true });
+  // 1. Tabla de correspondencias: la declara y valida el responsable en Priorización (13/12/2026).
+  const table = appliedCorrespondence(ws.recommendationLineCorrespondences, ctx.municipalityId, ctx.profileId);
+  if (table?.status !== "validated") {
+    const draft = latestCorrespondence(ws.recommendationLineCorrespondences, ctx.municipalityId, ctx.profileId);
+    steps.push({ id: "tabla", label: "Tabla de correspondencias", done: false, blocked: draft
+      ? "La tabla de correspondencias de este Perfil está en borrador: valídala en Priorización."
+      : "Falta la tabla de correspondencias: decláralas y valídalas en Priorización, recomendación por recomendación." });
+    return { next: ws, applied, steps };
   }
+  steps.push({ id: "tabla", label: "Tabla de correspondencias validada", done: true });
 
   // 2. Priorización.
   const existing = ws.deliberativePrioritySelection;

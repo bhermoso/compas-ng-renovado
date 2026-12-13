@@ -650,16 +650,9 @@ En todos los expedientes, cada paso de la cadena del Perfil al Plan de Acción
 llega con una propuesta de COMPÁS que se acepta en un clic o se cambia antes.
 Todo se registra con autoría y fecha y se puede deshacer.
 
-- **Tabla de correspondencias.** Sin tabla registrada, la tabla llega
-  propuesta: cada recomendación va a la línea del catálogo que nombra su
-  encabezado (bienestar emocional, actividad física y alimentación, cuidados y
-  personas mayores, tabaco y alcohol, equidad); dentro de la línea, hasta tres
-  objetivos específicos que comparten vocabulario propio con el texto de la
-  recomendación, sin contar el nombre de la línea ni las palabras que comparten
-  la mayoría de sus objetivos. Las recomendaciones de método no nombran
-  ninguna línea y quedan sin fila. Nada se registra hasta validar. Modifica la
-  regla del §15 bis según la cual COMPÁS no propone relaciones: COMPÁS propone,
-  una persona valida.
+- **Tabla de correspondencias.** No llega propuesta: la declara y valida el
+  responsable, recomendación por recomendación (§19, 13/12/2026). Los pasos
+  siguientes parten de ella.
 - **Objetivos de las líneas adoptadas por el Grupo Motor.** Mientras una
   línea adoptada no tenga decisiones, ofrece «Aceptar preselección COMPÁS» con
   los objetivos que la tabla validada relaciona con las recomendaciones
@@ -676,99 +669,54 @@ Todo se registra con autoría y fecha y se puede deshacer.
   expediente vigente: la elección del Perfil (aceptar su preselección), su
   validación técnica, el paso del Perfil al Plan y la validación del Plan. «Aceptar
   las propuestas de COMPÁS» calcula y guarda de una vez, en una sola escritura,
-  la tabla de correspondencias propuesta y validada, la priorización COMPÁS si no
+  sobre la tabla de correspondencias validada por el responsable, la priorización COMPÁS si no
   hay ninguna decisión registrada, los objetivos preseleccionados de las líneas
   adoptadas sin decisiones, el marco de evaluación preseleccionado y las
   necesidades no priorizadas propuestas. Antes de guardar enumera lo que hará.
   No sustituye una decisión del Grupo Motor, aunque se tomara sobre otra revisión
   del Perfil: en ese caso se detiene y remite a Priorización. No valida el Perfil
-  ni el Plan; ofrece sus botones de validación por separado.
+  ni el Plan; ofrece sus botones de validación por separado. Sin tabla validada
+  se detiene en ese paso y remite a Priorización (13/12/2026).
 
-## 19. Preselección de líneas y objetivos por el Perfil y los activos, con perspectiva de equidad — decisión del responsable de 2026-12-12
+## 19. La tabla de correspondencias la declara el responsable — decisión del responsable de 2026-12-13
 
-Rige para cualquier expediente. COMPÁS preselecciona líneas y objetivos del
-catálogo (cinco líneas: Envejecimiento saludable; Prevención y abordaje de las
-adicciones; Bienestar emocional y salud mental; Hábitos saludables; Equidad y
-reducción de las desigualdades en salud) en función del Perfil vigente y de los
-activos del municipio, siempre con perspectiva de reducción de las
-desigualdades en salud. Después, el Grupo Motor, o el responsable, acepta o no
-la preselección. COMPÁS propone; no decide ni valida.
+Sustituye la preselección de líneas y objetivos del 12/12/2026 y la tabla
+general de correspondencias (§20). Rige para cualquier expediente.
 
-19.1 Fuentes. Son dos y solo dos:
-- las recomendaciones del Perfil vigente que el equipo técnico no descartó;
-- los activos de Localiza Salud del municipio con validación declarada.
-  Un activo aporta a una línea según la tabla declarada y versionada
-  «temática de Localiza Salud → línea» (`lineProposalSources.ts`, versión
-  1.0.0). Esa tabla no se deduce del texto de cada activo. Una temática sin
-  línea no aporta.
+19.1 Sin heurística. COMPÁS no deduce del texto de las recomendaciones a qué
+línea u objetivo del catálogo corresponden: ni por las palabras de su
+encabezado, ni por las de su contenido, ni para decidir si una recomendación es
+de método o nombra un eje de desigualdad.
 
-19.2 Líneas.
-- Se preselecciona la línea que nombra el encabezado de la recomendación.
-- Si el encabezado no nombra ninguna línea, la línea se reconoce por el contenido de
-  la recomendación (su encabezado y su fundamento) con la tabla general (§20): se
-  propone la línea con más objetivos que reconocen ese contenido (al menos uno) y la que
-  se queda a un objetivo de ella, hasta dos,
-  y el motivo consta como «por su contenido». Las recomendaciones de método
-  (participación, datos, activos, seguimiento, continuidad) no se relacionan así
-  (13/12/2026).
-- Las líneas que solo apoyan los activos se presentan, con los activos que las
-  apoyan, para que el Grupo Motor las considere, pero no se preseleccionan:
-  la existencia de un recurso no es una necesidad identificada.
+19.2 Declaración. La tabla de correspondencias (§15 bis) llega vacía. El
+responsable relaciona cada recomendación del Perfil vigente con las líneas del
+catálogo que justifica y, si procede, con sus objetivos específicos, y la
+valida. Una recomendación sin línea marcada no se relaciona con el catálogo. La
+perspectiva de reducción de las desigualdades la aplica quien declara la
+tabla, marcando la línea de Equidad o los objetivos de equidad que procedan.
 
-19.3 Objetivos. En cada línea se preseleccionan hasta tres objetivos
-específicos: los que la tabla general de correspondencias (§20) relaciona con
-los temas de la recomendación o con las temáticas de los activos validados.
-Junto a cada objetivo consta por qué se preselecciona: la recomendación, los
-activos (por su nombre) o la perspectiva de equidad.
+19.3 Información junto a cada línea. La tabla muestra el texto completo de cada
+recomendación y, junto a cada línea, los activos de Localiza Salud del
+municipio con validación declarada que le corresponden según la tabla declarada
+y versionada «temática de Localiza Salud → línea» (`lineProposalSources.ts`,
+versión 1.0.0). Es información para decidir: no marca nada.
 
-19.4 Perspectiva de reducción de las desigualdades. Se aplica siempre:
-- Equidad dentro de cada línea. Si ningún objetivo preseleccionado de una línea
-  tiene perspectiva de equidad según la tabla general (§20), se añade el
-  objetivo de equidad de esa línea mejor apoyado por la recomendación y los
-  activos.
-- Línea de Equidad. Toda recomendación que nombre un eje de desigualdad se
-  relaciona también con la línea de Equidad, con todos sus objetivos.
-- Líneas sin objetivo de equidad. Si una línea propuesta no tiene ningún
-  objetivo de equidad en el catálogo, COMPÁS lo dice expresamente.
+19.4 Lo que se deriva de la tabla. Con la tabla validada, la priorización
+COMPÁS (§17), los objetivos de las líneas adoptadas, el marco de evaluación y
+las necesidades no priorizadas (§18) se derivan de lo declarado y se aceptan o
+no como hasta ahora. Sin tabla validada no hay priorización COMPÁS y el
+asistente de Inicio se detiene en ese paso.
 
-19.5 Límites.
-- La preselección se presenta en la tabla de correspondencias (§15 bis) y, una
-  vez validada esa tabla, en la priorización COMPÁS (§17). Nada queda registrado
-  hasta que una persona la valida o la cambia. Se deshace por el procedimiento
-  ordinario.
-- Una decisión del Grupo Motor no se sustituye nunca (§17).
-- La correspondencia es un criterio de propuesta. No acredita que un objetivo
-  o un activo vaya a producir efecto alguno.
+19.5 Límites. Una decisión del Grupo Motor no se sustituye nunca (§17). La
+correspondencia es un criterio de planificación; no acredita que un objetivo o
+un activo vaya a producir efecto alguno.
 
-## 20. Tabla general de correspondencias — decisión del responsable de 2026-12-12
+## 20. Tabla general de correspondencias — retirada el 2026-12-13
 
-20.1 Una tabla para todos los expedientes. COMPÁS mantiene una tabla general
-de correspondencias (`generalCorrespondence.ts`, versión 1.0.0). La tabla
-recorre todas las líneas y todos los objetivos específicos del catálogo vigente
-del Plan de Acción. Para cada objetivo declara:
-- los temas de una recomendación del Perfil que lo justifican;
-- las temáticas de Localiza Salud cuyos activos le aportan capacidad;
-- si tiene perspectiva de reducción de las desigualdades.
-
-20.2 Validación. La valida el responsable una vez, y la validación queda
-registrada en el repositorio con su nombre, la fecha y la huella del catálogo.
-Mientras no se valide, es una propuesta y cada expediente valida su propia
-tabla (§15 bis).
-
-20.3 Aplicación. Validada, vale para cualquier expediente. Un expediente sin
-tabla propia aplica la tabla general a las recomendaciones de su Perfil vigente
-y a sus activos validados. El resultado cuenta como tabla validada a efectos de
-la priorización COMPÁS (§17). Un expediente puede registrar una tabla propia,
-que prevalece sobre la general.
-
-20.4 Cambio del catálogo. Si cambia una línea, un objetivo o su redacción, la
-huella deja de coincidir. La tabla general deja de aplicarse, y Priorización lo
-avisa con el botón «Revisar la tabla general», que muestra los objetivos sin
-correspondencia y los retirados. Se aplica de nuevo cuando el responsable la
-revisa y la valida.
-
-20.5 Lugar. La tabla general se presenta en Priorización, desplegable
-«Priorización COMPÁS», encima de la tabla de correspondencias del expediente.
+La tabla general del 12/12/2026 relacionaba cada objetivo del catálogo con
+temas buscados en el texto de las recomendaciones. Se retira por la decisión
+del §19: ningún expediente aplica una tabla que no haya declarado el
+responsable. Las tablas propias ya validadas de los expedientes se conservan.
 
 20.6 Revisión nueva del Perfil en Inicio (13/12/2026). Cuando el expediente tiene una
 revisión del Perfil creada a partir de la vigente y todavía no vigente, el asistente
