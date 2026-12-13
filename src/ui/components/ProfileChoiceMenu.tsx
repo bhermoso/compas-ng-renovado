@@ -96,6 +96,7 @@ export function ProfileChoiceMenu({ profile, previous, authorName, busy, onSave 
         <label><input type="radio" name={`choice-${p.id}`} checked={!decision} onChange={() => set(p.id, "pending")} /> Sin resolver</label>
         {decision === "discarded" && <label className="ep-choice__reason">Motivo del descarte · opcional<input value={reason} onChange={e => setReason(p.id, e.target.value)} /></label>}
       </fieldset>
+      {(profile.reviewFlags ?? []).filter(f => f.target === p.id).map((f, i) => <small key={`flag-${i}`} className="ep-choice__record ep-choice__record--flag">Marcada para revisar por el Actualizador: {f.reason}</small>)}
       {!saved && preselection.has(p.id) && draft[p.id]?.decision === preselection.get(p.id)?.decision && <small className="ep-choice__record">Preselección de COMPÁS: {preselection.get(p.id)!.basis}; sin guardar.</small>}
       {saved && <small className="ep-choice__record">{saved.decision === "chosen" ? "Elegida" : "Descartada"} por {saved.by} · {date(saved.at)}{saved.reason ? ` · ${saved.reason}` : ""}</small>}
       {before && <small className="ep-choice__record ep-choice__record--previous">En la revisión anterior: {before.decision === "chosen" ? "elegida" : "descartada"} por {before.by} · {date(before.at)}{before.reason ? ` · ${before.reason}` : ""}</small>}

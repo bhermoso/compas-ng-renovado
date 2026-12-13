@@ -1767,15 +1767,12 @@ export default function App() {
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
   })();
 
-  /** Asistente: hace vigente la revisión nueva y registra la preselección de sus propuestas (13/12/2026). */
+  /** Asistente: hace vigente la revisión nueva, sin registrar elecciones: la elección es un paso aparte (13/12/2026). */
   async function handleAssistantAdoptRevision() {
     const library = workspace.externalProfileLibrary;
     const revision = newerProfileRevision;
     if (!library || !revision) throw new Error("No hay revisión nueva.");
-    const previous = library.profiles.find(p => p.id === revision.revisionOf);
-    const inputs = [...preselectProfileChoices(revision, previous)].map(([target, p]) => ({ target, decision: p.decision, reason: "" }));
-    const updated = inputs.length ? recordProfileChoices(revision, inputs, actorName(), new Date().toISOString()) : revision;
-    await handleSaveExternalProfiles({ ...library, activeId: revision.id, profiles: library.profiles.map(p => p.id === updated.id ? updated : p) });
+    await handleSaveExternalProfiles({ ...library, activeId: revision.id });
   }
 
   async function handleAssistantValidateProfile() {

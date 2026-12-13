@@ -68,7 +68,7 @@ export function runCompasAutopilot(ctx: AutopilotContext): AutopilotResult {
     const draft = latestCorrespondence(ws.recommendationLineCorrespondences, ctx.municipalityId, ctx.profileId);
     steps.push({ id: "tabla", label: "Tabla de correspondencias", done: false, blocked: draft
       ? "La tabla de correspondencias de este Perfil está en borrador: valídala en Priorización."
-      : "Falta la tabla de correspondencias: decláralas y valídalas en Priorización, recomendación por recomendación." });
+      : "Falta la tabla de correspondencias: declárala y valídala en Priorización, recomendación por recomendación." });
     return { next: ws, applied, steps };
   }
   steps.push({ id: "tabla", label: "Tabla de correspondencias validada", done: true });

@@ -16,6 +16,15 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
   a una» con el mismo menú de la pestaña del Perfil (registro con autoría y
   fecha, historial, motivo del descarte). Abierto mientras quedan propuestas sin
   resolver; disponible hasta que el Perfil se valida.
+- Correcciones observadas al recorrer los expedientes:
+  - «Revisión nueva del Perfil» en Inicio ya no registra la preselección al hacer
+    vigente la revisión: la elección es el paso siguiente (CONTRACT-ACTION-PLAN-CATALOG §20.6).
+  - «Establecer como vigente» en «Gestión y versiones» mostraba después la revisión
+    anterior; ahora muestra la nueva vigente.
+  - El menú de elección muestra junto a cada propuesta las marcas del Actualizador
+    (en Alfacar 0.13.0, R4 no las mostraba).
+  - Tabla de correspondencias: el título de la recomendación ya no es su tipo
+    («Contrastar»); aviso de Inicio con la concordancia corregida («declárala»).
 - Alfacar: la revisión 0.13.0 se estableció como vigente desde «Gestión y
   versiones», sin registrar elecciones (autorización del responsable).
 

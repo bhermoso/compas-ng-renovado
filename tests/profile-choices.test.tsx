@@ -262,3 +262,12 @@ describe("Aceptar preselección COMPÁS", () => {
     expect(validated).not.toContain("Aceptar preselección COMPÁS");
   });
 });
+
+describe("Marcas del Actualizador en el menú de elección (13/12/2026)", () => {
+  it("muestra junto a la propuesta por qué está marcada para revisar", () => {
+    const p = profile();
+    const target = profileProposals(p).find(x => x.kind === "recommendation")!.id;
+    const html = renderToStaticMarkup(createElement(ProfileChoiceMenu, { profile: { ...p, reviewFlags: [{ target, reason: "conserva la redacción anterior" }] }, authorName: "Blas", busy: false, onSave: () => {} }));
+    expect(html).toContain("Marcada para revisar por el Actualizador: conserva la redacción anterior");
+  });
+});

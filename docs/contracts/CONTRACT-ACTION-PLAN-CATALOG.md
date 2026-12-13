@@ -722,7 +722,8 @@ responsable. Las tablas propias ya validadas de los expedientes se conservan.
 20.6 Revisión nueva del Perfil en Inicio (13/12/2026). Cuando el expediente tiene una
 revisión del Perfil creada a partir de la vigente y todavía no vigente, el asistente
 de Inicio la presenta como primer paso, con lo que trae marcado para revisar, y
-propone «Establecer como vigente y aceptar la preselección». Al aceptarla, la
-revisión pasa a vigente y se registra la preselección de sus propuestas con autoría y
-fecha. La revisión anterior se conserva y se puede volver a ella en «Gestión y
+propone «Establecer como vigente». Al aceptarla, la revisión pasa a vigente sin
+registrar ninguna elección: sus conclusiones y recomendaciones se eligen después, en
+el paso «Elección del equipo técnico», una a una o aceptando la preselección
+(corrección del 13/12/2026). La revisión anterior se conserva y se puede volver a ella en «Gestión y
 versiones». La validación técnica sigue siendo un paso aparte.

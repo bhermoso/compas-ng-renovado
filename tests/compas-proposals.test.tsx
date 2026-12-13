@@ -99,7 +99,8 @@ describe("Asistente: revisión nueva del Perfil (13/12/2026)", () => {
       onAdoptRevision: async () => {}, onOpen: () => {},
     }));
     expect(html).toContain("Revisión nueva del Perfil");
-    expect(html).toContain("Establecer como vigente y aceptar la preselección");
+    expect(html).toContain(">Establecer como vigente</button>");
+    expect(html).toContain("la elección de sus propuestas se hace después");
     expect(html).toContain("Marcadas para revisar: R3");
   });
 });

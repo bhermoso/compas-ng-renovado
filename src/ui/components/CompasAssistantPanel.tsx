@@ -48,12 +48,12 @@ export function CompasAssistantPanel({ municipalityName, profile, planPreview, p
   if (newerRevision) {
     items.push({
       key: "revision", title: "Revisión nueva del Perfil",
-      state: `«${newerRevision.title}» está creada y en revisión; la vigente sigue siendo la anterior. COMPÁS propone hacerla vigente y preseleccionar sus propuestas${newerRevision.flagged.length ? `. Marcadas para revisar: ${newerRevision.flagged.join(", ")}` : ""}.`,
+      state: `«${newerRevision.title}» está creada y en revisión; la vigente sigue siendo la anterior. COMPÁS propone hacerla vigente; la elección de sus propuestas se hace después, en el paso siguiente${newerRevision.flagged.length ? `. Marcadas para revisar: ${newerRevision.flagged.join(", ")}` : ""}.`,
       done: false,
       action: onAdoptRevision ? <button type="button" disabled={busy} onClick={() => {
-        if (!window.confirm(`¿Establecer «${newerRevision.title}» como vigente y registrar la preselección de sus propuestas? La revisión anterior se conserva y se puede volver a ella en «Gestión y versiones».`)) return;
-        void run(onAdoptRevision, "Revisión nueva vigente y preselección registrada. Queda validarla.");
-      }}>Establecer como vigente y aceptar la preselección</button> : <button type="button" onClick={() => onOpen("perfil")}>Abrir Perfil</button>,
+        if (!window.confirm(`¿Establecer «${newerRevision.title}» como vigente? No se registra ninguna elección. La revisión anterior se conserva y se puede volver a ella en «Gestión y versiones».`)) return;
+        void run(onAdoptRevision, "Revisión nueva vigente. Queda elegir sus propuestas y validarla.");
+      }}>Establecer como vigente</button> : <button type="button" onClick={() => onOpen("perfil")}>Abrir Perfil</button>,
     });
   }
   if (!profile) {
