@@ -44,3 +44,9 @@ en `SUPPORT_DOCUMENTS`.
 `epvsa-seguimiento.txt` se extrae con `pdftotext -layout` de las páginas 14 y
 16 del seguimiento EPVSA. En la página 14 la extracción `-raw` pierde los
 espacios de la cabecera del indicador infantil.
+
+`epvsa-p02.txt` y `epvsa-p04.txt` a `epvsa-p15.txt`, junto con
+`epvsa-programas.txt` («Programas por ámbito o sector de actividad»), se
+extrajeron el 13/12/2026 con `pdftotext -raw` de los PDF oficiales descargados
+ese día de la ficha de la Estrategia. Son la fuente de
+`src/domain/agenda/epvsaProgramMeasures.ts`.

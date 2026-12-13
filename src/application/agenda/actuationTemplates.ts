@@ -10,6 +10,7 @@ import {
   HISTORIC_LINES, HISTORIC_PROGRAM_LINKS, type HistoricLine,
 } from "../../domain/agenda/historicEpvsaStructure";
 import { emptyResult, emptyTracking } from "./agendaActuations";
+import { EPVSA_PROGRAMS, EPVSA_PROGRAM_MEASURES } from "../../domain/agenda/epvsaProgramMeasures";
 
 /**
  * Repositorio de actuaciones-tipo (CONTRACT-ACTUATION-TEMPLATES). Funciones puras.
@@ -63,6 +64,33 @@ export function historicTemplates(): ActuationTemplate[] {
   return [...catalog, ...detailed];
 }
 
+/** Etiqueta corta de una medida: su primera frase, o el comienzo si es larga. El texto completo va en la descripción. */
+function measureLabel(text: string): string {
+  const first = text.split(/(?<=[a-záéíóúñ)])\. (?=[A-ZÁÉÍÓÚ])/)[0];
+  if (first.length <= 160) return first.replace(/\.$/, "");
+  const cut = first.slice(0, 157);
+  return `${cut.slice(0, cut.lastIndexOf(" "))}…`;
+}
+
+/** Medidas literales de los quince programas de la EPVSA, verificadas contra sus PDF (13/12/2026). */
+export function epvsaTemplates(): ActuationTemplate[] {
+  const historic = new Map(HISTORIC_PROGRAMS.map((p) => [p.code, p]));
+  return EPVSA_PROGRAM_MEASURES.map((m) => {
+    const program = EPVSA_PROGRAMS.find((p) => p.code === m.program);
+    const short = historic.get(m.program)?.shortName || program?.name || m.program;
+    return {
+      id: `epvsa:${m.program}-${String(m.number).padStart(2, "0")}`,
+      origin: "epvsa" as const,
+      name: measureLabel(m.text),
+      code: `${m.program} · medida ${m.number}`,
+      program: `${m.program} · ${short}`,
+      sourceLabel: `EPVSA 2024-2030, programa ${m.program}${m.section ? ` (${m.section})` : ""}, medida ${m.number}, p. ${m.page}. Texto literal.`,
+      description: m.text,
+      epvsaLine: lineLabel(HISTORIC_PROGRAM_LINKS[m.program]?.lineCode),
+    };
+  });
+}
+
 export interface TemplateFilter {
   query?: string;
   program?: string;
@@ -72,7 +100,7 @@ export interface TemplateFilter {
 /** Catálogo completo: propias primero, después las heredadas. */
 export function listTemplates(own: readonly ActuationTemplate[], filter: TemplateFilter = {}): ActuationTemplate[] {
   const q = norm(clean(filter.query));
-  return [...own, ...historicTemplates()].filter((t) => {
+  return [...own, ...epvsaTemplates(), ...historicTemplates()].filter((t) => {
     if (filter.origin && t.origin !== filter.origin) return false;
     if (filter.program && t.program !== filter.program) return false;
     if (!q) return true;
@@ -113,6 +141,7 @@ export function catalogAmbitos(): string[] {
 export function epvsaCatalogTree(filter: CatalogFilter = {}): CatalogLineNode[] {
   const q = norm(clean(filter.query));
   const all = historicTemplates().filter((t) => t.code);
+  const literal = epvsaTemplates();
   return HISTORIC_LINES.filter((l) => !filter.lineCode || l.code === filter.lineCode).map((line) => {
     const programs: CatalogProgramNode[] = [];
     for (const code of line.programCodes) {
@@ -120,8 +149,9 @@ export function epvsaCatalogTree(filter: CatalogFilter = {}): CatalogLineNode[] 
       if (!program) continue;
       if (filter.ambito && program.ambito !== filter.ambito) continue;
       if (filter.programCode && program.code !== filter.programCode) continue;
-      const templates = all.filter((t) => t.code?.startsWith(`${code}-`)).filter((t) =>
-        !q || norm([t.name, t.code, program.name, program.shortName].join(" ")).includes(q));
+      // Primero las medidas literales del programa en la EPVSA; después las heredadas del histórico.
+      const templates = [...literal.filter((t) => t.id.startsWith(`epvsa:${code}-`)), ...all.filter((t) => t.code?.startsWith(`${code}-`))].filter((t) =>
+        !q || norm([t.name, t.code, t.description, program.name, program.shortName].join(" ")).includes(q));
       if (q && !templates.length) continue;
       programs.push({
         code, name: program.name, shortName: program.shortName, ambito: program.ambito,
@@ -133,7 +163,7 @@ export function epvsaCatalogTree(filter: CatalogFilter = {}): CatalogLineNode[] 
 }
 
 export function templatePrograms(own: readonly ActuationTemplate[]): string[] {
-  return Array.from(new Set([...own, ...historicTemplates()].map((t) => t.program).filter((p): p is string => !!p)));
+  return Array.from(new Set([...own, ...epvsaTemplates(), ...historicTemplates()].map((t) => t.program).filter((p): p is string => !!p)));
 }
 
 export interface InstantiateInput {

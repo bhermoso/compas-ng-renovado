@@ -7,6 +7,41 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-13 · Medidas literales de los quince programas de la EPVSA
+
+**Hechos observados.**
+- El catálogo de actuaciones-tipo procedía del histórico, sin verificar contra
+  la EPVSA, y el repositorio solo tenía los programas P01 y P03.
+- Se descargaron de la ficha oficial de la Estrategia los programas P02 y P04
+  a P15 (versión de 2 de abril de 2024) y el documento de programas.
+
+**Cambios.**
+- `epvsaProgramMeasures.ts`: 326 medidas literales, con su programa, número,
+  apartado y página.
+- Una prueba comprueba el inicio y el final de cada medida contra el texto
+  extraído.
+- El repositorio de actuaciones-tipo las ofrece con el origen «EPVSA, texto
+  literal», en cada programa antes que las heredadas.
+- Contrato: CONTRACT-ACTUATION-TEMPLATES §3.
+
+**Ampliación del mismo día (decisión del responsable: «cualquier acción-tipo
+que incluyan el resto de estrategias, planes estratégicos y documentación
+estratégica»).**
+- `strategicActions.ts` reúne 1.113 acciones literales de ocho instrumentos:
+  ESA 2030, ESCA, PESMA-A, Plan de mayores, Plan de Infancia, Marco de las
+  Soledades, Plan de Acción de Salud Mental y Plan de Prevención del Suicidio.
+- En el repositorio aparecen en la vista «Otros instrumentos estratégicos», que
+  se carga aparte.
+- Plan de mayores: el PDF no codifica los dígitos. Su texto se tomó por
+  reconocimiento óptico y se comprobó letra a letra; 13 medidas sin dígitos
+  recuperables quedan fuera.
+- Los instrumentos sin acciones propias constan en el contrato (§3,
+  «Instrumentos sin acciones-tipo»).
+
+**No verificado.** La extracción automática se comprueba en el inicio y el
+final de cada acción, no en su interior. Las acciones largas revisadas a mano
+no mostraban texto ajeno.
+
 ## 2026-12-13 · Marco de evaluación por menús en todos los expedientes
 
 **Decisión del responsable.** Tiene que haber armonía entre expedientes: el

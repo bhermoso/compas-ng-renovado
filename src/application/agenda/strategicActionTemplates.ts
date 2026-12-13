@@ -1,0 +1,44 @@
+import type { ActuationTemplate } from "../../domain/agenda/ActuationTemplate";
+import { STRATEGIC_ACTIONS, STRATEGIC_INSTRUMENTS } from "../../domain/agenda/strategicActions";
+
+/**
+ * Acciones-tipo literales de los instrumentos estratégicos distintos de la EPVSA (13/12/2026;
+ * CONTRACT-ACTUATION-TEMPLATES §3). Se cargan aparte, al abrir su vista, para no pesar en el resto.
+ */
+const norm = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+function label(text: string): string {
+  const first = text.split(/\n/)[0].split(/(?<=[a-záéíóúñ)])\. (?=[A-ZÁÉÍÓÚ])/)[0];
+  if (first.length <= 160) return first.replace(/\.$/, "");
+  const cut = first.slice(0, 157);
+  return `${cut.slice(0, cut.lastIndexOf(" "))}…`;
+}
+
+export interface StrategicTemplateGroup { id: string; title: string; scope: string; templates: ActuationTemplate[] }
+
+export function strategicTemplates(): ActuationTemplate[] {
+  return STRATEGIC_ACTIONS.map((a, index) => {
+    const instrument = STRATEGIC_INSTRUMENTS.find((i) => i.id === a.instrument)!;
+    const where = Object.values(a.context).join(" · ");
+    return {
+      id: `estrategico:${a.instrument}:${a.code ?? "n"}:${index}`,
+      origin: "estrategico" as const,
+      name: label(a.text),
+      ...(a.code ? { code: a.code } : {}),
+      program: instrument.title,
+      sourceLabel: `${instrument.title}${a.code ? `, ${a.code}` : ""}, p. ${a.page}. Texto literal.${where ? ` ${where}` : ""}`,
+      description: a.text,
+    };
+  });
+}
+
+export function strategicTemplateGroups(filter: { query?: string; instrument?: string } = {}): StrategicTemplateGroup[] {
+  const q = norm(filter.query?.trim() ?? "");
+  const all = strategicTemplates();
+  return STRATEGIC_INSTRUMENTS.filter((i) => !filter.instrument || i.id === filter.instrument).map((i) => ({
+    id: i.id, title: i.title, scope: i.scope,
+    templates: all.filter((t) => t.program === i.title && (!q || norm(`${t.description} ${t.sourceLabel} ${t.code ?? ""}`).includes(q))),
+  })).filter((g) => g.templates.length > 0);
+}
+
+export const strategicInstrumentOptions = () => STRATEGIC_INSTRUMENTS.map((i) => ({ id: i.id, title: i.title }));
