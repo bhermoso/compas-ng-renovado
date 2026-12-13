@@ -78,3 +78,13 @@ describe("Padul: el fundamento no convierte en recomendación de método (13/12/
     expect(rows.map(r => r.moduleId)).toContain(lineOf(/h[aá]bitos/i).moduleId);
   });
 });
+
+describe("Padul con el texto tal como llega (sin título propio, 13/12/2026)", () => {
+  it("R2 y R3 se relacionan por su contenido", () => {
+    const r2 = "Contrastar. Revisar la cobertura de las actuaciones de prevención y seguimiento cardiovascular que ya se realizan y contrastar la morbilidad con un corte municipal reciente.";
+    const r3 = "Contrastar. Revisar cómo llegan la información y la orientación sobre los apoyos existentes ante el desempleo, especialmente cuando se prolonga y en la sección 01-001.";
+    const { rows } = proposeCorrespondence([{ id: "R2", text: r2, body: r2 }, { id: "R3", text: r3, body: r3 }], lines);
+    expect(rows.filter(r => r.recommendationId === "R2").map(r => r.moduleId)).toContain(lineOf(/h[aá]bitos/i).moduleId);
+    expect(rows.filter(r => r.recommendationId === "R3").length).toBeGreaterThan(0);
+  });
+});
