@@ -43,7 +43,10 @@ export interface AutopilotContext {
   now: string;
 }
 
-export interface AutopilotStep { id: string; label: string; done: boolean; blocked?: string }
+/** Qué resuelve un paso bloqueado: lo usa Inicio para ofrecer cómo avanzar (§21). */
+export type AutopilotResolution = "perfil" | "eleccion" | "tabla" | "grupo-motor" | "lectura" | "priorizacion";
+
+export interface AutopilotStep { id: string; label: string; done: boolean; blocked?: string; resolve?: AutopilotResolution }
 
 export interface AutopilotResult {
   next: MunicipalityWorkspace;
@@ -58,7 +61,7 @@ export function runCompasAutopilot(ctx: AutopilotContext): AutopilotResult {
   const author = ctx.author.trim();
 
   if (!ctx.profileId || ctx.recommendations.length === 0) {
-    steps.push({ id: "tabla", label: "Tabla de correspondencias", done: false, blocked: "Hace falta un Perfil vigente con recomendaciones elegidas." });
+    steps.push({ id: "tabla", label: "Tabla de correspondencias", done: false, blocked: !ctx.profileId ? "Hace falta un Perfil vigente." : "El Perfil vigente no tiene recomendaciones sin descartar: revisa la elección del equipo técnico.", resolve: !ctx.profileId ? "perfil" : "eleccion" });
     return { next: ws, applied, steps };
   }
 
@@ -67,8 +70,8 @@ export function runCompasAutopilot(ctx: AutopilotContext): AutopilotResult {
   if (table?.status !== "validated") {
     const draft = latestCorrespondence(ws.recommendationLineCorrespondences, ctx.municipalityId, ctx.profileId);
     steps.push({ id: "tabla", label: "Tabla de correspondencias", done: false, blocked: draft
-      ? "La tabla de correspondencias de este Perfil está en borrador: valídala en Priorización."
-      : "Falta la tabla de correspondencias: declárala y valídala en Priorización, recomendación por recomendación." });
+      ? "La tabla de correspondencias de este Perfil está en borrador: revísala y valídala."
+      : "Falta la tabla de correspondencias: declárala y valídala, recomendación por recomendación.", resolve: "tabla" });
     return { next: ws, applied, steps };
   }
   steps.push({ id: "tabla", label: "Tabla de correspondencias validada", done: true });
@@ -76,13 +79,13 @@ export function runCompasAutopilot(ctx: AutopilotContext): AutopilotResult {
   // 2. Priorización.
   const existing = ws.deliberativePrioritySelection;
   if (existing && existing.modality !== "compas" && ctx.decisionStale) {
-    steps.push({ id: "priorizacion", label: "Decisión del Grupo Motor", done: false, blocked: "El Grupo Motor decidió sobre otra revisión del Perfil: hay que confirmar o actualizar su decisión en Priorización. COMPÁS no la sustituye." });
+    steps.push({ id: "priorizacion", label: "Decisión del Grupo Motor", done: false, blocked: "El Grupo Motor decidió sobre otra revisión del Perfil: hay que confirmar o actualizar su decisión en Priorización. COMPÁS no la sustituye.", resolve: "grupo-motor" });
     return { next: ws, applied, steps };
   }
   if (!existing) {
     const proposal = compasPrioritisation(ctx.lines, table, ctx.recommendations.map(r => r.id));
     if (!proposal || !ctx.lectura) {
-      steps.push({ id: "priorizacion", label: "Priorización", done: false, blocked: !ctx.lectura ? "El Perfil vigente todavía no se ha leído en el expediente." : "La tabla no relaciona ninguna recomendación con líneas del catálogo." });
+      steps.push({ id: "priorizacion", label: "Priorización", done: false, blocked: !ctx.lectura ? "El Perfil vigente todavía no se ha leído en el expediente." : "La tabla no relaciona ninguna recomendación con líneas del catálogo.", resolve: !ctx.lectura ? "lectura" : "tabla" });
       return { next: ws, applied, steps };
     }
     const result = createDeliberativePrioritySelection({
@@ -94,7 +97,7 @@ export function runCompasAutopilot(ctx: AutopilotContext): AutopilotResult {
       decidedBy: author, decisionDate: ctx.now.slice(0, 10), now: ctx.now,
     });
     if (!result.ok) {
-      steps.push({ id: "priorizacion", label: "Priorización", done: false, blocked: result.violations.join(" ") });
+      steps.push({ id: "priorizacion", label: "Priorización", done: false, blocked: result.violations.join(" "), resolve: "priorizacion" });
       return { next: ws, applied, steps };
     }
     ws = { ...ws, deliberativePrioritySelection: result.selection };

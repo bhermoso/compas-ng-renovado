@@ -727,3 +727,31 @@ registrar ninguna elección: sus conclusiones y recomendaciones se eligen despu�
 el paso «Elección del equipo técnico», una a una o aceptando la preselección
 (corrección del 13/12/2026). La revisión anterior se conserva y se puede volver a ella en «Gestión y
 versiones». La validación técnica sigue siendo un paso aparte.
+
+## 21. Recorrido asistido del expediente — decisión del responsable de 2026-12-13
+
+Inicio presenta el recorrido completo del expediente vigente, en el orden del
+ciclo: Informe sobre la situación de salud; revisión nueva del Perfil, si la hay;
+elección del equipo técnico; validación técnica del Perfil; del Perfil al Plan de
+Acción; validación del Plan de Acción; Plan Local de Salud; implantación;
+evaluación. Señala el siguiente paso pendiente.
+
+21.1 Ningún paso pendiente queda sin salida. Donde el recorrido se interrumpe por
+falta de información o de una decisión, el paso dice qué falta y ofrece cómo
+avanzar, por este orden de preferencia:
+- la propuesta de COMPÁS, para aceptarla en un clic;
+- la herramienta para decidir en el mismo paso: el menú de elección del Perfil y
+  la tabla de correspondencias se declaran y validan en Inicio;
+- el acceso a la pantalla donde se resuelve: incorporar el Informe o el Perfil,
+  revisar el documento, confirmar o actualizar la decisión del Grupo Motor,
+  validar el Plan, abrir el Plan Local de Salud, el catálogo de actuaciones-tipo
+  o la evaluación.
+
+21.2 Un paso que depende de otro anterior lo dice y lleva a ese paso.
+
+21.3 Sin permiso de edición, el recorrido lo indica: para registrar hace falta
+recuperar el expediente compartido con permiso de edición.
+
+21.4 Límites. El recorrido no decide por nadie: no elige propuestas del Perfil sin
+que se acepte la preselección, no declara la tabla de correspondencias, no
+sustituye una decisión del Grupo Motor y no valida el Perfil ni el Plan.

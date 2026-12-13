@@ -7,6 +7,18 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-13 · Recorrido asistido del expediente en Inicio
+
+- Decisión del responsable: recorrido totalmente asistido; donde se interrumpa por
+  falta de información o de una decisión, una solución que permita avanzar
+  (CONTRACT-ACTION-PLAN-CATALOG §21).
+- Inicio recorre todo el ciclo (Informe, Perfil, elección, validación, del Perfil al
+  Plan, validación del Plan, Plan Local de Salud, implantación, evaluación) y señala
+  el siguiente paso. Cada paso pendiente ofrece la propuesta, la herramienta en el
+  mismo paso (elección del Perfil, tabla de correspondencias) o el acceso a donde se
+  resuelve (decisión del Grupo Motor, incorporar Informe o Perfil, agenda,
+  evaluación). Una prueba comprueba que ningún paso pendiente queda sin salida.
+
 ## 2026-12-13 · Elección del equipo técnico en Inicio
 
 - Decisión del responsable: la herramienta de elección de conclusiones y

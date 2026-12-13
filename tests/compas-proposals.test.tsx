@@ -104,3 +104,42 @@ describe("Asistente: revisión nueva del Perfil (13/12/2026)", () => {
     expect(html).toContain("Marcadas para revisar: R3");
   });
 });
+
+describe("Recorrido asistido: cada paso pendiente ofrece cómo avanzar (13/12/2026)", () => {
+  const pendingWithoutWay = (html: string) => html.split("<li ").slice(1)
+    .filter(li => li.startsWith('data-done="false"') && !/<button|<details/.test(li));
+  const base = { municipalityName: "M", planValidated: 0, onOpen: () => {} };
+  it("sin Informe ni Perfil", () => {
+    const html = renderToStaticMarkup(createElement(CompasAssistantPanel, { ...base, healthReport: false,
+      planPreview: { applied: [], blocked: "Hace falta un Perfil vigente.", resolve: "perfil" as const } }));
+    expect(html).toContain("Incorporar el Informe");
+    expect(html).toContain("Incorporar el Perfil");
+    expect(html).toContain("Siguiente paso:</strong> Informe sobre la situación de salud");
+    expect(pendingWithoutWay(html)).toEqual([]);
+  });
+  it("tabla sin declarar: la herramienta se ofrece en el mismo paso", () => {
+    const html = renderToStaticMarkup(createElement(CompasAssistantPanel, { ...base, healthReport: true,
+      profile: { title: "P", pending: 0, total: 4, validated: true },
+      planPreview: { applied: [], blocked: "Falta la tabla de correspondencias.", resolve: "tabla" as const },
+      correspondenceTool: createElement("p", null, "TABLA") }));
+    expect(html).toContain("Declarar la tabla de correspondencias aquí");
+    expect(html).toContain("TABLA");
+    expect(pendingWithoutWay(html)).toEqual([]);
+  });
+  it("decisión del Grupo Motor sobre otra revisión", () => {
+    const html = renderToStaticMarkup(createElement(CompasAssistantPanel, { ...base, healthReport: true,
+      profile: { title: "P", pending: 2, total: 4, validated: false },
+      planPreview: { applied: [], blocked: "El Grupo Motor decidió sobre otra revisión del Perfil.", resolve: "grupo-motor" as const },
+      onOpenGroupMotor: () => {} }));
+    expect(html).toContain("Confirmar o actualizar la decisión del Grupo Motor");
+    expect(pendingWithoutWay(html)).toEqual([]);
+  });
+  it("Plan validado: Plan Local de Salud, implantación y evaluación", () => {
+    const html = renderToStaticMarkup(createElement(CompasAssistantPanel, { ...base, healthReport: true, planValidated: 1,
+      profile: { title: "P", pending: 0, total: 4, validated: true }, planPreview: { applied: [] }, agendaCount: 0, evaluation: { rounds: 0, finalValidated: false } }));
+    expect(html).toContain("Abrir el Plan Local de Salud");
+    expect(html).toContain("Abrir el catálogo de actuaciones-tipo");
+    expect(html).toContain("Abrir Evaluación");
+    expect(pendingWithoutWay(html)).toEqual([]);
+  });
+});

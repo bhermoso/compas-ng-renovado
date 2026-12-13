@@ -4222,7 +4222,8 @@ export default function App() {
           let preview: ReturnType<typeof assistantRun>;
           try { preview = assistantRun(new Date().toISOString()); }
           catch (error) { preview = { next: workspace, applied: [], steps: [{ id: "error", label: "Propuestas", done: false, blocked: `COMPÁS no ha podido preparar las propuestas: ${error instanceof Error ? error.message : String(error)}` }] }; }
-          const blocked = preview.steps.find(step => step.blocked)?.blocked;
+          const blockedStep = preview.steps.find(step => step.blocked);
+          const blocked = blockedStep?.blocked;
           return <CompasAssistantPanel
             municipalityName={municipality.name}
             {...(choiceExternalProfile ? { profile: {
@@ -4231,7 +4232,30 @@ export default function App() {
               total: profileProposals(choiceExternalProfile).length,
               validated: choiceExternalProfile.status === "validated",
             } } : {})}
-            planPreview={{ applied: preview.applied, ...(blocked ? { blocked } : {}) }}
+            planPreview={{ applied: preview.applied, ...(blocked ? { blocked } : {}), ...(blockedStep?.resolve ? { resolve: blockedStep.resolve } : {}) }}
+            healthReport={runtime.workspace.healthReport !== undefined}
+            agendaCount={workspace.agendaActuations?.length ?? 0}
+            evaluation={(() => {
+              const rounds = (workspace.evaluationRounds ?? []).filter(round => round.municipalityId === municipality.id);
+              return { rounds: rounds.length, finalValidated: rounds.some(round => round.moment === "final" && round.status === "validated") };
+            })()}
+            onOpenGroupMotor={() => { setFocusGroupMotorDecision(true); setView("priorizacion"); }}
+            {...(blockedStep?.resolve === "tabla" && choiceExternalProfile ? { correspondenceTool: <CorrespondenceTablePanel
+              key={`inicio-${consultationMunicipalityId}-${choiceExternalProfile.id}-${correspondenceLatest?.id ?? "nueva"}`}
+              municipalityId={consultationMunicipalityId}
+              profileId={choiceExternalProfile.id}
+              profileValidated={choiceExternalProfile.status === "validated"}
+              recommendations={(choiceProfile?.recommendations ?? []).filter(r => compasRecommendationIds.includes(r.id))}
+              lines={choiceCatalogLines}
+              assets={proposalAssets}
+              {...(correspondenceLatest ? { latest: correspondenceLatest } : {})}
+              authorName={actorName()}
+              {...(canWriteConsultations ? { onSave: (table: RecommendationLineCorrespondence) => setWorkspace((prev) => ({
+                ...prev,
+                recommendationLineCorrespondences: [...(prev.recommendationLineCorrespondences ?? []), table],
+                updatedAt: new Date().toISOString(),
+              })) } : {})}
+            /> } : {})}
             planValidated={(workspace.validatedActionPlans ?? []).length}
             {...(newerProfileRevision ? { newerRevision: { title: newerProfileRevision.title, flagged: [...new Set((newerProfileRevision.reviewFlags ?? []).map(f => f.target))] } } : {})}
             {...(documentWriteAllowed && remoteClient.auth.currentUser ? {
@@ -4253,7 +4277,12 @@ export default function App() {
                 finally { setInicioChoiceBusy(false); }
               }}
             /> } : {})}
-            onOpen={target => { if (target === "plan") setPlanTab("resultante"); setView(target === "perfil" ? "psl" : target); }}
+            onOpen={target => {
+              if (target === "plan") setPlanTab("resultante");
+              if (target === "agenda") setAgendaFocusId(undefined);
+              setView(target === "perfil" ? "psl" : target);
+              window.scrollTo({ top: 0, behavior: "auto" });
+            }}
           />;
         })()}
         </div>}
