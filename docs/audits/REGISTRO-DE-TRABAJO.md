@@ -7,6 +7,39 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-13 · Recorrido asistido del expediente en Inicio
+
+- Decisión del responsable: recorrido totalmente asistido; donde se interrumpa por
+  falta de información o de una decisión, una solución que permita avanzar
+  (CONTRACT-ACTION-PLAN-CATALOG §21).
+- Inicio recorre todo el ciclo (Informe, Perfil, elección, validación, del Perfil al
+  Plan, validación del Plan, Plan Local de Salud, implantación, evaluación) y señala
+  el siguiente paso. Cada paso pendiente ofrece la propuesta, la herramienta en el
+  mismo paso (elección del Perfil, tabla de correspondencias) o el acceso a donde se
+  resuelve (decisión del Grupo Motor, incorporar Informe o Perfil, agenda,
+  evaluación). Una prueba comprueba que ningún paso pendiente queda sin salida.
+
+## 2026-12-13 · Elección del equipo técnico en Inicio
+
+- Decisión del responsable: la herramienta de elección de conclusiones y
+  recomendaciones, preceptiva antes de validar el Perfil, debe estar donde se
+  decide, en todos los expedientes.
+- Inicio, paso «Elección del equipo técnico»: desplegable «Elegir o descartar una
+  a una» con el mismo menú de la pestaña del Perfil (registro con autoría y
+  fecha, historial, motivo del descarte). Abierto mientras quedan propuestas sin
+  resolver; disponible hasta que el Perfil se valida.
+- Correcciones observadas al recorrer los expedientes:
+  - «Revisión nueva del Perfil» en Inicio ya no registra la preselección al hacer
+    vigente la revisión: la elección es el paso siguiente (CONTRACT-ACTION-PLAN-CATALOG §20.6).
+  - «Establecer como vigente» en «Gestión y versiones» mostraba después la revisión
+    anterior; ahora muestra la nueva vigente.
+  - El menú de elección muestra junto a cada propuesta las marcas del Actualizador
+    (en Alfacar 0.13.0, R4 no las mostraba).
+  - Tabla de correspondencias: el título de la recomendación ya no es su tipo
+    («Contrastar»); aviso de Inicio con la concordancia corregida («declárala»).
+- Alfacar: la revisión 0.13.0 se estableció como vigente desde «Gestión y
+  versiones», sin registrar elecciones (autorización del responsable).
+
 ## 2026-12-13 · La tabla de correspondencias la declara el responsable
 
 **Decisión del responsable:** «no quiero heurística en compás»; la tabla de

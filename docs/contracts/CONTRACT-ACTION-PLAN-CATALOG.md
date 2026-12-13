@@ -666,8 +666,9 @@ Todo se registra con autoría y fecha y se puede deshacer.
   línea adoptada; su justificación recoge solo la recomendación y la decisión
   con su fecha.
 - **Asistente en Inicio.** Inicio reúne lo que queda por decidir en el
-  expediente vigente: la elección del Perfil (aceptar su preselección), su
-  validación técnica, el paso del Perfil al Plan y la validación del Plan. «Aceptar
+  expediente vigente: la elección del Perfil (aceptar su preselección, o elegir y
+  descartar una a una en el mismo paso con el menú de elección, mientras el Perfil
+  no esté validado; 13/12/2026), su validación técnica, el paso del Perfil al Plan y la validación del Plan. «Aceptar
   las propuestas de COMPÁS» calcula y guarda de una vez, en una sola escritura,
   sobre la tabla de correspondencias validada por el responsable, la priorización COMPÁS si no
   hay ninguna decisión registrada, los objetivos preseleccionados de las líneas
@@ -721,7 +722,36 @@ responsable. Las tablas propias ya validadas de los expedientes se conservan.
 20.6 Revisión nueva del Perfil en Inicio (13/12/2026). Cuando el expediente tiene una
 revisión del Perfil creada a partir de la vigente y todavía no vigente, el asistente
 de Inicio la presenta como primer paso, con lo que trae marcado para revisar, y
-propone «Establecer como vigente y aceptar la preselección». Al aceptarla, la
-revisión pasa a vigente y se registra la preselección de sus propuestas con autoría y
-fecha. La revisión anterior se conserva y se puede volver a ella en «Gestión y
+propone «Establecer como vigente». Al aceptarla, la revisión pasa a vigente sin
+registrar ninguna elección: sus conclusiones y recomendaciones se eligen después, en
+el paso «Elección del equipo técnico», una a una o aceptando la preselección
+(corrección del 13/12/2026). La revisión anterior se conserva y se puede volver a ella en «Gestión y
 versiones». La validación técnica sigue siendo un paso aparte.
+
+## 21. Recorrido asistido del expediente — decisión del responsable de 2026-12-13
+
+Inicio presenta el recorrido completo del expediente vigente, en el orden del
+ciclo: Informe sobre la situación de salud; revisión nueva del Perfil, si la hay;
+elección del equipo técnico; validación técnica del Perfil; del Perfil al Plan de
+Acción; validación del Plan de Acción; Plan Local de Salud; implantación;
+evaluación. Señala el siguiente paso pendiente.
+
+21.1 Ningún paso pendiente queda sin salida. Donde el recorrido se interrumpe por
+falta de información o de una decisión, el paso dice qué falta y ofrece cómo
+avanzar, por este orden de preferencia:
+- la propuesta de COMPÁS, para aceptarla en un clic;
+- la herramienta para decidir en el mismo paso: el menú de elección del Perfil y
+  la tabla de correspondencias se declaran y validan en Inicio;
+- el acceso a la pantalla donde se resuelve: incorporar el Informe o el Perfil,
+  revisar el documento, confirmar o actualizar la decisión del Grupo Motor,
+  validar el Plan, abrir el Plan Local de Salud, el catálogo de actuaciones-tipo
+  o la evaluación.
+
+21.2 Un paso que depende de otro anterior lo dice y lleva a ese paso.
+
+21.3 Sin permiso de edición, el recorrido lo indica: para registrar hace falta
+recuperar el expediente compartido con permiso de edición.
+
+21.4 Límites. El recorrido no decide por nadie: no elige propuestas del Perfil sin
+que se acepte la preselección, no declara la tabla de correspondencias, no
+sustituye una decisión del Grupo Motor y no valida el Perfil ni el Plan.

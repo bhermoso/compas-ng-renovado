@@ -7,12 +7,23 @@ export interface AssistantProfileStep {
   validated: boolean;
 }
 
+/** Qué resuelve el bloqueo del paso «Del Perfil al Plan de Acción». */
+export type PlanBlockResolution = "perfil" | "eleccion" | "tabla" | "grupo-motor" | "lectura" | "priorizacion";
+
+export type AssistantView = "repositorio" | "perfil" | "priorizacion" | "plan" | "plan-local" | "agenda" | "evaluacion";
+
 interface CompasAssistantPanelProps {
   municipalityName: string;
+  /** El expediente tiene incorporado el Informe sobre la situación de salud. */
+  healthReport?: boolean;
   profile?: AssistantProfileStep;
   /** Lo que aplicaría el asistente sobre el Plan, calculado sin guardar. */
-  planPreview: { applied: string[]; blocked?: string };
+  planPreview: { applied: string[]; blocked?: string; resolve?: PlanBlockResolution };
   planValidated: number;
+  /** Actuaciones registradas en la agenda. */
+  agendaCount?: number;
+  /** Rondas de evaluación registradas y si hay una evaluación final validada. */
+  evaluation?: { rounds: number; finalValidated: boolean };
   /** Revisión nueva del Perfil, creada a partir de la vigente y todavía no vigente (13/12/2026). */
   newerRevision?: { title: string; flagged: string[] };
   /** Ausentes: sin permiso de escritura. */
@@ -20,19 +31,33 @@ interface CompasAssistantPanelProps {
   onAcceptProfileChoices?: () => Promise<void>;
   onValidateProfile?: () => Promise<void>;
   onApplyPlan?: () => Promise<void>;
-  onOpen: (view: "perfil" | "priorizacion" | "plan") => void;
+  onOpen: (view: AssistantView) => void;
+  /** Abre Priorización en la decisión del Grupo Motor. */
+  onOpenGroupMotor?: () => void;
+  /** Menú de elección del Perfil vigente, para elegir o descartar una a una en Inicio (13/12/2026). */
+  choiceTool?: ReactNode;
+  /** Tabla de correspondencias del Perfil vigente, para declararla y validarla en Inicio (13/12/2026). */
+  correspondenceTool?: ReactNode;
 }
 
+interface RouteItem { key: string; title: string; state: string; done: boolean; action?: ReactNode; tool?: ReactNode }
+
 /**
- * Asistente de propuestas de COMPÁS (12/12/2026; CONTRACT-ACTION-PLAN-CATALOG
- * §18). Reúne en Inicio lo que queda por decidir en el expediente y la
- * propuesta de COMPÁS para cada paso. Aceptar registra con autoría y fecha; todo
- * se deshace por su procedimiento ordinario.
+ * Recorrido asistido del expediente (CONTRACT-ACTION-PLAN-CATALOG §18 y §21).
+ * Reúne en Inicio todo el ciclo, del Informe a la evaluación. Cada paso sin
+ * terminar ofrece cómo avanzar: la propuesta de COMPÁS para aceptar, la
+ * herramienta para decidir allí mismo o el botón que lleva a la pantalla donde
+ * se resuelve. Aceptar registra con autoría y fecha; todo se deshace por su
+ * procedimiento ordinario.
  */
-export function CompasAssistantPanel({ municipalityName, profile, planPreview, planValidated, newerRevision, onAdoptRevision, onAcceptProfileChoices, onValidateProfile, onApplyPlan, onOpen }: CompasAssistantPanelProps) {
+export function CompasAssistantPanel({
+  municipalityName, healthReport, profile, planPreview, planValidated, agendaCount = 0, evaluation, newerRevision,
+  onAdoptRevision, onAcceptProfileChoices, onValidateProfile, onApplyPlan, onOpen, onOpenGroupMotor, choiceTool, correspondenceTool,
+}: CompasAssistantPanelProps) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const canWrite = Boolean(onApplyPlan || onAcceptProfileChoices || onValidateProfile || onAdoptRevision);
 
   async function run(action: () => Promise<void>, done: string) {
     setBusy(true); setError(""); setMessage("");
@@ -40,39 +65,84 @@ export function CompasAssistantPanel({ municipalityName, profile, planPreview, p
     catch (e) { setError(e instanceof Error ? e.message : "No se ha podido registrar."); }
     finally { setBusy(false); }
   }
+  const open = (view: AssistantView, label: string) => <button type="button" onClick={() => onOpen(view)}>{label}</button>;
 
-  const profileDone = profile && profile.pending === 0;
-  const items: { key: string; title: string; state: string; done: boolean; action?: ReactNode }[] = [];
+  const profileDone = Boolean(profile && profile.pending === 0);
+  const items: RouteItem[] = [];
+
+  // 1. Informe sobre la situación de salud.
+  if (healthReport !== undefined) items.push({
+    key: "informe", title: "Informe sobre la situación de salud",
+    state: healthReport ? "Incorporado." : "No está incorporado. Es la base del Perfil: se incorpora en Diagnóstico territorial.",
+    done: healthReport,
+    ...(healthReport ? {} : { action: open("repositorio", "Incorporar el Informe") }),
+  });
+
+  // 2. Perfil: revisión nueva, elección y validación.
   if (newerRevision) {
     items.push({
       key: "revision", title: "Revisión nueva del Perfil",
-      state: `«${newerRevision.title}» está creada y en revisión; la vigente sigue siendo la anterior. COMPÁS propone hacerla vigente y preseleccionar sus propuestas${newerRevision.flagged.length ? `. Marcadas para revisar: ${newerRevision.flagged.join(", ")}` : ""}.`,
+      state: `«${newerRevision.title}» está creada y en revisión; la vigente sigue siendo la anterior. COMPÁS propone hacerla vigente; la elección de sus propuestas se hace después, en el paso siguiente${newerRevision.flagged.length ? `. Marcadas para revisar: ${newerRevision.flagged.join(", ")}` : ""}.`,
       done: false,
       action: onAdoptRevision ? <button type="button" disabled={busy} onClick={() => {
-        if (!window.confirm(`¿Establecer «${newerRevision.title}» como vigente y registrar la preselección de sus propuestas? La revisión anterior se conserva y se puede volver a ella en «Gestión y versiones».`)) return;
-        void run(onAdoptRevision, "Revisión nueva vigente y preselección registrada. Queda validarla.");
-      }}>Establecer como vigente y aceptar la preselección</button> : <button type="button" onClick={() => onOpen("perfil")}>Abrir Perfil</button>,
+        if (!window.confirm(`¿Establecer «${newerRevision.title}» como vigente? No se registra ninguna elección. La revisión anterior se conserva y se puede volver a ella en «Gestión y versiones».`)) return;
+        void run(onAdoptRevision, "Revisión nueva vigente. Queda elegir sus propuestas y validarla.");
+      }}>Establecer como vigente</button> : open("perfil", "Abrir Gestión y versiones del Perfil"),
     });
   }
   if (!profile) {
-    items.push({ key: "perfil", title: "Perfil de Salud Local", state: "No hay Perfil vigente cargado.", done: false });
+    items.push({
+      key: "perfil", title: "Perfil de Salud Local",
+      state: "No hay Perfil vigente. El Perfil se elabora fuera de COMPÁS y se incorpora con su PDF y su paquete JSON de resultados; desde ahí sigue el recorrido.",
+      done: false, action: open("perfil", "Incorporar el Perfil"),
+    });
   } else {
     items.push({
       key: "eleccion", title: "Elección del equipo técnico",
-      state: profileDone ? `${profile.total} de ${profile.total} propuestas resueltas.` : `${profile.pending} de ${profile.total} propuestas sin resolver; COMPÁS las preselecciona.`,
-      done: Boolean(profileDone),
-      action: !profileDone && onAcceptProfileChoices ? <button type="button" disabled={busy} onClick={() => void run(onAcceptProfileChoices, "Preselección del Perfil registrada.")}>Aceptar preselección COMPÁS</button> : undefined,
+      state: profileDone ? `${profile.total} de ${profile.total} propuestas resueltas.` : `${profile.pending} de ${profile.total} propuestas sin resolver; COMPÁS las preselecciona. Elige o descarta una a una, o acepta la preselección.`,
+      done: profileDone,
+      action: !profileDone ? onAcceptProfileChoices
+        ? <button type="button" disabled={busy} onClick={() => void run(onAcceptProfileChoices, "Preselección del Perfil registrada.")}>Aceptar preselección COMPÁS</button>
+        : open("perfil", "Abrir la elección en el Perfil") : undefined,
+      // Elección preceptiva antes de validar: una a una, aquí mismo, mientras el Perfil no esté validado.
+      tool: choiceTool && !profile.validated
+        ? <details className="compas-assistant__tool" open={!profileDone}><summary>Elegir o descartar una a una</summary>{choiceTool}</details>
+        : undefined,
     });
     items.push({
       key: "validacion", title: "Validación técnica del Perfil",
-      state: profile.validated ? "Validado por el equipo técnico." : profileDone ? "Listo para validar." : "Se valida cuando no quedan propuestas sin resolver.",
+      state: profile.validated ? "Validado por el equipo técnico." : profileDone ? "Listo para validar: revisa el documento y registra la validación." : "Se valida cuando no quedan propuestas sin resolver: resuelve antes la elección del paso anterior.",
       done: profile.validated,
-      action: !profile.validated && profileDone && onValidateProfile ? <button type="button" disabled={busy} onClick={() => {
-        if (!window.confirm(`¿Registrar la validación técnica de «${profile.title}» con tu cuenta?`)) return;
-        void run(onValidateProfile, "Validación técnica del Perfil registrada.");
-      }}>Registrar validación técnica</button> : undefined,
+      action: profile.validated ? undefined : profileDone && onValidateProfile ? <>
+        {open("perfil", "Revisar el documento")}{" "}
+        <button type="button" disabled={busy} onClick={() => {
+          if (!window.confirm(`¿Registrar la validación técnica de «${profile.title}» con tu cuenta?`)) return;
+          void run(onValidateProfile, "Validación técnica del Perfil registrada.");
+        }}>Registrar validación técnica</button>
+      </> : open("perfil", "Abrir el Perfil"),
     });
   }
+
+  // 3. Del Perfil al Plan de Acción: tabla, priorización, objetivos, marco y necesidades.
+  const planAction = (): { action?: ReactNode; tool?: ReactNode } => {
+    if (!planPreview.blocked) return planPreview.applied.length
+      ? { action: onApplyPlan
+        ? <button type="button" className="tp-panel__open-btn" disabled={busy} onClick={() => void run(onApplyPlan, "Propuestas de COMPÁS aceptadas y guardadas en Firebase.")}>Aceptar las propuestas de COMPÁS</button>
+        : open("priorizacion", "Abrir Priorización") }
+      : {};
+    switch (planPreview.resolve) {
+      case "tabla": return correspondenceTool
+        ? { tool: <details className="compas-assistant__tool" open><summary>Declarar la tabla de correspondencias aquí</summary>{correspondenceTool}</details> }
+        : { action: open("priorizacion", "Declarar la tabla en Priorización") };
+      case "grupo-motor": return { action: onOpenGroupMotor
+        ? <button type="button" onClick={onOpenGroupMotor}>Confirmar o actualizar la decisión del Grupo Motor</button>
+        : open("priorizacion", "Abrir la decisión del Grupo Motor") };
+      case "perfil": return { action: open("perfil", "Incorporar el Perfil") };
+      case "eleccion": return { action: open("perfil", "Abrir la elección del Perfil") };
+      case "lectura": return { action: open("perfil", "Abrir el Perfil vigente") };
+      default: return { action: open("priorizacion", "Abrir Priorización") };
+    }
+  };
   items.push({
     key: "plan", title: "Del Perfil al Plan de Acción",
     state: planPreview.blocked
@@ -81,33 +151,62 @@ export function CompasAssistantPanel({ municipalityName, profile, planPreview, p
         ? `Propuestas pendientes: ${planPreview.applied.join(" ")}`
         : "Tabla, priorización, objetivos, marco de evaluación y necesidades: sin propuestas pendientes.",
     done: !planPreview.blocked && planPreview.applied.length === 0,
-    action: !planPreview.blocked && planPreview.applied.length && onApplyPlan
-      ? <button type="button" className="tp-panel__open-btn" disabled={busy} onClick={() => void run(onApplyPlan, "Propuestas de COMPÁS aceptadas y guardadas en Firebase.")}>Aceptar las propuestas de COMPÁS</button>
-      : planPreview.blocked ? <button type="button" onClick={() => onOpen("priorizacion")}>Abrir Priorización</button> : undefined,
-  });
-  items.push({
-    key: "validar-plan", title: "Validación del Plan de Acción",
-    state: planValidated ? `${planValidated} ${planValidated === 1 ? "versión validada" : "versiones validadas"}.` : "Sin versión validada.",
-    done: planValidated > 0,
-    action: <button type="button" onClick={() => onOpen("plan")}>{planValidated ? "Abrir Plan resultante" : "Revisar y validar el Plan de Acción"}</button>,
+    ...planAction(),
   });
 
+  // 4. Plan de Acción, Plan Local de Salud, implantación y evaluación.
+  const planReady = !planPreview.blocked && planPreview.applied.length === 0;
+  items.push({
+    key: "validar-plan", title: "Validación del Plan de Acción",
+    state: planValidated
+      ? `${planValidated} ${planValidated === 1 ? "versión validada" : "versiones validadas"}.`
+      : planReady ? "Sin versión validada: revisa el Plan resultante y valídalo." : "Sin versión validada. Se valida cuando el paso anterior está completo.",
+    done: planValidated > 0,
+    action: open("plan", planValidated ? "Abrir Plan resultante" : "Revisar y validar el Plan de Acción"),
+  });
+  items.push({
+    key: "pls", title: "Plan Local de Salud",
+    state: planValidated ? "Se compone solo con el Perfil, el Plan de Acción validado y las agendas." : "Se compone solo cuando hay un Plan de Acción validado: valida antes el Plan.",
+    done: planValidated > 0,
+    action: planValidated ? open("plan-local", "Abrir el Plan Local de Salud") : open("plan", "Revisar y validar el Plan de Acción"),
+  });
+  items.push({
+    key: "implantacion", title: "Implantación",
+    state: agendaCount
+      ? `${agendaCount} ${agendaCount === 1 ? "actuación registrada" : "actuaciones registradas"} en la agenda.`
+      : "Sin actuaciones en la agenda: añádelas desde el catálogo de actuaciones-tipo; cada una genera su ficha.",
+    done: agendaCount > 0,
+    action: open("agenda", agendaCount ? "Abrir la agenda" : "Abrir el catálogo de actuaciones-tipo"),
+  });
+  items.push({
+    key: "evaluacion", title: "Evaluación",
+    state: !planValidated ? "Requiere un Plan de Acción validado: valida antes el Plan."
+      : evaluation?.finalValidated ? "Evaluación final validada."
+      : evaluation?.rounds ? `${evaluation.rounds} ${evaluation.rounds === 1 ? "evaluación registrada" : "evaluaciones registradas"}; queda la evaluación final.`
+      : "Sin evaluaciones registradas: el marco de evaluación del Plan validado guía la primera.",
+    done: Boolean(evaluation?.finalValidated),
+    action: planValidated ? open("evaluacion", "Abrir Evaluación") : open("plan", "Revisar y validar el Plan de Acción"),
+  });
+
+  const next = items.find(item => !item.done);
   return (
-    <section className="workspace-panel compas-assistant" aria-label="Propuestas de COMPÁS">
+    <section className="workspace-panel compas-assistant" aria-label="Recorrido asistido del expediente">
       <p className="eyebrow">Propuestas de COMPÁS · {municipalityName}</p>
-      <h2>Lo que queda por decidir</h2>
-      <p className="panel-note">Cada paso llega con una propuesta de COMPÁS. Aceptarla la registra con tu nombre y la fecha; se puede cambiar después en su pantalla y toda decisión se retira y se restaura con historial. COMPÁS no sustituye una decisión del Grupo Motor ni valida por ti.</p>
+      <h2>Recorrido asistido del expediente</h2>
+      <p className="panel-note">Cada paso pendiente ofrece cómo avanzar: la propuesta de COMPÁS para aceptar, la herramienta para decidir aquí mismo o el acceso a la pantalla donde se resuelve. Aceptar registra tu nombre y la fecha; toda decisión se retira y se restaura con historial. COMPÁS no sustituye una decisión del Grupo Motor ni valida por ti.</p>
+      {next && <p className="compas-assistant__next" role="status"><strong>Siguiente paso:</strong> {next.title}.</p>}
+      {!canWrite && <p className="panel-note">Para registrar decisiones hace falta recuperar el expediente compartido con permiso de edición.</p>}
       <ol className="compas-assistant__steps">
         {items.map(item => (
           <li key={item.key} data-done={item.done}>
             <p><strong>{item.done ? "✓ " : ""}{item.title}</strong> · {item.state}</p>
             {item.action}
+            {item.tool}
           </li>
         ))}
       </ol>
       {error && <p className="ep-error" role="alert">{error}</p>}
       {message && <p role="status">{message}</p>}
-      <p><button type="button" onClick={() => onOpen("perfil")}>Abrir Perfil</button>{" "}<button type="button" onClick={() => onOpen("priorizacion")}>Abrir Priorización</button></p>
     </section>
   );
 }

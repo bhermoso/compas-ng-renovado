@@ -80,7 +80,9 @@ export function CorrespondenceTablePanel({ municipalityId, profileId, profileVal
       : "Sin tabla registrada para esta revisión del Perfil."}</p>
     {!profileValidated && <p className="mce-note">El Perfil vigente no está validado: la tabla puede prepararse, pero la consulta «elige» de elección popular exige un Perfil validado y aprobado por el Grupo Motor.</p>}
     {recommendations.map(recommendation => {
-      const { title } = recommendationParts({ text: recommendation.text });
+      // Título sin el tipo (Conocer, Contrastar, Abordar; Art. 8 quater): el tipo solo no es título.
+      const untyped = recommendation.text.trim().replace(/^(Conocer|Contrastar|Abordar)\.\s*/i, "");
+      const { title } = recommendationParts({ text: untyped });
       return <fieldset key={recommendation.id} className="mce-select__line">
         <legend><strong>{recommendation.id}</strong>{title && `. ${title}`}</legend>
         <p className="mce-note">{recommendation.text}</p>

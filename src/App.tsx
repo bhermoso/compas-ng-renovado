@@ -62,6 +62,7 @@ import { municipalActionPlanModule } from "./domain/action-plan-catalog/Municipa
 import { consultationIsCurrent, planConsultationPriorityKey, prepareConsultationDraft, type ConsultationResult, type PlanConsultation } from "./application/action-plan/planConsultation";
 import { PlanConsultationPanel } from "./ui/components/PlanConsultationPanel";
 import { CorrespondenceTablePanel } from "./ui/components/CorrespondenceTablePanel";
+import { ProfileChoiceMenu } from "./ui/components/ProfileChoiceMenu";
 import { AuthorNameContext } from "./ui/context/AuthorName";
 import { AssetCandidatesPanel } from "./ui/components/AssetCandidatesPanel";
 import type { AssetCandidate } from "./application/localiza-assets/assetCandidates";
@@ -461,6 +462,7 @@ export default function App() {
   const [agendaFocusId, setAgendaFocusId] = useState<string | undefined>(undefined);
   // Plan de Acción abre de partida «Plan resultante»: el Plan generado, su validación y sus descargas (13/12/2026).
   const [planTab, setPlanTab] = useState<PlanSection | null>("resultante");
+  const [inicioChoiceBusy, setInicioChoiceBusy] = useState(false);
   const [processTab, setProcessTab] = useState<ProcessSection | null>(null);
   // Desde «<Municipio> elige»: abrir «Decisión del Grupo Motor» y llevar a la aprobación del Perfil.
   const [focusGroupMotorDecision, setFocusGroupMotorDecision] = useState(false);
@@ -1752,6 +1754,10 @@ export default function App() {
     await handleSaveExternalProfiles({ ...library, profiles: library.profiles.map(p => p.id === updated.id ? updated : p) });
   }
 
+  /** Revisión de la que procede el Perfil vigente: muestra en Inicio la decisión que se tomó allí. */
+  const inicioPreviousProfile = choiceExternalProfile?.revisionOf
+    ? workspace.externalProfileLibrary?.profiles.find(p => p.id === choiceExternalProfile.revisionOf) : undefined;
+
   /** Revisión creada a partir de la vigente (Actualizador), aún no vigente: la más reciente. */
   const newerProfileRevision = (() => {
     const library = workspace.externalProfileLibrary;
@@ -1761,15 +1767,12 @@ export default function App() {
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
   })();
 
-  /** Asistente: hace vigente la revisión nueva y registra la preselección de sus propuestas (13/12/2026). */
+  /** Asistente: hace vigente la revisión nueva, sin registrar elecciones: la elección es un paso aparte (13/12/2026). */
   async function handleAssistantAdoptRevision() {
     const library = workspace.externalProfileLibrary;
     const revision = newerProfileRevision;
     if (!library || !revision) throw new Error("No hay revisión nueva.");
-    const previous = library.profiles.find(p => p.id === revision.revisionOf);
-    const inputs = [...preselectProfileChoices(revision, previous)].map(([target, p]) => ({ target, decision: p.decision, reason: "" }));
-    const updated = inputs.length ? recordProfileChoices(revision, inputs, actorName(), new Date().toISOString()) : revision;
-    await handleSaveExternalProfiles({ ...library, activeId: revision.id, profiles: library.profiles.map(p => p.id === updated.id ? updated : p) });
+    await handleSaveExternalProfiles({ ...library, activeId: revision.id });
   }
 
   async function handleAssistantValidateProfile() {
@@ -4219,7 +4222,8 @@ export default function App() {
           let preview: ReturnType<typeof assistantRun>;
           try { preview = assistantRun(new Date().toISOString()); }
           catch (error) { preview = { next: workspace, applied: [], steps: [{ id: "error", label: "Propuestas", done: false, blocked: `COMPÁS no ha podido preparar las propuestas: ${error instanceof Error ? error.message : String(error)}` }] }; }
-          const blocked = preview.steps.find(step => step.blocked)?.blocked;
+          const blockedStep = preview.steps.find(step => step.blocked);
+          const blocked = blockedStep?.blocked;
           return <CompasAssistantPanel
             municipalityName={municipality.name}
             {...(choiceExternalProfile ? { profile: {
@@ -4228,7 +4232,30 @@ export default function App() {
               total: profileProposals(choiceExternalProfile).length,
               validated: choiceExternalProfile.status === "validated",
             } } : {})}
-            planPreview={{ applied: preview.applied, ...(blocked ? { blocked } : {}) }}
+            planPreview={{ applied: preview.applied, ...(blocked ? { blocked } : {}), ...(blockedStep?.resolve ? { resolve: blockedStep.resolve } : {}) }}
+            healthReport={runtime.workspace.healthReport !== undefined}
+            agendaCount={workspace.agendaActuations?.length ?? 0}
+            evaluation={(() => {
+              const rounds = (workspace.evaluationRounds ?? []).filter(round => round.municipalityId === municipality.id);
+              return { rounds: rounds.length, finalValidated: rounds.some(round => round.moment === "final" && round.status === "validated") };
+            })()}
+            onOpenGroupMotor={() => { setFocusGroupMotorDecision(true); setView("priorizacion"); }}
+            {...(blockedStep?.resolve === "tabla" && choiceExternalProfile ? { correspondenceTool: <CorrespondenceTablePanel
+              key={`inicio-${consultationMunicipalityId}-${choiceExternalProfile.id}-${correspondenceLatest?.id ?? "nueva"}`}
+              municipalityId={consultationMunicipalityId}
+              profileId={choiceExternalProfile.id}
+              profileValidated={choiceExternalProfile.status === "validated"}
+              recommendations={(choiceProfile?.recommendations ?? []).filter(r => compasRecommendationIds.includes(r.id))}
+              lines={choiceCatalogLines}
+              assets={proposalAssets}
+              {...(correspondenceLatest ? { latest: correspondenceLatest } : {})}
+              authorName={actorName()}
+              {...(canWriteConsultations ? { onSave: (table: RecommendationLineCorrespondence) => setWorkspace((prev) => ({
+                ...prev,
+                recommendationLineCorrespondences: [...(prev.recommendationLineCorrespondences ?? []), table],
+                updatedAt: new Date().toISOString(),
+              })) } : {})}
+            /> } : {})}
             planValidated={(workspace.validatedActionPlans ?? []).length}
             {...(newerProfileRevision ? { newerRevision: { title: newerProfileRevision.title, flagged: [...new Set((newerProfileRevision.reviewFlags ?? []).map(f => f.target))] } } : {})}
             {...(documentWriteAllowed && remoteClient.auth.currentUser ? {
@@ -4237,7 +4264,25 @@ export default function App() {
               onValidateProfile: handleAssistantValidateProfile,
               onApplyPlan: handleAssistantApplyPlan,
             } : {})}
-            onOpen={target => { if (target === "plan") setPlanTab("resultante"); setView(target === "perfil" ? "psl" : target); }}
+            {...(documentWriteAllowed && remoteClient.auth.currentUser && choiceExternalProfile && workspace.externalProfileLibrary ? { choiceTool: <ProfileChoiceMenu
+              key={choiceExternalProfile.id}
+              profile={choiceExternalProfile}
+              {...(inicioPreviousProfile ? { previous: inicioPreviousProfile } : {})}
+              authorName={actorName()}
+              busy={inicioChoiceBusy}
+              onSave={async next => {
+                const library = workspace.externalProfileLibrary!;
+                setInicioChoiceBusy(true);
+                try { await handleSaveExternalProfiles({ ...library, profiles: library.profiles.map(p => p.id === next.id ? next : p) }); return true; }
+                finally { setInicioChoiceBusy(false); }
+              }}
+            /> } : {})}
+            onOpen={target => {
+              if (target === "plan") setPlanTab("resultante");
+              if (target === "agenda") setAgendaFocusId(undefined);
+              setView(target === "perfil" ? "psl" : target);
+              window.scrollTo({ top: 0, behavior: "auto" });
+            }}
           />;
         })()}
         </div>}
