@@ -75,3 +75,16 @@ describe("Marco pendiente visible sin abrir la línea (13/12/2026)", () => {
     expect(html.indexOf("Aceptar preselección COMPÁS del marco")).toBeLessThan(html.indexOf("pcm-line-fold"));
   });
 });
+
+describe("Asistente: revisión nueva del Perfil (13/12/2026)", () => {
+  it("propone hacer vigente la revisión nueva y muestra lo marcado", () => {
+    const html = renderToStaticMarkup(createElement(CompasAssistantPanel, {
+      municipalityName: "Zagra", profile: { title: "0.9.0", pending: 0, total: 19, validated: true },
+      planPreview: { applied: [] }, planValidated: 1, newerRevision: { title: "Perfil · revisión 0.10.0", flagged: ["R3"] },
+      onAdoptRevision: async () => {}, onOpen: () => {},
+    }));
+    expect(html).toContain("Revisión nueva del Perfil");
+    expect(html).toContain("Establecer como vigente y aceptar la preselección");
+    expect(html).toContain("Marcadas para revisar: R3");
+  });
+});

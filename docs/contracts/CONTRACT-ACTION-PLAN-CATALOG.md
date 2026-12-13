@@ -762,3 +762,11 @@ revisa y la valida.
 
 20.5 Lugar. La tabla general se presenta en Priorización, desplegable
 «Priorización COMPÁS», encima de la tabla de correspondencias del expediente.
+
+20.6 Revisión nueva del Perfil en Inicio (13/12/2026). Cuando el expediente tiene una
+revisión del Perfil creada a partir de la vigente y todavía no vigente, el asistente
+de Inicio la presenta como primer paso, con lo que trae marcado para revisar, y
+propone «Establecer como vigente y aceptar la preselección». Al aceptarla, la
+revisión pasa a vigente y se registra la preselección de sus propuestas con autoría y
+fecha. La revisión anterior se conserva y se puede volver a ella en «Gestión y
+versiones». La validación técnica sigue siendo un paso aparte.

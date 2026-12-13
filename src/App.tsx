@@ -1759,6 +1759,26 @@ export default function App() {
     await handleSaveExternalProfiles({ ...library, profiles: library.profiles.map(p => p.id === updated.id ? updated : p) });
   }
 
+  /** Revisión creada a partir de la vigente (Actualizador), aún no vigente: la más reciente. */
+  const newerProfileRevision = (() => {
+    const library = workspace.externalProfileLibrary;
+    const active = library?.profiles.find(p => p.id === library.activeId);
+    if (!library || !active) return undefined;
+    return [...library.profiles].filter(p => p.revisionOf === active.id && p.id !== active.id && !p.archivedAt)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+  })();
+
+  /** Asistente: hace vigente la revisión nueva y registra la preselección de sus propuestas (13/12/2026). */
+  async function handleAssistantAdoptRevision() {
+    const library = workspace.externalProfileLibrary;
+    const revision = newerProfileRevision;
+    if (!library || !revision) throw new Error("No hay revisión nueva.");
+    const previous = library.profiles.find(p => p.id === revision.revisionOf);
+    const inputs = [...preselectProfileChoices(revision, previous)].map(([target, p]) => ({ target, decision: p.decision, reason: "" }));
+    const updated = inputs.length ? recordProfileChoices(revision, inputs, actorName(), new Date().toISOString()) : revision;
+    await handleSaveExternalProfiles({ ...library, activeId: revision.id, profiles: library.profiles.map(p => p.id === updated.id ? updated : p) });
+  }
+
   async function handleAssistantValidateProfile() {
     const library = workspace.externalProfileLibrary;
     const profile = choiceExternalProfile;
@@ -4217,8 +4237,10 @@ export default function App() {
             } } : {})}
             planPreview={{ applied: preview.applied, ...(blocked ? { blocked } : {}) }}
             planValidated={(workspace.validatedActionPlans ?? []).length}
+            {...(newerProfileRevision ? { newerRevision: { title: newerProfileRevision.title, flagged: [...new Set((newerProfileRevision.reviewFlags ?? []).map(f => f.target))] } } : {})}
             {...(documentWriteAllowed && remoteClient.auth.currentUser ? {
               onAcceptProfileChoices: handleAssistantAcceptProfileChoices,
+              onAdoptRevision: handleAssistantAdoptRevision,
               onValidateProfile: handleAssistantValidateProfile,
               onApplyPlan: handleAssistantApplyPlan,
             } : {})}
