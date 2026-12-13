@@ -49,10 +49,14 @@ export function profileProposals(profile: ProposalSource): ProfileProposal[] {
     // El título derivado del texto (§8 del actualizador) conserva la puntuación del encabezado.
     const titled = new Map(profile.areas.filter(a => RECOMMENDATION_ID.test(a.id)).map(a => [a.id, a.title.replace(/^R\d+\.\s*/, "")]));
     // Un título vacío no sustituye al texto (13/12/2026): la recomendación se reconocía solo por su número.
-    for (const r of structure.recommendations) push({ id: r.id, kind: "recommendation", text: titled.get(r.id) || r.title?.replace(/^R\d+\.\s*/, "") || r.text, type: r.type, ...(r.text ? { body: r.text } : {}) });
+    const rationale = new Map(profile.areas.map(a => [a.id, a.rationale ?? ""]));
+    for (const r of structure.recommendations) {
+      const body = r.text || rationale.get(r.id) || "";
+      push({ id: r.id, kind: "recommendation", text: titled.get(r.id) || r.title?.replace(/^R\d+\.\s*/, "") || r.text, type: r.type, ...(body ? { body } : {}) });
+    }
   } else {
     for (const a of profile.areas) {
-      if (RECOMMENDATION_ID.test(a.id)) push({ id: a.id, kind: "recommendation", text: a.title.replace(/^R\d+\.\s*/, "") });
+      if (RECOMMENDATION_ID.test(a.id)) push({ id: a.id, kind: "recommendation", text: a.title.replace(/^R\d+\.\s*/, ""), ...(a.rationale ? { body: a.rationale } : {}) });
     }
   }
   return out;

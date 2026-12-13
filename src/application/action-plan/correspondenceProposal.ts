@@ -104,7 +104,7 @@ export function proposeCorrespondence(
     const equitySpecifics = equityLine.generals.flatMap(g => g.specifics);
     for (const recommendation of recommendations) {
       const axis = `${recommendation.text} ${recommendation.body ?? ""}`.match(EQUITY_PATTERN)?.[0];
-      if (!axis || !rows.some(r => r.recommendationId === recommendation.id)) continue;
+      if (!axis || (!recommendationTheme(recommendation.text) && !rows.some(r => r.recommendationId === recommendation.id))) continue;
       if (rows.some(r => r.recommendationId === recommendation.id && r.moduleId === equityLine.moduleId)) continue;
       const codes = equitySpecifics.map(sp => sp.code);
       rows.push({ recommendationId: recommendation.id, moduleId: equityLine.moduleId, specificCodes: codes });
