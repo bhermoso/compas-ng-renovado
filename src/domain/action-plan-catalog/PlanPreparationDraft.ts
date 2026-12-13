@@ -167,7 +167,8 @@ export function normaliseEvaluationFramework(framework: PLSEvaluationFramework |
  const evaluationResponsible = cleanActionPlanProposalText(framework.evaluationResponsible);
  const baselineNote = cleanActionPlanProposalText(framework.baselineNote);
  if (!evaluationQuestions.length && !evaluationMoments.length && !evaluationResponsible && !baselineNote && !choices) return undefined;
- return { evaluationQuestions, evaluationMoments, evaluationResponsible, baselineNote, ...(choices ? { objectiveChoices: choices } : {}) };
+ return { evaluationQuestions, evaluationMoments, evaluationResponsible, baselineNote, ...(choices ? { objectiveChoices: choices } : {}),
+  ...(framework.previousNarrative ? { previousNarrative: framework.previousNarrative } : {}) };
 }
 
 export type EvaluationFrameworkState = "missing" | "incomplete" | "complete";
@@ -197,6 +198,9 @@ export function evaluationFrameworkStatus(framework: PLSEvaluationFramework | un
   const anything = Object.values(clean.objectiveChoices).some(c => c.question || c.moment || c.baseline) || !!clean.evaluationResponsible;
   return { state: missing.length ? (anything ? "incomplete" : "missing") : "complete", missing };
  }
+ // Armonía entre expedientes (13/12/2026): con objetivos incluidos, el marco se elige en los menús;
+ // un marco anterior en texto libre no cuenta como completo.
+ if (requiredObjectives?.length) return { state: "incomplete", missing: [`elecciones en los menús de ${requiredObjectives.length} objetivo${requiredObjectives.length === 1 ? "" : "s"} (el marco anterior está en texto libre)`] };
  const missing = [
   clean.evaluationQuestions.length === 0 ? EVALUATION_FRAMEWORK_PARTS[0] : "",
   clean.evaluationMoments.length === 0 ? EVALUATION_FRAMEWORK_PARTS[1] : "",
@@ -207,7 +211,7 @@ export function evaluationFrameworkStatus(framework: PLSEvaluationFramework | un
 }
 
 export function hasCompleteEvaluationFramework(framework: PLSEvaluationFramework | undefined, requiredObjectives?: readonly string[]): boolean {
- if (framework?.objectiveChoices && requiredObjectives) return evaluationFrameworkStatus(framework, requiredObjectives).state === "complete";
+ if (requiredObjectives?.length || (framework?.objectiveChoices && requiredObjectives)) return evaluationFrameworkStatus(framework, requiredObjectives).state === "complete";
  const clean = normaliseEvaluationFramework(framework);
  return !!clean &&
   clean.evaluationQuestions.length > 0 &&

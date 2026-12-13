@@ -153,7 +153,7 @@ export function runCompasAutopilot(ctx: AutopilotContext): AutopilotResult {
       return evaluationChoiceOptions(line.module, r.specific, baseline || undefined);
     });
     frameworks += 1;
-    return { ...d, updatedAt: ctx.now, evaluationFramework: acceptPreselectedChoices(options, d.evaluationFramework?.objectiveChoices ? d.evaluationFramework : undefined) } as PlanPreparationDraft;
+    return { ...d, updatedAt: ctx.now, evaluationFramework: acceptPreselectedChoices(options, d.evaluationFramework) } as PlanPreparationDraft;
   });
   if (frameworks) {
     ws = { ...ws, planPreparationDrafts: withFramework };

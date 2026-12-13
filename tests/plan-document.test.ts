@@ -13,7 +13,9 @@ import {
 import { createIndicatorWorksheet } from "../src/domain/action-plan-catalog/IndicatorWorksheet";
 import { buildPlanWord,buildPlanPdf,planDocumentParagraphs,planActionParagraphs,planActuationParagraphs } from "../src/application/action-plan/exportPlanDocument";
 /** Marco de evaluación completo: exigible para validar desde el 29/11/2026. */
-const FRAMEWORK={evaluationQuestions:["¿Han cambiado los objetivos de la línea?"],evaluationMoments:["Evaluación final"],evaluationResponsible:"Equipo técnico",baselineNote:"Tiempo cero en las fichas."};
+/** Elecciones de los menús para todos los objetivos específicos (13/12/2026: el texto libre ya no cuenta). */
+const CHOICES=Object.fromEntries(module.generalObjectives.flatMap(g=>g.specificObjectives).map(s=>[s.code,{question:"¿Se ha avanzado?",moment:"Evaluación final",baseline:"Ficha"}]));
+const FRAMEWORK={evaluationQuestions:["¿Han cambiado los objetivos de la línea?"],evaluationMoments:["Evaluación final"],evaluationResponsible:"Equipo técnico",baselineNote:"Tiempo cero en las fichas.",objectiveChoices:CHOICES};
 function fixture(){
  const draft:PlanPreparationDraft={municipalityId:"municipio-ensayo",moduleId:module.id,version:module.version,updatedAt:"2026-09-16",decisions:{},evaluationFramework:{...FRAMEWORK}};
  const put=(id:string,text:string)=>{draft.decisions[id]={status:"included",sourceText:text};};
@@ -114,6 +116,7 @@ describe("Versiones documentales del Plan",()=>{
    evaluationMoments:["Revisión anual","Final del período"],
    evaluationResponsible:"Equipo técnico municipal de salud",
    baselineNote:"Los indicadores incluidos conservan el tiempo cero definido en sus fichas.",
+   objectiveChoices:CHOICES,
   };
   const doc=validatePlanDocument(
    draft.municipalityId,
@@ -167,7 +170,7 @@ describe("Versiones documentales del Plan",()=>{
   const draft=fixture();
   draft.evaluationFramework={evaluationQuestions:["¿P?"],evaluationMoments:[],evaluationResponsible:"",baselineNote:"Nota"};
   expect(()=>validatePlanDocument(draft.municipalityId,buildDefinitiveActionPlanProjection(draft.municipalityId,[module],[draft]),"Equipo","2026-09-16"))
-   .toThrow(`Completa el marco de evaluación antes de validar: «${module.title}» (falta momentos de medición, responsable de evaluación). Se completa en «Líneas e indicadores», en cada línea, «Marco de evaluación de la línea».`);
+   .toThrow(`Completa el marco de evaluación antes de validar: «${module.title}» (falta elecciones en los menús de 18 objetivos (el marco anterior está en texto libre)). Se completa en «Líneas e indicadores», en cada línea, «Marco de evaluación de la línea».`);
   delete draft.evaluationFramework;
   expect(()=>validatePlanDocument(draft.municipalityId,buildDefinitiveActionPlanProjection(draft.municipalityId,[module],[draft]),"Equipo","2026-09-16"))
    .toThrow("(falta preguntas de evaluación, momentos de medición, responsable de evaluación, nota sobre línea base)");

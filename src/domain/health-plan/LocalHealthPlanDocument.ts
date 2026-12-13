@@ -171,6 +171,11 @@ export interface PLSEvaluationFramework {
    * base elegidos en los menús. Las cuatro piezas de texto se derivan de aquí.
    */
   objectiveChoices?: Record<string, EvaluationObjectiveChoice>;
+  /**
+   * Marco anterior en texto libre, sustituido por los menús (13/12/2026). Se
+   * conserva como historial; no cuenta como marco.
+   */
+  previousNarrative?: { evaluationQuestions: string[]; evaluationMoments: string[]; evaluationResponsible: string; baselineNote: string };
 }
 
 export interface EvaluationObjectiveChoice {

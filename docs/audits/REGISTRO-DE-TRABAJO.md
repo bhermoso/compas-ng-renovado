@@ -7,6 +7,21 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-13 · Marco de evaluación por menús en todos los expedientes
+
+**Decisión del responsable.** Tiene que haber armonía entre expedientes: el
+marco de evaluación se elige en los menús también en los expedientes con un
+marco anterior en texto libre (Atarfe). Contrato: CONTRACT-ACTION-PLAN-CATALOG
+§13, punto 5.
+
+**Cambios.**
+- Un marco en texto libre ya no cuenta como completo cuando la línea tiene
+  objetivos incluidos.
+- Al aceptar la preselección, o al elegir en los menús, el texto anterior se
+  guarda como `previousNarrative` y se sigue mostrando como historial.
+- El asistente de Inicio propone la preselección en esas líneas.
+- Las versiones del Plan ya validadas no cambian.
+
 ## 2026-12-13 · La web no abría; Inicio solapado; planes que no se generaban solos
 
 **Hechos observados.**

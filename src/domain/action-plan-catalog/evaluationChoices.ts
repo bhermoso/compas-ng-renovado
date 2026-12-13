@@ -110,9 +110,18 @@ export function acceptPreselectedChoices(
   const choices: Record<string, EvaluationObjectiveChoice> = { ...saved };
   for (const option of options) choices[option.code] = { ...preselectedChoice(option), ...stripEmpty(saved[option.code]) };
   const responsible = framework?.objectiveChoices && framework.evaluationResponsible ? framework.evaluationResponsible : PRESELECTED_RESPONSIBLE;
-  return frameworkFromChoices(options, choices, responsible);
+  return keepPreviousNarrative(frameworkFromChoices(options, choices, responsible), framework);
 }
 
 function stripEmpty(choice: EvaluationObjectiveChoice | undefined): EvaluationObjectiveChoice {
   return Object.fromEntries(Object.entries(choice ?? {}).filter(([, v]) => v)) as EvaluationObjectiveChoice;
+}
+
+/** Conserva como historial el marco anterior en texto libre al pasar a los menús (13/12/2026). */
+export function keepPreviousNarrative(next: PLSEvaluationFramework | undefined, previous: PLSEvaluationFramework | undefined): PLSEvaluationFramework | undefined {
+  const narrative = previous?.previousNarrative ?? (previous && !previous.objectiveChoices &&
+    (previous.evaluationQuestions.length || previous.evaluationMoments.length || previous.evaluationResponsible || previous.baselineNote)
+    ? { evaluationQuestions: previous.evaluationQuestions, evaluationMoments: previous.evaluationMoments, evaluationResponsible: previous.evaluationResponsible, baselineNote: previous.baselineNote }
+    : undefined);
+  return next && narrative ? { ...next, previousNarrative: narrative } : next;
 }

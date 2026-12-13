@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EMOTIONAL_WELLBEING_MODULE } from "../src/domain/action-plan-catalog/ActionPlanCatalog";
-import { evaluationChoiceOptions, frameworkFromChoices } from "../src/domain/action-plan-catalog/evaluationChoices";
+import { acceptPreselectedChoices, evaluationChoiceOptions, frameworkFromChoices } from "../src/domain/action-plan-catalog/evaluationChoices";
 import { evaluationFrameworkStatus, hasCompleteEvaluationFramework, normaliseEvaluationFramework } from "../src/domain/action-plan-catalog/PlanPreparationDraft";
 
 const specifics = EMOTIONAL_WELLBEING_MODULE.generalObjectives.flatMap(g => g.specificObjectives).slice(0, 2);
@@ -27,8 +27,12 @@ describe("Marco de evaluación por menús", () => {
     // La normalización conserva las elecciones.
     expect(normaliseEvaluationFramework(done)?.objectiveChoices).toEqual(done.objectiveChoices);
   });
-  it("un marco antiguo en texto libre sigue valiendo con su regla", () => {
+  it("un marco antiguo en texto libre ya no cuenta y se conserva al pasar a los menús (13/12/2026)", () => {
     const legacy = { evaluationQuestions: ["¿P?"], evaluationMoments: ["2030"], evaluationResponsible: "R", baselineNote: "N" };
-    expect(evaluationFrameworkStatus(legacy, codes).state).toBe("complete");
+    expect(evaluationFrameworkStatus(legacy, codes).state).toBe("incomplete");
+    const accepted = acceptPreselectedChoices(options, legacy)!;
+    expect(evaluationFrameworkStatus(accepted, codes).state).toBe("complete");
+    expect(accepted.previousNarrative?.evaluationQuestions).toEqual(["¿P?"]);
+    expect(normaliseEvaluationFramework(accepted)?.previousNarrative?.evaluationResponsible).toBe("R");
   });
 });

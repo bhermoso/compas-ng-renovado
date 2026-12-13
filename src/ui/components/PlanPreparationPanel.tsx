@@ -1,6 +1,6 @@
 import { buildDefinitiveActionPlanProjection } from "../../domain/action-plan-catalog/DefinitiveActionPlanProjection";
 import { compasPlanDraft } from "../../application/action-plan/compasPrioritisation";
-import { EVALUATION_RESPONSIBLES, PRESELECTED_RESPONSIBLE, acceptPreselectedChoices, evaluationChoiceOptions, frameworkFromChoices, preselectedChoice } from "../../domain/action-plan-catalog/evaluationChoices";
+import { EVALUATION_RESPONSIBLES, PRESELECTED_RESPONSIBLE, acceptPreselectedChoices, evaluationChoiceOptions, frameworkFromChoices, keepPreviousNarrative, preselectedChoice } from "../../domain/action-plan-catalog/evaluationChoices";
 import type { EvaluationObjectiveChoice } from "../../domain/health-plan/LocalHealthPlanDocument";
 import type { IndicatorWorksheet } from "../../domain/action-plan-catalog/IndicatorWorksheet";
 import { actionPlanElementCode } from "../../domain/action-plan-catalog/ActionPlanNotation";
@@ -145,7 +145,7 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
   let responsible = previous?.objectiveChoices ? previous.evaluationResponsible : "";
   if (field === "responsible") responsible = value;
   else if (code) choices[code] = {...choices[code], [field]: value || undefined};
-  emitDraftPatch({evaluationFramework: frameworkFromChoices(evaluationOptions, choices, responsible)});
+  emitDraftPatch({evaluationFramework: keepPreviousNarrative(frameworkFromChoices(evaluationOptions, choices, responsible), draft?.evaluationFramework)});
  }
 
  function updateDraftDecision(id: string, source: string, status: PlanPreparationDecision["status"], textOverride?: string, ancestors: string[] = []) {
@@ -294,7 +294,8 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
   const proposal = compasPlanDraft(module, municipalityId, compasCodes, new Date().toISOString());
   onChange({...proposal, unaddressedNeeds: draft?.unaddressedNeeds, evaluationFramework: draft?.evaluationFramework});
  }
- const legacyFramework = draft?.evaluationFramework && !draft.evaluationFramework.objectiveChoices ? draft.evaluationFramework : undefined;
+ const legacyFramework = draft?.evaluationFramework && !draft.evaluationFramework.objectiveChoices ? draft.evaluationFramework : draft?.evaluationFramework?.previousNarrative;
+ const legacyReplaced = Boolean(draft?.evaluationFramework?.objectiveChoices);
  const evaluationReference = module.evaluationReference;
  const referenceObjective = evaluationReference && repertoireEntry(evaluationReference.objective);
  const referenceIndicator = evaluationReference && repertoireEntry(evaluationReference.indicator);
@@ -407,7 +408,9 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
     </details>}
     {legacyFramework && <details>
      <summary>Marco anterior, en texto libre · solo lectura</summary>
-     <p className="panel-note">Se conserva y cuenta como marco hasta que elijas en los menús; la primera elección lo sustituye.</p>
+     <p className="panel-note">{legacyReplaced
+      ? "Sustituido por las elecciones de los menús. Se conserva como historial."
+      : "Se conserva como historial y ya no cuenta como marco: elige en los menús o acepta la preselección COMPÁS. Todos los expedientes se evalúan con los mismos menús."}</p>
      {legacyFramework.evaluationQuestions.length > 0 && <p><strong>Preguntas</strong> · {legacyFramework.evaluationQuestions.join(" · ")}</p>}
      {legacyFramework.evaluationMoments.length > 0 && <p><strong>Momentos</strong> · {legacyFramework.evaluationMoments.join(" · ")}</p>}
      {legacyFramework.evaluationResponsible && <p><strong>Responsable</strong> · {legacyFramework.evaluationResponsible}</p>}
