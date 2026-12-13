@@ -56,10 +56,18 @@ describe("Perspectiva de equidad en cualquier expediente", () => {
 describe("Preselección por el contenido de la recomendación (13/12/2026)", () => {
   it("si el encabezado no nombra ninguna línea, la reconoce por su cuerpo con la tabla general", () => {
     const { rows, reasons } = proposeCorrespondence([{ id: "R2", text: "Cuidar a quien cuida", body: "Apoyar a las personas cuidadoras de mayores que viven solas, con riesgo de soledad no deseada." }], lines);
-    expect(rows.map(r => r.moduleId)).toContain(lineOf(/envejecimiento/i).moduleId);
+    // El contenido nombra sobre todo la soledad: la línea con más objetivos que la reconocen es Bienestar emocional.
+    expect(rows.map(r => r.moduleId)).toContain(lineOf(/bienestar emocional/i).moduleId);
     expect(Object.values(reasons).flat().some(r => /por su contenido/.test(r))).toBe(true);
   });
   it("las recomendaciones de método no se relacionan por contenido", () => {
     expect(proposeCorrespondence([{ id: "R5", text: "Participación de quienes no estuvieron", body: "Comprobar con vecinas y vecinos la soledad y las redes de apoyo." }], lines).rows).toEqual([]);
+  });
+});
+
+describe("Recomendación titulada solo con su tipo (Padul, 13/12/2026)", () => {
+  it("se relaciona por su fundamento aunque solo lo reconozca un objetivo", () => {
+    const { rows } = proposeCorrespondence([{ id: "R1", text: "Contrastar", body: "Contrastar. Revisar el alcance de los apoyos de bienestar emocional que ya existen y cómo se informa y orienta hacia ellos." }], lines);
+    expect(rows.map(r => r.moduleId)).toContain(lineOf(/bienestar emocional/i).moduleId);
   });
 });
