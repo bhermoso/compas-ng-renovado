@@ -13,7 +13,10 @@ interface CompasAssistantPanelProps {
   /** Lo que aplicaría el asistente sobre el Plan, calculado sin guardar. */
   planPreview: { applied: string[]; blocked?: string };
   planValidated: number;
+  /** Revisión nueva del Perfil, creada a partir de la vigente y todavía no vigente (13/12/2026). */
+  newerRevision?: { title: string; flagged: string[] };
   /** Ausentes: sin permiso de escritura. */
+  onAdoptRevision?: () => Promise<void>;
   onAcceptProfileChoices?: () => Promise<void>;
   onValidateProfile?: () => Promise<void>;
   onApplyPlan?: () => Promise<void>;
@@ -26,7 +29,7 @@ interface CompasAssistantPanelProps {
  * propuesta de COMPÁS para cada paso. Aceptar registra con autoría y fecha; todo
  * se deshace por su procedimiento ordinario.
  */
-export function CompasAssistantPanel({ municipalityName, profile, planPreview, planValidated, onAcceptProfileChoices, onValidateProfile, onApplyPlan, onOpen }: CompasAssistantPanelProps) {
+export function CompasAssistantPanel({ municipalityName, profile, planPreview, planValidated, newerRevision, onAdoptRevision, onAcceptProfileChoices, onValidateProfile, onApplyPlan, onOpen }: CompasAssistantPanelProps) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -40,6 +43,17 @@ export function CompasAssistantPanel({ municipalityName, profile, planPreview, p
 
   const profileDone = profile && profile.pending === 0;
   const items: { key: string; title: string; state: string; done: boolean; action?: ReactNode }[] = [];
+  if (newerRevision) {
+    items.push({
+      key: "revision", title: "Revisión nueva del Perfil",
+      state: `«${newerRevision.title}» está creada y en revisión; la vigente sigue siendo la anterior. COMPÁS propone hacerla vigente y preseleccionar sus propuestas${newerRevision.flagged.length ? `. Marcadas para revisar: ${newerRevision.flagged.join(", ")}` : ""}.`,
+      done: false,
+      action: onAdoptRevision ? <button type="button" disabled={busy} onClick={() => {
+        if (!window.confirm(`¿Establecer «${newerRevision.title}» como vigente y registrar la preselección de sus propuestas? La revisión anterior se conserva y se puede volver a ella en «Gestión y versiones».`)) return;
+        void run(onAdoptRevision, "Revisión nueva vigente y preselección registrada. Queda validarla.");
+      }}>Establecer como vigente y aceptar la preselección</button> : <button type="button" onClick={() => onOpen("perfil")}>Abrir Perfil</button>,
+    });
+  }
   if (!profile) {
     items.push({ key: "perfil", title: "Perfil de Salud Local", state: "No hay Perfil vigente cargado.", done: false });
   } else {
