@@ -74,6 +74,10 @@ export function runCompasAutopilot(ctx: AutopilotContext): AutopilotResult {
     steps.push({ id: "tabla", label: "Tabla general de correspondencias", done: true });
   } else {
     const rows = proposeCorrespondenceRows(ctx.recommendations, ctx.lines, ctx.assets ?? []);
+    if (!rows.length) {
+      steps.push({ id: "tabla", label: "Tabla de correspondencias", done: false, blocked: "Ninguna recomendación del Perfil vigente nombra una línea del catálogo: la tabla se declara a mano en Priorización." });
+      return { next: ws, applied, steps };
+    }
     table = createCorrespondence({ municipalityId: ctx.municipalityId, profileId: ctx.profileId, rows, lines: ctx.lines, recordedBy: author, validate: true, now: ctx.now });
     ws = { ...ws, recommendationLineCorrespondences: [...(ws.recommendationLineCorrespondences ?? []), table] };
     applied.push(`Tabla de correspondencias propuesta y validada (${table.rows.length} relaciones).`);

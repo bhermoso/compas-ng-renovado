@@ -51,3 +51,16 @@ describe("Asistente de propuestas de COMPÁS", () => {
     expect(r.steps[0].blocked).toBeTruthy();
   });
 });
+
+import { runCompasAutopilot as runEmpty } from "../src/application/action-plan/compasAutopilot";
+import { ACTION_PLAN_CATALOG as CATALOG_EMPTY } from "../src/domain/action-plan-catalog/ActionPlanCatalog";
+import { municipalChoiceLine as lineEmpty } from "../src/application/action-plan/municipalChoice";
+describe("Perfil sin recomendaciones que nombren una línea", () => {
+  it("no lanza error: deja la tabla bloqueada", () => {
+    const result = runEmpty({ workspace: {} as never, municipalityId: "m", profileId: "p",
+      recommendations: [{ id: "R1", text: "Conocer. Salud sexual. Conocer la situación." }],
+      catalog: CATALOG_EMPTY, lines: CATALOG_EMPTY.map(lineEmpty), decisionStale: false, author: "Blas", now: "2026-12-13T07:00:00Z" });
+    expect(result.steps[0].blocked).toContain("se declara a mano");
+    expect(result.applied).toEqual([]);
+  });
+});
