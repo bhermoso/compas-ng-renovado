@@ -1,6 +1,7 @@
 import type { AgendaActuation } from "../../domain/agenda/AgendaActuation";
 import type { EvaluationRound } from "../../domain/evaluation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { planDocumentParagraphs } from "../../application/action-plan/exportPlanDocument";
 import type { DefinitiveActionPlanModuleProjection } from "../../domain/action-plan-catalog/DefinitiveActionPlanProjection";
 import { buildPlanDocument, canRemoveValidatedPlan, latestValidatedPlan, objectiveCodes, planHasEvaluation, validatePlanDocument, type PlanDocument } from "../../domain/action-plan-catalog/PlanDocument";
 import type { IndicatorWorksheet } from "../../domain/action-plan-catalog/IndicatorWorksheet";
@@ -79,6 +80,12 @@ export function PlanDocumentActions({municipalityId,active,versions=[],worksheet
   finally{setBusy(false);}
  }
 
+ // El Plan de Acción se genera solo a partir de las líneas y objetivos incluidos, y se lee en pantalla (13/12/2026).
+ const draftDocument=useMemo(()=>active.some(x=>x.rows.length)
+  ? buildPlanDocument(municipalityId,active,new Date().toISOString(),{worksheets,agendaActuations,profilePlanLinks}) : undefined,
+  [municipalityId,active,worksheets,agendaActuations,profilePlanLinks]);
+ const shown=draftDocument??latest;
+ const shownParagraphs=shown?planDocumentParagraphs(shown):[];
  return <section className="workspace-panel plan-document-actions" aria-label="Documento independiente del Plan">
   <h3>Documento independiente del Plan de Acción</h3>
   <p>El borrador actual se descarga sin validar. Las versiones validadas se conservan por separado.</p>
@@ -108,6 +115,14 @@ export function PlanDocumentActions({municipalityId,active,versions=[],worksheet
     <button type="button" disabled={busy} onClick={()=>download("pdf",latest)}>Descargar última versión validada · PDF</button>
    </>}
   </div>
+  {shown&&<article className="plan-document-view" aria-label="Plan de Acción en pantalla">
+   <p className="panel-note">{draftDocument
+    ? `Plan de Acción generado con las líneas y los objetivos incluidos${latest?`. Última versión validada: ${latest.generatedAt.slice(0,10)}, por ${latest.validatedBy??"autoría no indicada"}`:". Todavía sin versión validada"}.`
+    : `Última versión validada: ${latest!.generatedAt.slice(0,10)}, por ${latest!.validatedBy??"autoría no indicada"}.`}</p>
+   {shownParagraphs.map((p,i)=>p.heading
+    ? <h4 key={i}>{p.text}</h4>
+    : <p key={i} style={{whiteSpace:"pre-line"}}>{p.text}</p>)}
+  </article>}
   <details className="plan-document-versions">
    <summary>Gestionar versiones validadas ({saved.length}{withdrawn.length?` · ${withdrawn.length} retiradas`:""})</summary>
    <p className="panel-note">Cada copia histórica puede descargarse. La validación de cualquier versión se puede retirar y restaurar, salvo si una evaluación hace referencia a ella. Eliminar, que no se puede deshacer, solo se permite con las versiones anteriores a la más reciente.</p>

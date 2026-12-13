@@ -5039,7 +5039,7 @@ export default function App() {
         {/* ── ⑧ Plan Local de Salud — esbozo previo a las actuaciones ── */}
         {view === "plan-local" && !awaitingPlanWorkspace && (
           <>
-          <WorkspaceDisclosure title="Documento del Plan Local de Salud">
+          <WorkspaceDisclosure title="Documento del Plan Local de Salud" open>
             <InitialLocalHealthPlanPanel workspace={workspace} pslIsStale={runtime.pslIsStale} groupMotor={groupMotorPlanContext} />
           </WorkspaceDisclosure>
           <WorkspaceDisclosure title="Estructura y contenido del Plan">

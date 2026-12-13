@@ -291,18 +291,18 @@ describe("Compilación inicial del Plan Local de Salud", () => {
   if (result.ok) expect(result.document.sections.find(s => s.title === "3. Prioridades del Grupo Motor")!.paragraphs)
    .toEqual(["El Grupo Motor no ha registrado su decisión en «Priorización»."]);
  });
- it("ofrece generación solo con Perfil cargado y Plan de Acción validado (v3.0)", () => {
+ it("se genera solo con Perfil cargado y Plan de Acción validado (v3.0, 13/12/2026)", () => {
   const legacy = renderToStaticMarkup(<InitialLocalHealthPlanPanel workspace={workspace()} pslIsStale={false} />);
-  expect(legacy).toContain("Generar el Plan Local de Salud");
-  expect(legacy).toContain('disabled=""');
+  expect(legacy).not.toContain("Generar el Plan Local de Salud");
   expect(legacy).toContain("Incorpora el Perfil de Salud Local");
+  expect(legacy).not.toContain("Descargar en Word");
   const ws = workspace(); const profile = externalProfileFixture(ws.municipality.identity.id);
   ws.externalProfileLibrary = { profiles: [profile], attachments: [], activeId: profile.id };
   const enabled = renderToStaticMarkup(<InitialLocalHealthPlanPanel workspace={ws} pslIsStale={false} />);
-  expect(enabled).not.toContain('disabled=""');
   expect(enabled).toContain("Pendiente para completar el documento");
+  expect(enabled).toContain("Descargar en Word");
   const noPlan = renderToStaticMarkup(<InitialLocalHealthPlanPanel workspace={{ ...ws, validatedActionPlans: [] }} pslIsStale={false} />);
-  expect(noPlan).toContain('disabled=""');
+  expect(noPlan).toContain("Valida y guarda una versión del Plan de Acción");
  });
  it("produce vista, Word y PDF desde el mismo modelo completo", async () => {
   const result = compileInitialLocalHealthPlan(workspace(), false);
