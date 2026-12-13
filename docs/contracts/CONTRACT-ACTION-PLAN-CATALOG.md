@@ -706,7 +706,8 @@ la preselección. COMPÁS propone; no decide ni valida.
 - Se preselecciona la línea que nombra el encabezado de la recomendación.
 - Si el encabezado no nombra ninguna línea, la línea se reconoce por el contenido de
   la recomendación (su encabezado y su fundamento) con la tabla general (§20): se
-  proponen hasta dos líneas en las que al menos dos objetivos reconocen ese contenido,
+  propone la línea con más objetivos que reconocen ese contenido (al menos uno) y la que
+  se queda a un objetivo de ella, hasta dos,
   y el motivo consta como «por su contenido». Las recomendaciones de método
   (participación, datos, activos, seguimiento, continuidad) no se relacionan así
   (13/12/2026).

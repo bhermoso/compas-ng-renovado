@@ -63,14 +63,16 @@ export function proposeCorrespondence(
     const full = `${recommendation.text} ${recommendation.body ?? ""}`;
     const theme = recommendationTheme(recommendation.text) || recommendationTheme(full);
     // Línea por el tema del encabezado; si el encabezado no nombra ninguna, por el contenido de la
-    // recomendación según la tabla general (13/12/2026): al menos dos objetivos de la línea la reconocen.
+    // recomendación según la tabla general (13/12/2026): la línea con más objetivos que la reconocen.
     let candidates = LINE_THEMES.filter(t => theme && t.theme.test(theme))
       .map(t => lines.find(l => t.line.test(l.title))).filter((l): l is MunicipalChoiceLine => Boolean(l));
     // Las recomendaciones de método (participación, datos, activos, seguimiento) no se relacionan por contenido.
     const method = /participaci|consulta|datos|activos|actualiz|seguimiento|evaluaci|m[eé]todo|colaboraci|continuidad|fuentes|informaci[oó]n/i.test(theme || recommendation.text);
     if (!candidates.length && !method) {
-      candidates = lines.map(l => ({ l, n: l.generals.flatMap(g => g.specifics).filter(sp => generalEntry(sp.code)?.temas.test(full)).length }))
-        .filter(x => x.n >= 2).sort((a, b) => b.n - a.n).slice(0, 2).map(x => x.l);
+      // Las líneas con más objetivos que reconocen el contenido (al menos uno; también la que se queda a uno), hasta dos.
+      const counted = lines.map(l => ({ l, n: l.generals.flatMap(g => g.specifics).filter(sp => generalEntry(sp.code)?.temas.test(full)).length }))
+        .filter(x => x.n >= 1).sort((a, b) => b.n - a.n);
+      candidates = counted.filter(x => x.n >= (counted[0]?.n ?? 0) - 1).slice(0, 2).map(x => x.l);
       if (candidates.length) byContent.add(recommendation.id);
     }
     for (const line of candidates) {
