@@ -462,6 +462,9 @@ export default function App() {
   const [profileMaintenanceRequest,setProfileMaintenanceRequest] = useState<{municipalityId:string;kinds:ProfileUpdateKind[];nonce:number}>();
   const [agendaFocusId, setAgendaFocusId] = useState<string | undefined>(undefined);
   const [planTab, setPlanTab] = useState<PlanSection | null>(null);
+  // Al entrar en Plan de Acción sin sección elegida, se abre «Plan resultante»: el Plan generado,
+  // su validación y sus descargas (13/12/2026).
+  useEffect(() => { if (view === "plan") setPlanTab(current => current ?? "resultante"); }, [view]);
   const [processTab, setProcessTab] = useState<ProcessSection | null>(null);
   // Desde «<Municipio> elige»: abrir «Decisión del Grupo Motor» y llevar a la aprobación del Perfil.
   const [focusGroupMotorDecision, setFocusGroupMotorDecision] = useState(false);
