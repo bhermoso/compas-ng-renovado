@@ -38,11 +38,11 @@ export function CompasPrioritisationPanel({ proposal, unavailableReason, authorN
     <section className="workspace-panel compas-prioritisation" aria-label="Priorización COMPÁS">
       <p className="eyebrow">Priorización COMPÁS</p>
       <h2>Líneas y objetivos preseleccionados</h2>
-      <p className="panel-note">
+      {proposal && <p className="panel-note">
         No consta una decisión vigente del Grupo Motor. COMPÁS preselecciona las líneas y los objetivos que la tabla de
         correspondencias relaciona con las recomendaciones del Perfil vigente no descartadas. Si el Grupo Motor decide
         otras líneas, su decisión, registrada más abajo, sustituye a esta preselección.
-      </p>
+      </p>}
       {proposal ? (
         <>
           <p className="panel-note">

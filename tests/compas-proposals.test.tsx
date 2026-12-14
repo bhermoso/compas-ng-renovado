@@ -143,3 +143,12 @@ describe("Recorrido asistido: cada paso pendiente ofrece cómo avanzar (13/12/20
     expect(pendingWithoutWay(html)).toEqual([]);
   });
 });
+
+describe("Priorización COMPÁS con decisión del Grupo Motor (14/12/2026)", () => {
+  it("no dice que no consta decisión cuando la hay: muestra solo el motivo", async () => {
+    const { CompasPrioritisationPanel } = await import("../src/ui/components/CompasPrioritisationPanel");
+    const html = renderToStaticMarkup(createElement(CompasPrioritisationPanel, { unavailableReason: "El Grupo Motor decidió el 11/12/2026.", authorName: "Blas" }));
+    expect(html).not.toContain("No consta una decisión vigente del Grupo Motor");
+    expect(html).toContain("El Grupo Motor decidió el 11/12/2026.");
+  });
+});
