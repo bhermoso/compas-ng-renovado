@@ -1,4 +1,5 @@
 import { linkArchivedHealthReport } from "./application/health-report/linkArchivedHealthReport";
+import { agendaIneCodes } from "./application/agenda/healthSystemResourceTemplates";
 import { applyTerritorialSearch } from "./application/localiza-assets/localizaTerritoryResult";
 import { localizaTerritoryScope } from "./application/localiza-assets/localizaTerritoryScope";
 import { readLocalizaAssets, recordParticipationCheck } from "./application/localiza-assets";
@@ -5131,7 +5132,7 @@ export default function App() {
             key={`${municipality.id}-${agendaFocusId ?? ""}`}
             municipalityId={municipality.id}
             municipalityName={municipality.name}
-            ineCodes={municipality.ineCode ? [municipality.ineCode] : (municipality.memberMunicipalities ?? []).map((m) => m.ineCode)}
+            ineCodes={agendaIneCodes(municipality, workspace.territorialStatistics)}
             actuations={workspace.agendaActuations ?? []}
             worksheets={workspace.indicatorWorksheets ?? []}
             onChange={handleAgendaChange}
