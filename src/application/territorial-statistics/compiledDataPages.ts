@@ -90,7 +90,7 @@ export function compileDataPages(s: TerritorialStatisticsSnapshot): CompiledPage
     const tags = [...new Set(allOf(ids).map(tagOf).filter((t): t is string => !!t))];
     const ine = tags.filter(t => t.startsWith("T")).map(t => t.slice(1));
     const ieca = tags.filter(t => t.startsWith("B")).map(t => t.slice(1));
-    const parts = [ine.length ? `INE, tablas ${ine.join(", ")}` : "", ieca.length ? `IECA, consultas ${ieca.join(", ")}` : ""].filter(Boolean);
+    const parts = [ine.length ? `INE, ${ine.length === 1 ? "tabla" : "tablas"} ${ine.join(", ")}` : "", ieca.length ? `IECA, ${ieca.length === 1 ? "consulta" : "consultas"} ${ieca.join(", ")}` : ""].filter(Boolean);
     tags.forEach(t => cited.add(t));
     return parts.length ? `Fuentes: ${parts.join("; ")}. ${sourceDatesNote(s) ? `Descarga de COMPÁS consultada por fuentes: ${sourceDatesNote(s)}` : `Descarga de COMPÁS del ${s.retrievedAt.slice(8, 10)}/${s.retrievedAt.slice(5, 7)}/${s.retrievedAt.slice(0, 4)}`}. Valores tal como los publica cada fuente.` : "";
   };
