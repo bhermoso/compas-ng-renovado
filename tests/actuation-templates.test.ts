@@ -48,9 +48,11 @@ describe("repositorio de actuaciones-tipo", () => {
   });
 
   it("busca sin tildes y filtra por programa y origen", () => {
-    expect(listTemplates([], { query: "movilidad" }).some((t) => t.code === "P02-A01")).toBe(true);
-    expect(listTemplates([], { program: templatePrograms([])[0] }).every((t) => t.program === templatePrograms([])[0])).toBe(true);
-    expect(listTemplates([], { origin: "propia" })).toHaveLength(0);
+    expect(listTemplates({ query: "peatonalizacion" }).some((t) => t.id === "epvsa:P02-09")).toBe(true);
+    expect(listTemplates({ program: templatePrograms()[0] }).every((t) => t.program === templatePrograms()[0])).toBe(true);
+    // Solo acciones de redacción literal (14/12/2026): ni heredadas ni propias.
+    expect(listTemplates().every((t) => t.origin === "epvsa")).toBe(true);
+    expect(listTemplates({ origin: "historico" })).toHaveLength(0);
   });
 
   it("adaptar crea una copia independiente: copia lo descriptivo, entra sin asignar y no toca la plantilla", () => {
@@ -94,7 +96,6 @@ describe("repositorio de actuaciones-tipo", () => {
     expect(templateFromActuation(a, "  ", { id: "t", municipalityName: "Zagra", now: NOW })).toBeNull();
     const tpl = templateFromActuation(a, "Tipo", { id: "t1", municipalityName: "Zagra", now: NOW })!;
     const own = upsertOwnTemplate([], tpl);
-    expect(listTemplates(own)[0].id).toBe("t1");
     expect(upsertOwnTemplate(own, { ...tpl, name: "Tipo 2" })[0].name).toBe("Tipo 2");
     expect(upsertOwnTemplate(own, historicTemplates()[0])).toHaveLength(1);
     expect(removeOwnTemplate(own, "t1")).toHaveLength(0);
@@ -109,12 +110,13 @@ describe("repositorio de actuaciones-tipo", () => {
     const tree = epvsaCatalogTree();
     expect(tree.map((l) => l.code)).toEqual(["LE1", "LE2", "LE3", "LE4"]);
     expect(tree.map((l) => l.programs.length)).toEqual([12, 1, 1, 1]);
-    // 125 heredadas del histórico y las medidas literales de la EPVSA que son acciones-tipo (13/12/2026).
-    expect(tree.flatMap((l) => l.programs.flatMap((p) => p.templates))).toHaveLength(125 + epvsaTemplates().length);
+    // Solo las medidas literales de la EPVSA que son acciones-tipo; las heredadas no se ofrecen (14/12/2026).
+    expect(tree.flatMap((l) => l.programs.flatMap((p) => p.templates))).toHaveLength(epvsaTemplates().length);
+    expect(tree.flatMap((l) => l.programs.flatMap((p) => p.templates)).every((t) => t.origin === "epvsa")).toBe(true);
     expect(epvsaTemplates().length).toBeLessThan(epvsaTemplates(true).length);
     const p01 = tree[0].programs[0];
     expect(p01.code).toBe("P01");
-    expect(p01.templates).toHaveLength(26 + epvsaTemplates().filter((t) => t.id.startsWith("epvsa:P01-")).length);
+    expect(p01.templates).toHaveLength(epvsaTemplates().filter((t) => t.id.startsWith("epvsa:P01-")).length);
     expect(p01.templates[0].origin).toBe("epvsa");
     expect(p01.objectiveCodes).toEqual(["OE 1.1", "OE 1.2", "OE 1.3", "OE 1.4", "OE 1.5", "OE 1.6", "OE 1.7"]);
     expect(tree[0].objectives).toHaveLength(7);
@@ -127,9 +129,9 @@ describe("repositorio de actuaciones-tipo", () => {
     expect(sanitario.length).toBeGreaterThan(0);
     expect(sanitario.every((p) => p.ambito === "Sanitario")).toBe(true);
     expect(epvsaCatalogTree({ programCode: "P04" })[0].programs.map((p) => p.code)).toEqual(["P04"]);
-    // «Consolidación de la Red Local» es un objetivo, no una acción-tipo: queda solo la heredada.
+    // «Consolidación de la Red Local» es un objetivo, no una acción-tipo, y la heredada ya no se ofrece.
     const found = epvsaCatalogTree({ query: "Consolidación de la Red local" }).flatMap((l) => l.programs.flatMap((p) => p.templates));
-    expect(found.map((t) => t.code)).toEqual(["P01-A01"]);
+    expect(found).toEqual([]);
     const talleres = epvsaCatalogTree({ query: "talleres grupales permanentes" }).flatMap((l) => l.programs.flatMap((p) => p.templates));
     expect(talleres.map((t) => t.code)).toEqual(["P01 · medida 9"]);
   });

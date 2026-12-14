@@ -14,8 +14,10 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 - Selección: el responsable retiró 20 entradas que eran objetivos u orientaciones o de ejecución no
   local y mantuvo cuatro dudosas (EPVSA P01-10, P02-09, P06-27, P08-31). Quedan 175 acciones-tipo
   (125 EPVSA, 50 de otros instrumentos). Las actuaciones ya registradas en agendas conservan sus datos.
-- Pendiente de decisión: las 157 actuaciones heredadas (125 del catálogo histórico y 32 fichas de
-  Padul) no son literales de ningún instrumento.
+- Decisión del responsable: «literal es literal»; el catálogo ofrece solo acciones de redacción
+  literal de los instrumentos estratégicos. Dejan de ofrecerse las 157 heredadas (125 del catálogo
+  histórico y 32 fichas de Padul) y las propias; la ficha ya no se guarda como actuación-tipo propia.
+  Los datos se conservan y las actuaciones ya registradas no cambian.
 
 ## 2026-12-13 · Recorrido asistido del expediente en Inicio
 

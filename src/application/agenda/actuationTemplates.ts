@@ -101,10 +101,13 @@ export interface TemplateFilter {
   origin?: "" | ActuationTemplate["origin"];
 }
 
-/** Catálogo completo: propias primero, después las heredadas. */
-export function listTemplates(own: readonly ActuationTemplate[], filter: TemplateFilter = {}): ActuationTemplate[] {
+/**
+ * Catálogo de acciones-tipo de la EPVSA: solo medidas de redacción literal (decisión del responsable,
+ * 14/12/2026). Las heredadas del histórico y las propias no se ofrecen.
+ */
+export function listTemplates(filter: TemplateFilter = {}): ActuationTemplate[] {
   const q = norm(clean(filter.query));
-  return [...own, ...epvsaTemplates(), ...historicTemplates()].filter((t) => {
+  return epvsaTemplates().filter((t) => {
     if (filter.origin && t.origin !== filter.origin) return false;
     if (filter.program && t.program !== filter.program) return false;
     if (!q) return true;
@@ -139,12 +142,12 @@ export function catalogAmbitos(): string[] {
 }
 
 /**
- * Catálogo heredado por línea estratégica → programa → actuaciones-tipo (solo las 125 con código).
- * Solo estructura de clasificación: no asigna entorno, meta, prioridad ni responsable.
+ * Catálogo de la EPVSA por línea estratégica → programa → medidas literales del programa. La estructura
+ * de líneas y programas es la del catálogo heredado, contrastada con la EPVSA; las actuaciones heredadas
+ * no se ofrecen (14/12/2026). No asigna entorno, meta, prioridad ni responsable.
  */
 export function epvsaCatalogTree(filter: CatalogFilter = {}): CatalogLineNode[] {
   const q = norm(clean(filter.query));
-  const all = historicTemplates().filter((t) => t.code);
   const literal = epvsaTemplates();
   return HISTORIC_LINES.filter((l) => !filter.lineCode || l.code === filter.lineCode).map((line) => {
     const programs: CatalogProgramNode[] = [];
@@ -153,8 +156,8 @@ export function epvsaCatalogTree(filter: CatalogFilter = {}): CatalogLineNode[] 
       if (!program) continue;
       if (filter.ambito && program.ambito !== filter.ambito) continue;
       if (filter.programCode && program.code !== filter.programCode) continue;
-      // Primero las medidas literales del programa en la EPVSA; después las heredadas del histórico.
-      const templates = [...literal.filter((t) => t.id.startsWith(`epvsa:${code}-`)), ...all.filter((t) => t.code?.startsWith(`${code}-`))].filter((t) =>
+      // Solo las medidas literales del programa en la EPVSA.
+      const templates = literal.filter((t) => t.id.startsWith(`epvsa:${code}-`)).filter((t) =>
         !q || norm([t.name, t.code, t.description, program.name, program.shortName].join(" ")).includes(q));
       if (q && !templates.length) continue;
       programs.push({
@@ -166,8 +169,8 @@ export function epvsaCatalogTree(filter: CatalogFilter = {}): CatalogLineNode[] 
   }).filter((l) => l.programs.length > 0);
 }
 
-export function templatePrograms(own: readonly ActuationTemplate[]): string[] {
-  return Array.from(new Set([...own, ...epvsaTemplates(), ...historicTemplates()].map((t) => t.program).filter((p): p is string => !!p)));
+export function templatePrograms(): string[] {
+  return Array.from(new Set(epvsaTemplates().map((t) => t.program).filter((p): p is string => !!p)));
 }
 
 export interface InstantiateInput {
