@@ -71,3 +71,14 @@ describe("Ficha de una acción-tipo de otro instrumento", () => {
     expect(instantiateTemplate([], p, { id: "a2", municipalityId: "m", now: "2026-12-13T00:00:00Z" })[0].strategic.line).toMatch(/^P\.01\.02/);
   });
 });
+
+describe("Selección de acciones-tipo revisada el 14/12/2026", () => {
+  it("175 acciones-tipo: 125 de la EPVSA y 50 de los demás instrumentos; fuera las 20 retiradas", async () => {
+    const { ACTION_TYPE_IDS } = await import("../src/domain/agenda/actionTypeSelection");
+    const ids = [...ACTION_TYPE_IDS];
+    expect(ids).toHaveLength(175);
+    expect(ids.filter(i => i.startsWith("epvsa:"))).toHaveLength(125);
+    for (const gone of ["epvsa:P06-07", "epvsa:P01-11", "estrategico:esa-2030:Acción 124:123", "estrategico:soledades:n:714", "estrategico:plan-infancia:2.4:931", "estrategico:plan-mayores:M1_7_2:1059"]) expect(ACTION_TYPE_IDS.has(gone)).toBe(false);
+    for (const kept of ["epvsa:P01-10", "epvsa:P02-09", "epvsa:P06-27", "epvsa:P08-31"]) expect(ACTION_TYPE_IDS.has(kept)).toBe(true);
+  });
+});
