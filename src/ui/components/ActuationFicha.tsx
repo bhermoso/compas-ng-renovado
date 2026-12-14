@@ -113,7 +113,7 @@ export function ActuationFicha({ actuation, worksheets, onSave, onClose, onSaveA
       <p className="ficha-hint" role="status" aria-live="polite">{dirty ? "Hay cambios sin guardar." : "Sin cambios pendientes."}</p>
       {actuation.templateRef && (
         <p className="ficha-hint">
-          Adaptada de la actuación-tipo «{actuation.templateRef.name}»{actuation.templateRef.origin === "historico" ? " (catálogo heredado del histórico, no verificado)" : actuation.templateRef.origin === "epvsa" ? " (medida literal de la EPVSA)" : actuation.templateRef.origin === "estrategico" ? " (acción literal de un instrumento estratégico)" : " (propia)"}. Los cambios de esta ficha no modifican la plantilla.
+          Adaptada de la actuación-tipo «{actuation.templateRef.name}»{actuation.templateRef.origin === "historico" ? " (catálogo heredado del histórico, no verificado)" : actuation.templateRef.origin === "epvsa" ? " (medida literal de la EPVSA)" : actuation.templateRef.origin === "estrategico" ? " (acción literal de un instrumento estratégico)" : actuation.templateRef.origin === "recurso-sanitario" ? " (recurso sanitario de orientación comunitaria, ficha de Localiza Salud)" : " (propia)"}. Los cambios de esta ficha no modifican la plantilla.
         </p>
       )}
       {onSaveAsTemplate && !linked && (

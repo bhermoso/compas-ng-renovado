@@ -7,7 +7,8 @@ import type { ActivityType, AgendaSetting } from "./AgendaActuation";
  */
 /** «epvsa»: medida literal de un programa de la EPVSA, verificada contra su PDF (13/12/2026). */
 /** «estrategico»: acción literal de otro instrumento estratégico (ESA, ESCA, PESMA-A, planes…), verificada contra su PDF. */
-export type ActuationTemplateOrigin = "historico" | "propia" | "epvsa" | "estrategico";
+/** «recurso-sanitario»: recurso sanitario de orientación comunitaria con ficha de Localiza Salud en el municipio (14/12/2026). */
+export type ActuationTemplateOrigin = "historico" | "propia" | "epvsa" | "estrategico" | "recurso-sanitario";
 
 export interface ActuationTemplate {
   id: string;

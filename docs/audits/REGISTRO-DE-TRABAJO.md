@@ -7,6 +7,19 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-14 · GRAFA y GRUSE como recursos sanitarios de orientación comunitaria
+
+- Decisión del responsable: GRAFA y GRUSE son recursos sanitarios de orientación comunitaria, activos
+  validados del sistema sanitario; entran en el catálogo de actuaciones-tipo, y después podrán entrar
+  otros como los grupos de deshabituación tabáquica (CONTRACT-ACTUATION-TEMPLATES §3 ter).
+- Hechos: en Localiza Salud constan como recursos/activos, no como actividades. En la provincia de
+  Granada hay 23 fichas de GRAFA y 26 de GRUSE; las de los municipios de los expedientes son nueve
+  (§3 ter). Prueba, con los datos de Atarfe, tiene GRAFA (47600) y GRUSE (61584).
+- Agenda de Prueba: las 175 acciones-tipo se cargaron el 14/12/2026 en sus entornos (103 comunitario,
+  30 sanitario, 26 educativo, 16 laboral), con permiso del responsable para intervenir en Prueba.
+- Fallo observado, sin corregir: si se cambia el entorno de una actuación desde su tarjeta con la ficha
+  abierta, la ficha conserva el entorno anterior y avisa de cambios sin guardar al salir.
+
 ## 2026-12-14 · SIMA y SIDEMA en la estadística territorial
 
 - Decisión del responsable: enriquecer el diagnóstico territorial y, con él, el Perfil, para todos
