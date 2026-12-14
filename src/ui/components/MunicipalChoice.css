@@ -14,7 +14,7 @@
 .mce-block h5 { margin: 6px 0 8px; font-size: var(--fs-lg); color: var(--azul-profundo); }
 .mce-block h6 { margin: 0 0 6px; font-size: var(--fs-md); color: var(--tinta-azul); }
 .mce-block p { margin: 0; max-width: 78ch; line-height: 1.6; }
-.mce-source { color: var(--texto-secundario); font-size: var(--fs-md); }
+.mce-source { color: var(--texto-secundario); font-size: var(--fs-sm); }
 .mce-note { color: var(--texto-terciario); font-size: var(--fs-base); }
 
 .mce-figures {

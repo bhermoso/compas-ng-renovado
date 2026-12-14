@@ -239,6 +239,21 @@ export interface ActuationPlanReading {
  * Lee del plan los datos que el plan ya recoge. No copia nada al registro de agenda.
  * Un registro manual se lee de sí mismo.
  */
+/**
+ * Nombre que se muestra. Las actuaciones creadas desde una medida larga guardan como nombre su comienzo,
+ * cortado con «…»; si la descripción literal empieza igual, se muestra entera su primera frase, para
+ * que ninguna tarjeta ni ficha oculte parte del texto (14/12/2026).
+ */
+export function fullActuationName(name: string, description: string | undefined): string {
+  if (!name.endsWith("…") || !description) return name;
+  const squash = (t: string) => t.replace(/\s+/g, " ").trim();
+  const head = squash(name.slice(0, -1));
+  const text = squash(description);
+  if (!head || !text.startsWith(head)) return name;
+  const first = text.split(/(?<=[a-záéíóúñ)])\. (?=[A-ZÁÉÍÓÚ])/)[0];
+  return (first.length >= head.length ? first : text).replace(/\.$/, "");
+}
+
 export function readActuation(
   actuation: AgendaActuation,
   worksheets: readonly IndicatorWorksheet[]
@@ -246,7 +261,7 @@ export function readActuation(
   if (!actuation.linkedAction) {
     return {
       orphan: false,
-      name: clean(actuation.name) || "Actuación sin nombre",
+      name: fullActuationName(clean(actuation.name), actuation.identification.description) || "Actuación sin nombre",
       description: actuation.identification.description,
       responsible: actuation.responsibles.responsible,
       population: actuation.population.population,

@@ -6,7 +6,7 @@ import {
   AGENDA_QUARTERS, AGENDA_SETTINGS, AGENDA_SETTING_LABEL, NEXT_CYCLE_DECISIONS, NEXT_CYCLE_DECISION_LABEL,
   type AgendaActuation,
 } from "../../domain/agenda/AgendaActuation";
-import { readActuation } from "../../application/agenda/agendaActuations";
+import { readActuation, fullActuationName } from "../../application/agenda/agendaActuations";
 
 interface Props {
   /** Indicadores de las líneas adoptadas del Plan de Acción. */
@@ -120,7 +120,7 @@ export function ActuationFicha({ actuation, worksheets, onSave, onClose, onSaveA
       <p className="ficha-hint" role="status" aria-live="polite">{dirty ? "Hay cambios sin guardar." : "Sin cambios pendientes."}</p>
       {actuation.templateRef && (
         <p className="ficha-hint">
-          Adaptada de la actuación-tipo «{actuation.templateRef.name}»{actuation.templateRef.origin === "historico" ? " (catálogo heredado del histórico, no verificado)" : actuation.templateRef.origin === "epvsa" ? " (medida literal de la EPVSA)" : actuation.templateRef.origin === "estrategico" ? " (acción literal de un instrumento estratégico)" : actuation.templateRef.origin === "recurso-sanitario" ? " (recurso sanitario de orientación comunitaria, ficha de Localiza Salud)" : " (propia)"}. Los cambios de esta ficha no modifican la plantilla.
+          Adaptada de la actuación-tipo «{fullActuationName(actuation.templateRef.name, actuation.identification.description)}»{actuation.templateRef.origin === "historico" ? " (catálogo heredado del histórico, no verificado)" : actuation.templateRef.origin === "epvsa" ? " (medida literal de la EPVSA)" : actuation.templateRef.origin === "estrategico" ? " (acción literal de un instrumento estratégico)" : actuation.templateRef.origin === "recurso-sanitario" ? " (recurso sanitario de orientación comunitaria, ficha de Localiza Salud)" : " (propia)"}. Los cambios de esta ficha no modifican la plantilla.
         </p>
       )}
       {onSaveAsTemplate && !linked && (
@@ -163,7 +163,7 @@ export function ActuationFicha({ actuation, worksheets, onSave, onClose, onSaveA
           </>
         ) : (
           <>
-            {field("Nombre", <input type="text" value={text(draft.name)} onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} />)}
+            {field("Nombre", <textarea rows={3} value={text(draft.name)} onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} />)}
             {textInput("identification", "description", "Descripción", true)}
           </>
         )}
@@ -202,7 +202,7 @@ export function ActuationFicha({ actuation, worksheets, onSave, onClose, onSaveA
           </select>
         ))}
         {textInput("strategic", "framework", "Marco estratégico")}
-        {textInput("strategic", "line", "Línea")}
+        {textInput("strategic", "line", "Línea", true)}
         {textInput("strategic", "objective", "Objetivo", true)}
         {textInput("strategic", "mainIndicator", "Indicador principal")}
         {listInput("strategic", "secondaryIndicators", "Indicadores secundarios")}

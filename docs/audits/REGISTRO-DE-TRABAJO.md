@@ -23,6 +23,14 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
   abierta y ya no avisa de cambios sin guardar.
 - Pendiente de comprobar con expedientes reales tras la publicación: páginas con contenido que el
   expediente local vacío no muestra (tablas de evaluación, documento del Plan Local de Salud).
+- Repaso tras publicar (#443), medido con Prueba en todas las vistas y sub-vistas: quedaban 16,5-18 px
+  en el informe de estudios, el resumen de validación del Perfil, textos de selección del Plan, el
+  Gestor y la ficha de actuación, y 25 px en los títulos de los espacios del Perfil. Corregido.
+- Agenda (aviso del responsable: «las fichas de acciones se ven muy mal, con parte del texto oculto»):
+  los nombres cortados con «…» se muestran enteros con la primera frase de la medida; sin guiones de
+  corte; columnas de al menos 190 px; menú de la tarjeta sin recorte; la línea estratégica se rotula
+  por su código, con el texto entero al pasar el puntero y en la ficha; nombre y línea de la ficha en
+  campos de varias líneas. Los paneles dentro de un desplegable pierden el marco de tarjeta.
 
 ## 2026-12-14 · GRAFA y GRUSE como recursos sanitarios de orientación comunitaria
 
