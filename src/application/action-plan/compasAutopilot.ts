@@ -79,7 +79,7 @@ export function runCompasAutopilot(ctx: AutopilotContext): AutopilotResult {
   // 2. Priorización.
   const existing = ws.deliberativePrioritySelection;
   if (existing && existing.modality !== "compas" && ctx.decisionStale) {
-    steps.push({ id: "priorizacion", label: "Decisión del Grupo Motor", done: false, blocked: "El Grupo Motor decidió sobre otra revisión del Perfil: hay que confirmar o actualizar su decisión en Priorización. COMPÁS no la sustituye.", resolve: "grupo-motor" });
+    steps.push({ id: "priorizacion", label: "Decisión del Grupo Motor", done: false, blocked: "El Grupo Motor decidió sobre otra revisión del Perfil: registra en Priorización la decisión con la que la confirma o la cambia (el formulario trae ya sus líneas; indica la fecha de la sesión). COMPÁS no la sustituye.", resolve: "grupo-motor" });
     return { next: ws, applied, steps };
   }
   if (!existing) {
