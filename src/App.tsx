@@ -463,6 +463,8 @@ export default function App() {
   // Plan de Acción abre de partida «Plan resultante»: el Plan generado, su validación y sus descargas (13/12/2026).
   const [planTab, setPlanTab] = useState<PlanSection | null>("resultante");
   const [inicioChoiceBusy, setInicioChoiceBusy] = useState(false);
+  // Aviso del recorrido de Inicio tras registrar algo cuya herramienta desaparece al resolverse (14/12/2026).
+  const [assistantNotice, setAssistantNotice] = useState<{ municipalityId: string; text: string }>();
   const [processTab, setProcessTab] = useState<ProcessSection | null>(null);
   // Desde «<Municipio> elige»: abrir «Decisión del Grupo Motor» y llevar a la aprobación del Perfil.
   const [focusGroupMotorDecision, setFocusGroupMotorDecision] = useState(false);
@@ -4239,6 +4241,7 @@ export default function App() {
               return { rounds: rounds.length, finalValidated: rounds.some(round => round.moment === "final" && round.status === "validated") };
             })()}
             onOpenGroupMotor={() => { setFocusGroupMotorDecision(true); setView("priorizacion"); }}
+            {...(assistantNotice?.municipalityId === consultationMunicipalityId ? { notice: assistantNotice.text } : {})}
             {...(blockedStep?.resolve === "tabla" && choiceExternalProfile ? { correspondenceTool: <CorrespondenceTablePanel
               key={`inicio-${consultationMunicipalityId}-${choiceExternalProfile.id}-${correspondenceLatest?.id ?? "nueva"}`}
               municipalityId={consultationMunicipalityId}
@@ -4249,11 +4252,11 @@ export default function App() {
               assets={proposalAssets}
               {...(correspondenceLatest ? { latest: correspondenceLatest } : {})}
               authorName={actorName()}
-              {...(canWriteConsultations ? { onSave: (table: RecommendationLineCorrespondence) => setWorkspace((prev) => ({
+              {...(canWriteConsultations ? { onSave: (table: RecommendationLineCorrespondence) => { setAssistantNotice({ municipalityId: consultationMunicipalityId, text: table.status === "validated" ? `Tabla de correspondencias validada por ${table.validatedBy ?? table.recordedBy}.` : "Borrador de la tabla de correspondencias guardado." }); setWorkspace((prev) => ({
                 ...prev,
                 recommendationLineCorrespondences: [...(prev.recommendationLineCorrespondences ?? []), table],
                 updatedAt: new Date().toISOString(),
-              })) } : {})}
+              })); } } : {})}
             /> } : {})}
             planValidated={(workspace.validatedActionPlans ?? []).length}
             {...(newerProfileRevision ? { newerRevision: { title: newerProfileRevision.title, flagged: [...new Set((newerProfileRevision.reviewFlags ?? []).map(f => f.target))] } } : {})}

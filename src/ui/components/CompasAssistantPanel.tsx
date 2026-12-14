@@ -38,6 +38,8 @@ interface CompasAssistantPanelProps {
   choiceTool?: ReactNode;
   /** Tabla de correspondencias del Perfil vigente, para declararla y validarla en Inicio (13/12/2026). */
   correspondenceTool?: ReactNode;
+  /** Confirmación de lo último registrado desde una herramienta que ya no se muestra (14/12/2026). */
+  notice?: string;
 }
 
 interface RouteItem { key: string; title: string; state: string; done: boolean; action?: ReactNode; tool?: ReactNode }
@@ -52,7 +54,7 @@ interface RouteItem { key: string; title: string; state: string; done: boolean; 
  */
 export function CompasAssistantPanel({
   municipalityName, healthReport, profile, planPreview, planValidated, agendaCount = 0, evaluation, newerRevision,
-  onAdoptRevision, onAcceptProfileChoices, onValidateProfile, onApplyPlan, onOpen, onOpenGroupMotor, choiceTool, correspondenceTool,
+  onAdoptRevision, onAcceptProfileChoices, onValidateProfile, onApplyPlan, onOpen, onOpenGroupMotor, choiceTool, correspondenceTool, notice,
 }: CompasAssistantPanelProps) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -194,6 +196,7 @@ export function CompasAssistantPanel({
       <p className="eyebrow">Propuestas de COMPÁS · {municipalityName}</p>
       <h2>Recorrido asistido del expediente</h2>
       <p className="panel-note">Cada paso pendiente ofrece cómo avanzar: la propuesta de COMPÁS para aceptar, la herramienta para decidir aquí mismo o el acceso a la pantalla donde se resuelve. Aceptar registra tu nombre y la fecha; toda decisión se retira y se restaura con historial. COMPÁS no sustituye una decisión del Grupo Motor ni valida por ti.</p>
+      {notice && <p role="status">{notice}</p>}
       {next && <p className="compas-assistant__next" role="status"><strong>Siguiente paso:</strong> {next.title}.</p>}
       {!canWrite && <p className="panel-note">Para registrar decisiones hace falta recuperar el expediente compartido con permiso de edición.</p>}
       <ol className="compas-assistant__steps">
