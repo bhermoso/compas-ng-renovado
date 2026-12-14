@@ -5131,6 +5131,7 @@ export default function App() {
             key={`${municipality.id}-${agendaFocusId ?? ""}`}
             municipalityId={municipality.id}
             municipalityName={municipality.name}
+            ineCodes={municipality.ineCode ? [municipality.ineCode] : (municipality.memberMunicipalities ?? []).map((m) => m.ineCode)}
             actuations={workspace.agendaActuations ?? []}
             worksheets={workspace.indicatorWorksheets ?? []}
             onChange={handleAgendaChange}

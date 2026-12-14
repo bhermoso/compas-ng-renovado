@@ -4,19 +4,23 @@ import {
   catalogAmbitos, epvsaCatalogTree, listTemplates, templatePrograms,
 } from "../../application/agenda/actuationTemplates";
 import { HISTORIC_LINES } from "../../domain/agenda/historicEpvsaStructure";
+import { healthResourceOffers } from "../../application/agenda/healthSystemResourceTemplates";
 
 interface Props {
   onUse: (template: ActuationTemplate) => void;
   onClose: () => void;
+  /** Códigos INE del expediente: los recursos sanitarios se ofrecen solo con ficha de Localiza Salud en ellos. */
+  ineCodes?: readonly string[];
+  municipalityName?: string;
 }
 
 const SHOWN = 40;
 
 /** Repositorio de actuaciones-tipo (CONTRACT-ACTUATION-TEMPLATES): buscar, elegir y adaptar. */
-export function ActuationTemplatePicker({ onUse, onClose }: Props) {
+export function ActuationTemplatePicker({ onUse, onClose, ineCodes = [], municipalityName = "el municipio" }: Props) {
   const [query, setQuery] = useState("");
   const [program, setProgram] = useState("");
-  const [view, setView] = useState<"tree" | "list" | "strategic">("tree");
+  const [view, setView] = useState<"tree" | "list" | "strategic" | "recursos">("tree");
   // Otros instrumentos estratégicos: módulo aparte, cargado al abrir su vista.
   const [strategic, setStrategic] = useState<typeof import("../../application/agenda/strategicActionTemplates") | null>(null);
   const [instrument, setInstrument] = useState("");
@@ -36,6 +40,7 @@ export function ActuationTemplatePicker({ onUse, onClose }: Props) {
   const programs = useMemo(() => templatePrograms(), []);
   const found = useMemo(() => listTemplates({ query, program }), [query, program]);
   const shown = found.slice(0, SHOWN);
+  const offers = useMemo(() => healthResourceOffers(ineCodes), [ineCodes]);
 
   return (
     <section className="agenda-templates" aria-label="Repositorio de actuaciones-tipo">
@@ -49,13 +54,43 @@ export function ActuationTemplatePicker({ onUse, onClose }: Props) {
       <p className="panel-note">
         Elige una actuación-tipo para crear tu actuación a partir de ella y adáptala a tu municipio. La plantilla no cambia.
         Solo se ofrecen como actuaciones-tipo las intervenciones concretas que un municipio o su centro de salud pueden poner en marcha: un formato reconocible (taller, grupo, ruta, campaña, consulta, curso…) o un programa con nombre propio, de ámbito local o comunitario.
-        Todas reproducen la redacción literal de la EPVSA o de los demás instrumentos estratégicos, con su fuente y su página.
+        Todas reproducen la redacción literal de la EPVSA o de los demás instrumentos estratégicos, con su fuente y su página,
+        salvo los recursos sanitarios de orientación comunitaria, que reproducen la ficha de Localiza Salud del municipio.
       </p>
       <div className="agenda-filters" role="group" aria-label="Vista del repositorio">
         <button type="button" aria-pressed={view === "tree"} onClick={() => setView("tree")}>Catálogo EPVSA por línea y programa</button>
         <button type="button" aria-pressed={view === "list"} onClick={() => setView("list")}>Lista de la EPVSA</button>
         <button type="button" aria-pressed={view === "strategic"} onClick={() => setView("strategic")}>Otros instrumentos estratégicos</button>
+        <button type="button" aria-pressed={view === "recursos"} onClick={() => setView("recursos")}>Recursos sanitarios de orientación comunitaria</button>
       </div>
+      {view === "recursos" ? (<>
+        <p className="panel-note" role="status">
+          Actividades del sistema sanitario público en salud comunitaria que constan como activos en Localiza Salud.
+          Se ofrecen solo donde Localiza Salud tiene la ficha del recurso en {municipalityName}, con su texto literal; la medida de los instrumentos estratégicos que lo respalda queda citada.
+        </p>
+        <div className="agenda-catalog">
+          {offers.map(({ resource, templates }) => (
+            <details key={resource.key} className="agenda-catalog__line" open>
+              <summary><strong>{resource.name}</strong> <small>· {templates.length ? `${templates.length} ficha${templates.length > 1 ? "s" : ""} en ${municipalityName}` : `sin ficha en ${municipalityName}`}</small></summary>
+              <p className="agenda-catalog__objectives"><strong>Respaldo:</strong> {resource.supports.map((s) => s.label).join(" · ")}</p>
+              {templates.length === 0 ? (
+                <p className="panel-note">Localiza Salud no tiene ficha de este recurso en {municipalityName} (consulta del 14/12/2026): no se ofrece como actuación-tipo.</p>
+              ) : (
+                <ul className="agenda-templates__list">
+                  {templates.map((t) => (
+                    <li key={t.id} className="agenda-templates__item">
+                      <div><strong>{t.name}</strong><small>{t.description}</small><small>{t.population}</small><small>{t.sourceLabel}</small></div>
+                      <div className="agenda-templates__actions">
+                        <button type="button" onClick={() => onUse(t)} aria-label={`Añadir a agenda: ${t.name}`}>➕ Añadir a agenda</button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </details>
+          ))}
+        </div>
+      </>) : (<>
       <div className="agenda-filters" role="search">
         <label><span className="agenda-sr">Buscar actuaciones-tipo</span>
           <input type="search" value={query} placeholder="Buscar: GRUSE, Puntos Vuela, taller…" onChange={(e) => setQuery(e.target.value)} />
@@ -179,6 +214,7 @@ export function ActuationTemplatePicker({ onUse, onClose }: Props) {
           </li>
         ))}
       </ul>
+      </>)}
       </>)}
     </section>
   );

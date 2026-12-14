@@ -26,6 +26,8 @@ interface Props {
   /** Indicadores de las líneas adoptadas del Plan: la ficha de la actuación declara a cuál contribuye. */
   planIndicators?: readonly PlanIndicatorOption[];
   onChange: (next: AgendaActuation[]) => void;
+  /** Códigos INE del expediente (municipio o municipios de la mancomunidad). */
+  ineCodes?: readonly string[];
   /** Abre esta ficha al montar (p. ej. desde la vista de Evaluación). */
   focusId?: string;
 }
@@ -38,7 +40,7 @@ const COLUMNS: { key: Column; label: string }[] = [
 const toSetting = (c: Column): AgendaSetting | null => (c === "unassigned" ? null : c);
 const newId = () => `act-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
-export function AgendaBoard({ municipalityId, municipalityName, actuations, worksheets, onChange, focusId, onGoToPlan, planIndicators = [] }: Props) {
+export function AgendaBoard({ municipalityId, municipalityName, ineCodes, actuations, worksheets, onChange, focusId, onGoToPlan, planIndicators = [] }: Props) {
   // Sin actuaciones todavía, Implantación abre en el catálogo de actuaciones-tipo (13/12/2026).
   const [tab, setTab] = useState<"municipio" | "tipo">(() => actuations.length ? "municipio" : "tipo");
   const [yearFilter, setYearFilter] = useState("");
@@ -169,6 +171,8 @@ export function AgendaBoard({ municipalityId, municipalityName, actuations, work
 
       {tab === "tipo" && (
         <ActuationTemplatePicker
+          ineCodes={ineCodes}
+          municipalityName={municipalityName}
           onClose={() => setTab("municipio")}
           onUse={(template) => {
             const next = instantiateTemplate(actuations, template, { id: newId(), municipalityId, now: now() });

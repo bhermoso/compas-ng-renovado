@@ -16,6 +16,7 @@ describe("AgendaBoard", () => {
     }));
     expect(html).toContain("Repositorio de actuaciones-tipo");
     expect(html).toContain("Otros instrumentos estratégicos");
+    expect(html).toContain("Recursos sanitarios de orientación comunitaria");
     expect(html).toContain("el Plan de Acción no tiene todavía indicadores incorporados");
   });
   it("muestra cinco columnas y avisa de plan vacío", () => {
