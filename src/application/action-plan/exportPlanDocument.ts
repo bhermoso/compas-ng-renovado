@@ -1,5 +1,8 @@
-import { Document, HeadingLevel, Packer, Paragraph, TextRun } from "docx";
-import { jsPDF } from "jspdf";
+import { Packer } from "docx";
+import type { PSLCDocumentModel, PSLCDocumentSection } from "../psl-c-export/pslcDocumentModel";
+import { buildEditorialDocx } from "../documents/editorialDocx";
+import { buildEditorialPdf } from "../documents/editorialPdf";
+import { loadEditorialFonts, type EditorialFonts } from "../documents/editorialFonts";
 import type { PlanDocument } from "../../domain/action-plan-catalog/PlanDocument";
 import { profilePlanBaselineText } from "./profilePlanLinks";
 type PlanParagraph = { text: string; heading?: boolean };
@@ -98,34 +101,50 @@ export function planActuationParagraphs(plan: PlanDocument, options: { heading?:
 export function planDocumentParagraphs(plan: PlanDocument): PlanParagraph[] {
  return [...planActionParagraphs(plan), ...planActuationParagraphs(plan)];
 }
-export function buildPlanWord(plan: PlanDocument) {
- return new Document({creator:"COMPÁS NG",title:"Plan de Acción",styles:{default:{document:{run:{font:"Arial",size:22},paragraph:{spacing:{after:140}}}}},
- sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1247,bottom:1247,left:1247,right:1247}}},children:planDocumentParagraphs(plan).map((p,i)=>new Paragraph({
- heading:i===0?HeadingLevel.TITLE:p.heading?HeadingLevel.HEADING_1:undefined,
- keepNext:!!p.heading,children:p.text.split("\n").map((t,j)=>new TextRun({text:t,break:j?1:0,color:"000000"}))
- }))}]});
-}
-export function buildPlanPdf(plan: PlanDocument) {
- const pdf=new jsPDF({unit:"mm",format:"a4"}); let y=22;
- const paragraphs=planDocumentParagraphs(plan);
- for (const p of paragraphs) {
-  const size=p.heading?13:11; const lineHeight=p.heading?6.5:5.5;
-  pdf.setFont("helvetica",p.heading?"bold":"normal");pdf.setFontSize(size);
-  const lines=pdf.splitTextToSize(p.text.replace(/≥/g,">=").replace(/≤/g,"<=").replace(/≈/g,"~"),166) as string[];
-  // Keep the entire heading and the beginning of its content on one page.
-  const requiredHeight = lineHeight*lines.length + (p.heading ? 14 : 0);
-  if (requiredHeight<=252&&y+requiredHeight>274){pdf.addPage();y=22;}
-  for (const line of lines) {
-   if(y+lineHeight>274){pdf.addPage();y=22;}
-   pdf.text(line,22,y);y+=lineHeight;
-  } y+=3;
+/**
+ * Modelo documental del Plan de Acción para el motor editorial común (14/12/2026): la cabecera de la
+ * versión pasa a la portada; las líneas del Plan son apartados de «Líneas, objetivos e indicadores» y
+ * el resto de bloques, capítulos. El texto es el mismo que el de planDocumentParagraphs.
+ */
+export function planDocumentModel(plan: PlanDocument, municipalityName?: string): PSLCDocumentModel {
+ const all = planDocumentParagraphs(plan);
+ // Cabecera de la versión: ámbito, estado, fecha, validación (si consta) y nota (planActionParagraphs).
+ const header = all.slice(1, plan.validatedBy ? 6 : 5);
+ const rest = all.slice(1 + header.length);
+ const sections: PSLCDocumentSection[] = [];
+ const linesIntro = plan.paragraphs.length ? { title: "Líneas, objetivos e indicadores", level: 1 as const, paragraphs: [] as string[] } : undefined;
+ if (linesIntro) sections.push(linesIntro);
+ let current: PSLCDocumentSection | undefined = linesIntro;
+ const inPlan = new Set(plan.paragraphs);
+ for (const p of rest) {
+  if (p.heading) {
+   current = { title: p.text, level: inPlan.has(p) ? 2 : 1, paragraphs: [] };
+   sections.push(current);
+  } else {
+   if (!current) { current = { title: "Plan de Acción", level: 1, paragraphs: [] }; sections.push(current); }
+   current.paragraphs.push(...p.text.split("\n").filter((t) => t.trim()));
+  }
  }
- const count=pdf.getNumberOfPages();
- for(let i=1;i<=count;i++){pdf.setPage(i);pdf.setFont("helvetica","normal");pdf.setFontSize(9);pdf.text("COMPÁS NG · "+i+" / "+count,22,286);}
- return pdf;
+ const ambito = municipalityName ?? plan.municipalityId;
+ return {
+  title: `Plan de Acción · ${ambito}`,
+  subtitle: plan.status === "validated" ? "Versión validada técnicamente" : "Borrador sin validar",
+  producto: "Plan de Acción",
+  ambito,
+  portada: header.filter((p) => !/^Ámbito: /.test(p.text) && !/^(Versión validada técnicamente|BORRADOR — sin validar)$/.test(p.text)).map((p) => p.text),
+  sections,
+  fileName: "Plan-Accion-" + plan.municipalityId.replace(/[^a-z0-9-]/gi, "-") + "-" + plan.status + "-" + plan.generatedAt.slice(0, 10) + ".docx",
+ };
 }
-export async function downloadPlanDocument(plan:PlanDocument,format:"docx"|"pdf"){
- const blob=format==="docx"?await Packer.toBlob(buildPlanWord(plan)):buildPlanPdf(plan).output("blob");
+export function buildPlanWord(plan: PlanDocument, fonts?: EditorialFonts, municipalityName?: string) {
+ return buildEditorialDocx(planDocumentModel(plan, municipalityName), fonts);
+}
+export function buildPlanPdf(plan: PlanDocument, fonts?: EditorialFonts, municipalityName?: string) {
+ return buildEditorialPdf(planDocumentModel(plan, municipalityName), fonts);
+}
+export async function downloadPlanDocument(plan:PlanDocument,format:"docx"|"pdf",municipalityName?:string){
+ const fonts=await loadEditorialFonts();
+ const blob=format==="docx"?await Packer.toBlob(buildPlanWord(plan,fonts,municipalityName)):buildPlanPdf(plan,fonts,municipalityName).output("blob");
  const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;
  a.download="Plan-Accion-"+plan.municipalityId.replace(/[^a-z0-9-]/gi,"-")+"-"+plan.status+"-"+plan.generatedAt.slice(0,10)+"."+format;
  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);

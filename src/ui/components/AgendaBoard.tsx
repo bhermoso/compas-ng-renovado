@@ -212,6 +212,17 @@ export function AgendaBoard({ municipalityId, municipalityName, ineCodes, actuat
           document.body.appendChild(link); link.click(); link.remove();
           setTimeout(() => URL.revokeObjectURL(link.href), 1000);
         }}>Exportar CSV</button>
+        {(["docx", "pdf"] as const).map((format) => (
+          <button key={format} type="button" disabled={actuations.length === 0} onClick={async () => {
+            setMessage(`Preparando la agenda en ${format === "docx" ? "Word" : "PDF"}…`);
+            try {
+              const [{ agendaDocumentModel }, { downloadEditorialDocument }] = await Promise.all([
+                import("../../application/agenda/agendaDocument"), import("../../application/documents/editorialDownload")]);
+              await downloadEditorialDocument(agendaDocumentModel(actuations, worksheets, { id: municipalityId, name: municipalityName }, now()), format);
+              setMessage(`Agenda descargada en ${format === "docx" ? "Word" : "PDF"}.`);
+            } catch { setMessage("No se pudo preparar el documento de la agenda. Inténtalo de nuevo."); }
+          }}>{format === "docx" ? "Descargar en Word" : "Descargar en PDF"}</button>
+        ))}
         <button type="button" onClick={() => histFile.current?.click()}>Importar agenda del histórico (.json)</button>
         <input ref={histFile} type="file" accept=".json,application/json" hidden aria-label="Copia .json del COMPÁS histórico" onChange={(e) => {
           const file = e.target.files?.[0];

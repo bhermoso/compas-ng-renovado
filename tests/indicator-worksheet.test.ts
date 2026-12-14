@@ -91,7 +91,8 @@ describe("Fichas cumplimentables — integridad y entrega", () => {
     const { value } = await mammoth.extractRawText({ buffer: await Packer.toBuffer(buildIndicatorWorksheetDocument(sheet, "x", false)) });
     expect(value).toContain("Valores para la evaluación");
     expect(value).toContain("16 o más años: 61,04 · periodo 2026 · Encuesta sintética · n = 666");
-    expect(value).toContain("Meta: sin valores anotados.");
+    // Desde el 14/12/2026 «Meta: …» se maqueta como línea de datos: etiqueta y valor en celdas.
+    expect(value).toMatch(/Meta\s+sin valores anotados\./);
     expect(value).toContain("cerrada el 01/03/2028");
     expect(value).toContain("16 o más años: 62,5 · periodo 2028 · Encuesta sintética · intervalo 61,2–63,8");
   });

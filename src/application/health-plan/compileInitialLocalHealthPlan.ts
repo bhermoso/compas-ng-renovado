@@ -186,6 +186,8 @@ export function compileInitialLocalHealthPlan(
    "Pendiente de completar actuaciones y aprobación institucional.",
    (external ? "Perfil externo " + external.id : profile ? "Perfil " + profile.artifactVersion : "Perfil sin incorporar") + " · " + profileValidation.label + " · Plan de Acción validado el " + plan.generatedAt.slice(0, 10)
   ],
+  producto: "Plan Local de Salud",
+  ambito: name,
   sections,
   fileName: "plan-local-salud-" + municipalityId.replace(/[^a-z0-9-]/gi, "-") + "-borrador-" + generatedAt.slice(0,10) + ".docx"
  })) as PSLCDocumentModel};

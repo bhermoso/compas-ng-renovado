@@ -461,6 +461,8 @@ export function projectCanonicalToDocumentModel(
   return {
     title: metadata.title,
     subtitle: metadata.subtitle,
+    producto: "Perfil de Salud Local",
+    ambito: metadata.title.replace(/^Perfil de Salud Local de /, ""),
     portada: metadata.portada,
     sections,
     fileName: metadata.fileName,

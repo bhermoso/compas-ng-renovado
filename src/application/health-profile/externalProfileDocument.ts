@@ -46,7 +46,7 @@ export function externalProfileDocument(profile: ExternalHealthProfile, municipa
  }
  if (profile.limitations.some(Boolean)) sections.push({title:'Limitaciones y cautelas',level:1,paragraphs:profile.limitations.filter(Boolean)});
  if (!stored?.recommendations.length && profile.areas.length) sections.push({title:'Áreas propuestas para la deliberación',level:1,paragraphs:profile.areas.filter(a=>kept(a.title)&&!omitted.has(a.id)).flatMap(a=>[mark(a.title),...(a.rationale?[a.rationale]:[])])});
- return {title:profile.title,subtitle:`Perfil de Salud Local · ${municipalityName}`,portada:[
+ return {title:profile.title,subtitle:`Perfil de Salud Local · ${municipalityName}`,producto:'Perfil de Salud Local',ambito:municipalityName,portada:[
   profile.period || 'Periodo no declarado',`Autoría del contenido: ${profile.author || 'No declarada'}`,
   `Versión: ${profile.id} · ${profile.createdAt}`,
   profile.status === 'validated' ? `Validación técnica: ${profile.validatedBy} · ${profile.validatedAt}` : 'En revisión · sin validación técnica registrada',

@@ -143,6 +143,8 @@ export function buildEvaluationReport({ round, plan, municipalityName, worksheet
       `Fecha de corte: ${esDate(round.cutoffDate)}. Responsable de la evaluación: ${round.responsible}.`,
       draft ? "Estado: borrador, sin validar." : `Estado: validado por ${round.validatedBy} el ${esDate(round.validatedAt)}.`,
     ],
+    producto: "Informe de Evaluación",
+    ambito: municipalityName,
     sections,
     fileName: `informe-evaluacion-${round.municipalityId}-${round.cutoffDate}.docx`,
   };

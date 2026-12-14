@@ -492,6 +492,21 @@ no a este documento.
 
 En caso de tensión entre principios visuales y principios semánticos, el caso debe revisarse explícitamente. No existe jerarquía predefinida entre los dos contratos en sus planos respectivos; la jerarquía aplica cuando ambos tratan el mismo objeto.
 
+## 15. Documentos exportados (Word y PDF) — decisión del responsable de 2026-12-14
+
+Todo producto de COMPÁS que se entrega como documento sale en Word, editable, y en PDF, con el mismo
+diseño y el mismo contenido: elegante, profesional, técnico y agradable de leer.
+
+- Un solo motor editorial (`src/application/documents/`) maqueta el modelo documental común en los dos
+  formatos. No añade ni quita contenido: lo que no consta en el expediente no se rellena.
+- Portada con la franja del gradiente COMPÁS, el producto, el título y la ficha de la versión; índice;
+  cabecera con el producto y el ámbito; pie con el título y la paginación.
+- Tipografía Inter (la de la interfaz), cuerpo a 10 pt con interlineado amplio, títulos en azul profundo
+  y el azul institucional como único acento. Tablas con filetes finos y cabecera repetida; destacados
+  con filete lateral; los datos «Etiqueta: valor» como ficha; las fechas en formato de lectura.
+- El PDF del Perfil sigue siendo la impresión de su documento canónico (Art. 17 bis del contrato
+  metodológico); su Word usa este motor.
+
 ---
 
 *Primera versión: 2026-06-21 — Contrato formalizado tras estabilización de Zagra.*
