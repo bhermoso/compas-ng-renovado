@@ -246,8 +246,8 @@ export function ExternalProfileDashboard({auditWorkspace,compact=false,municipal
   setBusy(true);setError('');setMessage('Maquetando la revisión guardada…');
   try {
    const model = externalProfileDocument(selected,municipalityName);
-   const [{buildPSLCDocx},{Packer}]=await Promise.all([import('../../application/psl-c-export/pslcDocx'),import('docx')]);
-   download(await Packer.toBlob(buildPSLCDocx(model)),model.fileName);
+   const [{buildPSLCDocx},{Packer},{loadEditorialFonts}]=await Promise.all([import('../../application/psl-c-export/pslcDocx'),import('docx'),import('../../application/documents/editorialFonts')]);
+   download(await Packer.toBlob(buildPSLCDocx(model,await loadEditorialFonts())),model.fileName);
    setMessage('Descarga preparada con el contenido de esta revisión guardada en Firebase.');
   } catch {setError('No se ha podido preparar la descarga. Los originales y el perfil guardado siguen disponibles.');setMessage('');}
   finally {setBusy(false);}

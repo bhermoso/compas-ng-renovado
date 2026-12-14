@@ -536,6 +536,8 @@ export function buildPSLCDocumentModelLegacy(
   return {
     title: `Perfil de Salud Local de ${artifact.portada.municipalityName}${provincia}`,
     subtitle: "Documento institucional compilado (PSL-C)",
+    producto: "Perfil de Salud Local",
+    ambito: `${artifact.portada.municipalityName}${provincia}`,
     portada,
     sections,
     fileName: pslcDocxFileName(artifact),

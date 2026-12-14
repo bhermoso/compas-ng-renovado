@@ -95,6 +95,10 @@ export interface PSLCDocumentModel {
   /** Título del documento (portada). */
   title: string;
   subtitle: string;
+  /** Producto de COMPÁS (p. ej. «Plan Local de Salud»): epígrafe de la portada y cabecera de página. */
+  producto?: string;
+  /** Ámbito territorial (p. ej. «Atarfe · Granada»): cabecera de página. */
+  ambito?: string;
   /** Párrafos de la portada (metadatos institucionales, sin hash). */
   portada: string[];
   sections: PSLCDocumentSection[];

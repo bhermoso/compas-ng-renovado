@@ -282,6 +282,8 @@ export function compileLocalHealthPlan(
         `Compilado por COMPÁS el ${esDate(generatedAt)}.`,
         "Aprobación: pendiente de acuerdo del órgano municipal.",
       ],
+      producto: "Plan Local de Salud",
+      ambito: `${name} · Periodo ${PLAN_PERIOD}`,
       sections,
       fileName: `plan-local-salud-${municipalityId.replace(/[^a-z0-9-]/gi, "-")}-${PLAN_PERIOD}-${generatedAt.slice(0, 10)}.docx`,
     },

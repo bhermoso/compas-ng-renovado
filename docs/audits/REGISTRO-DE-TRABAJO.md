@@ -7,6 +7,21 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-14 · Motor editorial común de los documentos
+
+- Decisión del responsable: de todos los productos de COMPÁS, un documento editable y otro PDF, muy
+  elegantes, profesionales y técnicos, y agradables de leer (VISUAL-CONTRACT §15).
+- Hecho: los Word y PDF existentes (Perfil en Word, Plan de Acción, Plan Local de Salud, Informe de
+  Evaluación, ficha del indicador) salían con diseños distintos y sin portada, índice ni cabeceras.
+- Cambio: motor común (`src/application/documents/`) con portada, índice, cabecera y pie, Inter incrustada
+  (OFL), tablas, destacados y fichas de datos. Lo usan los cinco documentos anteriores y uno nuevo: la
+  agenda anual en Word y PDF, por entornos y con la ficha de cada actuación.
+- Pendiente, por orden: priorización (decisión del Grupo Motor, tabla de correspondencias y priorización
+  COMPÁS), diagnóstico territorial (estadística y activos), memoria del proceso, informes de los estudios
+  complementarios y consulta «elige»; PDF de la ficha del indicador.
+- No verificado en Word para Windows: la muestra se comprobó con LibreOffice. Word incrusta solo la
+  variante normal de Inter; los títulos en negrita los resuelve con la fuente instalada o los sintetiza.
+
 ## 2026-12-14 · Armonización visual con Inicio
 
 - Decisión del responsable: repaso visual de todas las páginas tomando Inicio como modelo.
