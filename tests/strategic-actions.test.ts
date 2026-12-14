@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { STRATEGIC_ACTIONS, STRATEGIC_INSTRUMENTS } from "../src/domain/agenda/strategicActions";
+import { literalChunks } from "./literalChunks";
 
 const FILES: Record<string, string> = {
   "esa-2030": "esa-2030.txt", esca: "esca.txt", "pesma-a": "pesma-a.txt", "plan-mayores": "mayores.txt",
@@ -25,6 +26,18 @@ describe("Acciones-tipo de los instrumentos estratégicos, literales", () => {
       if (!probe(t.slice(0, 40)) || !probe(t.slice(-30))) fails.push(`${a.instrument} ${a.code ?? ""} ${a.text.slice(0, 60)}`);
     }
     expect(fails).toEqual([]);
+  });
+  it("cada acción está entera en su fuente, partida como mucho por saltos de página (13/12/2026)", () => {
+    const fails: string[] = [];
+    for (const a of STRATEGIC_ACTIONS) {
+      const t = squash(a.text);
+      const ok = literalChunks(sources[a.instrument], t) ?? (a.instrument === "plan-mayores" ? literalChunks(sources[a.instrument], t.replace(/\d/g, "�")) : null);
+      if (ok === null) fails.push(`${a.instrument} ${a.code ?? ""} ${a.text.slice(0, 60)}`);
+    }
+    expect(fails).toEqual([]);
+  });
+  it("ninguna acción arrastra el enlace «índice» del pie de página", () => {
+    expect(STRATEGIC_ACTIONS.filter(a => /índice\s*$/.test(a.text)).map(a => a.text.slice(0, 50))).toEqual([]);
   });
 });
 

@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { EPVSA_PROGRAMS, EPVSA_PROGRAM_MEASURES } from "../src/domain/agenda/epvsaProgramMeasures";
+import { literalChunks } from "./literalChunks";
+const squash = (s: string) => s.normalize("NFKC").replace(/-\s*\n/g, "").replace(/[\s·•*◦-]+/g, "");
 
 const flat = (s: string) => s.replace(/(\w)-\n(\w)/g, "$1$2").replace(/\s+/g, " ");
 const text = (code: string) => flat(readFileSync(`docs/source-material/strategic-frameworks/texto/epvsa-p${code.slice(1)}.txt`, "utf8"));
@@ -20,5 +22,10 @@ describe("Medidas de los programas de la EPVSA, literales", () => {
       expect(source, `${m.program}.${m.number} inicio`).toContain(`${m.number}. ${m.text.slice(0, 60)}`);
       expect(source, `${m.program}.${m.number} final`).toContain(m.text.slice(-50));
     }
+  });
+  it("cada medida está entera en su programa, partida como mucho por saltos de página (13/12/2026)", () => {
+    const fails = EPVSA_PROGRAM_MEASURES.filter(m => literalChunks(squash(readFileSync(`docs/source-material/strategic-frameworks/texto/epvsa-p${m.program.slice(1)}.txt`, "utf8")), squash(m.text)) === null)
+      .map(m => `${m.program}.${m.number}`);
+    expect(fails).toEqual([]);
   });
 });
