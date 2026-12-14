@@ -40,3 +40,17 @@ export function healthResourceOffers(ineCodes: readonly string[]): HealthResourc
     templates: resource.sheets.filter((s) => codes.has(s.ineCode)).map((s) => sheetTemplate(resource, s)),
   }));
 }
+
+/**
+ * Códigos INE con los que la agenda busca fichas de Localiza Salud: el del expediente, los de la
+ * mancomunidad o, si el expediente no registra ninguno, el que usó su última descarga estadística.
+ */
+export function agendaIneCodes(
+  municipality: { ineCode?: string; memberMunicipalities?: readonly { ineCode: string }[] },
+  snapshots: readonly { ineCode: string; retrievedAt: string }[] | undefined,
+): string[] {
+  if (municipality.ineCode) return [municipality.ineCode];
+  if (municipality.memberMunicipalities?.length) return municipality.memberMunicipalities.map((m) => m.ineCode);
+  const last = [...(snapshots ?? [])].sort((a, b) => b.retrievedAt.localeCompare(a.retrievedAt))[0];
+  return last?.ineCode ? [last.ineCode] : [];
+}

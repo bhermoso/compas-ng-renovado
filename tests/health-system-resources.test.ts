@@ -1,7 +1,7 @@
 /** Recursos sanitarios de orientación comunitaria: GRAFA y GRUSE (CONTRACT-ACTUATION-TEMPLATES §3 ter, 14/12/2026). */
 import { describe, it, expect } from "vitest";
 import { HEALTH_SYSTEM_RESOURCES } from "../src/domain/agenda/healthSystemResources";
-import { healthResourceOffers } from "../src/application/agenda/healthSystemResourceTemplates";
+import { agendaIneCodes, healthResourceOffers } from "../src/application/agenda/healthSystemResourceTemplates";
 import { epvsaTemplates, instantiateTemplate } from "../src/application/agenda/actuationTemplates";
 import { strategicTemplates } from "../src/application/agenda/strategicActionTemplates";
 import { GRANADA_MUNICIPALITIES } from "../src/domain/territory/granadaMunicipalities";
@@ -36,5 +36,12 @@ describe("recursos sanitarios de orientación comunitaria", () => {
     expect(a.templateRef).toEqual({ id: "recurso-sanitario:gruse:61584", origin: "recurso-sanitario", name: t.name });
     expect(a.identification.description).toBe(HEALTH_SYSTEM_RESOURCES[1].sheets[0].descripcion);
     expect(a.identification.code).toBe("Localiza Salud · ficha 61584");
+  });
+  it("código INE: el del expediente, los de la mancomunidad o el de la última descarga estadística", () => {
+    const snaps = [{ ineCode: "18011", retrievedAt: "2026-11-01T00:00:00Z" }, { ineCode: "18022", retrievedAt: "2026-12-14T00:00:00Z" }];
+    expect(agendaIneCodes({ ineCode: "18150" }, snaps)).toEqual(["18150"]);
+    expect(agendaIneCodes({ memberMunicipalities: [{ ineCode: "18013" }, { ineCode: "18020" }] }, snaps)).toEqual(["18013", "18020"]);
+    expect(agendaIneCodes({}, snaps)).toEqual(["18022"]);
+    expect(agendaIneCodes({}, undefined)).toEqual([]);
   });
 });

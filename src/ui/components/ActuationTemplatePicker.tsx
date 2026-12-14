@@ -67,6 +67,7 @@ export function ActuationTemplatePicker({ onUse, onClose, ineCodes = [], municip
         <p className="panel-note" role="status">
           Actividades del sistema sanitario público en salud comunitaria que constan como activos en Localiza Salud.
           Se ofrecen solo donde Localiza Salud tiene la ficha del recurso en {municipalityName}, con su texto literal; la medida de los instrumentos estratégicos que lo respalda queda citada.
+          {ineCodes.length ? ` Código INE consultado: ${ineCodes.join(", ")}.` : " El expediente no tiene código INE registrado ni descarga estadística con código: no se puede buscar su ficha."}
         </p>
         <div className="agenda-catalog">
           {offers.map(({ resource, templates }) => (
