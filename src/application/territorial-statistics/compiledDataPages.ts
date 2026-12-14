@@ -111,6 +111,45 @@ export function compileDataPages(s: TerritorialStatisticsSnapshot): CompiledPage
     ]);
     if (t.length) contexto.push(...t, sourcesNote(["adrh-pob-menor-18", "adrh-pob-65", "adrh-edad-media", "adrh-tamano-hogar", "censo-extranjera", "censo-nacida-extranjero"]));
   }
+  {
+    // Movimiento natural y estructura por edad del municipio (IECA, SIMA; 14/12/2026). Son recuentos o
+    // índices sin comparador publicado: la tabla lleva solo la columna del municipio.
+    const nac = obs("ieca-nacimientos"), def = obs("ieca-defunciones"), veg = obs("ieca-crecimiento-vegetativo");
+    if (nac && def) contexto.push(`En ${nac.period} se registraron ${num(nac)} nacimientos de madre residente en ${M} y ${num(def)} defunciones de personas residentes${veg ? `; el crecimiento vegetativo fue de ${num(veg)}` : ""}${cite(nac)}.`);
+    const mnp = comparisonTable("Movimiento natural de la población", [
+      ["ieca-nacimientos", "Nacimientos"], ["ieca-defunciones", "Defunciones"], ["ieca-crecimiento-vegetativo", "Crecimiento vegetativo"],
+    ]);
+    if (mnp.length) contexto.push(...mnp, sourcesNote(["ieca-nacimientos", "ieca-defunciones", "ieca-crecimiento-vegetativo"]));
+    const est = comparisonTable("Estructura por edad (Padrón)", [
+      ["ieca-indice-envejecimiento", "Índice de envejecimiento · por cada 100"], ["ieca-indice-dependencia", "Índice de dependencia · por cada 100"],
+    ]);
+    if (est.length) contexto.push(...est, `${sourcesNote(["ieca-indice-envejecimiento", "ieca-indice-dependencia"])} La consulta municipal no publica la provincia ni Andalucía.`.trim());
+  }
+  {
+    // Referencia supramunicipal (IECA, SIDEMA; 14/12/2026): la fuente no publica el municipio. Sitúa el
+    // contexto demográfico de la provincia, Andalucía y España; no se compara con el municipio.
+    const ref = (id: string, level: (typeof LEVELS)[number]) =>
+      s.observations.find(o => o.indicatorId === id && o.level === level && o.value !== null);
+    const refRows: Array<[string, string]> = [
+      ["sidema-esperanza-vida-nacer", "Esperanza de vida al nacer · años"], ["sidema-esperanza-vida-nacer-mujeres", "Esperanza de vida al nacer, mujeres · años"],
+      ["sidema-esperanza-vida-nacer-hombres", "Esperanza de vida al nacer, hombres · años"], ["sidema-esperanza-vida-65", "Esperanza de vida a los 65 años · años"],
+      ["sidema-mortalidad-infantil", "Mortalidad infantil · por cada 1.000 nacidos vivos"], ["sidema-natalidad", "Tasa bruta de natalidad · por cada 1.000 habitantes"],
+    ];
+    const present = refRows.filter(([id]) => LEVELS.some(l => ref(id, l)));
+    if (present.length) {
+      const levels = LEVELS.filter(l => present.some(([id]) => ref(id, l)));
+      const prov = present.map(([id]) => ref(id, "provincia")?.territoryName).find(Boolean) ?? provName;
+      const label = (l: (typeof LEVELS)[number]) => (l === "provincia" ? `Provincia de ${prov}` : l === "andalucia" ? "Andalucía" : "España");
+      const years = [...new Set(present.flatMap(([id]) => levels.map(l => ref(id, l)?.period).filter(Boolean)))].sort().join("–");
+      contexto.push(`Referencia demográfica de la provincia, Andalucía y España. El Sistema de Información Demográfica de Andalucía no publica estos indicadores por municipio: sitúan el contexto de ${M}, no lo describen ni se comparan con él.`);
+      contexto.push([`Referencia supramunicipal · ${years}`, ...levels.map(label)].join(" | "));
+      for (const [id, name] of present) contexto.push([name, ...levels.map(l => { const o = ref(id, l); return o ? num(o) : "—"; })].join(" | "));
+      contexto.push(sourcesNote(present.map(([id]) => id)));
+    }
+  }
+
+  // El bloque compilado empieza siempre por su rótulo: la actualización siguiente lo sustituye entero.
+  if (contexto.length && !contexto[0].startsWith(COMPILED_CONTEXT_MARK)) contexto.unshift(COMPILED_CONTEXT_MARK);
 
   // ── Ejes de desigualdad ───────────────────────────────────────────────────
   const ejes: string[] = [`Los ejes de desigualdad son las posiciones sociales que ordenan el acceso a los recursos: renta, nivel educativo, ocupación, sexo, edad y origen. Esta página reúne los que la estadística oficial publica para ${M}; la desigualdad por sexo en el empleo y las pensiones figura en «Condiciones de vida».`];

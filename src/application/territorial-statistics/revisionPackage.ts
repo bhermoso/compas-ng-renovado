@@ -159,7 +159,8 @@ function compareWithProfile(ficha: IndicatorFicha, local: TerritorialObservation
  * a la menor precisión de ambos se consideran iguales.
  */
 export function profileCoverage(snapshot: TerritorialStatisticsSnapshot, profile?: Pick<ExternalHealthProfile, "results">, catalog: IndicatorFicha[] = TERRITORIAL_INDICATORS): CoverageRow[] {
-  return catalog.map(ficha => {
+  // Las referencias supramunicipales no tienen valor municipal que cotejar con el Perfil.
+  return catalog.filter(ficha => !ficha.reference).map(ficha => {
     const matches = profileMatches(ficha, profile?.results ?? [], snapshot.ineCode);
     const municipal = preferredProfileMatches(matches);
     const sectionObservations = snapshot.observations.filter(o =>

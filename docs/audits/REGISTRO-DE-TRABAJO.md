@@ -7,6 +7,19 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-14 · SIMA y SIDEMA en la estadística territorial
+
+- Decisión del responsable: enriquecer el diagnóstico territorial y, con él, el Perfil, para todos
+  los expedientes, actuales y futuros.
+- Hechos: SIDEMA (IECA, actividad 1954) publica provincia, Andalucía y España, no el municipio.
+  SIMA publica por municipio nacimientos, defunciones y crecimiento vegetativo (consulta 22084, 2025,
+  con Granada y Andalucía) e índices de envejecimiento y dependencia (51744, 51752; 2022, sin ámbitos
+  superiores). Defunciones por edad (22402) y por causa (40249) quedan sin comprobar: la descarga de
+  la primera llega cortada y la segunda no se ha descargado.
+- Catálogo 2026-12-14 (57 indicadores): cinco municipales del SIMA y seis de referencia supramunicipal
+  del SIDEMA. La página «Contexto y población» del Perfil los recoge en la próxima revisión de cada
+  expediente con el Actualizador.
+
 ## 2026-12-14 · Acciones-tipo: revisión de literalidad y de la selección
 
 - Literalidad: las 1.439 entradas literales están enteras en su fuente, partidas solo por saltos de
