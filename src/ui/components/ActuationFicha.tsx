@@ -45,6 +45,13 @@ function ReadOnly({ label, value, hint }: { label: string; value?: string; hint?
 
 export function ActuationFicha({ actuation, worksheets, onSave, onClose, onSaveAsTemplate, planIndicators = [] }: Props) {
   const [draft, setDraft] = useState<AgendaActuation>(actuation);
+  // Mover la tarjeta con la ficha abierta cambia el entorno fuera de la ficha: el borrador lo toma,
+  // para no quedarse con el anterior ni avisar de cambios sin guardar que no ha hecho nadie (14/12/2026).
+  const [placed, setPlaced] = useState({ setting: actuation.setting, order: actuation.order });
+  if (placed.setting !== actuation.setting || placed.order !== actuation.order) {
+    setPlaced({ setting: actuation.setting, order: actuation.order });
+    setDraft((d) => ({ ...d, setting: actuation.setting, order: actuation.order }));
+  }
   const [templateName, setTemplateName] = useState<string | null>(null);
   const reading = readActuation(actuation, worksheets);
   const linked = Boolean(actuation.linkedAction);

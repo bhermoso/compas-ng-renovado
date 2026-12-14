@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import "./CompasAssistantPanel.css";
 
 export interface AssistantProfileStep {
   title: string;
@@ -43,6 +44,20 @@ interface CompasAssistantPanelProps {
 }
 
 interface RouteItem { key: string; title: string; state: string; done: boolean; action?: ReactNode; tool?: ReactNode }
+
+/** Fase del ciclo de Inicio a la que pertenece cada paso: número, verbo y color de la portada. */
+const PHASE: Record<string, { n: string; verb: string; phase: number | "pls" }> = {
+  informe: { n: "01", verb: "Diagnosticar", phase: 1 },
+  revision: { n: "02", verb: "Perfilar", phase: 2 },
+  perfil: { n: "02", verb: "Perfilar", phase: 2 },
+  eleccion: { n: "02", verb: "Perfilar", phase: 2 },
+  validacion: { n: "02", verb: "Perfilar", phase: 2 },
+  plan: { n: "03", verb: "Priorizar", phase: 3 },
+  "validar-plan": { n: "04", verb: "Planificar", phase: 4 },
+  pls: { n: "PLS", verb: "Compilar", phase: "pls" },
+  implantacion: { n: "05", verb: "Implantar", phase: 5 },
+  evaluacion: { n: "06", verb: "Evaluar", phase: 6 },
+};
 
 /**
  * Recorrido asistido del expediente (CONTRACT-ACTION-PLAN-CATALOG §18 y §21).
@@ -191,25 +206,40 @@ export function CompasAssistantPanel({
   });
 
   const next = items.find(item => !item.done);
+  const doneCount = items.filter(item => item.done).length;
   return (
-    <section className="workspace-panel compas-assistant" aria-label="Recorrido asistido del expediente">
-      <p className="eyebrow">Propuestas de COMPÁS · {municipalityName}</p>
-      <h2>Recorrido asistido del expediente</h2>
-      <p className="panel-note">Cada paso pendiente ofrece cómo avanzar: la propuesta de COMPÁS para aceptar, la herramienta para decidir aquí mismo o el acceso a la pantalla donde se resuelve. Aceptar registra tu nombre y la fecha; toda decisión se retira y se restaura con historial. COMPÁS no sustituye una decisión del Grupo Motor ni valida por ti.</p>
-      {notice && <p role="status">{notice}</p>}
-      {next && <p className="compas-assistant__next" role="status"><strong>Siguiente paso:</strong> {next.title}.</p>}
-      {!canWrite && <p className="panel-note">Para registrar decisiones hace falta recuperar el expediente compartido con permiso de edición.</p>}
+    <section className="compas-assistant" aria-label="Recorrido asistido del expediente">
+      <header className="compas-assistant__head">
+        <p className="compas-assistant__eyebrow">Propuestas de COMPÁS · {municipalityName}</p>
+        <h2 className="compas-assistant__title">Recorrido asistido del expediente</h2>
+        <p className="compas-assistant__count"><strong>{doneCount} de {items.length}</strong> pasos completos</p>
+      </header>
+      <p className="compas-assistant__note">Cada paso pendiente ofrece cómo avanzar: la propuesta de COMPÁS para aceptar, la herramienta para decidir aquí mismo o el acceso a la pantalla donde se resuelve. Aceptar registra tu nombre y la fecha; toda decisión se retira y se restaura con historial. COMPÁS no sustituye una decisión del Grupo Motor ni valida por ti.</p>
+      {notice && <p className="compas-assistant__message" role="status">{notice}</p>}
+      {next
+        ? <p className="compas-assistant__next" role="status"><strong>Siguiente paso:</strong> {next.title}.</p>
+        : <p className="compas-assistant__next compas-assistant__next--done" role="status"><strong>Recorrido completo:</strong> todos los pasos del ciclo están resueltos.</p>}
+      {!canWrite && <p className="compas-assistant__note">Para registrar decisiones hace falta recuperar el expediente compartido con permiso de edición.</p>}
       <ol className="compas-assistant__steps">
-        {items.map(item => (
-          <li key={item.key} data-done={item.done}>
-            <p><strong>{item.done ? "✓ " : ""}{item.title}</strong> · {item.state}</p>
-            {item.action}
-            {item.tool}
-          </li>
-        ))}
+        {items.map(item => {
+          const phase = PHASE[item.key];
+          const status = item.done ? "Hecho" : item === next ? "Siguiente" : "Pendiente";
+          return (
+            <li key={item.key} data-done={item.done} data-next={item === next} className={`compas-assistant__step compas-assistant__step--${phase.phase}`}>
+              <span className="compas-assistant__phase" aria-hidden="true"><span className="compas-assistant__n">{phase.n}</span><span className="compas-assistant__verb">{phase.verb}</span></span>
+              <div className="compas-assistant__body">
+                <p className="compas-assistant__step-title"><strong>{item.title}</strong></p>
+                <p className="compas-assistant__state">{item.state}</p>
+                {item.action && <div className="compas-assistant__actions">{item.action}</div>}
+                {item.tool}
+              </div>
+              <span className={`compas-assistant__status compas-assistant__status--${item.done ? "done" : item === next ? "next" : "pending"}`}>{item.done ? "✓ " : ""}{status}</span>
+            </li>
+          );
+        })}
       </ol>
       {error && <p className="ep-error" role="alert">{error}</p>}
-      {message && <p role="status">{message}</p>}
+      {message && <p className="compas-assistant__message" role="status">{message}</p>}
     </section>
   );
 }
