@@ -94,7 +94,8 @@ describe("catálogo", () => {
     for (const f of TERRITORIAL_INDICATORS) {
       expect(ids.has(f.id)).toBe(false); ids.add(f.id);
       expect(f.definition.length).toBeGreaterThan(10);
-      expect(f.scales.length).toBeGreaterThan(0);
+      // Una referencia supramunicipal (SIDEMA) no tiene escala municipal; sus ámbitos son los comparadores.
+      expect(f.reference ? f.comparators.length : f.scales.length).toBeGreaterThan(0);
       expect(f.publishesIntervals).toBe(false);
       expect(() => new RegExp(f.profileMatch, "i")).not.toThrow();
       if (f.source.kind !== "badea") expect(Object.keys(INE_TABLES[f.source.table].byProvince)).toHaveLength(8);

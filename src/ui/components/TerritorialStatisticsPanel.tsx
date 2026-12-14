@@ -195,6 +195,27 @@ export function TerritorialStatisticsPanel({ municipalityId, municipalityName, i
         </table></div>
       </details>
 
+      {shown && (() => {
+        // Referencia supramunicipal (SIDEMA, 14/12/2026): la fuente no publica el municipio.
+        const refs = TERRITORIAL_INDICATORS.filter(f => f.reference);
+        const levels = ['provincia', 'andalucia', 'espana'] as const;
+        const value = (id: string, level: typeof levels[number]) => shown.observations.find(o => o.indicatorId === id && o.level === level && o.value !== null);
+        const present = refs.filter(f => levels.some(l => value(f.id, l)));
+        if (!present.length) return null;
+        return <details className="workspace-disclosure tsp-block">
+          <summary><strong>Referencia supramunicipal</strong></summary>
+          <p className="ep-help">El Sistema de Información Demográfica de Andalucía no publica estos indicadores por municipio. Sitúan el contexto de {municipalityName}; no lo describen ni se comparan con él.</p>
+          <div className="tsp-scroll"><table className="tsp-table tsp-table--values">
+            <thead><tr><th>Indicador</th><th>Provincia</th><th>Andalucía</th><th>España</th><th>Año</th></tr></thead>
+            <tbody>{present.map(f => <tr key={f.id}>
+              <td>{f.title}<small>{f.unit}</small></td>
+              {levels.map(l => <td key={l} className="tsp-num">{value(f.id, l)?.literal ?? '—'}</td>)}
+              <td>{levels.map(l => value(f.id, l)?.period).find(Boolean)}</td>
+            </tr>)}</tbody>
+          </table></div>
+        </details>;
+      })()}
+
       {domains.map(d => {
         const rows = results.filter(r => r.topic === DOMAIN_LABEL[d]);
         if (!rows.length) return null;

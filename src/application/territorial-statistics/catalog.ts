@@ -10,7 +10,7 @@
  */
 import type { TerritorialLevel, TerritorialProvider } from "../../domain/territorial-statistics/TerritorialStatistics";
 
-export const TERRITORIAL_CATALOG_VERSION = "2026-11-18";
+export const TERRITORIAL_CATALOG_VERSION = "2026-12-14";
 
 export const ANDALUSIAN_PROVINCES = ["04", "11", "14", "18", "21", "23", "29", "41"] as const;
 export type AndalusianProvince = (typeof ANDALUSIAN_PROVINCES)[number];
@@ -124,12 +124,19 @@ export interface IndicatorFicha {
   source: IneSeriesSource | IneRatioSource | BadeaSource;
   /** Expresión para reconocer el indicador entre los resultados de un Perfil vigente. */
   profileMatch: string;
+  /**
+   * Referencia supramunicipal: la fuente no publica el municipio (SIDEMA). Se recogen la provincia,
+   * Andalucía y España para situar al municipio, sin compararlo con ellas (14/12/2026).
+   */
+  reference?: true;
 }
 
 const CAUTION_RENTA = "Eje de renta, no índice de privación múltiple (Art. 17 quater, 4).";
 const CAUTION_SECCION = "El dato de sección es agregado; no se atribuye a calles, viviendas ni personas.";
 const CAUTION_REGISTRO = "Registro administrativo: cuenta personas registradas, no la situación declarada en encuesta.";
 const CAUTION_CENSO_AND = "La tabla municipal del censo no publica el valor de Andalucía; el comparador se omite.";
+const CAUTION_SIDEMA = "La fuente no publica el municipio: es una referencia de la provincia, Andalucía y España, no un comparador del municipio.";
+const CAUTION_RECUENTO_MNP = "Recuento anual de hechos vitales de personas residentes; en municipios pequeños varía mucho de un año a otro.";
 const CAUTION_DERIVADO = "Porcentaje calculado por COMPÁS a partir de dos recuentos publicados por la fuente; se conservan ambos.";
 
 const ine = (table: IneTableKey, series: string): IneSeriesSource => ({ kind: "ine", table, series });
@@ -139,6 +146,63 @@ const ADRH_CMP: TerritorialLevel[] = ["provincia", "andalucia", "espana"];
 const CENSO_SCALES: TerritorialLevel[] = ["municipio", "distrito-censal", "seccion"];
 
 export const TERRITORIAL_INDICATORS: IndicatorFicha[] = [
+  // ── IECA · SIMA: movimiento natural de la población y estructura (14/12/2026) ──
+  { id: "ieca-nacimientos", domain: "contexto-poblacion", title: "Nacimientos",
+    definition: "Nacidos vivos de madre residente en el municipio en el año (Movimiento Natural de la Población).",
+    unit: "nacimientos", provider: "IECA", periodicity: "Anual", scales: ["municipio"], comparators: [],
+    publishesIntervals: false, cautions: [CAUTION_RECUENTO_MNP],
+    source: { kind: "badea", consulta: 22084, measure: 0, filters: { 1: "00" } }, profileMatch: "^nacimientos$|nacidos vivos" },
+  { id: "ieca-defunciones", domain: "contexto-poblacion", title: "Defunciones",
+    definition: "Defunciones de personas residentes en el municipio en el año (Movimiento Natural de la Población).",
+    unit: "defunciones", provider: "IECA", periodicity: "Anual", scales: ["municipio"], comparators: [],
+    publishesIntervals: false, cautions: [CAUTION_RECUENTO_MNP],
+    source: { kind: "badea", consulta: 22084, measure: 1, filters: { 1: "00" } }, profileMatch: "^defunciones$" },
+  { id: "ieca-crecimiento-vegetativo", domain: "contexto-poblacion", title: "Crecimiento vegetativo",
+    definition: "Nacimientos menos defunciones de personas residentes en el municipio en el año.",
+    unit: "personas", provider: "IECA", periodicity: "Anual", scales: ["municipio"], comparators: [],
+    publishesIntervals: false, cautions: [CAUTION_RECUENTO_MNP],
+    source: { kind: "badea", consulta: 22084, measure: 2, filters: { 1: "00" } }, profileMatch: "crecimiento vegetativo|saldo vegetativo" },
+  { id: "ieca-indice-envejecimiento", domain: "contexto-poblacion", title: "Índice de envejecimiento",
+    definition: "Población de 65 y más años por cada cien personas menores de 16 años (Padrón).",
+    unit: "por cada 100", provider: "IECA", periodicity: "Anual", scales: ["municipio"], comparators: [],
+    publishesIntervals: false, cautions: ["La consulta municipal no publica la provincia ni Andalucía: sin comparadores."],
+    source: { kind: "badea", consulta: 51744, measure: 0, filters: {} }, profileMatch: "índice de envejecimiento" },
+  { id: "ieca-indice-dependencia", domain: "contexto-poblacion", title: "Índice de dependencia",
+    definition: "Población menor de 16 años y de 65 y más años por cada cien personas de 16 a 64 años (Padrón).",
+    unit: "por cada 100", provider: "IECA", periodicity: "Anual", scales: ["municipio"], comparators: [],
+    publishesIntervals: false, cautions: ["La consulta municipal no publica la provincia ni Andalucía: sin comparadores."],
+    source: { kind: "badea", consulta: 51752, measure: 0, filters: { 1: "00.Índice de dependencia global" } }, profileMatch: "índice de dependencia" },
+  // ── IECA · SIDEMA: referencia de la provincia, Andalucía y España (14/12/2026) ──
+  { id: "sidema-esperanza-vida-nacer", domain: "contexto-poblacion", title: "Esperanza de vida al nacer",
+    definition: "Años que vivirían de media las personas nacidas en el año si se mantuviera la mortalidad por edad observada.",
+    unit: "años", provider: "IECA", periodicity: "Anual", scales: [], comparators: ["provincia", "andalucia", "espana"],
+    publishesIntervals: false, cautions: [CAUTION_SIDEMA], reference: true,
+    source: { kind: "badea", consulta: 28892, measure: 0, filters: { 2: "P1_00" } }, profileMatch: "esperanza de vida al nacer" },
+  { id: "sidema-esperanza-vida-nacer-mujeres", domain: "contexto-poblacion", title: "Esperanza de vida al nacer (mujeres)",
+    definition: "Esperanza de vida al nacer de las mujeres.",
+    unit: "años", provider: "IECA", periodicity: "Anual", scales: [], comparators: ["provincia", "andalucia", "espana"],
+    publishesIntervals: false, cautions: [CAUTION_SIDEMA], reference: true,
+    source: { kind: "badea", consulta: 28892, measure: 0, filters: { 2: "06" } }, profileMatch: "esperanza de vida.*mujeres" },
+  { id: "sidema-esperanza-vida-nacer-hombres", domain: "contexto-poblacion", title: "Esperanza de vida al nacer (hombres)",
+    definition: "Esperanza de vida al nacer de los hombres.",
+    unit: "años", provider: "IECA", periodicity: "Anual", scales: [], comparators: ["provincia", "andalucia", "espana"],
+    publishesIntervals: false, cautions: [CAUTION_SIDEMA], reference: true,
+    source: { kind: "badea", consulta: 28892, measure: 0, filters: { 2: "01" } }, profileMatch: "esperanza de vida.*hombres" },
+  { id: "sidema-esperanza-vida-65", domain: "contexto-poblacion", title: "Esperanza de vida a los 65 años",
+    definition: "Años que vivirían de media, a partir de los 65, las personas que cumplen esa edad si se mantuviera la mortalidad observada.",
+    unit: "años", provider: "IECA", periodicity: "Anual", scales: [], comparators: ["provincia", "andalucia"],
+    publishesIntervals: false, cautions: [CAUTION_SIDEMA], reference: true,
+    source: { kind: "badea", consulta: 28909, measure: 0, filters: { 2: "P1_00" } }, profileMatch: "esperanza de vida a los 65" },
+  { id: "sidema-mortalidad-infantil", domain: "contexto-poblacion", title: "Tasa de mortalidad infantil",
+    definition: "Defunciones de menores de un año por cada mil nacidos vivos.",
+    unit: "por cada 1.000", provider: "IECA", periodicity: "Anual", scales: [], comparators: ["provincia", "andalucia"],
+    publishesIntervals: false, cautions: [CAUTION_SIDEMA], reference: true,
+    source: { kind: "badea", consulta: 105188, measure: 0, filters: {} }, profileMatch: "mortalidad infantil" },
+  { id: "sidema-natalidad", domain: "contexto-poblacion", title: "Tasa bruta de natalidad",
+    definition: "Nacimientos por cada mil habitantes.",
+    unit: "por cada 1.000", provider: "IECA", periodicity: "Anual", scales: [], comparators: ["provincia", "andalucia", "espana"],
+    publishesIntervals: false, cautions: [CAUTION_SIDEMA], reference: true,
+    source: { kind: "badea", consulta: 52457, measure: 0, filters: {} }, profileMatch: "tasa bruta de natalidad" },
   // ── Renta (ADRH) ──────────────────────────────────────────────────────────
   { id: "adrh-renta-neta-persona", domain: "ejes-desigualdad", title: "Renta neta media por persona",
     definition: "Renta neta total de los hogares dividida por el número de personas residentes.",

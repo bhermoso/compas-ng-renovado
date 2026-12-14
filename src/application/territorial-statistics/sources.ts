@@ -118,6 +118,8 @@ export function ineTableUrl(base: string, table: number, filter?: string): strin
 interface BadeaCell { cod?: string[]; des?: string; val?: string | null; format?: string | null }
 export interface BadeaConsulta {
   metainfo?: { id?: number; title?: string; activity?: string; source?: string; notes?: string; periodicity?: string };
+  /** Dimensiones de la consulta, en el orden de las celdas de cada fila. */
+  hierarchies?: Array<{ alias?: string }>;
   measures?: Array<{ des: string }>;
   data?: BadeaCell[][];
 }
@@ -136,22 +138,27 @@ function badeaLevel(code: string, ineCode: string, province: string): Territoria
   if (code === ineCode) return "municipio";
   if (/^\d{10}$/.test(code) && code.startsWith(ineCode)) return "seccion";
   if (code === province || code === `P1_${province}`) return "provincia";
-  if (code === "C01" || code === "P2_C01") return "andalucia";
+  if (code === "C01" || code === "P2_C01" || code === "P1_C01") return "andalucia";
+  // España en las consultas de ámbito supramunicipal, como el SIDEMA (14/12/2026).
+  if (code === "P2_108") return "espana";
   return undefined;
 }
 
 export function parseBadea(raw: unknown, ineCode: string, province: string): { rows: BadeaRow[]; measures: string[]; title: string; notes?: string; activity?: string; source?: string } {
   const c = (raw ?? {}) as BadeaConsulta;
   const measures = (c.measures ?? []).map(m => repairText(m.des));
+  const territoryIndex = (c.hierarchies ?? []).findIndex(h => (h.alias ?? "").startsWith("D_TERRITORIO"));
   const rows: BadeaRow[] = [];
   for (const row of c.data ?? []) {
     const nDims = row.length - measures.length;
     if (nDims < 1) continue;
-    const territoryCodes = row[0].cod ?? [];
+    // El territorio no siempre es la primera dimensión (en el SIDEMA va detrás del año): se localiza por su alias.
+    const t = territoryIndex >= 0 && territoryIndex < nDims ? territoryIndex : 0;
+    const territoryCodes = row[t].cod ?? [];
     const code = territoryCodes[territoryCodes.length - 1] ?? "";
     const level = badeaLevel(code, ineCode, province);
     if (!level) continue;
-    const dims = row.slice(1, nDims).map(d => ({ cod: (d.cod ?? []).join("."), des: repairText(d.des ?? "") }));
+    const dims = row.slice(0, nDims).filter((_, i) => i !== t).map(d => ({ cod: repairText((d.cod ?? []).join(".")), des: repairText(d.des ?? "") }));
     const periodDim = dims.find(d => /^\d{4}$/.test(d.cod));
     const values = row.slice(nDims).map(v => {
       const literal = (v.format ?? v.val ?? "").toString().trim();
@@ -162,7 +169,7 @@ export function parseBadea(raw: unknown, ineCode: string, province: string): { r
       const secret = literal === "-" || literal === "(-)";
       return { value: Number.isFinite(n) && !secret ? n : null, literal: secret ? "Secreto estadístico" : literal, secret };
     });
-    rows.push({ territoryCode: code, territoryName: repairText(row[0].des ?? code), level, dims, period: periodDim?.cod ?? "", values });
+    rows.push({ territoryCode: code, territoryName: repairText(row[t].des ?? code), level, dims, period: periodDim?.cod ?? "", values });
   }
   const meta = c.metainfo ?? {};
   return { rows, measures, title: repairText(meta.title ?? ""), notes: meta.notes ? stripHtml(repairText(meta.notes)) : undefined, activity: meta.activity, source: meta.source };

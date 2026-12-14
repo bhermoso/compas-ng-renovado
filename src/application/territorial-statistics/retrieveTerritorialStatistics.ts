@@ -125,7 +125,8 @@ export async function retrieveTerritorialStatistics(opts: RetrieveOptions): Prom
         const parsed = parseBadea(data, ineCode, province);
         const sourceId = `badea-${consulta}`;
         sources.push({ id: sourceId, provider: "IECA", product: parsed.activity || "BADEA", table: String(consulta), title: parsed.title, url, notes: parsed.notes });
-        if (!parsed.rows.some(r => r.level === "municipio" || r.level === "seccion")) failures.push({ scope: `BADEA ${consulta}`, message: "La consulta no publica el municipio ni sus secciones." });
+        const referenceOnly = indicators.filter(i => i.source.kind === "badea" && i.source.consulta === consulta).every(i => i.reference);
+        if (!referenceOnly && !parsed.rows.some(r => r.level === "municipio" || r.level === "seccion")) failures.push({ scope: `BADEA ${consulta}`, message: "La consulta no publica el municipio ni sus secciones." });
         for (const ficha of indicators) {
           if (ficha.source.kind !== "badea" || ficha.source.consulta !== consulta) continue;
           observations.push(...badeaObservations(ficha, ficha.source, parsed.rows, parsed.measures, sourceId));
@@ -235,7 +236,8 @@ export function badeaObservations(ficha: IndicatorFicha, src: BadeaSource, rows:
   const label = measures[src.measure] ?? ficha.title;
   const out: TerritorialObservation[] = [];
   for (const r of current) {
-    if (r.level !== "municipio" && r.level !== "seccion") {
+    // Una referencia supramunicipal no tiene fila municipal: se recogen la provincia, Andalucía y España.
+    if (!ficha.reference && r.level !== "municipio" && r.level !== "seccion") {
       if (!municipal || !matches(r, extra)) continue;
     }
     const v = r.values[src.measure];

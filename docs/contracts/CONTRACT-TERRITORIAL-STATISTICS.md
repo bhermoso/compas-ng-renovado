@@ -2,7 +2,7 @@
 
 > Estadística territorial oficial para el Perfil de Salud Local: búsqueda, descarga,
 > conservación e integración en la revisión.
-> Versión 2.0.0 — 2026-12-11
+> Versión 2.1.0 — 2026-12-14
 > Estado: VIGENTE
 >
 > Desarrolla el dominio «determinantes sociales» y el eje de desigualdad del
@@ -48,12 +48,13 @@ sin alterar la revisión vigente.
 | Censo anual de población | INE | API wstempus, tablas por provincia | Municipio, distrito censal, sección; provincia como comparador |
 | Banco de Datos Estadísticos de Andalucía (BADEA, SIMA) | IECA | API REST de consultas en www.ieca.junta-andalucia.es (antes en www.juntadeandalucia.es/institutodeestadisticaycartografia, que redirige y se usa como respaldo) | Municipio, sección; provincia y Andalucía cuando la consulta los publica |
 | Distribución espacial de la población (malla de 250 m) | IECA | Servicio WFS | Celda de 250 m dentro del término municipal |
+| Sistema de Información Demográfica de Andalucía (SIDEMA) | IECA | La misma API REST de consultas de BADEA | Provincia, Andalucía y España: no publica el municipio. Solo como referencia supramunicipal (§7.6) |
 
 Una fuente nueva entra por reforma de este contrato y nueva versión del catálogo.
 
 ## 4. Catálogo de indicadores
 
-1. El catálogo (`catalog.ts`, versión `2026-11-18`) contiene 46 indicadores, ordenados
+1. El catálogo (`catalog.ts`, versión `2026-12-14`) contiene 57 indicadores, ordenados
    en los bloques del marco de determinantes sociales (Art. 4 quater del contrato
    metodológico): contexto y población, ejes de desigualdad, condiciones de vida y
    servicios. Cada bloque corresponde a una página de datos del Perfil. El anexo A
@@ -112,6 +113,12 @@ Una fuente nueva entra por reforma de este contrato y nueva versión del catálo
    Andalucía por grado de urbanización. Se usa el del propio municipio y se nombra.
 5. Ninguna de estas fuentes publica intervalos ni significación: el panel no marca
    «mejor», «similar» ni «peor» (Art. 17 quater, 3).
+6. Referencia supramunicipal (14/12/2026). Un indicador que la fuente no publica por
+   municipio (SIDEMA: esperanza de vida, mortalidad infantil, natalidad) se recoge para
+   la provincia del municipio, Andalucía y España y se rotula como referencia: sitúa el
+   contexto, no describe al municipio ni se compara con él. No tiene escala municipal,
+   no entra en la cobertura frente al Perfil y en la página de datos va en una tabla
+   aparte, sin columna del municipio. Su valor municipal no se estima.
 
 ## 8. Escala
 
@@ -265,12 +272,21 @@ La columna «Dominio» refleja la versión 2026-11-17. Desde la 2026-11-18 cada 
 | Servicios | Centros de servicios sociales | IECA · BADEA | 58270 | Municipio | — |
 | Población y contexto | Población, 65 y más años, afiliaciones, pensiones y demandantes de empleo por celda | IECA · malla de 250 m | `grid:gridp_250` (2024) | Celda | — |
 
+| Contexto y población | Nacimientos, defunciones y crecimiento vegetativo | IECA · SIMA (Movimiento Natural de la Población) | 22084 | Municipio | — (recuentos) |
+| Contexto y población | Índice de envejecimiento | IECA · SIMA (Padrón) | 51744 | Municipio | — (la consulta no los publica) |
+| Contexto y población | Índice de dependencia | IECA · SIMA (Padrón) | 51752 | Municipio | — (la consulta no los publica) |
+| Referencia supramunicipal | Esperanza de vida al nacer (total, mujeres, hombres) | IECA · SIDEMA | 28892 | — | Provincia, Andalucía, España |
+| Referencia supramunicipal | Esperanza de vida a los 65 años | IECA · SIDEMA | 28909 | — | Provincia, Andalucía |
+| Referencia supramunicipal | Tasa de mortalidad infantil | IECA · SIDEMA | 105188 | — | Provincia, Andalucía |
+| Referencia supramunicipal | Tasa bruta de natalidad | IECA · SIDEMA | 52457 | — | Provincia, Andalucía, España |
+
 Las tablas por provincia de las otras siete provincias andaluzas figuran en `catalog.ts`.
 
 ## Registro de revisiones
 
 | Fecha | Versión | Cambio | Responsable |
 |---|---|---|---|
+| 2026-12-14 | 2.1.0 | Catálogo 2026-12-14: once indicadores nuevos para todos los expedientes, actuales y futuros. Del SIMA, por municipio: nacimientos, defunciones, crecimiento vegetativo, índices de envejecimiento y de dependencia. Del SIDEMA, como referencia supramunicipal (§7.6): esperanza de vida al nacer y a los 65 años, mortalidad infantil y natalidad. El lector de BADEA localiza el territorio por su dimensión, repara la codificación de los códigos y reconoce Andalucía y España en las consultas supramunicipales. Decisión del responsable: «busca en el IECA», «esto es para todos los expedientes, actuales y futuros» | COMPÁS |
 | 2026-12-11 | 2.0.0 | §9.5-9.7: la descarga se actualiza fuente a fuente (cada fuente con su fecha) en lugar de sustituirse entera; fechas por fuente en panel, páginas de datos y referencias. Decisión del responsable: «piensa en una solución más estable» | COMPÁS |
 | 2026-12-11 | 1.5.0 | §9.6: confirmación antes de guardar una descarga con fuentes sin respuesta; «no publica el municipio» es ausencia estructural, no incidencia. Decisión del responsable | COMPÁS |
 | 2026-12-11 | 1.4.0 | §9.2: la vigilancia programada también guarda descargas, solo completas y nunca menos completas que la guardada. Decisión del responsable | COMPÁS |
