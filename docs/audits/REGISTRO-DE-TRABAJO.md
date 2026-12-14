@@ -7,6 +7,16 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-14 · Acciones-tipo: revisión de literalidad y de la selección
+
+- Literalidad: las 1.439 entradas literales están enteras en su fuente, partidas solo por saltos de
+  página; se retiró el enlace «índice» de cuatro acciones de Soledades (#433).
+- Selección: el responsable retiró 20 entradas que eran objetivos u orientaciones o de ejecución no
+  local y mantuvo cuatro dudosas (EPVSA P01-10, P02-09, P06-27, P08-31). Quedan 175 acciones-tipo
+  (125 EPVSA, 50 de otros instrumentos). Las actuaciones ya registradas en agendas conservan sus datos.
+- Pendiente de decisión: las 157 actuaciones heredadas (125 del catálogo histórico y 32 fichas de
+  Padul) no son literales de ningún instrumento.
+
 ## 2026-12-13 · Recorrido asistido del expediente en Inicio
 
 - Decisión del responsable: recorrido totalmente asistido; donde se interrumpa por
