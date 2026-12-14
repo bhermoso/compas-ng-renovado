@@ -7,6 +7,23 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-14 · Armonización visual con Inicio
+
+- Decisión del responsable: repaso visual de todas las páginas tomando Inicio como modelo.
+- Hechos medidos en la web publicada (Prueba): el texto sin tamaño propio heredaba los 18 px de la
+  raíz (cientos de elementos en Diagnóstico, Priorización, Plan de Acción, Plan Local, Implantación y
+  Gestor); los títulos de bloque repetían los 30 px del título de página; Evaluación y la agenda usaban
+  16,5 px en etiquetas, tablas y botones. Inicio usa 14 px en el cuerpo, 17 px en los rótulos de
+  sección y 21 px en los títulos.
+- Cambio: el cuerpo de las páginas pasa a 14 px; títulos de bloque a 21 px, h3 a 16,5 px y h4 a 15 px,
+  sin tocar los tamaños propios del Perfil ni del Plan Local de Salud; controles de formulario y botón
+  de acción principal con el aspecto de Inicio. El recorrido asistido de Inicio adopta el lenguaje del
+  ciclo de la portada: número, verbo y color de fase, estado de cada paso y recuento.
+- Corregido: la ficha de una actuación toma el entorno nuevo cuando se mueve la tarjeta con la ficha
+  abierta y ya no avisa de cambios sin guardar.
+- Pendiente de comprobar con expedientes reales tras la publicación: páginas con contenido que el
+  expediente local vacío no muestra (tablas de evaluación, documento del Plan Local de Salud).
+
 ## 2026-12-14 · GRAFA y GRUSE como recursos sanitarios de orientación comunitaria
 
 - Decisión del responsable: GRAFA y GRUSE son recursos sanitarios de orientación comunitaria, activos

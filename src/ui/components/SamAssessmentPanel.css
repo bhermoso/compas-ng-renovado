@@ -5,8 +5,8 @@
 .sam-panel__figures dt { font-size: var(--fs-sm); color: var(--texto-secundario); text-transform: uppercase; letter-spacing: .04em; }
 .sam-panel__figures dd { margin: 2px 0 0; font-size: var(--fs-xl); font-weight: 600; font-variant-numeric: tabular-nums; }
 .sam-panel__rationale { max-width: 90ch; line-height: 1.55; font-size: var(--fs-md); margin: 8px 0; }
-.sam-panel__status { margin: 8px 0; padding: 10px 12px; border-left: 3px solid var(--amarillo); background: var(--fondo-secundario); font-size: var(--fs-md); }
-.sam-panel__reasons { max-width: 90ch; line-height: 1.55; font-size: var(--fs-md); padding-left: 20px; }
+.sam-panel__status { margin: 8px 0; padding: 10px 12px; border-left: 3px solid var(--amarillo); background: var(--fondo-secundario); font-size: var(--fs-sm); }
+.sam-panel__reasons { max-width: 90ch; line-height: 1.55; font-size: var(--fs-sm); padding-left: 20px; }
 .sam-panel__cautions { margin: 12px 0; font-size: var(--fs-base); color: var(--texto-secundario); }
 .sam-panel__cautions summary { cursor: pointer; font-weight: 600; }
 .sam-panel__cautions li { margin: 4px 0; line-height: 1.5; }

@@ -1,0 +1,131 @@
+/* Recorrido asistido del expediente (Inicio). Mismo lenguaje que el ciclo de la portada:
+   número y verbo de fase con su color, filete de fase, cuerpo a 14 px y acciones con el
+   botón secundario de COMPÁS. Un solo acento por fila: el color de su fase (14/12/2026). */
+.compas-assistant {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: clamp(14px, 2.4vh, 28px) 40px 32px;
+  background: var(--blanco);
+  text-align: left;
+  color: var(--texto-principal);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+.home-inicio > .compas-assistant { margin-top: 0; }
+.compas-assistant__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 16px;
+  padding-top: 10px;
+  border-top: 2px solid var(--azul);
+}
+.compas-assistant__eyebrow {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--texto-terciario);
+}
+.compas-assistant__title { margin: 0; font-size: var(--fs-md); font-weight: 700; line-height: 1.3; color: var(--texto-principal); letter-spacing: 0; }
+.compas-assistant__count { margin: 0; font-size: var(--fs-sm); color: var(--texto-secundario); white-space: nowrap; }
+.compas-assistant__count strong { color: var(--texto-principal); font-variant-numeric: tabular-nums; }
+.compas-assistant__note {
+  margin: 8px 0 0;
+  max-width: 980px;
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  font-style: italic;
+  color: var(--texto-terciario);
+}
+.compas-assistant__next {
+  margin: 14px 0 4px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--azul);
+  background: var(--fondo-principal);
+  font-size: var(--fs-sm);
+  color: var(--texto-principal);
+}
+.compas-assistant__next strong { color: var(--azul); }
+.compas-assistant__next--done { border-left-color: #4d7c0f; }
+.compas-assistant__next--done strong { color: #3f6212; }
+.compas-assistant__message { margin: 10px 0 0; font-size: var(--fs-sm); color: #3f6212; }
+
+.compas-assistant__steps { list-style: none; margin: 10px 0 0; padding: 0; }
+.compas-assistant__step {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr) 96px;
+  gap: 4px 18px;
+  align-items: start;
+  padding: 12px 0 12px 12px;
+  border-top: 1px solid var(--borde);
+  border-left: 3px solid var(--borde);
+}
+.compas-assistant__step:last-child { border-bottom: 1px solid var(--borde); }
+.compas-assistant__step--1 { border-left-color: var(--azul); }
+.compas-assistant__step--2 { border-left-color: var(--cyan); }
+.compas-assistant__step--3 { border-left-color: var(--verde); }
+.compas-assistant__step--4 { border-left-color: var(--amarillo); }
+.compas-assistant__step--5 { border-left-color: var(--naranja); }
+.compas-assistant__step--6 { border-left-color: var(--rojo); }
+.compas-assistant__step--pls { border-left-color: var(--texto-terciario); }
+.compas-assistant__step[data-next="true"] { background: var(--fondo-principal); }
+
+.compas-assistant__phase { display: flex; align-items: baseline; gap: 6px; }
+.compas-assistant__n { font-size: var(--fs-xl); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: var(--texto-terciario); }
+.compas-assistant__step--1 .compas-assistant__n { color: var(--azul); }
+.compas-assistant__step--2 .compas-assistant__n { color: var(--cyan); }
+.compas-assistant__step--3 .compas-assistant__n { color: #6ea80a; }
+.compas-assistant__step--4 .compas-assistant__n { color: #b45309; }
+.compas-assistant__step--5 .compas-assistant__n { color: #cc4e00; }
+.compas-assistant__step--6 .compas-assistant__n { color: var(--rojo); }
+.compas-assistant__step--pls .compas-assistant__n { font-size: var(--fs-sm); letter-spacing: .06em; }
+.compas-assistant__verb {
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto-secundario);
+}
+
+.compas-assistant__body { min-width: 0; }
+.compas-assistant__step-title { margin: 0; font-size: var(--fs-base); line-height: 1.35; }
+.compas-assistant__state { margin: 2px 0 0; font-size: var(--fs-sm); line-height: 1.45; color: var(--texto-secundario); }
+.compas-assistant__step[data-done="true"] .compas-assistant__step-title strong { font-weight: 600; }
+.compas-assistant__actions { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-top: 8px; }
+.compas-assistant__actions .tp-panel__open-btn { margin: 0; }
+
+.compas-assistant__status {
+  justify-self: end;
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--texto-terciario);
+}
+.compas-assistant__status--done { color: #3f6212; }
+.compas-assistant__status--next { color: var(--azul); }
+
+.compas-assistant__tool { margin-top: 10px; }
+.compas-assistant__tool > summary {
+  cursor: pointer;
+  width: fit-content;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--azul);
+}
+.compas-assistant__tool > summary:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; }
+.compas-assistant__tool[open] > summary { margin-bottom: 8px; }
+
+@media (max-width: 760px) {
+  .compas-assistant { padding-left: 16px; padding-right: 16px; }
+  .compas-assistant__head { grid-template-columns: 1fr; }
+  .compas-assistant__step { grid-template-columns: minmax(0, 1fr) auto; }
+  .compas-assistant__phase { grid-column: 1; }
+  .compas-assistant__status { grid-column: 2; grid-row: 1; }
+  .compas-assistant__body { grid-column: 1 / -1; }
+}
