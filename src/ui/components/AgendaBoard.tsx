@@ -111,7 +111,7 @@ export function AgendaBoard({ municipalityId, municipalityName, ineCodes, actuat
         </div>
         <p className="agenda-card__badges">
           {a.identification.program && <span className="agenda-badge agenda-badge--program">{a.identification.program}</span>}
-          {a.strategic.line && <span className="agenda-badge agenda-badge--line">{a.strategic.line}</span>}
+          {a.strategic.line && <span className="agenda-badge agenda-badge--line" title={a.strategic.line}>{/^LE\d+ · /.test(a.strategic.line) ? `Línea ${a.strategic.line.split(" · ")[0]}` : a.strategic.line}</span>}
           {a.identification.quarter && <span className="agenda-badge">{a.identification.quarter === "anual" ? "Todo el año" : a.identification.quarter}{a.identification.year ? ` ${a.identification.year}` : ""}</span>}
           <span className={`agenda-badge agenda-badge--status-${a.tracking.status}`}>{ACTUATION_STATUS_LABEL[a.tracking.status]}</span>
           {a.tracking.priority && <span className={`agenda-badge agenda-badge--prio-${a.tracking.priority}`}>Prioridad {a.tracking.priority}</span>}

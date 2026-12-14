@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   addManualActuation, buildActuationBoard, duplicateManualActuation, importActuationsFromPlan,
-  moveActuation, readActuation, removeActuation, updateActuationBlock,
+  moveActuation, readActuation, removeActuation, updateActuationBlock, fullActuationName,
 } from "../src/application/agenda/agendaActuations";
 import { createIndicatorWorksheet, worksheetKey, type IndicatorWorksheet } from "../src/domain/action-plan-catalog/IndicatorWorksheet";
 import type { AgendaActuation } from "../src/domain/agenda/AgendaActuation";
@@ -152,5 +152,15 @@ describe("persistencia con el expediente", () => {
     workspace.agendaActuations = removeActuation(manual([], "A"), "x");
     const kept = parseWorkspaceJSON(JSON.stringify({ ...workspace, agendaActuations: [] }))!;
     expect(kept.agendaActuations).toEqual([]);
+  });
+});
+
+describe("nombre entero de la actuación (14/12/2026)", () => {
+  it("muestra la primera frase entera cuando el nombre se cortó con «…»", () => {
+    const d = "Elaboración de recursos informativos y divulgativos, sobre hábitos saludables y muy especialmente sobre alimentación saludable y actividad física, adaptados a personas con discapacidad. Segunda frase.";
+    expect(fullActuationName("Elaboración de recursos informativos y divulgativos, sobre hábitos saludables y muy especialmente sobre alimentación saludable y actividad física, adaptados…", d))
+      .toBe("Elaboración de recursos informativos y divulgativos, sobre hábitos saludables y muy especialmente sobre alimentación saludable y actividad física, adaptados a personas con discapacidad");
+    expect(fullActuationName("Taller de marcha", d)).toBe("Taller de marcha");
+    expect(fullActuationName("Otro texto…", d)).toBe("Otro texto…");
   });
 });

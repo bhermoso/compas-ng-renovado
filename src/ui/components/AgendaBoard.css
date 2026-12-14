@@ -27,7 +27,7 @@
 .ficha details { margin: 12px 0; border-top: 1px solid var(--borde); padding-top: 8px; }
 .ficha summary { cursor: pointer; font-weight: 600; margin-bottom: 8px; }
 .ficha-field { display: flex; flex-direction: column; gap: 2px; margin: 8px 0; max-width: 46rem; }
-.ficha-field input, .ficha-field textarea, .ficha-field select { font: inherit; max-width: 100%; }
+.ficha-field input, .ficha-field textarea, .ficha-field select { font: inherit; font-size: var(--fs-sm); max-width: 100%; }
 .ficha-label { font-size: var(--fs-sm); color: var(--texto-secundario); }
 .ficha-field--read .ficha-read-value { padding: 4px 8px; background: var(--fondo-secundario); border-radius: 4px; overflow-wrap: anywhere; }
 .ficha-hint { font-size: var(--fs-sm); color: var(--texto-secundario); margin: 2px 0; }
@@ -163,3 +163,16 @@
 @media(max-width:720px){
   .agenda-board{grid-template-columns:repeat(5,minmax(205px,1fr))}
 }
+
+/* Tarjetas legibles (14/12/2026): columnas de al menos 190 px, texto entero sin guiones de corte,
+   menú que no queda recortado por la columna y cabecera con el recuento en la misma línea. */
+.agenda-board { grid-template-columns: repeat(5, minmax(190px, 1fr)); }
+.agenda-column { overflow: visible; }
+.agenda-column header { flex-wrap: nowrap; min-height: 0; padding: 8px 10px; }
+.agenda-column h3 { font-size: var(--fs-sm); font-weight: 700; min-width: 0; }
+.agenda-card { padding: 8px 10px; }
+.agenda-card__title { font-size: var(--fs-sm); line-height: 1.4; hyphens: manual; overflow-wrap: anywhere; word-break: normal; }
+.agenda-card__badges { gap: 4px 6px; }
+.agenda-badge { font-size: var(--fs-2xs); line-height: 1.35; }
+.agenda-menu__list { z-index: 20; min-width: 10.5rem; }
+.agenda-menu__list button { font-size: var(--fs-sm); }
