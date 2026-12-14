@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ACTION_PLAN_CATALOG, EMOTIONAL_WELLBEING_MODULE } from "../src/domain/action-plan-catalog/ActionPlanCatalog";
 import { municipalChoiceLine } from "../src/application/action-plan/municipalChoice";
+import { createCorrespondence } from "../src/application/action-plan/recommendationLineCorrespondence";
 import { proposeUnaddressedNeeds } from "../src/application/action-plan/correspondenceProposal";
 import { acceptPreselectedChoices, evaluationChoiceOptions, PRESELECTED_RESPONSIBLE } from "../src/domain/action-plan-catalog/evaluationChoices";
 import { evaluationFrameworkStatus } from "../src/domain/action-plan-catalog/PlanPreparationDraft";
@@ -150,5 +151,18 @@ describe("Priorización COMPÁS con decisión del Grupo Motor (14/12/2026)", () 
     const html = renderToStaticMarkup(createElement(CompasPrioritisationPanel, { unavailableReason: "El Grupo Motor decidió el 11/12/2026.", authorName: "Blas" }));
     expect(html).not.toContain("No consta una decisión vigente del Grupo Motor");
     expect(html).toContain("El Grupo Motor decidió el 11/12/2026.");
+  });
+});
+
+describe("Validar la tabla de correspondencias (14/12/2026)", () => {
+  it("sin cambios sobre la tabla validada, explica por qué el botón no se pulsa", () => {
+    const table = createCorrespondence({ municipalityId: "m", profileId: "p", lines, recordedBy: "Blas", validate: true, now: "2026-12-14T10:00:00.000Z",
+      rows: [{ recommendationId: "R1", moduleId: lineOf(/bienestar emocional/i), specificCodes: [] }] });
+    const html = renderToStaticMarkup(createElement(CorrespondenceTablePanel, { municipalityId: "m", profileId: "p", profileValidated: true, recommendations: recs, lines, latest: table, authorName: "Blas", onSave: () => {} }));
+    expect(html).toContain("La tabla está validada tal como se ve");
+  });
+  it("Inicio muestra la confirmación de lo registrado", () => {
+    const html = renderToStaticMarkup(createElement(CompasAssistantPanel, { municipalityName: "M", planValidated: 0, onOpen: () => {}, planPreview: { applied: [] }, notice: "Tabla de correspondencias validada por Blas." }));
+    expect(html).toContain("Tabla de correspondencias validada por Blas.");
   });
 });

@@ -16,6 +16,9 @@ const day = (iso: string) => new Date(iso).toLocaleDateString("es-ES");
  * deduce del texto (13/12/2026); junto a cada línea muestra, como información,
  * los activos validados de Localiza Salud que le corresponden (§19).
  */
+/** Último guardado, para mantener la confirmación cuando el expediente vuelve a montar la tabla. */
+let lastSaved: { key: string; message: string; at: number } | undefined;
+
 export function CorrespondenceTablePanel({ municipalityId, profileId, profileValidated, recommendations, lines, latest, authorName, onSave, assets = [] }: {
   /** Activos validados del expediente, que se muestran junto a cada línea (§19). */
   assets?: readonly ProposalAsset[];
@@ -34,7 +37,12 @@ export function CorrespondenceTablePanel({ municipalityId, profileId, profileVal
   const [rows, setRows] = useState<CorrespondenceRow[]>(() => latest?.rows ?? []);
   const [support] = useState(() => assetsByLine(assets, lines));
   const [author, setAuthor] = useState(authorName);
-  const [message, setMessage] = useState("");
+  // Al guardar, el expediente vuelve a montar la tabla con la versión nueva: el aviso se conserva aquí
+  // para que la confirmación no desaparezca con el montaje (14/12/2026).
+  const [message, setMessage] = useState(() => {
+    const k = `${municipalityId}:${profileId ?? ""}`;
+    return lastSaved && lastSaved.key === k && Date.now() - lastSaved.at < 30000 ? lastSaved.message : "";
+  });
   const [busy, setBusy] = useState(false);
 
   if (!profileId || recommendations.length === 0) {
@@ -59,11 +67,13 @@ export function CorrespondenceTablePanel({ municipalityId, profileId, profileVal
     setMessage("");
     try {
       const table = createCorrespondence({ municipalityId, profileId, rows, lines, recordedBy: author, validate });
+      const done = validate
+        ? `Tabla validada por ${author}. Se aplica a la priorización COMPÁS y a la propuesta de partida de las consultas nuevas.`
+        : "Borrador guardado. No se aplica hasta que se valide.";
+      lastSaved = { key: `${municipalityId}:${profileId}`, message: done, at: Date.now() };
       await onSave(table);
       setRows(table.rows);
-      setMessage(validate
-        ? "Tabla validada. «Elige» la aplicará a la propuesta de partida de las consultas nuevas."
-        : "Borrador guardado. No se aplica hasta que se valide.");
+      setMessage(done);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "No se pudo guardar la tabla.");
     } finally {
@@ -111,8 +121,9 @@ export function CorrespondenceTablePanel({ municipalityId, profileId, profileVal
         <label>Quién registra <input value={author} disabled={busy} onChange={event => setAuthor(event.currentTarget.value)} /></label>
         <p>
           <button type="button" disabled={busy || (!changed && latest?.status === "draft")} onClick={() => void save(false)}>Guardar borrador</button>{" "}
-          <button type="button" className="tp-panel__open-btn" disabled={busy || (!changed && latest?.status === "validated")} onClick={() => void save(true)}>Validar la tabla</button>
+          <button type="button" className="tp-panel__open-btn" disabled={busy || (!changed && latest?.status === "validated")} onClick={() => void save(true)}>{busy ? "Registrando…" : "Validar la tabla"}</button>
         </p>
+        {!busy && !changed && latest?.status === "validated" && <p className="mce-note">La tabla está validada tal como se ve. Para registrar otra versión, marca o desmarca alguna correspondencia.</p>}
       </div>
       : <p className="mce-note">Para registrar la tabla hace falta recuperar el expediente compartido con permiso de edición.</p>}
     {message && <p role="status">{message}</p>}
