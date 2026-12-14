@@ -6,20 +6,16 @@ import {
 import { HISTORIC_LINES } from "../../domain/agenda/historicEpvsaStructure";
 
 interface Props {
-  own: readonly ActuationTemplate[];
   onUse: (template: ActuationTemplate) => void;
-  onRemoveOwn: (id: string) => void;
   onClose: () => void;
 }
 
 const SHOWN = 40;
 
 /** Repositorio de actuaciones-tipo (CONTRACT-ACTUATION-TEMPLATES): buscar, elegir y adaptar. */
-export function ActuationTemplatePicker({ own, onUse, onRemoveOwn, onClose }: Props) {
+export function ActuationTemplatePicker({ onUse, onClose }: Props) {
   const [query, setQuery] = useState("");
   const [program, setProgram] = useState("");
-  const [origin, setOrigin] = useState<"" | "historico" | "propia" | "epvsa">("");
-  const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
   const [view, setView] = useState<"tree" | "list" | "strategic">("tree");
   // Otros instrumentos estratégicos: módulo aparte, cargado al abrir su vista.
   const [strategic, setStrategic] = useState<typeof import("../../application/agenda/strategicActionTemplates") | null>(null);
@@ -37,8 +33,8 @@ export function ActuationTemplatePicker({ own, onUse, onRemoveOwn, onClose }: Pr
   const tree = useMemo(() => epvsaCatalogTree({ query, lineCode, ambito, programCode }), [query, lineCode, ambito, programCode]);
   const treeCount = tree.reduce((n, l) => n + l.programs.reduce((m, p) => m + p.templates.length, 0), 0);
   const treePrograms = useMemo(() => epvsaCatalogTree({}).flatMap((l) => l.programs.map((p) => ({ code: p.code, label: `${p.code} · ${p.shortName}` }))), []);
-  const programs = useMemo(() => templatePrograms(own), [own]);
-  const found = useMemo(() => listTemplates(own, { query, program, origin }), [own, query, program, origin]);
+  const programs = useMemo(() => templatePrograms(), []);
+  const found = useMemo(() => listTemplates({ query, program }), [query, program]);
   const shown = found.slice(0, SHOWN);
 
   return (
@@ -53,12 +49,11 @@ export function ActuationTemplatePicker({ own, onUse, onRemoveOwn, onClose }: Pr
       <p className="panel-note">
         Elige una actuación-tipo para crear tu actuación a partir de ella y adáptala a tu municipio. La plantilla no cambia.
         Solo se ofrecen como actuaciones-tipo las intervenciones concretas que un municipio o su centro de salud pueden poner en marcha: un formato reconocible (taller, grupo, ruta, campaña, consulta, curso…) o un programa con nombre propio, de ámbito local o comunitario.
-        Las de la EPVSA y de los demás instrumentos reproducen su texto literal, con su fuente y su página.
-        El catálogo heredado del histórico no está verificado contra la EPVSA; las propias las crea el equipo desde la ficha de una actuación.
+        Todas reproducen la redacción literal de la EPVSA o de los demás instrumentos estratégicos, con su fuente y su página.
       </p>
       <div className="agenda-filters" role="group" aria-label="Vista del repositorio">
         <button type="button" aria-pressed={view === "tree"} onClick={() => setView("tree")}>Catálogo EPVSA por línea y programa</button>
-        <button type="button" aria-pressed={view === "list"} onClick={() => setView("list")}>Lista (incluye fichas completas y propias)</button>
+        <button type="button" aria-pressed={view === "list"} onClick={() => setView("list")}>Lista de la EPVSA</button>
         <button type="button" aria-pressed={view === "strategic"} onClick={() => setView("strategic")}>Otros instrumentos estratégicos</button>
       </div>
       <div className="agenda-filters" role="search">
@@ -77,14 +72,6 @@ export function ActuationTemplatePicker({ own, onUse, onRemoveOwn, onClose }: Pr
             <select value={program} onChange={(e) => setProgram(e.target.value)}>
               <option value="">Todos los programas</option>
               {programs.map((p) => <option key={p} value={p}>{p}</option>)}
-            </select>
-          </label>
-          <label><span className="agenda-sr">Filtrar por origen</span>
-            <select value={origin} onChange={(e) => setOrigin(e.target.value as typeof origin)}>
-              <option value="">Todas</option>
-              <option value="epvsa">EPVSA, texto literal</option>
-              <option value="propia">Propias</option>
-              <option value="historico">Heredadas del histórico</option>
             </select>
           </label>
         </>) : (<>
@@ -136,7 +123,7 @@ export function ActuationTemplatePicker({ own, onUse, onRemoveOwn, onClose }: Pr
         <>
           <p className="panel-note" role="status">
             {treeCount} actuaciones-tipo del catálogo EPVSA en {tree.reduce((n, l) => n + l.programs.length, 0)} programas.
-            Líneas y objetivos contrastados con el documento de la EPVSA. En cada programa van primero sus medidas literales, verificadas contra el PDF del programa, y después las actuaciones heredadas del histórico, no verificadas. Al añadir se abre la ficha para adaptarla; la línea queda
+            Líneas y objetivos contrastados con el documento de la EPVSA. Cada programa ofrece sus medidas literales, verificadas contra el PDF del programa. Al añadir se abre la ficha para adaptarla; la línea queda
             indicada y el objetivo lo eliges tú.
           </p>
           <div className="agenda-catalog">
@@ -160,8 +147,8 @@ export function ActuationTemplatePicker({ own, onUse, onRemoveOwn, onClose }: Pr
                     <ul className="agenda-templates__list">
                       {prog.templates.map((t) => (
                         <li key={t.id} className="agenda-templates__item">
-                          <div><strong>{t.code}</strong><small>{t.origin === "epvsa" ? t.description : t.name}</small>
-                            <small>{t.origin === "epvsa" ? t.sourceLabel : "Heredada del histórico, no verificada"}</small></div>
+                          <div><strong>{t.code}</strong><small>{t.description}</small>
+                            <small>{t.sourceLabel}</small></div>
                           <div className="agenda-templates__actions">
                             <button type="button" onClick={() => onUse(t)} aria-label={`Añadir a agenda: ${t.name}`}>➕ Añadir a agenda</button>
                           </div>
@@ -181,16 +168,13 @@ export function ActuationTemplatePicker({ own, onUse, onRemoveOwn, onClose }: Pr
           <li key={t.id} className="agenda-templates__item">
             <div>
               <strong>{t.name}</strong>
-              <small>{t.code ? `${t.code} · ` : ""}{t.program ?? ""}{t.origin === "propia" ? " · propia" : t.origin === "epvsa" ? " · EPVSA, texto literal" : " · heredada del histórico"}</small>
+              <small>{t.code ? `${t.code} · ` : ""}{t.program ?? ""} · EPVSA, texto literal</small>
               {t.description && <small>{t.description}</small>}
               {t.indicator && <small>Indicador que le atribuía el histórico (solo referencia): {t.indicator}</small>}
               {t.evidenceBase && <small>Base citada por la fuente: {t.evidenceBase}</small>}
             </div>
             <div className="agenda-templates__actions">
               <button type="button" onClick={() => onUse(t)}>Usar y adaptar</button>
-              {t.origin === "propia" && (confirmRemove === t.id
-                ? <><button type="button" className="agenda-danger" onClick={() => { onRemoveOwn(t.id); setConfirmRemove(null); }}>Eliminar de verdad</button><button type="button" onClick={() => setConfirmRemove(null)}>Cancelar</button></>
-                : <button type="button" onClick={() => setConfirmRemove(t.id)}>Eliminar</button>)}
             </div>
           </li>
         ))}

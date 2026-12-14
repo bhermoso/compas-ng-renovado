@@ -11,10 +11,9 @@ import {
 import { ActuationFicha } from "./ActuationFicha";
 import type { PlanIndicatorOption } from "../../application/action-plan/planIndicatorOptions";
 import { ActuationTemplatePicker } from "./ActuationTemplatePicker";
-import type { ActuationTemplate } from "../../domain/agenda/ActuationTemplate";
 import { agendaToCsv } from "../../application/agenda/agendaCsv";
 import { findHistoricAgendas, importHistoricAgenda, type HistoricAgendaSource } from "../../application/agenda/historicAgendaImport";
-import { instantiateTemplate, removeOwnTemplate, templateFromActuation, upsertOwnTemplate } from "../../application/agenda/actuationTemplates";
+import { instantiateTemplate } from "../../application/agenda/actuationTemplates";
 import "./AgendaBoard.css";
 
 interface Props {
@@ -27,9 +26,6 @@ interface Props {
   /** Indicadores de las líneas adoptadas del Plan: la ficha de la actuación declara a cuál contribuye. */
   planIndicators?: readonly PlanIndicatorOption[];
   onChange: (next: AgendaActuation[]) => void;
-  /** Actuaciones-tipo propias de este expediente. */
-  templates?: readonly ActuationTemplate[];
-  onTemplatesChange?: (next: ActuationTemplate[]) => void;
   /** Abre esta ficha al montar (p. ej. desde la vista de Evaluación). */
   focusId?: string;
 }
@@ -42,7 +38,7 @@ const COLUMNS: { key: Column; label: string }[] = [
 const toSetting = (c: Column): AgendaSetting | null => (c === "unassigned" ? null : c);
 const newId = () => `act-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
-export function AgendaBoard({ municipalityId, municipalityName, actuations, worksheets, onChange, templates = [], onTemplatesChange, focusId, onGoToPlan, planIndicators = [] }: Props) {
+export function AgendaBoard({ municipalityId, municipalityName, actuations, worksheets, onChange, focusId, onGoToPlan, planIndicators = [] }: Props) {
   // Sin actuaciones todavía, Implantación abre en el catálogo de actuaciones-tipo (13/12/2026).
   const [tab, setTab] = useState<"municipio" | "tipo">(() => actuations.length ? "municipio" : "tipo");
   const [yearFilter, setYearFilter] = useState("");
@@ -173,9 +169,7 @@ export function AgendaBoard({ municipalityId, municipalityName, actuations, work
 
       {tab === "tipo" && (
         <ActuationTemplatePicker
-          own={templates}
           onClose={() => setTab("municipio")}
-          onRemoveOwn={(id) => onTemplatesChange?.(removeOwnTemplate(templates, id))}
           onUse={(template) => {
             const next = instantiateTemplate(actuations, template, { id: newId(), municipalityId, now: now() });
             onChange(next);
@@ -331,12 +325,6 @@ export function AgendaBoard({ municipalityId, municipalityName, actuations, work
           worksheets={worksheets}
           planIndicators={planIndicators}
           onClose={() => setOpenId(undefined)}
-          onSaveAsTemplate={onTemplatesChange ? (a, name) => {
-            const tpl = templateFromActuation(a, name, { id: `tipo-${newId()}`, municipalityName, now: now() });
-            if (!tpl) return;
-            onTemplatesChange(upsertOwnTemplate(templates, tpl));
-            setMessage(`«${tpl.name}» guardada como actuación-tipo propia.`);
-          } : undefined}
           onSave={(next) => {
             const moved = next.setting !== opened.setting;
             let list = actuations.map((a) => (a.id === next.id ? { ...next, setting: opened.setting, order: opened.order, updatedAt: now() } : a));

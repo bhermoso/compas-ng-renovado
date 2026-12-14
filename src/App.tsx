@@ -1932,9 +1932,6 @@ export default function App() {
     });
   }, [setWorkspace]);
 
-  const handleActuationTemplatesChange = useCallback((next: import("./domain/agenda/ActuationTemplate").ActuationTemplate[]) => {
-    setWorkspace((prev) => ({ ...prev, actuationTemplates: next, updatedAt: new Date().toISOString() }));
-  }, [setWorkspace]);
 
   const handleProcessMilestonesChange = useCallback((next: ProcessMilestone[]) => {
     setWorkspace((prev) => ({ ...prev, processMilestones: next, updatedAt: new Date().toISOString() }));
@@ -5132,8 +5129,6 @@ export default function App() {
             actuations={workspace.agendaActuations ?? []}
             worksheets={workspace.indicatorWorksheets ?? []}
             onChange={handleAgendaChange}
-            templates={workspace.actuationTemplates ?? []}
-            onTemplatesChange={handleActuationTemplatesChange}
             focusId={agendaFocusId}
             onGoToPlan={() => setView("plan")}
             planIndicators={planIndicatorOptions(
