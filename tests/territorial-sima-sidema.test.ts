@@ -70,5 +70,7 @@ describe("Páginas de datos del Perfil con SIMA y SIDEMA (para todos los expedie
     expect(text).toMatch(/Referencia supramunicipal · [\d–]+ \| Provincia de Granada \| Andalucía/);
     expect(text).not.toMatch(/Esperanza de vida al nacer · años \| [^|]*Atarfe/);
     expect(pages.references.some(r => r.startsWith("B28892"))).toBe(true);
+    expect(text).toContain("Fuentes: IECA, consulta 22084.");
+    expect(text).toContain("Fuentes: IECA, consultas 51744, 51752.");
   });
 });
