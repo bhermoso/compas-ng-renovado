@@ -44,7 +44,10 @@ function ReadOnly({ label, value, hint }: { label: string; value?: string; hint?
 }
 
 export function ActuationFicha({ actuation, worksheets, onSave, onClose, onSaveAsTemplate, planIndicators = [] }: Props) {
-  const [draft, setDraft] = useState<AgendaActuation>(actuation);
+  // El nombre cortado con «…» se abre entero (primera frase de la medida); guardar lo deja así (14/12/2026).
+  const base = actuation.linkedAction || !actuation.name ? actuation
+    : { ...actuation, name: fullActuationName(actuation.name, actuation.identification.description) };
+  const [draft, setDraft] = useState<AgendaActuation>(base);
   // Mover la tarjeta con la ficha abierta cambia el entorno fuera de la ficha: el borrador lo toma,
   // para no quedarse con el anterior ni avisar de cambios sin guardar que no ha hecho nadie (14/12/2026).
   const [placed, setPlaced] = useState({ setting: actuation.setting, order: actuation.order });
@@ -77,7 +80,7 @@ export function ActuationFicha({ actuation, worksheets, onSave, onClose, onSaveA
       onChange={(e) => set(block, { [key]: toList(e.target.value) } as never)} />);
 
   const comparable = (a: AgendaActuation) => JSON.stringify({ ...a, updatedAt: "", order: 0 });
-  const dirty = comparable(draft) !== comparable(actuation);
+  const dirty = comparable(draft) !== comparable(base);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   useEffect(() => {
     if (!dirty) return;

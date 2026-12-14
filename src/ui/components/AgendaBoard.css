@@ -176,3 +176,5 @@
 .agenda-badge { font-size: var(--fs-2xs); line-height: 1.35; }
 .agenda-menu__list { z-index: 20; min-width: 10.5rem; }
 .agenda-menu__list button { font-size: var(--fs-sm); }
+/* Los campos de texto de la ficha crecen con su contenido: nada queda oculto tras una barra de desplazamiento. */
+.ficha-field textarea { field-sizing: content; min-height: 3lh; max-height: 24lh; }
