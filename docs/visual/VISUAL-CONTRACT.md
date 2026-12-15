@@ -517,3 +517,13 @@ diseño y el mismo contenido: elegante, profesional, técnico y agradable de lee
 pendientes de integración; §10 renumerado §13.*
 *Revisado: 2026-10-20 — §2: excepción de marca para el wordmark «COMPÁS» (gradiente en el texto del
 logotipo, sin extenderse a otros textos).*
+
+## 16. Color de fase en cada pantalla — 2026-12-15
+
+Cada pantalla toma el color de su fase en el ciclo de Inicio: Diagnóstico azul (01), Perfil cian
+(02), Priorización verde (03), Plan de Acción amarillo (04), Implantación naranja (05), Evaluación
+rojo (06); Proceso, Plan Local de Salud y Gestor de Encuestas, el azul institucional. El color va en
+la franja de sus secciones desplegables, en sus rótulos en versalitas y en el rótulo de fase de la
+portada («03 · Priorizar», «PLS · Compilar»). Las secuencias de color de Diagnóstico y Perfil, que
+recorren el ciclo, se conservan. El catálogo de acciones-tipo usa el mismo lenguaje: cifra grande,
+rótulo en versalitas y franja de color de cada entorno.

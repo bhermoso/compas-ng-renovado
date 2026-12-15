@@ -88,6 +88,18 @@ Los grupos de afrontamiento de la ansiedad (GRAFA) y los grupos socioeducativos 
 - **Fichas del 14/12/2026 en los municipios de los expedientes.** GRAFA: Atarfe (47600), Alfacar (48317), Churriana de la Vega (63476) y Padul (46037; Localiza Salud repite la ficha con el número 26017). GRUSE: Atarfe (61584), Alfacar (48322), Alhama de Granada (26164), Loja (26157) y Padul (26166). No hay ficha de ninguno en Fuente Vaqueros, La Zubia, Láchar ni Zagra, ni de GRAFA en Loja o Alhama de Granada. La actividad «GRUSE» de Loja (79726) no se usa: no consta identificada de forma participativa ni organizada por el centro de salud.
 - **Entorno.** La sugerencia es el entorno sanitario; como en el resto del catálogo, no se aplica sola (I-ACT-TPL-4).
 
+### 3 quater. Catálogo por entorno y área — decisión del responsable de 2026-12-15
+
+- La vista principal del repositorio ordena las acciones-tipo por **entorno** (sanitario, comunitario,
+  educativo, laboral) y, dentro de cada entorno, por **área temática**: las diez categorías de la
+  priorización ciudadana de Zagra (`THEMATIC_TOPICS`) y cuatro áreas que esas categorías no cubren
+  (hábitos de vida en conjunto; soledad no deseada y envejecimiento; activos y participación
+  comunitaria; otras áreas de salud). Reúne la EPVSA, los demás instrumentos y los recursos sanitarios
+  del municipio; el marco de cada acción sigue en su fuente y su ficha.
+- El área de cada acción consta en `src/domain/agenda/actionTypeAreas.ts`, asignada por su texto literal
+  y revisada acción por acción. Las vistas por marco (EPVSA por línea y programa, lista, otros
+  instrumentos, recursos sanitarios) se conservan.
+
 ### Instrumentos sin acciones-tipo
 
 No traen acciones o medidas propias, y por eso no aportan acciones-tipo: el documento de líneas de la EPVSA (líneas y objetivos), su cuadro de indicadores y su informe de seguimiento; la Estrategia de Salud Mental del SNS 2022-2026 (objetivos y recomendaciones); la Estrategia Nacional sobre Adicciones 2017-2024 y su evaluación (objetivos; sus acciones estaban en planes de acción aparte que no están en el repertorio); el Programa OrbiTA (es en sí un programa asistencial); el extracto del Plan Estratégico Nacional para la Reducción de la Obesidad Infantil, y las referencias de apoyo (cuestionarios de la Encuesta Andaluza de Salud y guía de sueño).

@@ -361,3 +361,19 @@
   .hp-cycle__phases, .hp-cycle__plan { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .workspace-page > .hp-cover { gap: 5px; }
 }
+
+/* Color de fase (15/12/2026): cada pantalla toma el color de su fase en el ciclo de Inicio
+   (01 azul, 02 cian, 03 verde, 04 amarillo, 05 naranja, 06 rojo) para las franjas de sus
+   secciones y sus rótulos; Proceso, Plan Local y Encuestas usan el azul institucional. */
+.workspace-page { --fase: var(--azul-profundo); --fase-texto: var(--azul-profundo); }
+.workspace-page.diagnosis-page { --fase: var(--azul); --fase-texto: var(--azul); }
+.workspace-page.profile-page { --fase: var(--cyan); --fase-texto: #0e7490; }
+.workspace-page--priorizacion { --fase: var(--verde); --fase-texto: #4d7c0f; }
+.workspace-page.plan-page:not(.process-page) { --fase: var(--amarillo); --fase-texto: #b45309; }
+.workspace-page--agenda { --fase: var(--naranja); --fase-texto: #cc4e00; }
+.workspace-page--evaluacion { --fase: var(--rojo); --fase-texto: var(--rojo); }
+.workspace-page:not(.diagnosis-page) .workspace-disclosure,
+.workspace-page:not(.diagnosis-page) .workspace-disclosure + .workspace-disclosure { border-top-color: var(--fase); }
+.workspace-page.plan-page > details { border-top-color: var(--fase); }
+.workspace-page .hp-cover__context > .hp-cover__chain + .hp-cover__chain { color: var(--fase-texto); }
+#root .app-shell:not(.app-shell--home) .workspace-page .eyebrow { color: var(--fase-texto); }

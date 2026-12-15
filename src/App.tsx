@@ -338,6 +338,10 @@ const NAV_ITEMS: { id: AppView; label: string; phase?: string }[] = [
   { id: "evaluacion",    label: "Evaluación", phase: "06" },
   { id: "ges",           label: "Gestor de Encuestas" },
 ];
+/** Rótulo de fase en la portada de cada pantalla, como en el ciclo de Inicio (15/12/2026). */
+const PHASE_CONTEXT: Partial<Record<AppView, string>> = {
+  priorizacion: "03 · Priorizar", "plan-local": "PLS · Compilar", agenda: "05 · Implantar", evaluacion: "06 · Evaluar",
+};
 type PlanSection = "lineas" | "resultante" | "lectura" | "prioridades" | "eleccion" | "borrador";
 
 /** En escritorio una etiqueta larga se parte en dos líneas por un punto fijo
@@ -4963,10 +4967,10 @@ export default function App() {
         })()}
 
         {view !== "inicio" && view !== "repositorio" && view !== "plan" && view !== "psl" && view !== "proceso" && (
-          <section key={view} className="hp workspace-page" aria-labelledby="workspace-cover-title">
+          <section key={view} className={`hp workspace-page workspace-page--${view}`} aria-labelledby="workspace-cover-title">
             <CompasCover
               title={NAV_ITEMS.find(item => item.id === view)?.label ?? (view === "analisis" ? "Análisis territorial" : "Lectura Estratégica Local")}
-              context="COMPÁS · Planificación Local de Salud"
+              context={PHASE_CONTEXT[view] ?? "COMPÁS · Planificación Local de Salud"}
               subtitle={<><strong>{municipality.name}</strong>{municipality.province && ` · ${municipality.province}`}{municipality.ineCode && ` · INE ${municipality.ineCode}`}</>}
             />
         {/* ── ③ Análisis territorial — interpretación territorial (Nivel 2) ── */}

@@ -22,7 +22,16 @@ const SHOWN = 40;
 export function ActuationTemplatePicker({ onUse, onClose, ineCodes = [], municipalityName = "el municipio" }: Props) {
   const [query, setQuery] = useState("");
   const [program, setProgram] = useState("");
-  const [view, setView] = useState<"tree" | "list" | "strategic" | "recursos">("tree");
+  const [view, setView] = useState<"entornos" | "tree" | "list" | "strategic" | "recursos">("entornos");
+  // Vista por entorno y área (15/12/2026): reúne la EPVSA y los demás instrumentos; se carga al abrirla.
+  const [byEnv, setByEnv] = useState<typeof import("../../application/agenda/actionTypeCatalog") | null>(null);
+  const [envSetting, setEnvSetting] = useState<AgendaSetting>("sanitario");
+  useEffect(() => {
+    if (view !== "entornos" || byEnv) return;
+    let alive = true;
+    void import("../../application/agenda/actionTypeCatalog").then((m) => { if (alive) setByEnv(m); });
+    return () => { alive = false; };
+  }, [view, byEnv]);
   // Otros instrumentos estratégicos: módulo aparte, cargado al abrir su vista.
   const [strategic, setStrategic] = useState<typeof import("../../application/agenda/strategicActionTemplates") | null>(null);
   const [instrument, setInstrument] = useState("");
@@ -43,6 +52,7 @@ export function ActuationTemplatePicker({ onUse, onClose, ineCodes = [], municip
   const found = useMemo(() => listTemplates({ query, program }), [query, program]);
   const shown = found.slice(0, SHOWN);
   const offers = useMemo(() => healthResourceOffers(ineCodes), [ineCodes]);
+  const environments = useMemo(() => byEnv ? byEnv.catalogByEnvironment(offers.flatMap((o) => o.templates), query) : [], [byEnv, offers, query]);
 
   return (
     <section className="agenda-templates" aria-label="Repositorio de actuaciones-tipo">
@@ -60,12 +70,16 @@ export function ActuationTemplatePicker({ onUse, onClose, ineCodes = [], municip
         salvo los recursos sanitarios de orientación comunitaria, que reproducen la ficha de Localiza Salud del municipio.
       </p>
       <div className="agenda-filters" role="group" aria-label="Vista del repositorio">
+        <button type="button" aria-pressed={view === "entornos"} onClick={() => setView("entornos")}>Por entorno y área</button>
         <button type="button" aria-pressed={view === "tree"} onClick={() => setView("tree")}>Catálogo EPVSA por línea y programa</button>
         <button type="button" aria-pressed={view === "list"} onClick={() => setView("list")}>Lista de la EPVSA</button>
         <button type="button" aria-pressed={view === "strategic"} onClick={() => setView("strategic")}>Otros instrumentos estratégicos</button>
         <button type="button" aria-pressed={view === "recursos"} onClick={() => setView("recursos")}>Recursos sanitarios de orientación comunitaria</button>
       </div>
-      {view === "recursos" ? (<>
+      {view === "entornos" ? (
+        <EnvironmentCatalog environments={environments} loading={!byEnv} setting={envSetting} onSetting={setEnvSetting}
+          query={query} onQuery={setQuery} onUse={onUse} />
+      ) : view === "recursos" ? (<>
         <p className="panel-note" role="status">
           Actividades del sistema sanitario público en salud comunitaria que constan como activos en Localiza Salud.
           Se ofrecen solo donde Localiza Salud tiene la ficha del recurso en {municipalityName}, con su texto literal; la medida de los instrumentos estratégicos que lo respalda queda citada.
@@ -231,4 +245,47 @@ function UseButtons({ template, onUse, label = "Añadir a agenda" }: { template:
     <button type="button" onClick={() => onUse(template, setting)} aria-label={`Añadir al ${AGENDA_SETTING_LABEL[setting].toLowerCase()}: ${template.name}`}>➕ Añadir al {AGENDA_SETTING_LABEL[setting].toLowerCase()}</button>
     <button type="button" className="agenda-templates__secondary" onClick={() => onUse(template, null)} aria-label={`Añadir sin asignar entorno: ${template.name}`}>Sin asignar</button>
   </>;
+}
+
+/** Catálogo por entorno y área: cuatro entornos y, dentro de cada uno, las áreas temáticas (15/12/2026). */
+function EnvironmentCatalog({ environments, loading, setting, onSetting, query, onQuery, onUse }: {
+  environments: import("../../application/agenda/actionTypeCatalog").CatalogEnvironment[];
+  loading: boolean; setting: AgendaSetting; onSetting: (s: AgendaSetting) => void;
+  query: string; onQuery: (q: string) => void; onUse: Props["onUse"];
+}) {
+  if (loading) return <p className="panel-note" role="status">Cargando el catálogo…</p>;
+  const current = environments.find((e) => e.setting === setting) ?? environments[0];
+  return <div className="atc">
+    <div className="agenda-filters" role="search">
+      <label><span className="agenda-sr">Buscar actuaciones-tipo</span>
+        <input type="search" value={query} placeholder="Buscar: GRUSE, lactancia, caminos escolares…" onChange={(e) => onQuery(e.target.value)} />
+      </label>
+    </div>
+    <div className="atc__envs" role="tablist" aria-label="Entornos">
+      {environments.map((e) => (
+        <button key={e.setting} type="button" role="tab" aria-selected={e.setting === current.setting}
+          className={`atc__env atc__env--${e.setting}${e.setting === current.setting ? " atc__env--on" : ""}`} onClick={() => onSetting(e.setting)}>
+          <span className="atc__env-n">{e.count}</span>
+          <span className="atc__env-label">{e.label}</span>
+          <span className="atc__env-areas">{e.areas.length} {e.areas.length === 1 ? "área" : "áreas"}</span>
+        </button>
+      ))}
+    </div>
+    <div className="atc__areas" role="tabpanel" aria-label={current.label}>
+      {current.areas.length === 0 && <p className="panel-note">Ninguna acción-tipo de este entorno coincide con la búsqueda.</p>}
+      {current.areas.map((a) => (
+        <details key={a.id} className="atc__area" open={!!query}>
+          <summary><span className="atc__area-label">{a.label}</span><span className="atc__area-n">{a.templates.length}</span></summary>
+          <ul className="agenda-templates__list">
+            {a.templates.map((t) => (
+              <li key={t.id} className="agenda-templates__item">
+                <div><strong>{t.name}</strong><small>{t.sourceLabel}</small></div>
+                <div className="agenda-templates__actions"><UseButtons template={t} onUse={onUse} /></div>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </div>
+  </div>;
 }
