@@ -68,7 +68,9 @@ export function diagnoseProfileMaintenance(library: ExternalProfileLibrary, snap
   const comparable = fresh && fresh.municipalityId === library.profiles.find(p=>p.id===library.activeId)?.municipalityId && (!saved || fresh.retrievedAt >= saved.retrievedAt) ? fresh : undefined;
   const provisional = comparable ? inspectProfileFreshness(library, [comparable]) : undefined;
   const recommended = stored.checks.filter(c=>c.state==="changes").map(c=>c.kind);
-  const provisionalChanges = provisional?.checks.filter(c=>c.state==="changes").map(c=>c.kind) ?? [];
+  // Si la consulta de hoy no trae novedades respecto de la descarga guardada, lo que «cambiaría» al
+  // compilar con ella es solo su fecha de consulta: no es un cambio del Perfil (15/12/2026).
+  const provisionalChanges = consultation==="same" ? [] : provisional?.checks.filter(c=>c.state==="changes").map(c=>c.kind) ?? [];
   const flags = [...new Set([...stored.flags,...(provisional?.flags ?? [])])];
   const mustDownload = consultation==="changed" || !saved;
   const needsExternalReview = flags.length>0 || (mustDownload && !!stored.title);
