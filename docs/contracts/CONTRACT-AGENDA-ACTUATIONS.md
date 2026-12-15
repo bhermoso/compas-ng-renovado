@@ -68,3 +68,13 @@ Las actuaciones precargadas (con entorno, trimestre y prioridad ya puestos) y el
 ## Importación desde el COMPÁS histórico — actualización autorizada 2026-10-21
 
 La agenda puede traerse de la copia `.json` del monolito (ruta `estrategias/<estrategia>/municipios/<municipio>/agendas`). La importación solo traduce campos: añade actuaciones sin sustituir ni borrar las existentes, no infiere entorno, trimestre ni prioridad (un valor no válido queda vacío) y deja el valor de indicador alcanzado del histórico como nota, sin tratarlo como resultado. Lo importado es registro de trabajo no verificado; la persona revisa entornos y datos.
+
+## Por concretar — 2026-12-15
+
+Una actuación planificada o en ejecución es agenda, y no catálogo, cuando tiene vínculo con un
+indicador del Plan de Acción (actuación del Plan o indicador elegido en su ficha), responsable
+(persona o entidad) y fecha (fecha prevista o año). La agenda muestra sobre el tablero cuántas
+carecen de cada cosa, y cada recuento filtra el tablero; las tarjetas señalan «Sin responsable» y
+«Sin fecha». No se cambia el estado de ninguna actuación: lo que falta lo completa una persona.
+Responde a la revisión crítica de Prueba (178 actuaciones «Por designar», una sola vinculada).
+

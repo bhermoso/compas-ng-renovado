@@ -1,3 +1,4 @@
+import type { CatalogIndicatorTemplate } from "./ActionPlanCatalog";
 import type { DefinitiveActionPlanModuleProjection } from "./DefinitiveActionPlanProjection";
 import { pendingPreparationDecisionCount, resolvedPlanDecisionText } from "./DefinitiveActionPlanProjection";
 import type { PLSEvaluationFramework, UnaddressedNeed } from "../health-plan";
@@ -126,6 +127,10 @@ export function buildPlanDocument(
    for (const row of orderedGroup) {
     paragraphs.push({text:"Objetivo específico · "+(row.specific.displayCode ?? row.specific.code)+" · "+resolvedPlanDecisionText(row.objectiveDecision,row.specific.title)});
     paragraphs.push({text:row.indicatorIncluded ? "Indicador · "+(row.specific.indicator.displayCode ?? row.specific.indicator.code)+" · "+resolvedPlanDecisionText(row.indicatorDecision,row.specific.indicator.title) : "Indicador no incorporado."});
+    // Cómo se mide en el municipio (15/12/2026): el indicador es literal de su fuente (§14.6) y su
+    // ficha de medida dice con qué instrumento, en qué población, cuándo y quién recoge el dato.
+    const measure = row.indicatorIncluded ? row.specific.indicator.measureReference : undefined;
+    if (measure) paragraphs.push({text: municipalMeasureText(measure)});
     if (row.specific.provenance?.repertoire || (row.indicatorIncluded && row.specific.indicator.provenance?.repertoire)) {
      const references = [row.specific.provenance?.source, row.indicatorIncluded ? row.specific.indicator.provenance?.source : undefined].filter(Boolean);
      paragraphs.push({text: references.join(" · ")});
@@ -240,4 +245,13 @@ export function validatePlanDocumentForLocalHealthPlan(plan: PlanDocument): Plan
   });
  }
  return violations;
+}
+
+const clause = (t: string) => t.trim().replace(/[.;\s]+$/, "");
+/** «Medición en el municipio»: la ficha de medida del indicador, en una frase por dato (§14.6). */
+export function municipalMeasureText(m: NonNullable<CatalogIndicatorTemplate["measureReference"]>): string {
+  const correspondence = m.correspondence === "directa"
+    ? "Mide directamente el indicador de la fuente."
+    : `Correspondencia ${m.correspondence} con el indicador de la fuente: ${clause(m.limitation)}.`;
+  return `Medición en el municipio · ${clause(m.instrument)}. Población: ${clause(m.population)}. Momento: ${clause(m.timing)}. Recoge el dato: ${clause(m.suggestedCustodian)}. ${correspondence}`;
 }
