@@ -236,8 +236,10 @@ export function buildProfileUpdate(input: ProfileUpdateInput): ProfileUpdateResu
 
   if (kinds.includes("paginas-datos") || kinds.includes("rotulos")) {
     const r = rebuildDataPages(text, snapshot, kinds.includes("paginas-datos"), kinds.includes("rotulos"));
+    // Solo se anuncia lo que cambia el texto: recompilar unas páginas ya al día no es una diferencia
+    // y no debe dejar el Perfil «para revisar» (15/12/2026).
+    if (r.text !== text) changes.push(...r.notes);
     text = r.text;
-    changes.push(...r.notes);
     const refs = addReferences(text, r.references);
     text = refs.text;
     if (refs.added) changes.push(`${refs.added} referencias nuevas en «Referencias».`);
@@ -246,7 +248,7 @@ export function buildProfileUpdate(input: ProfileUpdateInput): ProfileUpdateResu
     const merged = mergeTerritorialResults(snapshot, results);
     results = merged.results;
     const added = merged.changes.filter(c => c.kind === "añadido").length, updated = merged.changes.filter(c => c.kind === "actualizado").length;
-    changes.push(`Indicadores: ${added} añadidos y ${updated} actualizados desde la descarga del ${snapshot.retrievedAt.slice(0, 10)}.`);
+    if (added || updated) changes.push(`Indicadores: ${added} añadidos y ${updated} actualizados desde la descarga del ${snapshot.retrievedAt.slice(0, 10)}.`);
     for (const issue of merged.changes.filter(c => c.issue === "ambiguo")) {
       const candidates = issue.candidates?.map(candidate =>
         `«${candidate.title}» [${candidate.id}], ${candidate.value} ${candidate.unit}, ${candidate.period}, ${candidate.source} ${candidate.page}`.trim()
@@ -311,7 +313,24 @@ export function buildProfileUpdate(input: ProfileUpdateInput): ProfileUpdateResu
       ...areas.map(area => area.id),
     ];
     const available = new Set(proposalIds(next.findings, next.areas));
-    const missing = proposalIds(base.findings, base.areas).filter(id => !available.has(id) && !removedByTextPackage.has(id));
+    // Una propuesta se marca si el texto de partida la dejaba reconocer y el actualizado no. Si el
+    // texto de partida tampoco la deja reconocer (otro formato de redacción), no la pierde la
+    // actualización: se conserva sin marca, para no repetir la misma marca en cada revisión (15/12/2026).
+    const readable = new Set(proposalIds(original.findings ?? [], original.areas ?? []));
+    const missing = proposalIds(base.findings, base.areas).filter(id => !available.has(id) && readable.has(id) && !removedByTextPackage.has(id));
+    const unreadable = proposalIds(base.findings, base.areas).filter(id => !available.has(id) && !readable.has(id) && !removedByTextPackage.has(id));
+    if (unreadable.length) {
+      const keep = new Set(unreadable);
+      const fid = (finding: string) => /^C[1-9]\d*(?=\.\s)/.exec(finding)?.[0];
+      next.findings = [...next.findings, ...base.findings.filter(finding => keep.has(fid(finding) ?? "") && !next.findings.includes(finding))];
+      next.areas = [...next.areas, ...base.areas.filter(area => keep.has(area.id) && !next.areas.some(a => a.id === area.id))];
+    }
+    // Las marcas «conservada» de revisiones anteriores se retiran si la propuesta ya no se pierde.
+    const stale = flags.filter(f => f.check?.kind === "recommendation" && f.check.key.startsWith("conservada:") && !missing.includes(f.target));
+    if (stale.length) {
+      flags = flags.filter(f => !stale.includes(f));
+      changes.push(`Marcas retiradas: ${stale.map(f => f.target).join(", ")} (la actualización no pierde esas propuestas).`);
+    }
     if (missing.length) {
       // No se bloquea la revisión (13/12/2026): la propuesta que el texto actualizado no deja reconocer
       // conserva su redacción anterior y queda marcada para que el equipo técnico la revise.

@@ -110,6 +110,14 @@ expediente de forma reproducible.
    propuesta conserva su redacción anterior y queda marcada para revisar, con el
    motivo, en la revisión nueva. El equipo técnico la confirma, la corrige o la
    descarta en la elección de propuestas antes de validar.
+   Solo se marca la propuesta que el texto de partida dejaba reconocer y el actualizado
+   no (15/12/2026). Si el texto de partida ya la redactaba en otro formato, la
+   actualización no la pierde: se conserva sin marca, y una marca de este tipo heredada
+   de una revisión anterior se retira. Antes, esa propuesta se marcaba de nuevo en cada
+   revisión y el Perfil quedaba siempre «para revisar».
+5 bis. Solo es un cambio lo que modifica el Perfil (15/12/2026): recompilar unas páginas
+   de datos que ya están al día, o leer una descarga que no añade ni actualiza
+   indicadores, no es una diferencia ni deja el Perfil «para revisar».
 6. Indicador con varias filas compatibles en el Perfil (13/12/2026). Tampoco bloquea
    la revisión: ese indicador no se actualiza y queda marcado para revisar, con las
    filas compatibles, hasta que el equipo técnico elija la que corresponde.
@@ -158,6 +166,7 @@ Decisión del responsable del 11/12/2026: la vigilancia guarda la descarga y pre
 
 | Fecha | Versión | Cambio | Responsable |
 |---|---|---|---|
+| 2026-12-15 | 1.9.0 | §8.5 y §8.5 bis: no se marca la propuesta que el texto de partida ya no dejaba reconocer, se retira la marca heredada y no se anuncia como cambio lo que no modifica el Perfil. Origen: en Prueba, R1–R3 y las páginas de datos dejaban el indicador «Perfil» en ámbar tras cada revisión validada | COMPÁS |
 | 2026-12-11 | 1.8.0 | §12 bis.1: la vigilancia une la consulta a la descarga guardada fuente a fuente en lugar de exigir una consulta completa (CONTRACT-TERRITORIAL-STATISTICS 2.0.0). Decisión del responsable | COMPÁS |
 | 2026-12-11 | 1.7.0 | §12 bis.7: la vigilancia solo escribe de 00:00 a 07:00 (Madrid); fuera de esa franja, solo con escritura forzada a mano. Las sesiones abiertas concilian sus cambios. Decisión del responsable | COMPÁS |
 | 2026-12-11 | 1.6.0 | §12 bis: la vigilancia programada guarda la descarga completa y prepara la revisión en borrador; la validación sigue siendo del equipo técnico. Decisión del responsable | COMPÁS |
