@@ -141,6 +141,7 @@ export function AgendaBoard({ municipalityId, municipalityName, ineCodes, actuat
     return norm([r.name, r.description, r.responsible, r.population, a.identification.program, a.identification.mainTopic].filter(Boolean).join(" ")).includes(q);
   };
   const allItems = (c: Column) => (c === "unassigned" ? board.unassigned : board.columns[c]);
+  const boardColumns = COLUMNS.filter((c) => c.key !== "unassigned" || allItems(c.key).length > 0);
   const items = (c: Column) => allItems(c).filter(matches);
 
   return (
@@ -289,8 +290,10 @@ export function AgendaBoard({ municipalityId, municipalityName, ineCodes, actuat
       )}
 
       {tab === "municipio" && (<>
-      <div className="agenda-board">
-        {COLUMNS.map(({ key, label }) => (
+      {/* Una columna por entorno (15/12/2026). «Sin asignar» solo aparece si alguna actuación está sin
+          entorno; el tablero desplaza dentro de su marco para que el rótulo de cada columna quede a la vista. */}
+      <div className="agenda-board" style={{ gridTemplateColumns: `repeat(${boardColumns.length}, minmax(190px, 1fr))` }}>
+        {boardColumns.map(({ key, label }) => (
           <div
             key={key}
             className={`agenda-column agenda-column--${key}${dragOver === key ? " agenda-column--over" : ""}`}
