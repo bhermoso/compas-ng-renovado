@@ -7,6 +7,7 @@ import {
 import {
   addManualActuation, buildActuationBoard, duplicateManualActuation,
   moveActuation, readActuation, removeActuation,
+  agendaGaps, AGENDA_GAP_LABEL, type AgendaGap,
 } from "../../application/agenda/agendaActuations";
 import { ActuationFicha } from "./ActuationFicha";
 import type { PlanIndicatorOption } from "../../application/action-plan/planIndicatorOptions";
@@ -45,6 +46,8 @@ export function AgendaBoard({ municipalityId, municipalityName, ineCodes, actuat
   const [tab, setTab] = useState<"municipio" | "tipo">(() => actuations.length ? "municipio" : "tipo");
   const [yearFilter, setYearFilter] = useState("");
   const [settingFilter, setSettingFilter] = useState<"" | AgendaSetting>("");
+  const [gapFilter, setGapFilter] = useState<"" | AgendaGap>("");
+  const planCodes = useMemo(() => planIndicators.map((o) => o.code), [planIndicators]);
   const [openId, setOpenId] = useState<string | undefined>(focusId);
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState("");
@@ -116,6 +119,7 @@ export function AgendaBoard({ municipalityId, municipalityName, ineCodes, actuat
           <span className={`agenda-badge agenda-badge--status-${a.tracking.status}`}>{ACTUATION_STATUS_LABEL[a.tracking.status]}</span>
           {a.tracking.priority && <span className={`agenda-badge agenda-badge--prio-${a.tracking.priority}`}>Prioridad {a.tracking.priority}</span>}
           {a.linkedAction && <span className="agenda-badge">Plan de Acción</span>}
+          {agendaGaps(a, planCodes).filter((g) => g !== "vinculo").map((g) => <span key={g} className="agenda-badge agenda-badge--gap">{AGENDA_GAP_LABEL[g]}</span>)}
         </p>
         {r.orphan && <p className="agenda-card__warn">Ya no figura en el plan.</p>}
         <label className="agenda-card__setting">
@@ -130,11 +134,12 @@ export function AgendaBoard({ municipalityId, municipalityName, ineCodes, actuat
   };
 
   const norm = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-  const filtering = query.trim() !== "" || statusFilter !== "" || yearFilter !== "" || settingFilter !== "";
+  const filtering = query.trim() !== "" || statusFilter !== "" || yearFilter !== "" || settingFilter !== "" || gapFilter !== "";
   const matches = (a: AgendaActuation) => {
     if (statusFilter && a.tracking.status !== statusFilter) return false;
     if (yearFilter && String(a.identification.year ?? "") !== yearFilter) return false;
     if (settingFilter && a.setting !== settingFilter) return false;
+    if (gapFilter && !agendaGaps(a, planCodes).includes(gapFilter)) return false;
     const q = norm(query.trim());
     if (!q) return true;
     const r = readActuation(a, worksheets);
@@ -276,7 +281,7 @@ export function AgendaBoard({ municipalityId, municipalityName, ineCodes, actuat
           </select>
         </label>
         <span className="agenda-total" role="status">{COLUMNS.reduce((n, c) => n + items(c.key).length, 0)} {COLUMNS.reduce((n, c) => n + items(c.key).length, 0) === 1 ? "actuación" : "actuaciones"}</span>
-        {filtering && <button type="button" onClick={() => { setQuery(""); setStatusFilter(""); setYearFilter(""); setSettingFilter(""); }}>Quitar filtros</button>}
+        {filtering && <button type="button" onClick={() => { setQuery(""); setStatusFilter(""); setYearFilter(""); setSettingFilter(""); setGapFilter(""); }}>Quitar filtros</button>}
         {filtering && <span className="panel-note" role="status">{COLUMNS.reduce((n, c) => n + items(c.key).length, 0)} de {actuations.length} actuaciones. Con filtro activo, mueve las tarjetas con el selector de entorno.</span>}
       </div>
       </>)}
@@ -292,6 +297,19 @@ export function AgendaBoard({ municipalityId, municipalityName, ineCodes, actuat
       {tab === "municipio" && (<>
       {/* Una columna por entorno (15/12/2026). «Sin asignar» solo aparece si alguna actuación está sin
           entorno; el tablero desplaza dentro de su marco para que el rótulo de cada columna quede a la vista. */}
+      {(() => {
+        // Agenda y no catálogo (15/12/2026): cuántas actuaciones vivas no tienen vínculo, responsable o fecha.
+        const counts = (["vinculo", "responsable", "fecha"] as const).map((g) => [g, actuations.filter((a) => agendaGaps(a, planCodes).includes(g)).length] as const);
+        if (!counts.some(([, n]) => n)) return null;
+        return <div className="agenda-gaps" role="group" aria-label="Actuaciones por concretar">
+          <span className="agenda-gaps__title">Por concretar</span>
+          {counts.map(([g, n]) => n > 0 && (
+            <button key={g} type="button" aria-pressed={gapFilter === g} onClick={() => setGapFilter(gapFilter === g ? "" : g)}>
+              <strong>{n}</strong> {AGENDA_GAP_LABEL[g].toLowerCase()}
+            </button>
+          ))}
+        </div>;
+      })()}
       <div className="agenda-board" style={{ gridTemplateColumns: `repeat(${boardColumns.length}, minmax(190px, 1fr))` }}>
         {boardColumns.map(({ key, label }) => (
           <div

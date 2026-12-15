@@ -228,3 +228,11 @@
 }
 .agenda-templates > .agenda-filters[aria-label="Vista del repositorio"] > button[aria-pressed="true"] { color: var(--texto-principal); border-bottom-color: var(--azul); }
 .agenda-templates__actions .agenda-templates__secondary { border-color: transparent; background: transparent; }
+
+/* Por concretar (15/12/2026): lo que separa una agenda de un catálogo, con su recuento y como filtro. */
+.agenda-gaps { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0; margin: 0 0 10px; border-top: 3px solid var(--naranja); border-bottom: 1px solid var(--borde); }
+.agenda-gaps__title { padding: 8px 12px 8px 0; font-size: var(--fs-2xs); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--naranja); }
+.agenda-gaps button { border: 0; border-radius: 0; background: transparent; padding: 8px 12px; font-size: var(--fs-sm); color: var(--texto-secundario); border-bottom: 2px solid transparent; }
+.agenda-gaps button strong { font-size: var(--fs-md); color: var(--texto-principal); font-variant-numeric: tabular-nums; margin-right: 4px; }
+.agenda-gaps button[aria-pressed="true"] { border-bottom-color: var(--naranja); color: var(--texto-principal); }
+.agenda-badge--gap { color: var(--texto-principal); border-bottom-color: var(--amarillo); }

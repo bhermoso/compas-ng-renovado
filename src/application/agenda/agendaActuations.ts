@@ -286,3 +286,24 @@ export function readActuation(
     planEditHint: "Se edita en el Plan de Acción.",
   };
 }
+
+/**
+ * Lo que le falta a una actuación para ser agenda y no catálogo (15/12/2026): vínculo con un
+ * indicador del Plan de Acción, responsable y fecha. Solo cuenta para las que siguen vivas
+ * (planificadas o en ejecución).
+ */
+export type AgendaGap = "vinculo" | "responsable" | "fecha";
+export const AGENDA_GAP_LABEL: Record<AgendaGap, string> = {
+  vinculo: "Sin vínculo con el Plan", responsable: "Sin responsable", fecha: "Sin fecha",
+};
+export function agendaGaps(a: AgendaActuation, planIndicatorCodes?: readonly string[]): AgendaGap[] {
+  if (a.tracking.status !== "planificada" && a.tracking.status !== "en-ejecucion") return [];
+  const gaps: AgendaGap[] = [];
+  const main = a.strategic.mainIndicator?.trim() ?? "";
+  // Vínculo: actuación del Plan, o indicador del Plan elegido en la ficha.
+  const linked = !!a.linkedAction || (!!main && (!planIndicatorCodes || planIndicatorCodes.some((c) => main.startsWith(`${c} `))));
+  if (!linked) gaps.push("vinculo");
+  if (!a.responsibles.responsible?.trim() && !a.responsibles.responsibleEntity?.trim()) gaps.push("responsable");
+  if (!a.tracking.plannedDate && !a.identification.year) gaps.push("fecha");
+  return gaps;
+}

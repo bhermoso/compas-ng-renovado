@@ -30,6 +30,8 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 - Cambio: Inicio deja pendientes «Validación del Plan de Acción» y «Plan Local de Salud» si la última
   versión validada no corresponde a la decisión vigente; la validación del Perfil avisa de la
   estructura incompleta en Inicio y en el Perfil (CONTRACT-ACTION-PLAN-CATALOG §21 bis).
+- Punto 4 del plan: la agenda muestra «Por concretar» (sin vínculo con el Plan, sin responsable, sin
+  fecha), con recuento y filtro, y las tarjetas lo señalan (CONTRACT-AGENDA-ACTUATIONS).
 - Punto 3 del plan: los indicadores siguen siendo literales de su fuente (decisión del 30/11/2026,
   CONTRACT-ACTION-PLAN-CATALOG §14.6); el Plan de Acción muestra ahora, bajo cada indicador, su
   «Medición en el municipio» con la ficha de medida. Los 32 indicadores del catálogo la tienen.
