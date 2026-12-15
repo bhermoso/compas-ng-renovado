@@ -18,8 +18,10 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
   cambiara el texto, y «Indicadores: 0 añadidos y 0 actualizados» contado como cambio.
 - Corrección (CONTRACT-PROFILE-UPDATER 1.9.0): solo se marca la propuesta que la actualización pierde;
   la marca heredada se retira; solo se anuncia lo que modifica el Perfil.
-- Para que Prueba quede en verde hace falta una revisión nueva (el texto de las páginas sí cambió con
-  la nota de fuentes del 14/12), su elección y su validación.
+- Recorrido hecho en Prueba con permiso del responsable: revisión 0.4.0 creada con el Actualizador (sin
+  marcas en R1–R3), vigente, 6/6 propuestas elegidas y validada. La comparación con la descarga
+  guardada quedó sin diferencias, pero el indicador seguía en ámbar: la consulta del día, idéntica a la
+  descarga guardada, «cambiaría» las páginas de datos solo por su fecha. Corregido (UPDATER 1.9.1 §10).
 
 ## 2026-12-14 · Motor editorial común de los documentos
 

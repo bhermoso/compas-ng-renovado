@@ -306,3 +306,17 @@ describe("custodia de las propuestas al actualizar", () => {
     expect(second.changes.filter(c => /compilad/.test(c))).toEqual([]);
   });
 });
+
+import { diagnoseProfileMaintenance } from "../src/application/health-profile/profileFreshness";
+describe("vigencia tras validar una revisión al día (15/12/2026)", () => {
+  it("una consulta sin novedades no deja el Perfil «para revisar» por la fecha de la consulta", () => {
+    const updated = buildProfileUpdate({ library, snapshots: [snapshot], kinds: ["paginas-datos", "rotulos", "indicadores", "campos-derivados"], now: new Date("2026-12-14T10:00:00Z"), author: "B", newId: () => "nueva" }).profile!;
+    const current = { profiles: [{ ...updated, status: "validated" as const }], attachments: [], activeId: updated.id };
+    const fresh = { ...snapshot, id: "consulta", retrievedAt: "2026-12-15T05:00:00Z" };
+    const d = diagnoseProfileMaintenance(current, [snapshot], fresh, "same");
+    expect(d.recommended).toEqual([]);
+    expect(d.provisionalChanges).toEqual([]);
+    expect(d.state).not.toBe("review");
+    expect(diagnoseProfileMaintenance(current, [snapshot], fresh, "changed").state).toBe("review");
+  });
+});

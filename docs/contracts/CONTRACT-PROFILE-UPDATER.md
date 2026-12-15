@@ -138,6 +138,10 @@ Al abrir o recargar un expediente municipal se consulta la estadística territor
 
 El indicador del expediente distingue vigencia estadística, diferencias del Perfil respecto a la descarga guardada y coherencia de campos editoriales. En Gestión y versiones se comprueba también cada revisión conservada, sin activarla. El lector y la impresión generada desde el lector comparten la estructura de texto seleccionada; la presentación en datos usa los resultados de esa revisión. Esto acredita la ruta de proyección, no equivalencia integral de cifras o del PDF impreso. Los originales externos se custodian separadamente y nunca se sobrescriben. La comprobación no sustituye la validación técnica.
 
+- Consulta sin novedades (15/12/2026). Si la consulta del día coincide con la descarga guardada, el
+  impacto provisional no cuenta: compilar con ella solo cambiaría la fecha de consulta que citan las
+  páginas de datos, no el Perfil. El indicador sigue a la comparación con la descarga guardada.
+
 ## 11. Circuito integrado de mantenimiento
 
 Se distingue la comparación con la descarga conservada de la evaluación provisional con la consulta oficial ligera. La segunda no se guarda ni se aplica como descarga completa. Las novedades requieren comprobar y conservar la descarga completa en Diagnóstico; las operaciones sugeridas se refieren exclusivamente a la descarga conservada. Una comprobación incompleta no equivale a vigencia acreditada. El indicador abre el detalle y el Actualizador con las operaciones detectadas; sigue siendo obligatoria la vista previa y la confirmación. Las marcas y las conclusiones no cubiertas por vínculos requieren criterio técnico.
@@ -166,6 +170,7 @@ Decisión del responsable del 11/12/2026: la vigilancia guarda la descarga y pre
 
 | Fecha | Versión | Cambio | Responsable |
 |---|---|---|---|
+| 2026-12-15 | 1.9.1 | §10: una consulta sin novedades no deja el Perfil «para revisar» por la fecha que citarían las páginas de datos. Origen: Prueba 0.4.0, al día con la descarga guardada, seguía en ámbar | COMPÁS |
 | 2026-12-15 | 1.9.0 | §8.5 y §8.5 bis: no se marca la propuesta que el texto de partida ya no dejaba reconocer, se retira la marca heredada y no se anuncia como cambio lo que no modifica el Perfil. Origen: en Prueba, R1–R3 y las páginas de datos dejaban el indicador «Perfil» en ámbar tras cada revisión validada | COMPÁS |
 | 2026-12-11 | 1.8.0 | §12 bis.1: la vigilancia une la consulta a la descarga guardada fuente a fuente en lugar de exigir una consulta completa (CONTRACT-TERRITORIAL-STATISTICS 2.0.0). Decisión del responsable | COMPÁS |
 | 2026-12-11 | 1.7.0 | §12 bis.7: la vigilancia solo escribe de 00:00 a 07:00 (Madrid); fuera de esa franja, solo con escritura forzada a mano. Las sesiones abiertas concilian sus cambios. Decisión del responsable | COMPÁS |
