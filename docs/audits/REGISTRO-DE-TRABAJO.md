@@ -22,6 +22,10 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
   marcas en R1–R3), vigente, 6/6 propuestas elegidas y validada. La comparación con la descarga
   guardada quedó sin diferencias, pero el indicador seguía en ámbar: la consulta del día, idéntica a la
   descarga guardada, «cambiaría» las páginas de datos solo por su fecha. Corregido (UPDATER 1.9.1 §10).
+- Agenda anual: el tablero muestra una columna por entorno (sanitario, comunitario, educativo, laboral);
+  «Sin asignar» solo aparece si alguna actuación está sin entorno. El tablero desplaza dentro de su
+  marco y el rótulo de cada columna, con el color de su entorno, queda fijo arriba: con 104 tarjetas en
+  el comunitario, al bajar se perdía el encabezado y las filas parecían mezclar entornos.
 
 ## 2026-12-14 · Motor editorial común de los documentos
 

@@ -178,3 +178,14 @@
 .agenda-menu__list button { font-size: var(--fs-sm); }
 /* Los campos de texto de la ficha crecen con su contenido: nada queda oculto tras una barra de desplazamiento. */
 .ficha-field textarea { field-sizing: content; min-height: 3lh; max-height: 24lh; }
+
+/* Columnas por entorno (15/12/2026): el tablero desplaza dentro de su marco y el rótulo de cada
+   columna, con el color de su entorno, queda fijo arriba mientras se recorren las tarjetas. */
+.agenda-board { max-height: calc(100vh - 120px); overflow: auto; }
+.agenda-column header { position: sticky; top: 0; z-index: 3; background: var(--blanco); border-top: 4px solid var(--borde); }
+.agenda-column--sanitario header { border-top-color: var(--azul); }
+.agenda-column--comunitario header { border-top-color: var(--verde); }
+.agenda-column--educativo header { border-top-color: var(--amarillo); }
+.agenda-column--laboral header { border-top-color: var(--naranja); }
+.agenda-column--unassigned header { border-top-color: var(--rojo); }
+.agenda-column h3 { font-size: var(--fs-base); }
