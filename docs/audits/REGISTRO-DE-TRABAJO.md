@@ -11,6 +11,9 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 - Decisión del responsable: Prueba es un laboratorio; lo que se consolida en Prueba forma parte de
   COMPÁS para cualquier expediente (arquitectura, estructura, narrativa).
+- Catálogo de acciones-tipo por entorno y, dentro de él, por área temática (categorías de la
+  priorización de Zagra y cuatro áreas más), con el lenguaje visual de Inicio (CONTRACT-ACTUATION-
+  TEMPLATES §3 quater).
 - Primera aplicación: el entorno de las 175 acciones-tipo, fijado por el responsable en la agenda de
   Prueba, pasa al catálogo (`actionTypeSettings.ts`). En la EPVSA sigue al programa; en los demás
   instrumentos, acción por acción. Al añadir una acción-tipo, el botón nombra su entorno («Añadir al
