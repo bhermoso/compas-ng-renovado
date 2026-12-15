@@ -16,6 +16,14 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 - Cambio: Inicio deja pendientes «Validación del Plan de Acción» y «Plan Local de Salud» si la última
   versión validada no corresponde a la decisión vigente; la validación del Perfil avisa de la
   estructura incompleta en Inicio y en el Perfil (CONTRACT-ACTION-PLAN-CATALOG §21 bis).
+- Validación del Perfil: se mantiene el aviso y no el bloqueo. La comprobación de estructura es
+  heurística y hoy señala también Perfiles reales (Padul: «Seis páginas de datos no reconocidas»;
+  Fuente Vaqueros: «Siete apartados no reconocidos»); bloquear impediría validar sus próximas
+  revisiones por una lectura automática no verificada.
+- Mejoras de lectura: fechas legibles en las versiones del Plan y en el Plan en pantalla (el mismo
+  texto que Word y PDF), «Ámbito» con el nombre del municipio, valores con coma decimal en las
+  líneas base, preguntas de evaluación con el nombre del indicador y, en la agenda, «EPVSA LE1» en
+  lugar de «Línea LE1» (es la línea de la Estrategia, no del Plan).
 - Pendiente señalado por la revisión: C1 de Prueba (población joven) no sostiene R1 (envejecimiento);
   indicadores del Plan de ámbito autonómico o nacional; agenda de Prueba con actuaciones de líneas no
   adoptadas.

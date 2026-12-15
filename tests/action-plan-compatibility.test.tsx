@@ -125,7 +125,7 @@ describe('Compatibilidad territorial y conservación de decisiones',()=>{
   const before=JSON.stringify(saved);
   const html=renderToStaticMarkup(<PlanDocumentActions municipalityId="zagra" active={p} versions={[saved]}/>);
   expect(html).toContain('Descargar borrador actual · PDF');expect(html).toContain('Descargar última versión validada · PDF');
-  expect(html).toContain('2026-10-01');expect(JSON.stringify(saved)).toBe(before);
+  expect(html).toContain('1/10/2026');expect(JSON.stringify(saved)).toBe(before);
   expect(buildPlanDocument('zagra',p,'2026-10-30').moduleVersions).toEqual([{moduleId:module.id,version:module.version}]);
  });
  it('recupera borradores ya reagrupados solo desde el archivo conocido y respeta ediciones posteriores',()=>{

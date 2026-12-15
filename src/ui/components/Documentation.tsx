@@ -157,7 +157,7 @@ export function DocumentationProvider({ workspace, children, canWrite = false, o
           <details className="documentation-technical"><summary>Ficha técnica y trazabilidad</summary>
             <dl className="documentation-metadata">
               <div><dt>Estado de custodia</dt><dd>{custody?.status}</dd></div>
-              <div><dt>Fecha de incorporación</dt><dd>{selected.createdAt}</dd></div>
+              <div><dt>Fecha de incorporación</dt><dd>{Number.isNaN(Date.parse(selected.createdAt)) ? selected.createdAt : new Date(selected.createdAt).toLocaleString("es-ES")}</dd></div>
               <div><dt>SHA-256 registrado</dt><dd>{custody?.registeredSha256}</dd></div>
               <div><dt>SHA-256 del original compartido</dt><dd>{custody?.originalSha256}</dd></div>
               <div><dt>Evidencias vinculadas</dt><dd>{dependencyCount}</dd></div>

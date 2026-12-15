@@ -141,7 +141,7 @@ export function runCompasAutopilot(ctx: AutopilotContext): AutopilotResult {
     const options = line.rows.map(r => {
       const sheet = ws.indicatorWorksheets?.find(s => s.context.municipalityId === ctx.municipalityId && s.context.moduleId === line.module.id &&
         s.context.moduleVersion === line.module.version && s.context.indicatorCode === r.specific.indicator.code);
-      const baseline = sheet?.baselineValues?.map(v => `${v.series}: ${v.value} (${v.period}, ${v.source})`).join(" · ");
+      const baseline = sheet?.baselineValues?.map(v => `${v.series}: ${typeof v.value === "number" ? v.value.toLocaleString("es-ES") : v.value} (${v.period}, ${v.source})`).join(" · ");
       return evaluationChoiceOptions(line.module, r.specific, baseline || undefined);
     });
     frameworks += 1;

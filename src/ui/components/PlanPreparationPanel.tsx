@@ -104,7 +104,7 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
    item.context.moduleId === module.id && item.context.moduleVersion === module.version &&
    item.context.indicatorCode === specific.indicator.code);
   const baseline = sheet?.baselineValues?.map(value =>
-   `${value.series}: ${value.value} (${value.period}, ${value.source})`).join(" · ");
+   `${value.series}: ${typeof value.value === "number" ? value.value.toLocaleString("es-ES") : value.value} (${value.period}, ${value.source})`).join(" · ");
   return evaluationChoiceOptions(module, specific, baseline || undefined);
  });
  const requiredObjectives = evaluationOptions.map(o => o.code);
