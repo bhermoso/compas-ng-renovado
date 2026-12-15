@@ -34,7 +34,7 @@ El catálogo heredado se ofrece como punto de partida y no como referencia con f
 ## 4. Reglas
 
 - **Adaptar copia, no enlaza.** Usar una plantilla crea una actuación nueva. La plantilla no cambia al editar la actuación, y la actuación guarda `templateRef` (id, origen, nombre) solo como referencia de procedencia.
-- **El entorno lo decide una persona.** La actuación entra «sin asignar»; la sugerencia de entorno no se aplica sola.
+- **El entorno lo decide una persona.** Cada acción-tipo del catálogo trae su entorno (15/12/2026, `src/domain/agenda/actionTypeSettings.ts`): el que fijó el responsable al distribuir las 175 acciones-tipo en Prueba, el expediente laboratorio cuyo resultado consolidado pasa a todos los expedientes. Al añadirla, la persona elige con el botón: «Añadir al entorno …» o «Sin asignar». Ningún entorno se aplica sin ese clic.
 - **Sin atribución de resultados.** (Las fichas heredadas muestran el indicador que el histórico les atribuía como referencia; no se copia a la actuación.) La plantilla no declara contribución ni resultado. Puede declarar un objetivo y un indicador como orientación, en forma de vínculo potencial (§4 bis). La relación real entre una actuación y un indicador se establece en el Plan de Acción y no se reparte entre actuaciones.
 - **El catálogo heredado no se edita.** Para modificar una de sus actuaciones, se adapta y se guarda como propia.
 - **Lo propio de cada municipio no sale de su expediente.** Al guardar como actuación-tipo se descartan fechas, responsables, participantes y resultados (I-ACT-TPL-2).
@@ -65,7 +65,7 @@ Decisión del autor (2026-10-21): una actuación-tipo puede indicar a qué objet
 - **I-ACT-TPL-1:** adaptar una plantilla no la modifica.
 - **I-ACT-TPL-2:** una actuación-tipo propia no contiene fechas, responsables, contacto, participantes, evidencias ni resultados.
 - **I-ACT-TPL-3:** el origen y el estado de la fuente se muestran siempre; lo heredado se rotula «no verificado».
-- **I-ACT-TPL-4:** ninguna plantilla asigna entorno, trimestre ni prioridad por sí sola.
+- **I-ACT-TPL-4:** ninguna plantilla asigna entorno, trimestre ni prioridad por sí sola. El entorno de la acción-tipo se aplica solo con el botón que lo nombra (15/12/2026).
 - **I-ACT-TPL-5:** un vínculo potencial es una orientación declarada por el autor; no es contribución, no se convierte en vínculo real sin decisión del equipo y no se infiere por texto.
 
 ### 3 bis. Qué es una acción-tipo — decisión del responsable de 2026-12-13

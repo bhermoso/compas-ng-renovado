@@ -175,12 +175,12 @@ export function AgendaBoard({ municipalityId, municipalityName, ineCodes, actuat
           ineCodes={ineCodes}
           municipalityName={municipalityName}
           onClose={() => setTab("municipio")}
-          onUse={(template) => {
-            const next = instantiateTemplate(actuations, template, { id: newId(), municipalityId, now: now() });
+          onUse={(template, setting) => {
+            const next = instantiateTemplate(actuations, template, { id: newId(), municipalityId, now: now(), setting: setting ?? null });
             onChange(next);
             setTab("municipio");
             setOpenId(next[next.length - 1].id);
-            setMessage(`Actuación creada a partir de «${template.name}». Adáptala a ${municipalityName}.`);
+            setMessage(`Actuación creada a partir de «${template.name}»${setting ? ` en el ${AGENDA_SETTING_LABEL[setting].toLowerCase()}` : ", sin entorno asignado"}. Adáptala a ${municipalityName}.`);
           }}
         />
       )}

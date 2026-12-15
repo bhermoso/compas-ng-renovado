@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ActuationTemplate } from "../../domain/agenda/ActuationTemplate";
+import { AGENDA_SETTING_LABEL, type AgendaSetting } from "../../domain/agenda/AgendaActuation";
 import {
   catalogAmbitos, epvsaCatalogTree, listTemplates, templatePrograms,
 } from "../../application/agenda/actuationTemplates";
@@ -7,7 +8,8 @@ import { HISTORIC_LINES } from "../../domain/agenda/historicEpvsaStructure";
 import { healthResourceOffers } from "../../application/agenda/healthSystemResourceTemplates";
 
 interface Props {
-  onUse: (template: ActuationTemplate) => void;
+  /** Con entorno: el que la persona elige al añadir; sin él, entra sin asignar. */
+  onUse: (template: ActuationTemplate, setting?: AgendaSetting | null) => void;
   onClose: () => void;
   /** Códigos INE del expediente: los recursos sanitarios se ofrecen solo con ficha de Localiza Salud en ellos. */
   ineCodes?: readonly string[];
@@ -82,7 +84,7 @@ export function ActuationTemplatePicker({ onUse, onClose, ineCodes = [], municip
                     <li key={t.id} className="agenda-templates__item">
                       <div><strong>{t.name}</strong><small>{t.description}</small><small>{t.population}</small><small>{t.sourceLabel}</small></div>
                       <div className="agenda-templates__actions">
-                        <button type="button" onClick={() => onUse(t)} aria-label={`Añadir a agenda: ${t.name}`}>➕ Añadir a agenda</button>
+                        <UseButtons template={t} onUse={onUse} />
                       </div>
                     </li>
                   ))}
@@ -146,7 +148,7 @@ export function ActuationTemplatePicker({ onUse, onClose, ineCodes = [], municip
                     <li key={t.id} className="agenda-templates__item">
                       <div>{t.code && <strong>{t.code}</strong>}<small style={{ whiteSpace: "pre-line" }}>{t.description}</small><small>{t.sourceLabel}</small></div>
                       <div className="agenda-templates__actions">
-                        <button type="button" onClick={() => onUse(t)} aria-label={`Añadir a agenda: ${t.name}`}>➕ Añadir a agenda</button>
+                        <UseButtons template={t} onUse={onUse} />
                       </div>
                     </li>
                   ))}
@@ -186,7 +188,7 @@ export function ActuationTemplatePicker({ onUse, onClose, ineCodes = [], municip
                           <div><strong>{t.code}</strong><small>{t.description}</small>
                             <small>{t.sourceLabel}</small></div>
                           <div className="agenda-templates__actions">
-                            <button type="button" onClick={() => onUse(t)} aria-label={`Añadir a agenda: ${t.name}`}>➕ Añadir a agenda</button>
+                            <UseButtons template={t} onUse={onUse} />
                           </div>
                         </li>
                       ))}
@@ -210,7 +212,7 @@ export function ActuationTemplatePicker({ onUse, onClose, ineCodes = [], municip
               {t.evidenceBase && <small>Base citada por la fuente: {t.evidenceBase}</small>}
             </div>
             <div className="agenda-templates__actions">
-              <button type="button" onClick={() => onUse(t)}>Usar y adaptar</button>
+              <UseButtons template={t} onUse={onUse} label="Usar y adaptar" />
             </div>
           </li>
         ))}
@@ -219,4 +221,14 @@ export function ActuationTemplatePicker({ onUse, onClose, ineCodes = [], municip
       </>)}
     </section>
   );
+}
+
+/** El entorno de la acción-tipo se elige con el botón: añadirla a su entorno o sin asignar (15/12/2026). */
+function UseButtons({ template, onUse, label = "Añadir a agenda" }: { template: ActuationTemplate; onUse: Props["onUse"]; label?: string }) {
+  const setting = template.suggestedSetting;
+  if (!setting) return <button type="button" onClick={() => onUse(template, null)} aria-label={`${label}: ${template.name}`}>➕ {label}</button>;
+  return <>
+    <button type="button" onClick={() => onUse(template, setting)} aria-label={`Añadir al ${AGENDA_SETTING_LABEL[setting].toLowerCase()}: ${template.name}`}>➕ Añadir al {AGENDA_SETTING_LABEL[setting].toLowerCase()}</button>
+    <button type="button" className="agenda-templates__secondary" onClick={() => onUse(template, null)} aria-label={`Añadir sin asignar entorno: ${template.name}`}>Sin asignar</button>
+  </>;
 }

@@ -7,6 +7,15 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-15 · Prueba es el laboratorio: lo consolidado allí pasa a COMPÁS
+
+- Decisión del responsable: Prueba es un laboratorio; lo que se consolida en Prueba forma parte de
+  COMPÁS para cualquier expediente (arquitectura, estructura, narrativa).
+- Primera aplicación: el entorno de las 175 acciones-tipo, fijado por el responsable en la agenda de
+  Prueba, pasa al catálogo (`actionTypeSettings.ts`). En la EPVSA sigue al programa; en los demás
+  instrumentos, acción por acción. Al añadir una acción-tipo, el botón nombra su entorno («Añadir al
+  entorno sanitario») y hay otro para «Sin asignar» (CONTRACT-ACTUATION-TEMPLATES §4, I-ACT-TPL-4).
+
 ## 2026-12-15 · Revisión crítica de Prueba: una sola fuente de estado
 
 - Hechos: una revisión de Prueba hecha por un agente sin esta conversación (no a ciegas: recibió
