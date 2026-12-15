@@ -1,7 +1,6 @@
-import { Packer } from "docx";
 import type { PSLCDocumentModel, PSLCDocumentSection } from "../psl-c-export/pslcDocumentModel";
 import { buildEditorialDocx } from "../documents/editorialDocx";
-import { loadEditorialFonts, type EditorialFonts } from "../documents/editorialFonts";
+import type { EditorialFonts } from "../documents/editorialFonts";
 import {
   actionFields, consolidationFields, indicatorFields, indicatorReturnFields,
   type IndicatorWorksheet, type MeasuredValue, type WorksheetValues,
@@ -73,12 +72,7 @@ export function buildIndicatorWorksheetDocument(sheet: IndicatorWorksheet, revie
   return buildEditorialDocx(buildIndicatorWorksheetModel(sheet, reviewNotice, stale, agendaActuations), fonts);
 }
 
-export async function downloadIndicatorWorksheet(sheet: IndicatorWorksheet, reviewNotice: string, stale: boolean, agendaActuations: readonly AgendaActuation[] = []) {
-  const blob = await Packer.toBlob(buildIndicatorWorksheetDocument(sheet, reviewNotice, stale, agendaActuations, await loadEditorialFonts()));
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = `Ficha-${sheet.context.municipalityId}-${sheet.context.indicatorDisplayCode ?? sheet.context.indicatorCode}.docx`;
-  anchor.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+export async function downloadIndicatorWorksheet(sheet: IndicatorWorksheet, reviewNotice: string, stale: boolean, agendaActuations: readonly AgendaActuation[] = [], format: "docx" | "pdf" = "docx") {
+  const { downloadEditorialDocument } = await import("../documents/editorialDownload");
+  await downloadEditorialDocument(buildIndicatorWorksheetModel(sheet, reviewNotice, stale, agendaActuations), format);
 }

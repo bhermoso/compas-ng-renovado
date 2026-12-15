@@ -1,5 +1,11 @@
 import { linkArchivedHealthReport } from "./application/health-report/linkArchivedHealthReport";
 import { agendaIneCodes } from "./application/agenda/healthSystemResourceTemplates";
+import { prioritisationDocumentModel } from "./application/action-plan/prioritisationDocument";
+import { DocumentDownloads } from "./ui/components/DocumentDownloads";
+import { municipalChoiceDocumentModel } from "./application/action-plan/municipalChoiceDocument";
+import { processDocumentModel } from "./application/process/processDocument";
+import { diagnosisDocumentModel } from "./application/diagnosis/diagnosisDocument";
+import { KIND_LABEL as DOCUMENT_KIND_LABEL } from "./ui/components/documentRepositoryCategorization";
 import { applyTerritorialSearch } from "./application/localiza-assets/localizaTerritoryResult";
 import { localizaTerritoryScope } from "./application/localiza-assets/localizaTerritoryScope";
 import { readLocalizaAssets, recordParticipationCheck } from "./application/localiza-assets";
@@ -4374,7 +4380,19 @@ export default function App() {
                 if (panel instanceof HTMLDetailsElement) { panel.open = true; requestAnimationFrame(() => panel.scrollIntoView({ behavior: "smooth", block: "start" })); }
               }}
               onOpenAssetValidations={() => { openDiagnosisToolbox(); toggleDiagnosisModule("documents", true); requestAnimationFrame(() => document.getElementById("diag-mod-documents")?.scrollIntoView({behavior:"smooth",block:"start"})); }}
-              uploader={
+              uploader={<>
+              <DocumentDownloads label="el diagnóstico territorial" build={() => diagnosisDocumentModel({
+                municipality: { id: municipality.id, name: municipality.name, ...(municipality.province ? { province: municipality.province } : {}) },
+                ...(() => { const last = [...(workspace.territorialStatistics ?? [])].sort((a, b) => b.retrievedAt.localeCompare(a.retrievedAt))[0]; return last ? { statistics: last } : {}; })(),
+                assets: readLocalizaAssets(
+                  runtime.workspace.evidenceStore.atoms.filter((a) => runtime.workspace.repository.documents.some((d) =>
+                    d.kind === "localiza-salud" && d.status !== "archived" && d.status !== "rejected" && d.id === a.provenance?.documentId)),
+                  runtime.workspace.repository.assetValidations, runtime.workspace.repository.assetParticipationChecks,
+                ).records,
+                documents: runtime.workspace.repository.documents,
+                kindLabel: (kind) => DOCUMENT_KIND_LABEL[kind] ?? kind,
+                generatedAt: new Date().toISOString(),
+              })} />
               <DocumentReviewInbox
                 key={runtime.workspace.municipality.identity.id}
                 municipality={runtime.workspace.municipality.identity.name}
@@ -4398,7 +4416,7 @@ export default function App() {
                       ? handleInboxStudyCsv(file, request.studyId, request.temporal, request.contentSha256)
                       : handleLoadDocumentFile(file, { kind: request.kind, declaresOpenAnswers: false, temporal: request.temporal, contentSha256: request.contentSha256 })
                 }
-              />
+              /></>
               }
             />
 
@@ -4793,7 +4811,9 @@ export default function App() {
               const current = currentMunicipalChoice(workspace.municipalChoiceConsultations ?? [], consultationMunicipalityId, choiceOffer);
               if (!current) return "Elegir qué se pregunta y generar el diccionario REDCap";
               return current.result ? `Consulta en REDCap · ${current.result.completed} respuestas leídas` : "Diccionario REDCap generado";
-            })(), body: () => (
+            })(), body: () => (<>
+              {(() => { const current = currentMunicipalChoice(workspace.municipalChoiceConsultations ?? [], consultationMunicipalityId, choiceOffer);
+                return current ? <DocumentDownloads label="la consulta ciudadana" build={() => municipalChoiceDocumentModel(current, { id: municipality.id, name: municipality.name }, new Date().toISOString())} /> : null; })()}
               <MunicipalChoiceSpace key={`${consultationMunicipalityId}-${correspondenceApplied?.id ?? "sin-tabla"}`} municipalityId={consultationMunicipalityId}
                 municipalityName={municipality.name}
                 profile={choiceProfile} offer={choiceOffer} blockedReason={choiceBlockedReason}
@@ -4823,7 +4843,7 @@ export default function App() {
                     updatedAt: new Date().toISOString(),
                   })) } : {})}
                 />} />
-            ) },
+            </>) },
           );
           return (
             <section key="plan" className="hp plan-page workspace-page" aria-labelledby="workspace-cover-title" style={{"--plan-cols": sections.length} as CSSProperties}>
@@ -4934,6 +4954,7 @@ export default function App() {
                 subtitle={<><strong>{municipality.name}</strong>{municipality.province && ` · ${municipality.province}`}{municipality.ineCode && ` · INE ${municipality.ineCode}`}</>}
                 side={<p className="hp-cover__mission">Talleres, sesiones y decisiones con fecha del proceso local de salud, y la presentación del proceso y del Perfil vigente.</p>}
               />
+              <DocumentDownloads label="la memoria del proceso" build={() => processDocumentModel(workspace.processMilestones ?? [], { id: municipality.id, name: municipality.name }, new Date().toISOString())} />
               {sections.map((section, index) => (
                 <details
                   key={section.id}
@@ -4973,6 +4994,16 @@ export default function App() {
         {/* ── ⑤ Priorizaciones — técnica y participativa ──────── */}
         {view === "priorizacion" && (
           <>
+            <DocumentDownloads label="la priorización" build={() => prioritisationDocumentModel({
+              municipality: { id: municipality.id, name: municipality.name },
+              ...(choiceProfile ? { profile: choiceProfile } : {}),
+              lines: choiceCatalogLines,
+              ...(correspondenceLatest ? { correspondence: correspondenceLatest } : {}),
+              ...(workspace.deliberativePrioritySelection ? { selection: workspace.deliberativePrioritySelection, selectionIsStale: runtime.prioritySelectionIsStale } : {}),
+              ...(compasProposal ? { compas: compasProposal } : {}),
+              ...(choiceApproval ? { approval: choiceApproval } : {}),
+              generatedAt: new Date().toISOString(),
+            })} />
             <WorkspaceDisclosure title="Recomendaciones del Perfil vigente">
             <PrioritizationPanel
               prioritization={runtime.prioritization}

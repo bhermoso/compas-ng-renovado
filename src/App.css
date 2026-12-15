@@ -12344,3 +12344,7 @@ h3 {
 /* Dentro de un desplegable de página, el panel no se dibuja como una tarjeta dentro de otra:
    pierde marco, sombra y márgenes, como los bloques de Inicio (14/12/2026). */
 #root .app-shell:not(.app-shell--home) .workspace-disclosure__body > .workspace-panel { margin: 0; padding: 16px 0 8px; border: 0; border-radius: 0; box-shadow: none; max-width: none; }
+/* Descarga de un producto en Word y PDF (14/12/2026): una línea discreta bajo la portada de la página. */
+.document-downloads { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 10px; font-size: var(--fs-sm); color: var(--texto-secundario); }
+.document-downloads__label { font-weight: 600; color: var(--texto-principal); margin-right: 4px; }
+.document-downloads__status { flex-basis: 100%; font-size: var(--fs-xs); color: var(--texto-terciario); }

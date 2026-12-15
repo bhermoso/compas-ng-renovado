@@ -54,12 +54,12 @@ export function IndicatorWorksheetEditor({ context, sheet, reviewNotice, onChang
   function update(next: IndicatorWorksheet) {
     onChange({ ...next, updatedAt: new Date().toISOString() });
   }
-  async function download() {
+  async function download(format: "docx" | "pdf" = "docx") {
     setExporting(true);
     setError("");
     try {
       const { downloadIndicatorWorksheet } = await import("../../application/action-plan/exportIndicatorWorksheet");
-      await downloadIndicatorWorksheet(displayDraft, reviewNotice, changed, linked);
+      await downloadIndicatorWorksheet(displayDraft, reviewNotice, changed, linked, format);
     } catch {
       setError("No se pudo descargar el documento. Tus campos permanecen en el expediente; vuelve a intentarlo.");
     } finally { setExporting(false); }
@@ -160,8 +160,9 @@ export function IndicatorWorksheetEditor({ context, sheet, reviewNotice, onChang
       <p className="panel-note">Recoge datos agregados y referencias de justificantes. La identificación personal se conserva en la fuente custodiada.</p>
       <div className="indicator-worksheet__footer">
         <button type="button" disabled={exporting} onClick={() => void download()}>
-          {exporting ? "Preparando Word…" : "Descargar ficha del indicador (Word)"}
-        </button>
+          {exporting ? "Preparando el documento…" : "Descargar ficha del indicador (Word)"}
+        </button>{" "}
+        <button type="button" disabled={exporting} onClick={() => void download("pdf")}>Descargar ficha del indicador (PDF)</button>
         {sheet?.updatedAt && <span>Última edición: {new Date(sheet.updatedAt).toLocaleString("es-ES")}</span>}
       </div>
       {error && <p role="alert">{error}</p>}
