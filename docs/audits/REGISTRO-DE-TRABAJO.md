@@ -7,6 +7,19 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-15 · Revisión crítica de Prueba: una sola fuente de estado
+
+- Hechos: una revisión de Prueba hecha por un agente sin esta conversación (no a ciegas: recibió
+  CLAUDE.md y la memoria) encontró Inicio «8 de 8 pasos» mientras el Plan de Acción avisaba de que su
+  última versión validada se basó en otra decisión del Grupo Motor, y un Perfil de cinco apartados y
+  cuatro páginas de datos validado sin aviso.
+- Cambio: Inicio deja pendientes «Validación del Plan de Acción» y «Plan Local de Salud» si la última
+  versión validada no corresponde a la decisión vigente; la validación del Perfil avisa de la
+  estructura incompleta en Inicio y en el Perfil (CONTRACT-ACTION-PLAN-CATALOG §21 bis).
+- Pendiente señalado por la revisión: C1 de Prueba (población joven) no sostiene R1 (envejecimiento);
+  indicadores del Plan de ámbito autonómico o nacional; agenda de Prueba con actuaciones de líneas no
+  adoptadas.
+
 ## 2026-12-15 · Indicador «Perfil» en ámbar sin salida (Prueba)
 
 - Aviso del responsable: tras sustituir la versión validada por otra recién validada, el indicador «Perfil»

@@ -1,3 +1,5 @@
+import { parseProfileStructure } from "./application/health-profile/profileStructure";
+import { profileStructureIssues } from "./application/health-profile/profileMonitor";
 import { linkArchivedHealthReport } from "./application/health-report/linkArchivedHealthReport";
 import { agendaIneCodes } from "./application/agenda/healthSystemResourceTemplates";
 import { applyTerritorialSearch } from "./application/localiza-assets/localizaTerritoryResult";
@@ -212,7 +214,7 @@ import {
 import { LocalHealthPlanningCycle, DocumentIngestionPanel, DocumentRepositoryPanel, EvidenceStorePanel, HealthReportViewer, EstudiosComplementariosPanel, ActivosSaludPanel, ThematicPrioritisationPanel, CitizenParticipationSummary, ThematicPrioritisationModal, PipelineTracePanel, LT1Panel, OITPanel, ReconciliacionPanel, PrioritizationPanel, LecturaEstrategicaView, PAIView, DeliberativePrioritySelectionPanel, ActionPlanCatalogPanel, GESPanel, LocalHealthPlanOutline, AgendaBoard, ProcessPanel, GroupMotorDecisionSummary, type ProcessSection } from "./ui/components";
 import { sortMilestones } from "./domain/process/ProcessMilestone";
 import type { AgendaActuation } from "./domain/agenda/AgendaActuation";
-import { removeSupersededValidatedPlan, type PlanDocument } from "./domain/action-plan-catalog/PlanDocument";
+import { latestValidatedPlan, removeSupersededValidatedPlan, type PlanDocument } from "./domain/action-plan-catalog/PlanDocument";
 import type { ProfilePlanLink } from "./application/action-plan/profilePlanLinks";
 import { openIndicatorFicha } from "./ui/components/openIndicatorFicha";
 import { planIndicatorOptions } from "./application/action-plan/planIndicatorOptions";
@@ -4233,6 +4235,7 @@ export default function App() {
               pending: pendingProposals(choiceExternalProfile).length,
               total: profileProposals(choiceExternalProfile).length,
               validated: choiceExternalProfile.status === "validated",
+              structureIssues: profileStructureIssues(parseProfileStructure(choiceExternalProfile.text)),
             } } : {})}
             planPreview={{ applied: preview.applied, ...(blocked ? { blocked } : {}), ...(blockedStep?.resolve ? { resolve: blockedStep.resolve } : {}) }}
             healthReport={runtime.workspace.healthReport !== undefined}
@@ -4260,6 +4263,12 @@ export default function App() {
               })); } } : {})}
             /> } : {})}
             planValidated={(workspace.validatedActionPlans ?? []).length}
+            {...(() => {
+              // Una sola fuente de estado (15/12/2026): el mismo aviso que muestra el Plan de Acción.
+              const latestPlan = latestValidatedPlan(workspace.validatedActionPlans ?? [], workspace.municipality.identity.id);
+              const current = workspace.deliberativePrioritySelection?.id;
+              return latestPlan?.prioritySelectionId && latestPlan.prioritySelectionId !== current ? { planStale: true } : {};
+            })()}
             {...(newerProfileRevision ? { newerRevision: { title: newerProfileRevision.title, flagged: [...new Set((newerProfileRevision.reviewFlags ?? []).map(f => f.target))] } } : {})}
             {...(documentWriteAllowed && remoteClient.auth.currentUser ? {
               onAcceptProfileChoices: handleAssistantAcceptProfileChoices,
