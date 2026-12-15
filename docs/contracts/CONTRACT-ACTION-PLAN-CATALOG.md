@@ -326,6 +326,12 @@ El responsable decide:
 8. **Expedientes.** Lo guardado en los expedientes que deje de corresponder al
    catálogo nuevo se rechaza.
 
+**Medición en el municipio en el Plan (15/12/2026).** Bajo cada indicador, el Plan de Acción dice
+cómo se mide en el municipio, con su ficha de medida: instrumento, población, momento, quién recoge
+el dato y, si la correspondencia con el indicador de la fuente no es directa, su límite. Responde a
+la revisión crítica de Prueba, que leyó los indicadores literales autonómicos o estatales como no
+medibles por un ayuntamiento: lo son con la medida municipal que prevé el punto 6.
+
 El repertorio está en `src/domain/strategy/StrategicRepertoire.ts`. Cada entrada
 guarda el texto literal, la referencia y con qué se cotejó: «pdf» (texto extraído
 del PDF que conserva COMPÁS, comprobado por `tests/strategic-repertoire.test.ts`) o

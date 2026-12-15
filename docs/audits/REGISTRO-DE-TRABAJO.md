@@ -30,6 +30,9 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 - Cambio: Inicio deja pendientes «Validación del Plan de Acción» y «Plan Local de Salud» si la última
   versión validada no corresponde a la decisión vigente; la validación del Perfil avisa de la
   estructura incompleta en Inicio y en el Perfil (CONTRACT-ACTION-PLAN-CATALOG §21 bis).
+- Punto 3 del plan: los indicadores siguen siendo literales de su fuente (decisión del 30/11/2026,
+  CONTRACT-ACTION-PLAN-CATALOG §14.6); el Plan de Acción muestra ahora, bajo cada indicador, su
+  «Medición en el municipio» con la ficha de medida. Los 32 indicadores del catálogo la tienen.
 - Estructura del Perfil por rótulos (punto 2 del plan tras la revisión crítica): Padul y Fuente
   Vaqueros dejan de señalarse (en Padul la portada y la salud salen de los resultados; Fuente Vaqueros
   omite con razón «Convergencias y divergencias»). Prueba sigue señalada: le faltan «Lo que no
