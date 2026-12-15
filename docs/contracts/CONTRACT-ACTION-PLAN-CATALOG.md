@@ -755,3 +755,14 @@ recuperar el expediente compartido con permiso de edición.
 21.4 Límites. El recorrido no decide por nadie: no elige propuestas del Perfil sin
 que se acepte la preselección, no declara la tabla de correspondencias, no
 sustituye una decisión del Grupo Motor y no valida el Perfil ni el Plan.
+
+### 21 bis. Una sola fuente de estado — 2026-12-15
+
+- El paso «Validación del Plan de Acción» de Inicio usa la misma comprobación que el Plan de Acción:
+  si la última versión validada se basó en otra decisión del Grupo Motor, el paso queda pendiente y
+  ofrece revisar y validar el Plan. El Plan Local de Salud, que se compone con esa versión, también.
+- El paso «Validación técnica del Perfil» avisa, antes y después de validar, si el Perfil no tiene las
+  seis páginas de datos y los siete apartados (Art. 16 quater y 17 ter). Avisa; no impide validar:
+  la validación es del equipo técnico.
+- Origen: revisión crítica de Prueba del 15/12/2026, que encontró Inicio «8 de 8» con el Plan
+  pendiente de revalidar y un Perfil de cinco apartados validado sin aviso.

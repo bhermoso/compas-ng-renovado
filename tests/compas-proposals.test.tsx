@@ -68,6 +68,21 @@ describe("Asistente de propuestas en Inicio", () => {
     const readOnly = renderToStaticMarkup(createElement(CompasAssistantPanel, props));
     expect(readOnly).not.toContain("Aceptar las propuestas de COMPÁS");
   });
+  it("no da por validado un Plan cuya última versión se basó en otra decisión del Grupo Motor (15/12/2026)", () => {
+    const props = { municipalityName: "Prueba", planPreview: { applied: [] }, planValidated: 4, healthReport: true, agendaCount: 3,
+      profile: { title: "Perfil", pending: 0, total: 6, validated: true }, onOpen: () => {} };
+    const current = renderToStaticMarkup(createElement(CompasAssistantPanel, props));
+    expect(current).toContain("4 versiones validadas.");
+    const stale = renderToStaticMarkup(createElement(CompasAssistantPanel, { ...props, planStale: true }));
+    expect(stale).toContain("se basó en otra decisión del Grupo Motor");
+    expect(stale).not.toContain("Recorrido completo");
+    expect(stale).toContain("Revisar y validar el Plan de Acción");
+  });
+  it("avisa en Inicio de un Perfil sin la estructura de seis páginas y siete apartados (15/12/2026)", () => {
+    const props = { municipalityName: "Prueba", planPreview: { applied: [] }, planValidated: 0, onOpen: () => {} };
+    const html = renderToStaticMarkup(createElement(CompasAssistantPanel, { ...props, profile: { title: "Perfil", pending: 0, total: 6, validated: false, structureIssues: ["Siete apartados no reconocidos inequívocamente."] } }));
+    expect(html).toContain("Antes de validar, revisa la estructura: Siete apartados no reconocidos inequívocamente.");
+  });
   it("ofrece en Inicio la elección una a una hasta que el Perfil se valida (13/12/2026)", () => {
     const props = { municipalityName: "Alfacar", planPreview: { applied: [] }, planValidated: 0, onOpen: () => {},
       choiceTool: createElement("p", null, "MENÚ DE ELECCIÓN") };

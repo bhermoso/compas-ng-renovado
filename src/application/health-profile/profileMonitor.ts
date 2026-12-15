@@ -24,11 +24,7 @@ export function monitorWorkspace(ws:MunicipalityWorkspace, workspaceRevision:str
  const structure=p?parseProfileStructure(p.text):undefined;
  const reviewIssues:string[]=[];
  if(p){
-   const sections=structure?.sections??[];
-   const pages=sections.filter(s=>/ en datos$|^(Contexto y población|Ejes de desigualdad|Condiciones de vida|Servicios|Salud y bienestar)$/i.test(s.title));
-   if(pages.length!==6)reviewIssues.push("Seis páginas de datos no reconocidas inequívocamente.");
-   const body=sections.filter(s=>/^[1-7]\.\s/.test(s.title));
-   if(new Set(body.map(s=>s.title[0])).size!==7)reviewIssues.push("Siete apartados no reconocidos inequívocamente.");
+   reviewIssues.push(...profileStructureIssues(structure));
    if(!structure?.conclusions.length||!structure.recommendations.length)reviewIssues.push("Conclusiones o recomendaciones no reconocidas.");
    if(p.status==="validated"&&pendingProposals(p).length)reviewIssues.push("Propuestas sin elección en revisión validada.");
    if(p.attachmentIds.some(id=>!library.attachments.some(a=>a.id===id)))reviewIssues.push("Referencias a originales ausentes.");
@@ -56,4 +52,15 @@ export function parseMonitorReport(raw:unknown):ProfileMonitorReport|undefined {
   if(a!==undefined&&(!a||!strings(a.actions)||typeof a.savedDownload!=="boolean"||(a.revisionTitle!==undefined&&typeof a.revisionTitle!=="string")))return undefined;
   return r;
  }catch{return undefined;}
+}
+
+/** Estructura del Art. 16 quater y 17 ter: seis páginas de datos y siete apartados (15/12/2026). */
+export function profileStructureIssues(structure:ReturnType<typeof parseProfileStructure>|undefined):string[]{
+ const sections=structure?.sections??[];
+ const issues:string[]=[];
+ const pages=sections.filter(s=>/ en datos$|^(Contexto y población|Ejes de desigualdad|Condiciones de vida|Servicios|Salud y bienestar)$/i.test(s.title));
+ if(pages.length!==6)issues.push("Seis páginas de datos no reconocidas inequívocamente.");
+ const body=sections.filter(s=>/^[1-7]\.\s/.test(s.title));
+ if(new Set(body.map(s=>s.title[0])).size!==7)issues.push("Siete apartados no reconocidos inequívocamente.");
+ return issues;
 }

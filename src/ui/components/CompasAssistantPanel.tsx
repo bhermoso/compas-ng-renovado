@@ -6,6 +6,8 @@ export interface AssistantProfileStep {
   pending: number;
   total: number;
   validated: boolean;
+  /** Incumplimientos de la estructura del Perfil (seis páginas de datos, siete apartados). */
+  structureIssues?: string[];
 }
 
 /** Qué resuelve el bloqueo del paso «Del Perfil al Plan de Acción». */
@@ -21,6 +23,8 @@ interface CompasAssistantPanelProps {
   /** Lo que aplicaría el asistente sobre el Plan, calculado sin guardar. */
   planPreview: { applied: string[]; blocked?: string; resolve?: PlanBlockResolution };
   planValidated: number;
+  /** La última versión validada del Plan se basó en otra decisión del Grupo Motor. */
+  planStale?: boolean;
   /** Actuaciones registradas en la agenda. */
   agendaCount?: number;
   /** Rondas de evaluación registradas y si hay una evaluación final validada. */
@@ -68,7 +72,7 @@ const PHASE: Record<string, { n: string; verb: string; phase: number | "pls" }> 
  * procedimiento ordinario.
  */
 export function CompasAssistantPanel({
-  municipalityName, healthReport, profile, planPreview, planValidated, agendaCount = 0, evaluation, newerRevision,
+  municipalityName, healthReport, profile, planPreview, planValidated, planStale = false, agendaCount = 0, evaluation, newerRevision,
   onAdoptRevision, onAcceptProfileChoices, onValidateProfile, onApplyPlan, onOpen, onOpenGroupMotor, choiceTool, correspondenceTool, notice,
 }: CompasAssistantPanelProps) {
   const [busy, setBusy] = useState(false);
@@ -128,12 +132,15 @@ export function CompasAssistantPanel({
     });
     items.push({
       key: "validacion", title: "Validación técnica del Perfil",
-      state: profile.validated ? "Validado por el equipo técnico." : profileDone ? "Listo para validar: revisa el documento y registra la validación." : "Se valida cuando no quedan propuestas sin resolver: resuelve antes la elección del paso anterior.",
+      state: profile.validated
+        ? profile.structureIssues?.length ? `Validado por el equipo técnico, con la estructura incompleta: ${profile.structureIssues.join(" ")}` : "Validado por el equipo técnico."
+        : profileDone ? profile.structureIssues?.length ? `Antes de validar, revisa la estructura: ${profile.structureIssues.join(" ")}` : "Listo para validar: revisa el documento y registra la validación." : "Se valida cuando no quedan propuestas sin resolver: resuelve antes la elección del paso anterior.",
       done: profile.validated,
       action: profile.validated ? undefined : profileDone && onValidateProfile ? <>
         {open("perfil", "Revisar el documento")}{" "}
         <button type="button" disabled={busy} onClick={() => {
-          if (!window.confirm(`¿Registrar la validación técnica de «${profile.title}» con tu cuenta?`)) return;
+          const warning = profile.structureIssues?.length ? `\n\nAviso: ${profile.structureIssues.join(" ")}` : "";
+          if (!window.confirm(`¿Registrar la validación técnica de «${profile.title}» con tu cuenta?${warning}`)) return;
           void run(onValidateProfile, "Validación técnica del Perfil registrada.");
         }}>Registrar validación técnica</button>
       </> : open("perfil", "Abrir el Perfil"),
@@ -175,16 +182,18 @@ export function CompasAssistantPanel({
   const planReady = !planPreview.blocked && planPreview.applied.length === 0;
   items.push({
     key: "validar-plan", title: "Validación del Plan de Acción",
-    state: planValidated
+    state: planValidated && planStale
+      ? "La última versión validada se basó en otra decisión del Grupo Motor: revisa el Plan resultante con la decisión vigente y valida una versión nueva."
+      : planValidated
       ? `${planValidated} ${planValidated === 1 ? "versión validada" : "versiones validadas"}.`
       : planReady ? "Sin versión validada: revisa el Plan resultante y valídalo." : "Sin versión validada. Se valida cuando el paso anterior está completo.",
-    done: planValidated > 0,
-    action: open("plan", planValidated ? "Abrir Plan resultante" : "Revisar y validar el Plan de Acción"),
+    done: planValidated > 0 && !planStale,
+    action: open("plan", planValidated && !planStale ? "Abrir Plan resultante" : "Revisar y validar el Plan de Acción"),
   });
   items.push({
     key: "pls", title: "Plan Local de Salud",
-    state: planValidated ? "Se compone solo con el Perfil, el Plan de Acción validado y las agendas." : "Se compone solo cuando hay un Plan de Acción validado: valida antes el Plan.",
-    done: planValidated > 0,
+    state: planValidated && planStale ? "Se compone con el Plan de Acción validado, que corresponde a una decisión anterior del Grupo Motor: valida antes el Plan vigente." : planValidated ? "Se compone solo con el Perfil, el Plan de Acción validado y las agendas." : "Se compone solo cuando hay un Plan de Acción validado: valida antes el Plan.",
+    done: planValidated > 0 && !planStale,
     action: planValidated ? open("plan-local", "Abrir el Plan Local de Salud") : open("plan", "Revisar y validar el Plan de Acción"),
   });
   items.push({
