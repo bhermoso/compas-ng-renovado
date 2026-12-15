@@ -134,9 +134,9 @@ export function CompasAssistantPanel({
       key: "validacion", title: "Validación técnica del Perfil",
       state: profile.validated
         ? profile.structureIssues?.length ? `Validado por el equipo técnico, con la estructura incompleta: ${profile.structureIssues.join(" ")}` : "Validado por el equipo técnico."
-        : profileDone ? profile.structureIssues?.length ? `Antes de validar, revisa la estructura: ${profile.structureIssues.join(" ")}` : "Listo para validar: revisa el documento y registra la validación." : "Se valida cuando no quedan propuestas sin resolver: resuelve antes la elección del paso anterior.",
+        : profileDone ? profile.structureIssues?.length ? `No se puede validar todavía: ${profile.structureIssues.join(" ")} Se completa en una revisión nueva, desde el Actualizador.` : "Listo para validar: revisa el documento y registra la validación." : "Se valida cuando no quedan propuestas sin resolver: resuelve antes la elección del paso anterior.",
       done: profile.validated,
-      action: profile.validated ? undefined : profileDone && onValidateProfile ? <>
+      action: profile.validated ? undefined : profileDone && profile.structureIssues?.length ? open("perfil", "Abrir el Perfil") : profileDone && onValidateProfile ? <>
         {open("perfil", "Revisar el documento")}{" "}
         <button type="button" disabled={busy} onClick={() => {
           const warning = profile.structureIssues?.length ? `\n\nAviso: ${profile.structureIssues.join(" ")}` : "";
