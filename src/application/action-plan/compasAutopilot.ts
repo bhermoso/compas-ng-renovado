@@ -8,6 +8,9 @@ import type { LecturaEstrategicaLocal } from "../../domain/strategic-scenario/Le
 import type { MunicipalityWorkspace } from "../../domain/workspace";
 import { compasPlanDrafts, compasPrioritisation } from "./compasPrioritisation";
 import { proposeUnaddressedNeeds } from "./correspondenceProposal";
+
+/** Justificación tal como la redacta proposeUnaddressedNeeds. */
+const GENERATED_NEED = /^El Perfil vigente formula la recomendación R\d+\. (La priorización COMPÁS aceptada el|El Grupo Motor, en su decisión del) [\d/]+,? adoptó .+(no está entre ellas|con ninguna línea del catálogo)\.$/;
 import type { MunicipalChoiceLine } from "./municipalChoice";
 import { appliedCorrespondence, latestCorrespondence } from "./recommendationLineCorrespondence";
 
@@ -155,11 +158,18 @@ export function runCompasAutopilot(ctx: AutopilotContext): AutopilotResult {
 
   // 5. Necesidades no priorizadas.
   const target = (ws.planPreparationDrafts ?? []).find(d => d.municipalityId === ctx.municipalityId && adopted.includes(d.moduleId));
-  if (target && target.unaddressedNeeds === undefined) {
-    const needs = proposeUnaddressedNeeds({ recommendations: ctx.recommendations, rows: table.rows, lines: ctx.lines, adoptedModuleIds: adopted,
-      decision: { decidedAt: selection.decidedAt, compas: selection.modality === "compas" } });
+  const proposedNeeds = target && proposeUnaddressedNeeds({ recommendations: ctx.recommendations, rows: table.rows, lines: ctx.lines, adoptedModuleIds: adopted,
+    decision: { decidedAt: selection.decidedAt, compas: selection.modality === "compas" } });
+  // Una propuesta de COMPÁS que nadie ha editado se renueva con la decisión vigente; lo que una
+  // persona escribió se conserva (15/12/2026).
+  const generated = (n: { justification: string }) => GENERATED_NEED.test(n.justification);
+  const outdated = !!target?.unaddressedNeeds?.length && target.unaddressedNeeds.every(generated) &&
+    JSON.stringify(target.unaddressedNeeds.map(n => [n.id, n.title, n.justification])) !== JSON.stringify(proposedNeeds!.map(n => [n.id, n.title, n.justification]));
+  if (target && proposedNeeds && (target.unaddressedNeeds === undefined || outdated)) {
+    const needs = proposedNeeds;
     ws = { ...ws, planPreparationDrafts: (ws.planPreparationDrafts ?? []).map(d => d === target ? { ...d, unaddressedNeeds: needs, updatedAt: ctx.now } : d) };
-    applied.push(needs.length ? `${needs.length} necesidad${needs.length === 1 ? "" : "es"} no priorizada${needs.length === 1 ? "" : "s"} propuesta${needs.length === 1 ? "" : "s"}.` : "Registrado que ninguna recomendación quedó sin línea adoptada.");
+    if (outdated) applied.push(`Necesidades no priorizadas renovadas con la decisión vigente (${needs.length}).`);
+    else applied.push(needs.length ? `${needs.length} necesidad${needs.length === 1 ? "" : "es"} no priorizada${needs.length === 1 ? "" : "s"} propuesta${needs.length === 1 ? "" : "s"}.` : "Registrado que ninguna recomendación quedó sin línea adoptada.");
   }
   steps.push({ id: "necesidades", label: "Necesidades no priorizadas", done: true });
 

@@ -52,6 +52,16 @@ describe("Asistente de propuestas de COMPÁS", () => {
     expect(r.steps.find(s => s.blocked)?.blocked).toContain("COMPÁS no la sustituye");
     expect(r.next.deliberativePrioritySelection).toBe(gm.deliberativePrioritySelection);
   });
+  it("renueva las necesidades propuestas por COMPÁS cuando cambia la decisión, y conserva las redactadas por una persona (15/12/2026)", () => {
+    const first = runCompasAutopilot(base()).next;
+    const later = { ...first, deliberativePrioritySelection: { ...first.deliberativePrioritySelection!, decidedAt: "2026-12-15T10:00:00.000Z" } };
+    const r = runCompasAutopilot({ ...base(), workspace: later });
+    expect(r.applied.some(a => a.startsWith("Necesidades no priorizadas renovadas"))).toBe(true);
+    const needs = r.next.planPreparationDrafts!.flatMap(d => d.unaddressedNeeds ?? []);
+    expect(needs.every(n => n.justification.includes("15/12/2026"))).toBe(true);
+    const edited = { ...later, planPreparationDrafts: later.planPreparationDrafts!.map(d => d.unaddressedNeeds?.length ? { ...d, unaddressedNeeds: d.unaddressedNeeds.map(n => ({ ...n, justification: "El Grupo Motor lo deja para el ciclo siguiente." })) } : d) };
+    expect(runCompasAutopilot({ ...base(), workspace: edited }).applied).toEqual([]);
+  });
   it("sin Perfil no propone nada", () => {
     const r = runCompasAutopilot({ ...base(), profileId: undefined });
     expect(r.applied).toEqual([]);
