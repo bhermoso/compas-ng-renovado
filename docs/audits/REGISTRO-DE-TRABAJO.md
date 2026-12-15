@@ -11,6 +11,8 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 - Decisión del responsable: Prueba es un laboratorio; lo que se consolida en Prueba forma parte de
   COMPÁS para cualquier expediente (arquitectura, estructura, narrativa).
+- Armonización con Inicio: cada pantalla con el color de su fase y su rótulo de fase en la portada
+  (VISUAL-CONTRACT §16).
 - Catálogo de acciones-tipo por entorno y, dentro de él, por área temática (categorías de la
   priorización de Zagra y cuatro áreas más), con el lenguaje visual de Inicio (CONTRACT-ACTUATION-
   TEMPLATES §3 quater).
