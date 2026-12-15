@@ -42,7 +42,8 @@ export function evaluationChoiceOptions(module: ActionPlanCatalogModule, specifi
     indicatorCode: ind,
     indicator: `${ind} · ${specific.indicator.title}`,
     questions: [
-      `¿Ha mejorado, se ha mantenido o ha empeorado el indicador ${ind} respecto a su punto de partida?`,
+      // Con el nombre del indicador, no solo su código: cada pregunta se lee distinta (15/12/2026).
+      `¿Ha mejorado, se ha mantenido o ha empeorado «${specific.indicator.title}» (${ind}) respecto a su punto de partida?`,
       `¿Ha llegado el objetivo ${oe} a la población a la que se dirige?`,
       `¿Qué diferencias por edad, sexo o zona muestra el indicador ${ind}, si la fuente permite distinguirlas?`,
       `¿Qué ha favorecido o limitado el avance del objetivo ${oe}?`,
