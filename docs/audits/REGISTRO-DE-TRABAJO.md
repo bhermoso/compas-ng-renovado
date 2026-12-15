@@ -30,6 +30,11 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 - Cambio: Inicio deja pendientes «Validación del Plan de Acción» y «Plan Local de Salud» si la última
   versión validada no corresponde a la decisión vigente; la validación del Perfil avisa de la
   estructura incompleta en Inicio y en el Perfil (CONTRACT-ACTION-PLAN-CATALOG §21 bis).
+- Estructura del Perfil por rótulos (punto 2 del plan tras la revisión crítica): Padul y Fuente
+  Vaqueros dejan de señalarse (en Padul la portada y la salud salen de los resultados; Fuente Vaqueros
+  omite con razón «Convergencias y divergencias»). Prueba sigue señalada: le faltan «Lo que no
+  sabemos» y «Paso al Plan de Acción». Con la comprobación fiable, un Perfil incompleto ya no se
+  valida (decisión del responsable: «corrige lo de la validación»).
 - Validación del Perfil: se mantiene el aviso y no el bloqueo. La comprobación de estructura es
   heurística y hoy señala también Perfiles reales (Padul: «Seis páginas de datos no reconocidas»;
   Fuente Vaqueros: «Siete apartados no reconocidos»); bloquear impediría validar sus próximas

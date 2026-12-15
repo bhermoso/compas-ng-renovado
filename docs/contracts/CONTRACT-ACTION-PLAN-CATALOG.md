@@ -761,8 +761,11 @@ sustituye una decisión del Grupo Motor y no valida el Perfil ni el Plan.
 - El paso «Validación del Plan de Acción» de Inicio usa la misma comprobación que el Plan de Acción:
   si la última versión validada se basó en otra decisión del Grupo Motor, el paso queda pendiente y
   ofrece revisar y validar el Plan. El Plan Local de Salud, que se compone con esa versión, también.
-- El paso «Validación técnica del Perfil» avisa, antes y después de validar, si el Perfil no tiene las
-  seis páginas de datos y los siete apartados (Art. 16 quater y 17 ter). Avisa; no impide validar:
-  la validación es del equipo técnico.
+- El paso «Validación técnica del Perfil» comprueba la estructura del Art. 16 quater y 17 ter por el
+  rótulo de cada parte: las páginas de datos 2 a 5 en el texto (la portada y «Salud y bienestar» se
+  componen también con los resultados) y los apartados del cuerpo, con «Convergencias y
+  divergencias» omitible. Si falta alguno, lo nombra y no ofrece validar; se completa en una revisión
+  nueva. Un Perfil ya validado con la estructura incompleta lo muestra en Inicio (corrección del
+  15/12/2026: el primer criterio, seis rótulos y siete números, avisaba de Perfiles bien construidos).
 - Origen: revisión crítica de Prueba del 15/12/2026, que encontró Inicio «8 de 8» con el Plan
   pendiente de revalidar y un Perfil de cinco apartados validado sin aviso.

@@ -78,10 +78,11 @@ describe("Asistente de propuestas en Inicio", () => {
     expect(stale).not.toContain("Recorrido completo");
     expect(stale).toContain("Revisar y validar el Plan de Acción");
   });
-  it("avisa en Inicio de un Perfil sin la estructura de seis páginas y siete apartados (15/12/2026)", () => {
+  it("no ofrece validar en Inicio un Perfil con la estructura incompleta (15/12/2026)", () => {
     const props = { municipalityName: "Prueba", planPreview: { applied: [] }, planValidated: 0, onOpen: () => {} };
-    const html = renderToStaticMarkup(createElement(CompasAssistantPanel, { ...props, profile: { title: "Perfil", pending: 0, total: 6, validated: false, structureIssues: ["Siete apartados no reconocidos inequívocamente."] } }));
-    expect(html).toContain("Antes de validar, revisa la estructura: Siete apartados no reconocidos inequívocamente.");
+    const html = renderToStaticMarkup(createElement(CompasAssistantPanel, { ...props, profile: { title: "Perfil", pending: 0, total: 6, validated: false, structureIssues: ["Falta el apartado «Lo que no sabemos» del cuerpo."] }, onValidateProfile: async () => {} }));
+    expect(html).toContain("No se puede validar todavía: Falta el apartado «Lo que no sabemos» del cuerpo.");
+    expect(html).not.toContain("Registrar validación técnica");
   });
   it("ofrece en Inicio la elección una a una hasta que el Perfil se valida (13/12/2026)", () => {
     const props = { municipalityName: "Alfacar", planPreview: { applied: [] }, planValidated: 0, onOpen: () => {},

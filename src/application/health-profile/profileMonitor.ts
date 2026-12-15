@@ -2,7 +2,7 @@ import type { MunicipalityWorkspace } from "../../domain/workspace";
 import type { TerritorialStatisticsSnapshot } from "../../domain/territorial-statistics/TerritorialStatistics";
 import { blockingFailures, latestSnapshot } from "../territorial-statistics/snapshots";
 import { diagnoseProfileMaintenance } from "./profileFreshness";
-import { parseProfileStructure } from "./profileStructure";
+import { DATA_PAGE_HEADINGS, parseProfileStructure } from "./profileStructure";
 import { pendingProposals } from "./profileChoices";
 import { findUnpublishedValueConflicts } from "./profileCustodyAudit";
 
@@ -54,13 +54,39 @@ export function parseMonitorReport(raw:unknown):ProfileMonitorReport|undefined {
  }catch{return undefined;}
 }
 
-/** Estructura del Art. 16 quater y 17 ter: seis páginas de datos y siete apartados (15/12/2026). */
+/**
+ * Estructura del Art. 16 quater y 17 ter (15/12/2026). Se comprueba por el rótulo de cada parte, no
+ * por su número ni por un recuento:
+ * - páginas de datos 2 a 5 (Contexto y población, Ejes de desigualdad, Condiciones de vida, Servicios,
+ *   o sus rótulos anteriores a la v2.5.0) en el texto; la portada y «Salud y bienestar» se componen
+ *   también con los resultados del Perfil y existen siempre;
+ * - apartados del cuerpo: Punto de partida, Conclusiones, Lo que no sabemos, Recomendaciones del
+ *   Perfil, Paso al Plan de Acción y Autoría y validación. «Convergencias y divergencias» puede
+ *   omitirse cuando no hay cuestiones compartidas (Art. 16 quater, apartado 3).
+ * Antes se exigían seis rótulos de página y siete números de apartado, y avisaba de Perfiles bien
+ * construidos (Fuente Vaqueros omite con razón el apartado 3; en Padul la portada y la salud salen de
+ * los resultados).
+ */
+const DATA_PAGES: readonly [string, RegExp][] = [
+  ["Contexto y población", DATA_PAGE_HEADINGS.whoLivesHere],
+  ["Ejes de desigualdad", DATA_PAGE_HEADINGS.inequality],
+  ["Condiciones de vida", DATA_PAGE_HEADINGS.livingConditions],
+  ["Servicios", DATA_PAGE_HEADINGS.services],
+];
+const BODY: readonly [string, RegExp][] = [
+  ["Punto de partida", /punto de partida/i],
+  ["Conclusiones", /^(\d+\.\s*)?conclusiones/i],
+  ["Lo que no sabemos", /lo que no sabemos/i],
+  ["Recomendaciones del Perfil", /^(\d+\.\s*)?recomendaciones/i],
+  ["Paso al Plan de Acción", /paso al plan/i],
+  ["Autoría y validación", /autor[ií]a/i],
+];
 export function profileStructureIssues(structure:ReturnType<typeof parseProfileStructure>|undefined):string[]{
- const sections=structure?.sections??[];
+ const titles=(structure?.sections??[]).map(s=>s.title.trim());
  const issues:string[]=[];
- const pages=sections.filter(s=>/ en datos$|^(Contexto y población|Ejes de desigualdad|Condiciones de vida|Servicios|Salud y bienestar)$/i.test(s.title));
- if(pages.length!==6)issues.push("Seis páginas de datos no reconocidas inequívocamente.");
- const body=sections.filter(s=>/^[1-7]\.\s/.test(s.title));
- if(new Set(body.map(s=>s.title[0])).size!==7)issues.push("Siete apartados no reconocidos inequívocamente.");
+ const pages=DATA_PAGES.filter(([,re])=>!titles.some(t=>re.test(t))).map(([name])=>`«${name}»`);
+ if(pages.length)issues.push(`${pages.length===1?"Falta la página de datos":"Faltan las páginas de datos"} ${pages.join(", ")}.`);
+ const body=BODY.filter(([,re])=>!titles.some(t=>re.test(t))).map(([name])=>`«${name}»`);
+ if(body.length)issues.push(`${body.length===1?"Falta el apartado":"Faltan los apartados"} ${body.join(", ")} del cuerpo.`);
  return issues;
 }
