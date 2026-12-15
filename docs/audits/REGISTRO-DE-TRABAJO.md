@@ -24,6 +24,12 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
   texto que Word y PDF), «Ámbito» con el nombre del municipio, valores con coma decimal en las
   líneas base, preguntas de evaluación con el nombre del indicador y, en la agenda, «EPVSA LE1» en
   lugar de «Línea LE1» (es la línea de la Estrategia, no del Plan).
+- Necesidades no priorizadas: una propuesta de COMPÁS que nadie editó se renueva cuando cambia la
+  decisión del Grupo Motor (el Plan de Prueba decía «en su decisión del 14/12/2026» con la decisión
+  del 15/12 vigente). Lo redactado por una persona se conserva.
+- Prueba 0.6.0 (decisión del responsable, ejecutada por Claude): C1 conserva las cifras oficiales y
+  declara que el envejecimiento no es un rasgo del municipio; R1 pasa de Abordar a Conocer: medir la
+  soledad no deseada y la autonomía que el Informe señala sin cuantificar.
 - Pendiente señalado por la revisión: C1 de Prueba (población joven) no sostiene R1 (envejecimiento);
   indicadores del Plan de ámbito autonómico o nacional; agenda de Prueba con actuaciones de líneas no
   adoptadas.
