@@ -273,10 +273,36 @@ describe("custodia de las propuestas al actualizar", () => {
     expect(result.profile?.areas).toEqual(areas);
   });
 
-  it("conserva y marca para revisar la recomendación que el texto actualizado no deja reconocer (13/12/2026)", () => {
-    const result = update({ ...profile, text: profile.text.replace(" Deriva de C1.", "") }, ["campos-derivados"]);
+  it("conserva y marca para revisar la recomendación que el texto actualizado deja de reconocer (13/12/2026)", () => {
+    const result = buildProfileUpdate({
+      library: { ...library, profiles: [profile] }, snapshots: [snapshot], kinds: ["paquete-texto", "campos-derivados"],
+      now: new Date("2026-11-18T10:00:00Z"), author: "B", newId: () => "nueva",
+      textPackage: { schema: "compas-profile-text-package/v1", createdAt: "2026-11-18", author: "B", note: "",
+        entries: [{ municipalityId: profile.municipalityId, baseTitle: profile.title, operations: [
+          { op: "replace-paragraph", startsWith: "R1. Contrastar.", text: "R1. Contrastar. Revisar la participación." },
+        ] }] },
+    });
     expect(result.blocked).toBeUndefined();
     expect(result.profile?.areas.some(a => a.id === "R1")).toBe(true);
     expect(result.profile?.reviewFlags?.some(f => f.target === "R1" && /se conserva su redacción anterior/.test(f.reason))).toBe(true);
+  });
+
+  it("no marca la propuesta que ya el texto de partida no deja reconocer, y retira la marca anterior (15/12/2026)", () => {
+    const unreadable = { ...profile, text: profile.text.replace(" Deriva de C1.", ""),
+      reviewFlags: [{ target: "R1", reason: "El texto actualizado no la deja reconocer: se conserva su redacción anterior. Revisa su redacción y su fundamento.", check: { kind: "recommendation" as const, key: "conservada:R1" } }] };
+    const result = update(unreadable, ["campos-derivados"]);
+    expect(result.blocked).toBeUndefined();
+    expect(result.profile?.areas).toEqual(areas);
+    expect(result.profile?.reviewFlags ?? []).toEqual([]);
+    const again = update({ ...unreadable, reviewFlags: [] }, ["campos-derivados", "paginas-datos"]);
+    expect(again.profile?.reviewFlags ?? []).toEqual([]);
+  });
+
+  it("recompilar unas páginas de datos ya al día no es un cambio (15/12/2026)", () => {
+    const first = update(profile, ["paginas-datos"]);
+    expect(first.profile).toBeDefined();
+    const second = update(first.profile!, ["paginas-datos"]);
+    expect(second.profile).toBeUndefined();
+    expect(second.changes.filter(c => /compilad/.test(c))).toEqual([]);
   });
 });

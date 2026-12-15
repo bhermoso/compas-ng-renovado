@@ -7,6 +7,20 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-15 · Indicador «Perfil» en ámbar sin salida (Prueba)
+
+- Aviso del responsable: tras sustituir la versión validada por otra recién validada, el indicador «Perfil»
+  seguía en ámbar y no podía hacer nada con las tres recomendaciones marcadas.
+- Hechos observados en Prueba (0.3.0): el detalle daba dos motivos. (1) Marcas en R1, R2 y R3: «El texto
+  actualizado no la deja reconocer». Sus recomendaciones están redactadas sin el formato «Rn. Tipo.
+  Texto. Deriva de Cn.»; el texto de partida tampoco las dejaba reconocer, y el Actualizador las volvía
+  a marcar en cada revisión. (2) «Páginas de datos: diferencias», anunciadas aunque recompilar no
+  cambiara el texto, y «Indicadores: 0 añadidos y 0 actualizados» contado como cambio.
+- Corrección (CONTRACT-PROFILE-UPDATER 1.9.0): solo se marca la propuesta que la actualización pierde;
+  la marca heredada se retira; solo se anuncia lo que modifica el Perfil.
+- Para que Prueba quede en verde hace falta una revisión nueva (el texto de las páginas sí cambió con
+  la nota de fuentes del 14/12), su elección y su validación.
+
 ## 2026-12-14 · Motor editorial común de los documentos
 
 - Decisión del responsable: de todos los productos de COMPÁS, un documento editable y otro PDF, muy
