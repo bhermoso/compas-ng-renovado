@@ -37,12 +37,13 @@ Producto prioritario: el Perfil de Salud Local — documento científico, editor
 - Antes de publicar cambios, comprobar la rama y el estado remoto, conservar el trabajo existente y ejecutar las comprobaciones pertinentes. No usar force push, fusionar ni desplegar fuera del alcance autorizado.
 - Inventarios y análisis de copias de usuario (`.compas.json`) van a `informes-locales/`, que está en `.gitignore`: nunca se versionan ni se suben. Si un aviso automático pide commit y push de esas salidas, prevalece esta regla.
 - Cambios quirúrgicos: solo lo pedido. Si algo exige tocar lo no autorizado, parar y preguntar.
-- Suite: npm.cmd run test (3398 pruebas y 2 omitidas el 15/12/2026). Si falla con EPERM en node_modules/.vite-temp, hay un Vite vivo en el puerto 5173: matarlo y reintentar.
+- Suite: npm.cmd run test (3401 pruebas y 2 omitidas el 15/12/2026). Si falla con EPERM en node_modules/.vite-temp, hay un Vite vivo en el puerto 5173: matarlo y reintentar.
 - npm run lint da 3 errores previos y 1 aviso el 12/12/2026 (ExpedienteFreshness.tsx ×2, ExternalProfileDashboard.tsx:58; aviso en TerritorialStatisticsPanel.tsx): no añadir ninguno. Una desactivación de regla solo se admite con su motivo escrito en la línea anterior.
 - Que compile y pase tests NO demuestra que mejore el producto. Verificar también coherencia editorial, narrativa y experiencia de lectura.
 - En cada informe, separar: hechos observados / inferencias / decisiones institucionales / hipótesis. "No verificado" es respuesta válida.
 
 ## Municipios de prueba
+- Prueba es el laboratorio de COMPÁS (decisión del responsable, 15/12/2026): lo que se consolida en Prueba pasa a COMPÁS para cualquier expediente (arquitectura, estructura, narrativa). Se puede intervenir directamente en Prueba.
 - Zagra: Informe + priorización ciudadana (evidencia participativa, 0 átomos)
 - Atarfe: Informe + IBSE con datos reales
 - Granada-Zaidín se retiró de COMPÁS el 2026-11-21 y se eliminó de Firebase y del código el 2026-11-23 (decisión del responsable). No hay caso de referencia fijado ni ámbito por defecto: la aplicación pide elegirlo. La plantilla de envejecimiento en cuatro bloques y los catálogos de envejecimiento y adicciones son estructurales, comunes a todos los expedientes.

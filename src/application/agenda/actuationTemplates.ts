@@ -12,6 +12,7 @@ import {
 import { emptyResult, emptyTracking } from "./agendaActuations";
 import { EPVSA_PROGRAMS, EPVSA_PROGRAM_MEASURES } from "../../domain/agenda/epvsaProgramMeasures";
 import { ACTION_TYPE_IDS } from "../../domain/agenda/actionTypeSelection";
+import { ACTION_TYPE_SETTINGS } from "../../domain/agenda/actionTypeSettings";
 
 /**
  * Repositorio de actuaciones-tipo (CONTRACT-ACTUATION-TEMPLATES). Funciones puras.
@@ -92,7 +93,8 @@ export function epvsaTemplates(all = false): ActuationTemplate[] {
       description: m.text,
       epvsaLine: lineLabel(HISTORIC_PROGRAM_LINKS[m.program]?.lineCode),
     };
-  }).filter((t) => all || ACTION_TYPE_IDS.has(t.id));
+  }).map((t) => ACTION_TYPE_SETTINGS[t.id] ? { ...t, suggestedSetting: ACTION_TYPE_SETTINGS[t.id] } : t)
+    .filter((t) => all || ACTION_TYPE_IDS.has(t.id));
 }
 
 export interface TemplateFilter {

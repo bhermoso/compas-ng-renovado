@@ -1,6 +1,7 @@
 import type { ActuationTemplate } from "../../domain/agenda/ActuationTemplate";
 import { STRATEGIC_ACTIONS, STRATEGIC_INSTRUMENTS } from "../../domain/agenda/strategicActions";
 import { ACTION_TYPE_IDS } from "../../domain/agenda/actionTypeSelection";
+import { ACTION_TYPE_SETTINGS } from "../../domain/agenda/actionTypeSettings";
 
 /**
  * Acciones-tipo literales de los instrumentos estratégicos distintos de la EPVSA (13/12/2026;
@@ -41,7 +42,8 @@ export function strategicTemplates(all = false): ActuationTemplate[] {
       ...(lineOf(a.context) ? { epvsaLine: lineOf(a.context) } : {}),
       ...(a.context.objetivo ? { epvsaObjective: a.context.objetivo } : {}),
     };
-  }).filter((t) => all || ACTION_TYPE_IDS.has(t.id));
+  }).map((t): ActuationTemplate => ACTION_TYPE_SETTINGS[t.id] ? { ...t, suggestedSetting: ACTION_TYPE_SETTINGS[t.id] } : t)
+    .filter((t) => all || ACTION_TYPE_IDS.has(t.id));
 }
 
 export function strategicTemplateGroups(filter: { query?: string; instrument?: string } = {}): StrategicTemplateGroup[] {
