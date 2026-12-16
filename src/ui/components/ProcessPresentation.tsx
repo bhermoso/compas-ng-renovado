@@ -523,7 +523,8 @@ export function ProcessPresentation({ slides, onClose, onGoToCycle, initialIndex
                 <div className="pp-proposal__body">
                   <span className="pp-proposal__code">{objective.code}{objective.catalogChange && " · Actualización de catálogo propuesta"}</span>
                   <strong className="pp-proposal__objective">{objective.title}</strong>
-                  {objective.source && <small>Marco del objetivo: {objective.source}</small>}
+                  {objective.source && <small>Marco del objetivo literal: {objective.source}</small>}
+                  {objective.localScope && <small><b>Ámbito local:</b> {objective.localScope}</small>}
                   {objective.indicator && <div className="pp-proposal__indicator">
                     <span className="pp-proposal__code">Indicador oficial</span>
                     <strong>{objective.indicator.title}</strong>

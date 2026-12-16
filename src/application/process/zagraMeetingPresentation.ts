@@ -8,6 +8,7 @@ const DOCUMENTS: Record<string, string> = {
   "sns-salud-mental": "Estrategia de Salud Mental del SNS 2022–2026",
   epvsa: "EPVSA 2024–2030",
   "epvsa-indicadores": "EPVSA 2024–2030 · Cuadro de indicadores",
+  "epvsa-p04": "EPVSA 2024–2030 · P04 Identificación y dinamización de activos",
   "pesma-a": "PESMA-A 2026–2029",
   esca: "ESCA 2026–2030",
 };
@@ -18,8 +19,8 @@ function literal(id: string) {
 }
 
 type Block = Extract<Slide, { type: "objective-block" }>;
-function pair(code: string, objectiveId: string, indicatorId: string, comparison: string, caution: string, catalogChange = false): Block["objectives"][number] {
-  return { code, title: literal(objectiveId).text, recommended: true, source: literal(objectiveId).source,
+function pair(code: string, objectiveId: string, indicatorId: string, localScope: string, comparison: string, caution: string, catalogChange = false): Block["objectives"][number] {
+  return { code, title: literal(objectiveId).text, recommended: true, source: literal(objectiveId).source, localScope,
     indicator: { title: literal(indicatorId).text, source: literal(indicatorId).source, comparison, caution }, catalogChange };
 }
 function block(line: string, title: string, generalId: string, basis: string, objectives: Block["objectives"]): Block {
@@ -30,20 +31,20 @@ function block(line: string, title: string, generalId: string, basis: string, ob
 /** Propuesta técnica de reunión. No sustituye una decisión registrada ni modifica las versiones del catálogo activas. */
 export const ZAGRA_PROPOSAL_BLOCKS: readonly Block[] = [
   block("Envejecimiento saludable", "Soledad no deseada", "mayores:LE5", "C1 · R3: envejecimiento y necesidades de apoyo; vivir solo no equivale a sentirse solo.", [
-    pair("ENV-L-OE2.1", "mayores:OE5.1", "mayores:I12", "Fuente original: estudio andaluz de soledad no deseada, 55 y más años. Referencia alternativa: Barómetro SoledadES 2024, gráfico 12: 55–64: 14,8 %; 65–74: 14,5 %; ≥75: 20,0 %. Replicar cuestionario y criterio por tramo.", "Actuación local propuesta: encuentros y acompañamiento. El estudio del Plan no fijó criterio; verificar equivalencia con SoledadES. Vivir solo no es soledad no deseada.", true),
-    pair("Mayores · P5_2 OG1", "mayores:P5.2.O1", "mayores:P5.2.I-voluntariado", "Fuente local a confirmar: registros del programa y entidades de voluntariado; personas del tramo previsto, periodos iguales y definición oficial del incremento porcentual.", "Actuación local propuesta: dinamizar el voluntariado con asociaciones. Verificar edad y denominador; sin referencia publicada del mismo ámbito.", true),
+    pair("ENV-L-OE2.1", "mayores:OE5.1", "mayores:I12", "Zagra · población de 55 y más años", "Fuente original: estudio andaluz de soledad no deseada, 55 y más años. Referencia alternativa: Barómetro SoledadES 2024, gráfico 12: 55–64: 14,8 %; 65–74: 14,5 %; ≥75: 20,0 %. Replicar cuestionario y criterio por tramo.", "Actuación local propuesta: encuentros y acompañamiento. El estudio del Plan no fijó criterio; verificar equivalencia con SoledadES. Vivir solo no es soledad no deseada.", true),
+    pair("Mayores · P5_2 OG1", "mayores:P5.2.O1", "mayores:P5.2.I-voluntariado", "Zagra · personas mayores, entidades locales de voluntariado", "Fuente local a confirmar: registros del programa y entidades de voluntariado; personas del tramo previsto, periodos iguales y definición oficial del incremento porcentual.", "Actuación local propuesta: dinamizar el voluntariado con asociaciones. Verificar edad y denominador; sin referencia publicada del mismo ámbito.", true),
   ]),
   block("Envejecimiento saludable", "Autonomía personal y autocuidado", "esa-2030:LE1.O3", "C1 y R2–R3: envejecimiento, actividad física y necesidades de apoyo para mantener la autonomía.", [
-    pair("ENV-L-OE3.1", "mayores:OE1.1", "mayores:I1", "Encuesta Europea de Salud 2014 / ENS 2017, según ficha del Plan de Mayores; replicar pregunta, codificación y grupo de 55 y más años.", "Actuación local propuesta: paseos y ejercicio adaptado con los recursos deportivos municipales. Comparar solo el mismo tramo de edad."),
-    pair("Mayores · OE1.2", "mayores:OE1.2", "epvsa-indicadores:I1.1.5", "VI EAS 2023, variable Predimed_R3: % con puntuación ≥9 en el cuestionario de adherencia a la dieta mediterránea. Andalucía, 65–74 años: 25,8 % (Informe de seguimiento EPVSA 2024–2025, pp. 12–13). Comparar por los mismos tramos de edad.", "Actuación local propuesta: talleres de alimentación saludable. Indicador oficial de EPVSA seleccionado para medir el objetivo del Plan de Mayores; no confundir adherencia mediterránea con cualquier dieta saludable. No extrapolar la referencia de 65–74 al total de 55 y más años.", true),
+    pair("ENV-L-OE3.1", "mayores:OE1.1", "mayores:I1", "Zagra · población de 55 y más años", "Encuesta Europea de Salud 2014 / ENS 2017, según ficha del Plan de Mayores; replicar pregunta, codificación y grupo de 55 y más años.", "Actuación local propuesta: paseos y ejercicio adaptado con los recursos deportivos municipales. Comparar solo el mismo tramo de edad."),
+    pair("Mayores · OE1.2", "mayores:OE1.2", "epvsa-indicadores:I1.1.5", "Zagra · población de 55 y más años", "VI EAS 2023, variable Predimed_R3: % con puntuación ≥9 en el cuestionario de adherencia a la dieta mediterránea. Andalucía, 65–74 años: 25,8 % (Informe de seguimiento EPVSA 2024–2025, pp. 12–13). Comparar por los mismos tramos de edad.", "Actuación local propuesta: talleres de alimentación saludable. Indicador oficial de EPVSA seleccionado para medir el objetivo del Plan de Mayores; no confundir adherencia mediterránea con cualquier dieta saludable. No extrapolar la referencia de 65–74 al total de 55 y más años.", true),
   ]),
   block("Bienestar emocional y salud mental", "Promoción de la salud mental", "sns-salud-mental:2.1", "C2 · R1: bienestar emocional (84,8 %) y descanso (65,8 %) entre quienes respondieron a la consulta local; no son prevalencias poblacionales.", [
-    pair("PESMA-A · OE1", "pesma-a:OE01", "pesma-a:OE1.I2", "Encuesta Andaluza de Salud 2023 · IBSE de Bericat, población >16 años. Referencia global: 75,94 puntos (mujeres 73,98; hombres 78,01). Aplicar instrumento y cálculo originales.", "Actuación local propuesta: encuentros y actividades de bienestar emocional. Desglosar por sexo y edad si el tamaño lo permite; no mide trastornos.", true),
-    pair("EPVSA · OE1.3", "epvsa:OE1.3", "epvsa-indicadores:I1.3.3", "VI EAS 2023, variable P33A: porcentaje de personas adultas que afirman que las horas que duermen les permiten descansar lo suficiente. Andalucía: 78,3 %; 75 y más años: 68,6 % (Informe de seguimiento EPVSA 2024–2025, pp. 18–19). Comparar por edad y sexo.", "Actuación local propuesta: actividades comunitarias de promoción de hábitos de descanso en población adulta, especialmente mayores. El indicador mide suficiencia percibida del descanso; no cuantifica por separado las horas de sueño.", true),
+    pair("Soledades · OE2.2", "marco-soledades:2.2", "marco-soledades:I-reuniones-amigos", "Zagra · población de 16 y más años", "INE · ECV 2022, módulo Calidad de Vida, PMV10.3: porcentaje de personas de 16 y más años que nunca se reúnen con amigos no convivientes. Andalucía 8,0 %; España 7,1 %. Replicar pregunta y tratamiento de respuestas según INE.", "Actuación local propuesta: encuentros y actividades sociales accesibles con asociaciones y recursos municipales. Mide frecuencia real de encuentros, distinta de disponibilidad de ayuda; no mide todo el sentido de pertenencia.", true),
+    pair("EPVSA · OE1.3", "epvsa:OE1.3", "epvsa-indicadores:I1.3.3", "Zagra · población adulta, especialmente mayores", "VI EAS 2023, variable P33A: porcentaje de personas adultas que afirman que las horas que duermen les permiten descansar lo suficiente. Andalucía: 78,3 %; 75 y más años: 68,6 % (Informe de seguimiento EPVSA 2024–2025, pp. 18–19). Comparar por edad y sexo.", "Actuación local propuesta: actividades comunitarias de promoción de hábitos de descanso en población adulta, especialmente mayores. El indicador mide suficiencia percibida del descanso; no cuantifica por separado las horas de sueño.", true),
   ]),
-  block("Bienestar emocional y salud mental", "Prevención comunitaria y activos", "sns-salud-mental:2.2", "C2 · R1 y C7 · R7: bienestar emocional priorizado y tres activos validados; aprovechar los recursos comunitarios para la prevención.", [
-    pair("EPVSA · OE1.7", "epvsa:OE1.7", "epvsa:I1.7.1.a", "DGSPOF / registro corporativo del SSPA según EPVSA, indicador 1.7.1. Comparar número de recomendaciones en el mismo ámbito asistencial y periodos equivalentes.", "Propuesta compartida con Atención Primaria: difundir y facilitar la recomendación de activos. Acordar responsable y confirmar registro SAS; no atribuir al municipio decisiones clínicas ni comparar recuentos de ámbitos desiguales.", true),
-    pair("Soledades · OE2.3", "marco-soledades:2.3", "marco-soledades:I-posibilidad-ayuda", "INE · ECV 2022, módulo Calidad de Vida, pregunta PMV4 (PW180): % de personas de 16 y más años que responden afirmativamente sobre ayuda de familiares, amistades, vecinos o conocidos fuera del hogar (moral, material o económica). Andalucía 93,3 %; España 93,1 %.", "Actuación local propuesta: encuentros y redes vecinales de apoyo mutuo con asociaciones. Mide disponibilidad de apoyo social, no estructura de las redes. Comparar misma pregunta, edades y población; no requiere registros sanitarios.", true),
+  block("Bienestar emocional y salud mental", "Identificación, mapeo y recomendación de activos", "sns-salud-mental:2.2", "C2 · R1 y C7 · R7: tres activos validados; ampliar y actualizar su identificación y facilitar su uso comunitario y sanitario para el bienestar emocional.", [
+    pair("EPVSA · P04 O4", "epvsa-p04:O4", "esca:I2.1.2.1", "Zagra · Grupo Motor y UGC de referencia", "ESCA, tabla 32: % de UGC con mapa actualizado (numerador: UGC con mapa actualizado; denominador: UGC evaluadas). Registro de mapas y confirmación de la UGC. Una UGC: sí/no; comparar la cobertura entre UGC y periodos equivalentes.", "Mapear y actualizar anualmente los activos de Zagra con Atención Primaria (ESCA, LA 2.1.2). Utilizar el sistema de registro disponible, no crear uno regional. Validar el mapa conjuntamente; el mapa municipal no equivale por sí solo al de toda la UGC.", true),
+    pair("EPVSA · OE1.7", "epvsa:OE1.7", "esca:I2.2.A", "Zagra · ciudadanía, asociaciones, Ayuntamiento y Atención Primaria", "ESCA, tabla 32: profesionales que recomiendan activos / profesionales evaluados × 100. Registro de la UGC y criterios comunes de periodo y perfiles. No limitarlo a medicina. Comparar porcentajes de igual ámbito y definición.", "Recomendación sanitaria y social/comunitaria (EPVSA P04, objetivo 2 y medida 6): consultorio, asociaciones y servicios municipales. Registrar por separado la recomendación comunitaria; el indicador ESCA mide profesionales sanitarios, no toda la recomendación social. Compromiso de la UGC a acordar.", true),
   ]),
 ];
 
@@ -99,7 +100,7 @@ export function initialZagraSelection(): Set<string> {
 export function formatZagraSelection(selection: ReadonlySet<string>): string {
   return [
     "# Zagra · propuesta técnica del Grupo Motor · 17/12/2026",
-    "Selección de trabajo. No constituye acta ni modifica el Plan registrado.",
+    "Selección de trabajo. No constituye acta ni modifica el Plan registrado. Los enunciados son literales de sus marcos; toda la aplicación del Plan se limita a Zagra.",
     ...ZAGRA_PROPOSAL_LINES.flatMap((line, li) => [
       `\n## Línea ${li + 1}. ${line.line}`,
       ...line.blocks.flatMap((block, gi) => [
@@ -111,6 +112,7 @@ export function formatZagraSelection(selection: ReadonlySet<string>): string {
           `- Selección: ${selection.has(item.code) ? "Marcado" : "No marcado"}`,
           `- Referencia: ${item.code}`,
           `- Documento de procedencia del objetivo: ${item.source}`,
+          `- Ámbito de aplicación local: ${item.localScope}`,
           `- **Indicador oficial:** ${item.indicator?.title}`,
           `- Documento de procedencia del indicador: ${item.indicator?.source}`,
           `- Fuente de medición y comparación: ${item.indicator?.comparison}`,

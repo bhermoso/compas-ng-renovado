@@ -27,7 +27,7 @@ describe("Propuesta del Grupo Motor de Zagra", () => {
 
 it("exporta una jerarquía inequívoca de líneas, objetivos generales, específicos e indicadores", async () => {
   const { formatZagraSelection, initialZagraSelection } = await import("../src/application/process/zagraMeetingPresentation");
-  const selection = initialZagraSelection(); selection.delete("PESMA-A · OE1");
+  const selection = initialZagraSelection(); selection.delete("Soledades · OE2.2");
   const markdown = formatZagraSelection(selection);
   expect(markdown.match(/^## Línea /gm)).toHaveLength(2);
   expect(markdown.match(/^### Objetivo general /gm)).toHaveLength(4);
@@ -60,16 +60,22 @@ it("selecciona las parejas oficiales de resultado o cobertura revisadas, no los 
   const mappings = [
     ["mayores:OE5.1", "mayores:I12"], ["mayores:P5.2.O1", "mayores:P5.2.I-voluntariado"],
     ["mayores:OE1.1", "mayores:I1"], ["mayores:OE1.2", "epvsa-indicadores:I1.1.5"],
-    ["pesma-a:OE01", "pesma-a:OE1.I2"], ["epvsa:OE1.3", "epvsa-indicadores:I1.3.3"],
-    ["epvsa:OE1.7", "epvsa:I1.7.1.a"], ["marco-soledades:2.3", "marco-soledades:I-posibilidad-ayuda"],
+    ["marco-soledades:2.2", "marco-soledades:I-reuniones-amigos"], ["epvsa:OE1.3", "epvsa-indicadores:I1.3.3"],
+    ["epvsa-p04:O4", "esca:I2.1.2.1"], ["epvsa:OE1.7", "esca:I2.2.A"],
   ];
   expect(pairs.map(p => [p.title, p.indicator?.title])).toEqual(mappings.map(([o,i]) => [STRATEGIC_REPERTOIRE.find(e => e.id === o)?.text, STRATEGIC_REPERTOIRE.find(e => e.id === i)?.text]));
   expect(pairs.every(p => !/prestación.*dependencia/i.test(p.title))).toBe(true);
   expect(mappings.every(([o]) => STRATEGIC_REPERTOIRE.find(e => e.id === o)?.kind !== "linea-accion")).toBe(true);
   expect(pairs[3].indicator?.comparison).toContain("25,8 %");
   expect(pairs[3].indicator?.comparison).toContain("Predimed_R3");
-  expect(pairs[7].indicator?.comparison).toContain("93,3 %");
-  expect(pairs[7].indicator?.comparison).toContain("PW180");
+  expect(pairs[6].indicator?.comparison).toContain("UGC con mapa actualizado");
+  expect(pairs[6].indicator?.caution).toContain("ESCA, LA 2.1.2");
+  expect(pairs[7].indicator?.caution).toContain("social/comunitaria");
+  expect(pairs[7].indicator?.caution).toContain("no toda la recomendación social");
+  expect(ZAGRA_PROPOSAL_BLOCKS[3].title).toBe("Identificación, mapeo y recomendación de activos");
+  expect(pairs[4].indicator?.comparison).toContain("8,0 %");
+  expect(pairs[4].indicator?.comparison).toContain("PMV10.3");
+  expect(pairs.every(p => p.localScope?.startsWith("Zagra ·"))).toBe(true);
   expect(pairs[5].indicator?.comparison).toContain("P33A");
   expect(pairs[5].indicator?.comparison).toContain("68,6 %");
   expect(pairs.every(p => !/infancia|adolescencia|profesorado|escolar/i.test(p.title))).toBe(true);

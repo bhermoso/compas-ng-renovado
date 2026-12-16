@@ -18,7 +18,7 @@ export function ZagraProposalTree({ selection, onChange }: { selection: Readonly
       <button type="button" className="primary-button" onClick={() => downloadZagraSelection(selection)}>Descargar propuesta y selección</button>
     </header>
     <div className="zpt__stats" aria-label="Estructura de la propuesta"><span><b>2</b> líneas</span><span><b>4</b> objetivos generales</span><span><b>{selection.size}/8</b> específicos seleccionados</span><span><b>8</b> indicadores oficiales</span></div>
-    <p className="zpt__note">Propuesta técnica pendiente de acuerdo. Cada específico se establece respecto al objetivo general local y conserva el nivel, el texto y la procedencia de su fuente. Las marcas son de trabajo: no modifican el Plan registrado.</p>
+    <p className="zpt__note">Propuesta técnica pendiente de acuerdo. Los enunciados reproducen literalmente sus marcos de procedencia; la aplicación de cada objetivo se limita al municipio de Zagra, según el ámbito local indicado. Las marcas son de trabajo: no modifican el Plan registrado.</p>
     {ZAGRA_PROPOSAL_LINES.map((line, li) => <details className="zpt__line" key={line.line} open>
       <summary><span className="zpt__level">Línea {li + 1}</span><strong>{line.line}</strong></summary>
       <div className="zpt__branches">
@@ -32,7 +32,8 @@ export function ZagraProposalTree({ selection, onChange }: { selection: Readonly
                   const next = new Set(selection); if (event.target.checked) next.add(item.code); else next.delete(item.code); onChange(next);
                 }}/><span>Objetivo específico {li + 1}.{gi + 1}.{si + 1} <small> · {item.code}</small></span></label>
                 <h3>{item.title}</h3>
-                <p><b>Marco de procedencia:</b> {item.source}</p>
+                <p><b>Marco de procedencia del objetivo literal:</b> {item.source}</p>
+                <p><b>Ámbito de aplicación local:</b> {item.localScope}</p>
               </header>
               {item.indicator && <div className="zpt__indicator">
                 <h4>Indicador</h4>

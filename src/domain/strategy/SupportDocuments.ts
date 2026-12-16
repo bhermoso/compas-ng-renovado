@@ -64,6 +64,14 @@ export const SUPPORT_DOCUMENTS: readonly SupportDocument[] = Object.freeze([
     location: { kind: "compas", path: "docs/source-material/strategic-frameworks/P03_Sanitario_2abril2024.pdf" },
   },
   {
+    id: "epvsa-p04",
+    shortName: "EPVSA · P04 activos para la salud",
+    title: "Identificación y dinamización de activos para la salud",
+    issuer: "Consejería de Salud y Consumo, Junta de Andalucía",
+    period: "Versión de 02/04/2024",
+    location: { kind: "compas", path: "docs/source-material/strategic-frameworks/P04_Activo_2abril2024.pdf" },
+  },
+  {
     id: "epvsa-seguimiento",
     shortName: "EPVSA · seguimiento 2024–2025",
     title: "Informe de seguimiento anual de la Estrategia de Promoción de una Vida Saludable en Andalucía",
