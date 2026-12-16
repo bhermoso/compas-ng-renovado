@@ -1,4 +1,4 @@
-import { EMOTIONAL_WELLBEING_MODULE, LITERAL_AGING_MODULE } from "../../domain/action-plan-catalog/ActionPlanCatalog";
+import { zagraMeetingSlides, zagraCatalogSlides } from "../../application/process/zagraMeetingPresentation";
 import { useMemo, useState } from "react";
 import {
   PROCESS_MILESTONE_KINDS, milestoneKindLabel, sortMilestones,
@@ -35,74 +35,10 @@ function shortDate(iso: string): string {
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric" });
 }
 
-function zagraMeetingSlides(slides: Slide[]): Slide[] {
-  const cover = slides.find(slide => slide.type === "cover");
-  if (!cover || cover.municipality !== "Zagra") return [];
-  return [
-    cover,
-    { type: "journey", items: [
-      { label: "Diagnóstico", detail: "Informe de salud y participación local" },
-      { label: "Perfil", detail: cover.validatedAt ? "Validación técnica registrada" : "Consultar el estado del Perfil vigente" },
-      { label: "28 de octubre", detail: "Acuerdo del Grupo Motor sobre las dos líneas" },
-      { label: "17 de diciembre", detail: "Selección de objetivos del Plan de Acción" },
-    ] },
-    { type: "figures", eyebrow: "Perfil de Salud Local", title: "Edad y convivencia en Zagra", source: "Perfil 0.10.0. Los hogares unipersonales describen convivencia. La soledad percibida se mide por separado.",
-      figures: [
-        { id: "edad", value: "23,49", unit: "% de habitantes", title: "Población de 65 años o más", period: "2025", source: "", comparisons: [] },
-        { id: "convivencia", value: "33,40", unit: "% de hogares", title: "Hogares unipersonales", period: "2024", source: "", comparisons: [] },
-      ],
-    },
-    { type: "figures", eyebrow: "Perfil · conclusiones y recomendaciones", title: "De los hallazgos a la acción local", source: "Perfil 0.10.0 · C1–C3 y C7 · R1–R3 y R7",
-      figures: [
-        { id: "escucha", value: "C2", unit: "Consulta local", title: "El bienestar emocional fue la primera preferencia entre quienes participaron", period: "R1 · Contrastar necesidades y apoyos", source: "", comparisons: [] },
-        { id: "actividad", value: "C3", unit: "Consulta local", title: "Actividad física, alimentación y descanso también recibieron respaldo", period: "R2–R3 · Contrastar posibilidades y barreras", source: "", comparisons: [] },
-        { id: "apoyos", value: "C7", unit: "Recursos documentados", title: "Asociación de Mujeres ZAHRA, complejo deportivo municipal y Punto Vuela", period: "R7 · Confirmar qué puede aportar cada uno", source: "", comparisons: [] },
-      ],
-    },
-    { type: "figures", eyebrow: "Líneas ya acordadas", title: "Objetivos de partida para el Plan", source: "Propuestas para la sesión · catálogo de COMPÁS",
-      figures: [
-        { id: "ENV-L-OE3.1", value: "ENV-L-OE3.1", unit: "Envejecimiento saludable", title: "Incrementar la práctica de ejercicio físico en personas mayores de 55 años", period: "", source: "", comparisons: [] },
-        { id: "BEM-OE4.1", value: "BEM-OE4.1", unit: "Bienestar emocional y salud mental", title: "Actualizar anualmente el mapa de activos para la salud de cada UGC", period: "", source: "", comparisons: [] },
-      ],
-    },
-    ...[LITERAL_AGING_MODULE, EMOTIONAL_WELLBEING_MODULE].flatMap(module =>
-      module.generalObjectives.map((general): Slide => ({
-        type: "objective-block",
-        line: module.title,
-        title: general.thematicBlockName ?? `${general.displayCode ?? general.code} · ${general.title}`,
-        objectives: general.specificObjectives.map(objective => {
-          const code = objective.displayCode ?? objective.code;
-          return { code, title: objective.title, recommended: code === "ENV-L-OE3.1" || code === "BEM-OE4.1" };
-        }),
-      })),
-    ),
-    { type: "figures", eyebrow: "Cuadro de mando · Envejecimiento saludable", title: "Cómo seguir el objetivo de ejercicio", source: "Plan de mayores · Ficha de ENV-L-I3.1. La primera medición puede hacerse después de acordar el Plan.",
-      figures: [
-        { id: "indicador-ejercicio", value: "%", unit: "ENV-L-I3.1", title: "Práctica de actividad física regular en el tiempo libre entre la población andaluza de 55 y más años", period: "Para Zagra, aplicar el mismo instrumento y codificación a la población municipal.", source: "", comparisons: [] },
-        { id: "herramienta-ejercicio", value: "Anual", unit: "Periodicidad de referencia", title: "Encuesta Europea de Salud 2014 o Encuesta Nacional de Salud 2017", period: "Acordar quién recoge las respuestas válidas y cuándo se hace el primer corte.", source: "", comparisons: [] },
-      ],
-    },
-    { type: "figures", eyebrow: "Cuadro de mando · Bienestar emocional y salud mental", title: "Cómo seguir el mapa de activos", source: "ESCA · EPVSA, programa P04 · Ficha de BEM-I4.1. El recuento acumulado por sí solo no acredita una actualización anual.",
-      figures: [
-        { id: "indicador-activos", value: "N.º", unit: "BEM-I4.1", title: "Número acumulativo de activos registrados y validados en el mapa de activos para la salud de Andalucía", period: "Para el seguimiento local, acordar el ámbito y contar activos únicos.", source: "", comparisons: [] },
-        { id: "herramienta-activos", value: "Anual", unit: "Corte propuesto", title: "Localiza Salud y registro de activos del Plan", period: "Acordar quién coteja las fichas y cómo se tratan las bajas y los cambios de estado.", source: "", comparisons: [] },
-      ],
-    },
-    { type: "figures", eyebrow: "Grupo Motor de Zagra · 17 de diciembre", title: "Una hora para cerrar la selección", source: "Guion de trabajo · Proceso de Zagra",
-      figures: [
-        { id: "recorrido", value: "10", unit: "minutos", title: "Recapitular el recorrido", period: "", source: "", comparisons: [] },
-        { id: "perfil", value: "15", unit: "minutos", title: "Revisar la selección del Perfil", period: "", source: "", comparisons: [] },
-        { id: "objetivos", value: "20", unit: "minutos", title: "Aceptar o cambiar los objetivos", period: "", source: "", comparisons: [] },
-        { id: "cierre", value: "15", unit: "minutos", title: "Cerrar el acta y descargar el Plan", period: "", source: "", comparisons: [] },
-      ],
-    },
-  ];
-}
-
 export function ProcessPanel({ milestones, slides, historicalSlides, authorName, onChange, savedPresentation, onSavePresentation, onGoToCycle, section }: ProcessPanelProps) {
   const [draft, setDraft] = useState(EMPTY);
   const [error, setError] = useState<string | null>(null);
-  const [presenting, setPresenting] = useState<"historical" | "current" | "meeting" | "zagra-meeting" | null>(null);
+  const [presenting, setPresenting] = useState<"historical" | "current" | "meeting" | "zagra-meeting" | "zagra-catalog" | null>(null);
   const [savingPresentation, setSavingPresentation] = useState(false);
   const [presentationMessage, setPresentationMessage] = useState("");
   const [presentationError, setPresentationError] = useState("");
@@ -152,6 +88,7 @@ export function ProcessPanel({ milestones, slides, historicalSlides, authorName,
     <div className="process-panel process-panel--presentation">
       {meetingSlides.length > 0 && <button type="button" className="primary-button" onClick={() => setPresenting("zagra-meeting")}>Presentar la reunión del Grupo Motor · {meetingSlides.length} diapositivas</button>}
       <button type="button" className={meetingSlides.length ? "secondary-button" : "primary-button"} onClick={() => setPresenting("current")}>{meetingSlides.length ? `Consultar el recorrido completo · ${slides.length} diapositivas` : "Presentar el recorrido y la próxima reunión"}</button>
+      {meetingSlides.length > 0 && <button type="button" className="secondary-button" onClick={() => setPresenting("zagra-catalog")}>Consultar todos los bloques y objetivos del catálogo vigente</button>}
       {!meetingSlides.length && slides.some(slide => slide.type === "meeting") && <button type="button" className="secondary-button" onClick={() => setPresenting("meeting")}>
         Ir a la próxima reunión
       </button>}
@@ -186,7 +123,7 @@ export function ProcessPanel({ milestones, slides, historicalSlides, authorName,
       </div>}
       {presenting && (
         <ProcessPresentation
-          slides={presenting === "zagra-meeting" ? meetingSlides : presenting === "historical" && historicalSlides ? historicalSlides : slides}
+          slides={presenting === "zagra-meeting" ? meetingSlides : presenting === "zagra-catalog" ? zagraCatalogSlides() : presenting === "historical" && historicalSlides ? historicalSlides : slides}
           initialIndex={presenting === "meeting" ? slides.findIndex(slide => slide.type === "meeting-page" || slide.type === "meeting") : 0}
           onClose={() => setPresenting(null)}
           onGoToCycle={() => { setPresenting(null); onGoToCycle(); }}

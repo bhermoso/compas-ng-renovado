@@ -257,3 +257,34 @@
 .pp-journey__facts { margin: 0; display: grid; gap: .75em; font-size: var(--fs-xl); line-height: 1.4; }
 .pp-journey__facts dt { font-weight: 700; }
 .pp-journey__facts dd { margin: 0; }
+
+/* Guion de decisión: los textos del repertorio y sus indicadores permanecen juntos. */
+.pp-proposal { gap: 14px; padding-top: 40px; padding-bottom: 82px; }
+.pp-proposal h2 { font-size: 41px; }
+.pp-proposal__general { display: grid; gap: 5px; font-size: 23px; line-height: 1.26; }
+.pp-proposal__general small, .pp-proposal__body small { font-size: 17px; line-height: 1.28; color: var(--texto-terciario, #64748b); }
+.pp-proposal__pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; min-height: 0; flex: 1; align-items: stretch; }
+.pp-proposal__pair { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-content: start; gap: 12px; padding: 18px; cursor: pointer; }
+.pp-proposal__pair.is-selected { background: #e8f4fa; }
+.pp-proposal__pair input { width: 23px; height: 23px; accent-color: var(--azul, #0074c8); margin-top: 3px; }
+.pp-proposal__body { display: flex; flex-direction: column; gap: 6px; min-width: 0; line-height: 1.28; }
+.pp-proposal__code { color: var(--azul-profundo, #1e3a5f); font-weight: 700; font-size: 16px; }
+.pp-proposal__objective { font-size: 23px; line-height: 1.24; }
+.pp-proposal__indicator { display: flex; flex-direction: column; gap: 7px; padding-top: 10px; margin-top: 5px; border-top: 1px solid #b7d3e2; font-size: 20px; line-height: 1.24; }
+.pp-proposal__indicator small { font-size: 17px; }
+.pp-proposal__catalog { display: grid; gap: 12px; overflow: auto; }
+.pp-proposal-review { justify-content: flex-start; gap: 18px; padding-top: 50px; }
+.pp-proposal-review__blocks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; }
+.pp-proposal-review__blocks .pp-figure { padding: 18px; font-size: 21px; }
+.pp-proposal-review__blocks small { font-size: 15px; color: var(--texto-terciario, #64748b); }
+.pp-proposal-review__count { font-size: 29px; font-weight: 700; color: var(--azul-profundo, #1e3a5f); }
+.pp-proposal-review ul { margin: 0; padding-left: 32px; font-size: 24px; line-height: 1.45; }
+.pp-proposal-review .pp-cta { align-self: flex-start; }
+/* La formulación literal de capital social es extensa: conservar su texto sin solapar el pie. */
+.pp-proposal { gap: 12px; padding-top: 34px; }
+.pp-proposal h2 { font-size: 38px; }
+.pp-proposal__general { font-size: 21px; line-height: 1.22; text-align: left; gap: 4px; }
+.pp-proposal__body { text-align: left; gap: 4px; }
+.pp-proposal__objective { font-size: 21px; line-height: 1.22; }
+.pp-proposal__general small, .pp-proposal__body small, .pp-proposal__indicator small { font-size: 16px; line-height: 1.22; }
+.pp-proposal__indicator { gap: 5px; font-size: 19px; line-height: 1.22; padding-top: 8px; margin-top: 4px; }

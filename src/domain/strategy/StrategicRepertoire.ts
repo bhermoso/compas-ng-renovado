@@ -155,6 +155,17 @@ export const STRATEGIC_REPERTOIRE: readonly RepertoireEntry[] = Object.freeze([
   e("marco-soledades:I-soledad-general", "marco-soledades", "Sistema de seguimiento, indicador «Sentimiento de soledad de la población española en general»", "indicador", "Porcentaje de personas que dicen sentirse “Siempre” o “Casi siempre” solas. Tomando como referencia a la población española en general"),
   e("marco-soledades:I-soledad-65", "marco-soledades", "Sistema de seguimiento, indicador «Sentimiento de soledad de la población española de 65 y más años»", "indicador", "Porcentaje de personas que dicen sentirse “Siempre” o “Casi siempre” solas. Tomando como referencia a la población española de 65 y más años"),
 
+  // Fuentes de las parejas propuestas al Grupo Motor de Zagra (17/12/2026).
+  // El PDF de Mayores en P5_1 corrompe los dígitos en la extracción; cotejo visual público.
+  e("mayores:P5.1.OG4", "mayores", "Programa P5_1, objetivo general 4, pp. 136–137", "objetivo-general", "Establecer mecanismos y criterios para la detección, intervención, seguimiento y protección sobre la soledad no deseada y el aislamiento social entre las personas de 55 y más años residentes en Andalucía", "web"),
+  e("mayores:P5.1.I-deteccion", "mayores", "Programa P5_1, indicadores de resultados, pp. 136–137", "indicador", "N.º de personas de 55 y más años detectadas en situación de soledad no deseada, desagregado por sexo", "web"),
+  e("mayores:OE1.2", "mayores", "Apartado 7, objetivo estratégico 1.2; apartado 12.4.1, pp. 150–151", "objetivo-estrategico", "Mejorar hábitos de alimentación en personas mayores de 55 años"),
+  e("mayores:I2", "mayores", "Apartado 12.4.1, indicador 2, pp. 150–151", "indicador", "Consumo de frutas entre las personas de 55 y más años"),
+  e("marco-soledades:I-voluntariado-organizaciones", "marco-soledades", "Sistema de seguimiento, p. 65", "indicador", "Participación en actividades de voluntariado en organizaciones sin ánimo de lucro o benéficas"),
+  e("marco-soledades:I-posibilidad-ayuda", "marco-soledades", "Sistema de seguimiento, p. 65", "indicador", "Posibilidad de pedir ayuda a familiares, amigos o vecinos de la población española en 2022"),
+  e("esca:I2.1.2.1", "esca", "Tabla 32, indicador de proceso 2.1.2.1, p. 100", "indicador", "Porcentaje de UGC con mapa de activos actualizado"),
+  e("esca:I2.2.A", "esca", "Tabla 32, indicador de resultado 2.2.A, p. 100", "indicador", "Porcentaje de profesionales que realizan recomendación de activos y recursos comunitarios"),
+
   // ── Plan de Acción para la Prevención del Suicidio 2025–2027 ─────────────
   e("plan-suicidio-2025-2027:O4", "plan-suicidio-2025-2027", "Objetivos del Plan, objetivo 4", "objetivo-estrategico", "Reducir el estigma asociado a la conducta suicida"),
   e("plan-suicidio-2025-2027:O6", "plan-suicidio-2025-2027", "Objetivos del Plan, objetivo 6", "objetivo-estrategico", "Fortalecer el liderazgo y la participación multisectorial"),

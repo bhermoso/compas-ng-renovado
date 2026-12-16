@@ -191,7 +191,7 @@ function SlideView({ slide, onGoToCycle, step }: { slide: Slide; onGoToCycle: ()
           <p className="pp-wordmark">COMPÁS</p>
           <hr className="pp-rule" />
           <h1>{slide.municipality}</h1>
-          <p className="pp-cover__sub">Proceso local de salud{slide.province ? ` · ${slide.province}` : ""}</p>
+          <p className="pp-cover__sub">{slide.meetingLabel ?? `Proceso local de salud${slide.province ? ` · ${slide.province}` : ""}`}</p>
           {slide.profileTitle && <p className="pp-cover__profile">{slide.profileTitle}{slide.validatedAt ? ` · validado el ${longDate(slide.validatedAt)}` : ""}{slide.inReview && " · En revisión"}{slide.historical && " · Presentación de una revisión anterior"}</p>}
         </section>
       );
@@ -336,7 +336,7 @@ function SlideView({ slide, onGoToCycle, step }: { slide: Slide; onGoToCycle: ()
               </div>
             ))}
           </div>
-          <Foot>{`${slide.source}. Datos agregados por sección; no se atribuyen a personas, viviendas o calles.`}</Foot>
+          <Foot>{slide.participation ? slide.source : `${slide.source}. Datos agregados por sección; no se atribuyen a personas, viviendas o calles.`}</Foot>
         </section>
       );
     }
@@ -501,12 +501,16 @@ export function ProcessPresentation({ slides, onClose, onGoToCycle, initialIndex
     <div className="pp-root" ref={rootRef} role="dialog" aria-modal="true" aria-label="Presentación del proceso">
       <div className="pp-stage" ref={stageRef}>
         <div className="pp-frame" style={{ transform: `scale(${scale})` }}>
-          {current.type === "objective-block" ? <section className="pp-slide">
+          {current.type === "objective-block" ? <section className={`pp-slide${current.generalObjective ? " pp-proposal" : ""}`}>
             <p className="pp-eyebrow">{current.line}</p>
-            <h2 style={{fontSize: "clamp(28px, 3vw, 42px)"}}>{current.title}</h2>
-            <div style={{display: "grid", gap: 12, overflow: "auto"}}>
-              {current.objectives.map(objective => <label key={objective.code} className="pp-figure"
-                style={{display: "grid", gridTemplateColumns: "28px 1fr", gap: 14, padding: "14px 18px", cursor: "pointer", background: selection.has(objective.code) ? "#e8f4fa" : undefined}}>
+            <h2>{current.title}</h2>
+            {current.generalObjective && <div className="pp-proposal__general">
+              <strong>Objetivo general · {current.generalObjective}</strong>
+              <small>{current.generalSource}</small>
+              <small>{current.basis}</small>
+            </div>}
+            <div className={current.generalObjective ? "pp-proposal__pairs" : "pp-proposal__catalog"}>
+              {current.objectives.map(objective => <label key={objective.code} className={`pp-figure pp-proposal__pair${selection.has(objective.code) ? " is-selected" : ""}`}>
                 <input type="checkbox" checked={selection.has(objective.code)}
                   onChange={event => {
                     const checked = event.target.checked;
@@ -517,12 +521,41 @@ export function ProcessPresentation({ slides, onClose, onGoToCycle, initialIndex
                       return next;
                     });
                   }} />
-                <span style={{fontSize: 24, lineHeight: 1.35}}>
-                  <strong>{objective.code}</strong> · {objective.title}
-                </span>
+                <div className="pp-proposal__body">
+                  <span className="pp-proposal__code">{objective.code}{objective.catalogChange && " · Actualización de catálogo propuesta"}</span>
+                  <strong className="pp-proposal__objective">{objective.title}</strong>
+                  {objective.source && <small>{objective.source}</small>}
+                  {objective.indicator && <div className="pp-proposal__indicator">
+                    <span className="pp-proposal__code">Indicador oficial</span>
+                    <strong>{objective.indicator.title}</strong>
+                    <small>{objective.indicator.source}</small>
+                    <span>{objective.indicator.comparison}</span>
+                    <small>{objective.indicator.caution}</small>
+                  </div>}
+                </div>
               </label>)}
             </div>
-            <p className="pp-src">Selección de trabajo · {selection.size} marcados en total · Registrar el acuerdo final en el Plan de Acción.</p>
+            <p className="pp-src">{current.generalObjective ? "Propuesta técnica · textos literales del repertorio · " : "Consulta de catálogo · "}{selection.size} marcados en total. Las marcas no modifican el expediente.</p>
+          </section> : current.type === "proposal-review" ? <section className="pp-slide pp-proposal-review">
+            <p className="pp-eyebrow">{current.subtitle}</p>
+            <h2>{current.title}</h2>
+            <div className="pp-proposal-review__blocks">
+              {slides.filter((s): s is Extract<Slide, { type: "objective-block" }> => s.type === "objective-block").map(block => {
+                const selected = block.objectives.filter(item => selection.has(item.code));
+                return <div className="pp-figure" key={block.title}><small>{block.line}</small><strong>{block.title}</strong><span>{selected.length} de {block.objectives.length} específicos</span></div>;
+              })}
+            </div>
+            <div className="pp-proposal-review__count">{selection.size} objetivos específicos marcados · {selection.size === 8 ? "Propuesta completa" : "Selección modificada"}</div>
+            <ul>{current.notes.map(note => <li key={note}>{note}</li>)}</ul>
+            <button type="button" className="pp-cta" onClick={() => {
+              const content = ["# Zagra · selección de trabajo del Grupo Motor · 17/12/2026", "No constituye acta ni modifica el Plan de Acción.", ...slides.flatMap(slide => slide.type === "objective-block" ? [
+                `\n## ${slide.line} — ${slide.title}`, slide.generalObjective ?? "", slide.generalSource ?? "", ...slide.objectives.map(item => [
+                  `- [${selection.has(item.code) ? "x" : " "}] ${item.code} — ${item.title}`, item.source ?? "", item.indicator ? `  Indicador: ${item.indicator.title}\n  Fuente: ${item.indicator.source}\n  Comparación: ${item.indicator.comparison}\n  Límite: ${item.indicator.caution}` : "", item.catalogChange ? "  Pendiente de incorporar la pareja al catálogo del Plan." : "",
+                ].filter(Boolean).join("\n")),
+              ] : [])].join("\n");
+              const url = URL.createObjectURL(new Blob([content], { type: "text/markdown;charset=utf-8" }));
+              const anchor = document.createElement("a"); anchor.href = url; anchor.download = "Zagra-seleccion-grupo-motor-2026-12-17.md"; anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }}>Descargar selección de trabajo</button>
           </section> : <SlideView slide={current} onGoToCycle={leaveToCycle} step={step} />}
         </div>
       </div>

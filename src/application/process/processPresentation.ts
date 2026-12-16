@@ -35,15 +35,16 @@ export interface Figure {
 export interface TimelineItem { date: string; kindLabel: string; title: string; kind: ProcessMilestoneKind | "validacion"; }
 
 export type Slide =
-  | { type: "cover"; municipality: string; province?: string; profileTitle?: string; validatedAt?: string; inReview?: boolean; historical?: boolean }
-  | { type: "objective-block"; line: string; title: string; objectives: Array<{ code: string; title: string; recommended: boolean }> }
+  | { type: "cover"; municipality: string; province?: string; profileTitle?: string; meetingLabel?: string; validatedAt?: string; inReview?: boolean; historical?: boolean }
+  | { type: "objective-block"; line: string; title: string; generalObjective?: string; generalSource?: string; basis?: string; objectives: Array<{ code: string; title: string; recommended: boolean; source?: string; indicator?: { title: string; source: string; comparison: string; caution: string }; catalogChange?: boolean }> }
+  | { type: "proposal-review"; title: string; subtitle: string; notes: string[] }
   | { type: "journey"; items: Array<{ label: string; detail: string }> }
   | { type: "meeting"; meeting: ProcessMeeting; historicalSource?: string }
   | { type: "timeline"; items: TimelineItem[]; page?: number; pages?: number }
   | { type: "figures"; eyebrow: string; title: string; figures: Figure[]; source: string }
   | { type: "comparison"; eyebrow: string; title: string; rows: Figure[]; source: string }
   | { type: "pairs"; eyebrow: string; title: string; rows: Array<{ title: string; women: Figure; men: Figure }>; source: string }
-  | { type: "sections"; eyebrow: string; title: string; unit: string; period: string; bars: Array<{ section: string; value: number; label: string }>; source: string }
+  | { type: "sections"; eyebrow: string; title: string; unit: string; period: string; bars: Array<{ section: string; value: number; label: string }>; source: string; participation?: boolean }
   | { type: "ibse"; n: number; nValid: number; factors: Array<{ label: string; value: number }>; strata: Array<{ label: string; nValid: number; mean: number }>; highlights: Figure[]; source: string }
   | { type: "sample"; cells: Array<{ ageBand: string; male: number; female: number }>; assigned: number; source: string }
   | { type: "tripyramid"; assessment: SampleQualityAssessment; focusBands: string[]; source: string }
