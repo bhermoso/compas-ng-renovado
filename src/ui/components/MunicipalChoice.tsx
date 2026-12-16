@@ -33,6 +33,7 @@ const day = (iso: string) => iso.slice(0, 10).split("-").reverse().join("/");
 
 function basisText(offer: MunicipalChoiceOffer) {
   const n = offer.lines.length;
+  if (offer.proposalVersion) return `Propuesta única de Plan de Acción de Zagra · ${selectionCounts(offer.lines)}. Las marcas son de trabajo; no constituyen aprobación del Plan.`;
   if (offer.basis === "grupo-motor") {
     return `Modalidad de preselección del Grupo Motor y consulta popular. ${n === 1
       ? "El Grupo Motor adoptó una línea en su priorización y la consulta ofrece solo esa línea."
@@ -97,11 +98,12 @@ export function MunicipalChoiceBallot({ lines, askLines = lines.length > 1 }: { 
     {askLines && <p className="mce-ballot__question">{q.lines} <span>{q.linesNote}</span></p>}
     {lines.map(line => <fieldset key={line.moduleId} className="mce-ballot__line">
       <legend>{line.title}</legend>
-      {askLines ? box(line.moduleId, line.strategicObjective) : <p className="mce-ballot__strategic">{line.strategicObjective}</p>}
+      {askLines ? box(line.moduleId, line.strategicObjective || line.title) : line.strategicObjective && <p className="mce-ballot__strategic">{line.strategicObjective}</p>}
       {line.strategicSource && <p className="panel-note">{line.strategicSource}</p>}
       {line.generals.length > 0 && (!askLines || implied.has(line.moduleId)) && <>
         <p className="mce-ballot__question">{q.generals(line.title)} <span>{q.generalsNote}</span></p>
         <ul>{line.generals.map(general => <li key={general.code}>
+          {general.blockTitle && <p className="mce-select__strategic"><strong>{general.blockTitle}</strong></p>}
           {box(general.code, general.label)}
           {implied.has(general.code) && general.specifics.length > 0 && <>
             <p className="mce-ballot__question">{q.specifics(general.label)} <span>{q.specificsNote}</span></p>
@@ -173,17 +175,29 @@ export function MunicipalChoiceResults({ consultation, result }: { consultation:
 }
 
 /** Árbol de lo que se puede preguntar: líneas, objetivo estratégico, generales y específicos con su indicador. */
-export function MunicipalChoiceSelector({ lines, marked, onChange, disabled, proposal }: {
+export function MunicipalChoiceSelector({ lines, marked, onChange, disabled, proposal, specificSelection = false }: {
   lines: readonly MunicipalChoiceLine[];
   marked: ReadonlySet<string>;
   onChange: (marked: Set<string>) => void;
   disabled?: boolean;
   /** Propuesta de partida según la tabla de correspondencias validada (§15 bis). */
   proposal?: ProposedMarks;
+  /** En la propuesta única de Zagra, marcar un padre marca todos sus específicos. */
+  specificSelection?: boolean;
 }) {
   const implied = impliedMarks(lines, marked);
-  const toggle = (code: string, checked: boolean) =>
-    onChange(checked ? new Set([...implied, code]) : unmark(lines, implied, code));
+  const toggle = (code: string, checked: boolean) => {
+    if (!specificSelection) {
+      onChange(checked ? new Set([...implied, code]) : unmark(lines, implied, code));
+      return;
+    }
+    const line = lines.find(l => l.moduleId === code);
+    const general = lines.flatMap(l => l.generals).find(g => g.code === code);
+    const codes = line ? line.generals.flatMap(g => g.specifics.map(s => s.code)) : general ? general.specifics.map(s => s.code) : [code];
+    const next = new Set(marked);
+    for (const id of codes) if (checked) next.add(id); else next.delete(id);
+    onChange(next);
+  };
   const box = (code: string, label: string, className = "") => <label className={`mce-select__choice ${className}`}>
     <input type="checkbox" checked={implied.has(code)} disabled={disabled} onChange={event => toggle(code, event.currentTarget.checked)} /> <span>{label}</span>
     {proposal?.marked.has(code) && <small className="mce-select__reason">Propuesta: {(proposal.reasons.get(code) ?? []).join(", ")}</small>}
@@ -198,12 +212,16 @@ export function MunicipalChoiceSelector({ lines, marked, onChange, disabled, pro
       <legend>{box(line.moduleId, line.title, "mce-select__choice--line")}</legend>
       {line.strategicObjective && <p className="mce-select__strategic"><strong>Objetivo estratégico.</strong> {line.strategicObjective}</p>}
       <ul>{line.generals.map(general => <li key={general.code}>
+        {general.blockTitle && <p className="mce-select__strategic"><strong>{general.blockTitle}</strong></p>}
         {box(general.code, general.label, "mce-select__choice--general")}
         {general.source && <small className="panel-note">{general.source}</small>}
         {general.specifics.length > 0 && <ul>{general.specifics.map(specific => <li key={specific.code}>
           {box(specific.code, specific.label)}
           {specific.source && <small className="panel-note">{specific.source}</small>}
+          {specific.localScope && <small className="panel-note">Ámbito local: {specific.localScope}</small>}
           {specific.indicator && <p className="mce-select__indicator">Indicador: {specific.indicator}{specific.indicatorSource && <> · {specific.indicatorSource}</>}</p>}
+          {specific.comparison && <small className="panel-note">Fuente de medición y comparación: {specific.comparison}</small>}
+          {specific.caution && <small className="panel-note">Alcance: {specific.caution}</small>}
         </li>)}</ul>}
       </li>)}</ul>
     </fieldset>)}
@@ -224,7 +242,7 @@ function selectionCounts(lines: readonly MunicipalChoiceLine[]) {
  */
 export function MunicipalChoiceSpace({
   municipalityId, municipalityName, profile, offer, blockedReason, consultations, onSave, onOpenManager, onOpenGroupMotorDecision, approvalSlot,
-  lineSources = {}, decision, proposal, proposalBasis, correspondenceSlot,
+  lineSources = {}, decision, proposal, proposalBasis, correspondenceSlot, controlledSelection, onControlledSelectionChange,
 }: {
   municipalityId: string;
   municipalityName: string;
@@ -249,15 +267,21 @@ export function MunicipalChoiceSpace({
   proposalBasis?: { validatedBy: string; validatedAt: string };
   /** Edición de la tabla de correspondencias. */
   correspondenceSlot?: ReactNode;
+  /** La selección de la propuesta de Zagra se comparte con Plan y Proceso. */
+  controlledSelection?: ReadonlySet<string>;
+  onControlledSelectionChange?: (selection: Set<string>) => void;
 }) {
-  const current = currentMunicipalChoice(consultations, municipalityId, offer);
+  const defaultCurrent = currentMunicipalChoice(consultations, municipalityId, offer);
   // Una consulta nueva no parte con todo marcado (decisión del responsable, 09/12/2026): parte
   // de la propuesta de la tabla de correspondencias validada, o sin marcas si no la hay (§15 bis).
-  const [marked, setMarked] = useState<Set<string>>(() =>
-    current ? municipalChoiceCodes(current.lines) : new Set(proposal?.marked ?? []));
+  const [localMarked, setLocalMarked] = useState<Set<string>>(() =>
+    defaultCurrent ? municipalChoiceCodes(defaultCurrent.lines) : new Set(proposal?.marked ?? []));
+  const marked = controlledSelection ?? localMarked;
+  const setMarked = onControlledSelectionChange ?? setLocalMarked;
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const selection = offer ? municipalChoiceSelection(offer, marked) : undefined;
+  const current = offer?.proposalVersion ? currentMunicipalChoice(consultations, municipalityId, selection) : defaultCurrent;
   const approvalMissing = offer?.basis === "catalogo" && !offer.profileApproval;
   const sameAsCurrent = Boolean(current && selection && !municipalChoicePresentationIsStale(current, profile) &&
     JSON.stringify(current.lines) === JSON.stringify(selection.lines));
@@ -310,7 +334,7 @@ export function MunicipalChoiceSpace({
         </>
         : <>
           <p className="mce-basis">{basisText(offer)}</p>
-          {offer.basis === "grupo-motor"
+          {offer.proposalVersion ? <p className="mce-origin">Las dos líneas y sus objetivos proceden de la propuesta para el Grupo Motor del 17 de diciembre. La consulta no modifica acuerdos registrados ni aprueba el Plan.</p> : offer.basis === "grupo-motor"
             ? <div className="mce-origin">
               <p>Por qué se ofrece{offer.lines.length === 1 ? " esta línea" : "n estas líneas"}{decision ? ` (decisión registrada por ${decision.decidedBy}, sesión del ${day(decision.decidedAt)})` : ""}:</p>
               <ul>{offer.lines.map(line => <li key={line.moduleId}><strong>{line.title}</strong>
@@ -327,7 +351,7 @@ export function MunicipalChoiceSpace({
           </div>}
           {offer.lines.length > 0 && <>
             <p>Marca lo que quieres preguntar. Elegir un objetivo específico incluye su objetivo general y su línea. Los indicadores acompañan a cada objetivo específico; no se preguntan.</p>
-            <p className="mce-note">{proposal && offer && municipalChoiceSelection(offer, proposal.marked).lines.length === 0 && proposal.marked.size > 0
+            <p className="mce-note">{offer.proposalVersion ? "La preselección es la misma que en «Plan resultante» y «Proceso». Puedes modificarla aquí: los cambios se reflejan en ambas vistas. Marcar un objetivo general o línea marca todos sus específicos." : proposal && offer && municipalChoiceSelection(offer, proposal.marked).lines.length === 0 && proposal.marked.size > 0
               ? "La tabla de correspondencias solo relaciona las recomendaciones con líneas. Con líneas ya adoptadas por el Grupo Motor, la consulta pregunta por objetivos: la propuesta necesita que la tabla relacione objetivos específicos."
               : proposal && proposal.marked.size > 0 && proposalBasis
               ? `Propuesta de partida: lo que la tabla de correspondencias, validada por ${proposalBasis.validatedBy} el ${day(proposalBasis.validatedAt)}, relaciona con las recomendaciones del Perfil vigente. Cada marca propuesta indica de qué recomendación procede. Puedes cambiarla antes de generar el diccionario.`
@@ -336,7 +360,7 @@ export function MunicipalChoiceSpace({
               <summary>Tabla de correspondencias entre recomendaciones del Perfil y líneas</summary>
               {correspondenceSlot}
             </details>}
-            <MunicipalChoiceSelector lines={offer.lines} marked={marked} onChange={setMarked} disabled={busy} {...(proposal ? { proposal } : {})} />
+            <MunicipalChoiceSelector lines={offer.lines} marked={marked} onChange={setMarked} disabled={busy} specificSelection={Boolean(offer.proposalVersion)} {...(proposal ? { proposal } : {})} />
           </>}
           {generateControls("bottom")}
         </>}
@@ -523,7 +547,7 @@ export function MunicipalChoicePanel({ municipalityId, municipalityName, profile
         {profile ? `${profile.title} · ${profile.validated ? "validado por el equipo técnico" : "pendiente de validación técnica"}.` : "No hay Perfil vigente."}{" "}
         {link("Ver el Perfil", onOpenProfile)}</li>
       <li><strong>Decisión del Grupo Motor.</strong>{" "}
-        {offer?.basis === "grupo-motor"
+        {offer?.proposalVersion && !offer.priorityId ? "Propuesta técnica pendiente de confirmar la priorización registrada." : offer?.basis === "grupo-motor"
           ? `Priorización vigente${decisionDate ? ` (sesión del ${day(decisionDate)})` : ""}: ${offer.lines.length ? offer.lines.map(l => l.title).join(", ") : "sin líneas del catálogo"}.`
           : offer?.basis === "catalogo"
             ? offer.profileApproval
@@ -532,7 +556,7 @@ export function MunicipalChoicePanel({ municipalityId, municipalityName, profile
             : "La priorización registrada ya no está vigente."}{" "}
         {link("Ver en Priorización", onOpenPrioritization)}</li>
       <li><strong>Plan de Acción.</strong>{" "}
-        {offer ? `Se ofrece${offer.lines.length === 1 ? " 1 línea" : `n ${offer.lines.length} líneas`}; qué se pregunta se elige en «${municipalityName} elige».` : "No hay oferta."}{" "}
+        {offer ? offer.proposalVersion ? `Propuesta de trabajo compartida: ${selectionCounts(offer.lines)}. Qué se pregunta se elige en «${municipalityName} elige».` : `Se ofrece${offer.lines.length === 1 ? " 1 línea" : `n ${offer.lines.length} líneas`}; qué se pregunta se elige en «${municipalityName} elige».` : "No hay oferta."}{" "}
         {link("Abrir en el Plan", onOpenPlan)}</li>
     </ol>
     {blockedReason || !offer

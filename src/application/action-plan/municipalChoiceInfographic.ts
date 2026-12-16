@@ -118,9 +118,9 @@ export function surveyLineCardHtml(position: number, total: number, title: strin
 }
 
 /** Cómo responder: va antes de la primera pregunta. */
-export function surveyIntroHtml(municipalityName: string, asksLines: boolean): string {
+export function surveyIntroHtml(municipalityName: string, asksLines: boolean, total = 1): string {
   const steps = [
-    asksLines ? "Marca las líneas del Plan de Acción que te parezcan importantes." : "Te presentamos la línea que el Grupo Motor ha priorizado.",
+    asksLines ? "Marca las líneas del Plan de Acción que te parezcan importantes." : total > 1 ? "Te presentamos las líneas que el Grupo Motor ha priorizado." : "Te presentamos la línea que el Grupo Motor ha priorizado.",
     "Dentro de cada línea, marca los objetivos que propones. Puedes marcar varios.",
     "Al final puedes dejar una observación. No escribas nombres ni datos personales.",
   ];

@@ -213,6 +213,7 @@ import {
 } from "./domain/action-plan-catalog";
 import { ZagraProposalTree } from "./ui/components/ZagraProposalTree";
 import { initialZagraSelection } from "./application/process/zagraMeetingPresentation";
+import { zagraChoiceOffer, zagraChoicePriorityId, zagraSelectedChoice, zagraSpecificSelection } from "./application/action-plan/zagraProposalChoice";
 import { LocalHealthPlanningCycle, DocumentIngestionPanel, DocumentRepositoryPanel, EvidenceStorePanel, HealthReportViewer, EstudiosComplementariosPanel, ActivosSaludPanel, ThematicPrioritisationPanel, CitizenParticipationSummary, ThematicPrioritisationModal, PipelineTracePanel, LT1Panel, OITPanel, ReconciliacionPanel, PrioritizationPanel, LecturaEstrategicaView, PAIView, DeliberativePrioritySelectionPanel, ActionPlanCatalogPanel, GESPanel, LocalHealthPlanOutline, AgendaBoard, ProcessPanel, GroupMotorDecisionSummary, type ProcessSection } from "./ui/components";
 import { sortMilestones } from "./domain/process/ProcessMilestone";
 import type { AgendaActuation } from "./domain/agenda/AgendaActuation";
@@ -470,7 +471,10 @@ export default function App() {
   const [profileMaintenanceRequest,setProfileMaintenanceRequest] = useState<{municipalityId:string;kinds:ProfileUpdateKind[];nonce:number}>();
   const [agendaFocusId, setAgendaFocusId] = useState<string | undefined>(undefined);
   // Plan de Acción abre de partida «Plan resultante»: el Plan generado, su validación y sus descargas (13/12/2026).
-  const [planTab, setPlanTab] = useState<PlanSection | null>("resultante");
+  const [planTab, setPlanTab] = useState<PlanSection | null>(() => {
+    const requested = new URLSearchParams(window.location.search).get("seccion");
+    return requested === "eleccion" || requested === "lineas" || requested === "prioridades" ? requested : "resultante";
+  });
   const [zagraProposalSelection, setZagraProposalSelection] = useState(initialZagraSelection);
   const [inicioChoiceBusy, setInicioChoiceBusy] = useState(false);
   // Aviso del recorrido de Inicio tras registrar algo cuya herramienta desaparece al resolverse (14/12/2026).
@@ -1250,7 +1254,11 @@ export default function App() {
   const choiceExternalProfile = activeExternalProfile(workspace);
   const choiceProfile = useMemo(() => municipalChoiceProfile(choiceExternalProfile), [choiceExternalProfile]);
   const choiceApproval = currentProfileApproval(workspace.groupMotorProfileApprovals, choiceExternalProfile?.id);
-  const choiceOffer = choiceStale ? undefined : municipalChoiceOffer(choiceCatalog, consultationModules, consultationPriorityId, choiceApproval);
+  // Zagra tiene una propuesta local única. No reutilizar el catálogo que motivó la decisión anterior.
+  const zagraOffer = consultationMunicipalityId === "zagra" ? zagraChoiceOffer(zagraChoicePriorityId(
+    consultationPriorityId, consultationModules.map(module => module.id))) : undefined;
+  const choiceOffer = zagraOffer ? zagraSelectedChoice(zagraOffer, zagraProposalSelection)
+    : choiceStale ? undefined : municipalChoiceOffer(choiceCatalog, consultationModules, consultationPriorityId, choiceApproval);
   // Tabla de correspondencias recomendación → línea (§15 bis): la declara y valida una persona; COMPÁS solo la aplica.
   const choiceCatalogLines = useMemo(() => choiceCatalog.map(municipalChoiceLine), [choiceCatalog]);
   // Priorización COMPÁS (12/12/2026): sin decisión vigente del Grupo Motor, la tabla validada aplicada a
@@ -1270,7 +1278,7 @@ export default function App() {
   const correspondenceLatest = latestCorrespondence(workspace.recommendationLineCorrespondences, consultationMunicipalityId, choiceExternalProfile?.id);
   // La tabla la declara y valida el responsable; sin ella COMPÁS no preselecciona (13/12/2026).
   const correspondenceApplied = appliedCorrespondence(workspace.recommendationLineCorrespondences, consultationMunicipalityId, choiceExternalProfile?.id);
-  const choiceProposal = choiceOffer && correspondenceApplied
+  const choiceProposal = !zagraOffer && choiceOffer && correspondenceApplied
     ? proposedMarks(choiceOffer.lines, correspondenceApplied, (choiceProfile?.recommendations ?? []).map(r => r.id))
     : undefined;
   const compasProposal = compasPrioritisation(choiceCatalogLines, correspondenceApplied, compasRecommendationIds);
@@ -4702,6 +4710,7 @@ export default function App() {
           const catalog = (section: "lineas" | "resultante") => (
             <ActionPlanCatalogPanel
               section={section}
+              archiveOnly={Boolean(zagraOffer)}
               municipalityId={workspace.municipality.identity.id}
               municipalityName={municipality.name}
               lectura={runtime.lectura ?? undefined}
@@ -4710,7 +4719,7 @@ export default function App() {
                 workspace,
                 lectura: runtime.lectura,
                 authorName: remoteClient.auth.currentUser?.email || remoteClient.auth.currentUser?.displayName || "",
-                onChange: documentWriteAllowed ? handleProfilePlanLinksChange : undefined,
+                onChange: documentWriteAllowed && !zagraOffer ? handleProfilePlanLinksChange : undefined,
               }}
               eligibleModules={runtime.lectura ? runtime.eligibleActionPlanModules : []}
               reviews={workspace.actionPlanModuleReviews ?? []}
@@ -4723,7 +4732,7 @@ export default function App() {
               onRestorePlanVersion={documentWriteAllowed ? (id) => handlePlanValidationChange(
                 ws => restoreActionPlan(ws, id, actorName(), new Date().toISOString()),
                 "Versión del Plan restaurada y confirmada en Firebase.") : undefined}
-              onValidatePlan={remoteClient.auth.currentUser && !documentWriteAllowed ? undefined : async (document) => {
+              onValidatePlan={zagraOffer || (remoteClient.auth.currentUser && !documentWriteAllowed) ? undefined : async (document) => {
                 const decision = workspace.deliberativePrioritySelection;
                 if (document.municipalityId !== workspace.municipality.identity.id || !consultationPriorityId || !decision) return false;
                 const validatedDocument = { ...document, prioritySelectionId: decision.id };
@@ -4750,7 +4759,7 @@ export default function App() {
                   adoptedModuleIds: selection.adoptedModuleIds ?? [], decision: { decidedAt: selection.decidedAt, compas: selection.modality === "compas" },
                 });
               })()}
-              onDraftChange={handlePlanPreparationChange}
+              onDraftChange={zagraOffer && section === "resultante" ? undefined : handlePlanPreparationChange}
               worksheets={workspace.indicatorWorksheets ?? []}
               onWorksheetChange={handleIndicatorWorksheetChange}
               onSave={handleSaveActionPlanModuleReview}
@@ -4768,16 +4777,18 @@ export default function App() {
           );
           const validated = (workspace.validatedActionPlans ?? []).length;
           const sections: { id: PlanSection; title: string; summary: string; body: () => ReactNode }[] = [
-            { id: "lineas", title: "Líneas e indicadores", summary: municipality.id === "zagra" ? "Repertorio de referencia y expediente anterior" : "Catálogo RELAS · selección y redacción del territorio", body: () => <>
+            { id: "lineas", title: "Líneas e indicadores", summary: municipality.id === "zagra" ? "Propuesta única · objetivos e indicadores" : "Catálogo RELAS · selección y redacción del territorio", body: () => <>
               {municipality.id !== "zagra" && <ActionPlanProposalPanel presentation={workspace.processPresentation} profile={choiceExternalProfile}
                 onOpenProcess={() => setView("proceso")} />}
-              {municipality.id === "zagra" && <p className="panel-note">Consulta documental del catálogo. La única propuesta que se llevará al Grupo Motor está en «Plan resultante».</p>}
-              <PlanConsultationPreview key={consultationMunicipalityId} municipalityId={consultationMunicipalityId}
+              {municipality.id === "zagra" ? <>
+                <ZagraProposalTree selection={zagraProposalSelection} onChange={setZagraProposalSelection} />
+                <p><button type="button" className="tp-panel__open-btn" onClick={() => setPlanTab("eleccion")}>Abrir Zagra elige · consulta sobre esta propuesta</button></p>
+              </> : <PlanConsultationPreview key={consultationMunicipalityId} municipalityId={consultationMunicipalityId}
                 priorityId={consultationPriorityId} modules={consultationModules} consultations={workspace.planConsultations ?? []}
                 onOpenManager={target => {
                   setConsultationTarget({...target, municipalityId: consultationMunicipalityId});
                   setView("ges");
-                }} />
+                }} />}
               {municipality.id === "zagra" ? <details className="zpt__previous-plan"><summary>Consultar catálogo y expediente técnico anterior</summary>{catalog("lineas")}<details className="zpt__previous-plan"><summary>Consultar versión anterior del Plan (archivo)</summary>{catalog("resultante")}</details></details> : catalog("lineas")}
             </> },
             { id: "resultante", title: "Plan resultante", summary: municipality.id === "zagra" ? "Propuesta única del Grupo Motor · pendiente de acuerdo" : validated === 0 ? "Ninguna versión validada" : validated === 1 ? "1 versión validada" : `${validated} versiones validadas`, body: () => <>
@@ -4813,7 +4824,8 @@ export default function App() {
             })(), body: () => (
               <MunicipalChoiceSpace key={`${consultationMunicipalityId}-${correspondenceApplied?.id ?? "sin-tabla"}`} municipalityId={consultationMunicipalityId}
                 municipalityName={municipality.name}
-                profile={choiceProfile} offer={choiceOffer} blockedReason={choiceBlockedReason}
+                profile={choiceProfile} offer={zagraOffer ?? choiceOffer} blockedReason={choiceBlockedReason}
+                {...(zagraOffer ? { controlledSelection: zagraProposalSelection, onControlledSelectionChange: (marked: Set<string>) => setZagraProposalSelection(zagraSpecificSelection(zagraOffer, marked)) } : {})}
                 consultations={workspace.municipalChoiceConsultations ?? []}
                 onSave={canWriteConsultations ? saveMunicipalChoice : undefined}
                 lineSources={choiceLineSources}
@@ -4822,9 +4834,9 @@ export default function App() {
                 onOpenManager={() => setView("ges")}
                 onOpenGroupMotorDecision={() => { setFocusGroupMotorDecision(true); setView("priorizacion"); }}
                 {...(choiceProposal ? { proposal: choiceProposal } : {})}
-                {...(correspondenceApplied?.validatedBy && correspondenceApplied.validatedAt
+                {...(!zagraOffer && correspondenceApplied?.validatedBy && correspondenceApplied.validatedAt
                   ? { proposalBasis: { validatedBy: correspondenceApplied.validatedBy, validatedAt: correspondenceApplied.validatedAt } } : {})}
-                correspondenceSlot={<CorrespondenceTablePanel
+                correspondenceSlot={zagraOffer ? undefined : <CorrespondenceTablePanel
                   key={`${consultationMunicipalityId}-${choiceExternalProfile?.id ?? "sin-perfil"}-${correspondenceLatest?.id ?? "nueva"}`}
                   municipalityId={consultationMunicipalityId}
                   {...(choiceExternalProfile ? { profileId: choiceExternalProfile.id } : {})}
@@ -5124,7 +5136,8 @@ export default function App() {
         {/* ── ⑧ Plan Local de Salud — esbozo previo a las actuaciones ── */}
         {view === "plan-local" && !awaitingPlanWorkspace && (
           <>
-          <WorkspaceDisclosure title="Documento del Plan Local de Salud" open>
+          <WorkspaceDisclosure title={zagraOffer ? "Documento registrado del Plan Local de Salud" : "Documento del Plan Local de Salud"} open>
+            {zagraOffer && <p className="panel-note">Los documentos oficiales requieren un Plan de Acción validado. La propuesta revisada se encuentra en «Estructura y contenido del Plan».</p>}
             <InitialLocalHealthPlanPanel workspace={workspace} pslIsStale={runtime.pslIsStale} groupMotor={groupMotorPlanContext} />
           </WorkspaceDisclosure>
           <WorkspaceDisclosure title="Estructura y contenido del Plan">
@@ -5139,6 +5152,7 @@ export default function App() {
             prioritiesStale={groupMotorPlanContext.isStale}
             drafts={workspace.planPreparationDrafts ?? []}
             agendaActuations={workspace.agendaActuations ?? []}
+            {...(zagraOffer ? { proposalContent: <ZagraProposalTree selection={zagraProposalSelection} onChange={setZagraProposalSelection} /> } : {})}
           />
           </WorkspaceDisclosure>
           </>
@@ -5147,6 +5161,7 @@ export default function App() {
         {/* ── Agenda de actuaciones por entornos (registro de trabajo; sin condicionar a PSL validado: decisión provisional) */}
         {view === "agenda" && (
           <WorkspaceDisclosure title="Agenda de actuaciones" open={agendaFocusId ? true : undefined}>
+          {zagraOffer && <p className="panel-note">Las vinculaciones registradas se conservan. La propuesta del 17 de diciembre todavía no ha sido aprobada; consulta sus objetivos e indicadores en el <button type="button" className="mce-deps__link" onClick={() => {setPlanTab("resultante"); setView("plan");}}>Plan de Acción</button>.</p>}
           <AgendaBoard
             key={`${municipality.id}-${agendaFocusId ?? ""}`}
             municipalityId={municipality.id}
@@ -5169,6 +5184,7 @@ export default function App() {
         {/* ── ⑨ Evaluación — espacio canónico (pendiente de implementación) */}
         {view === "evaluacion" && (
           <WorkspaceDisclosure title="Evaluación del Plan" open={evaluationValidatedPlans.length === 0 ? true : undefined}>
+            {zagraOffer && <p className="panel-note">La evaluación utiliza versiones validadas y sus mediciones. La propuesta revisada está pendiente de acuerdo: <button type="button" className="mce-deps__link" onClick={() => {setPlanTab("resultante"); setView("plan");}}>ver sus ocho indicadores</button>.</p>}
             <EvaluationPanel
               key={municipality.id}
               municipalityId={workspace.municipality.identity.id}
@@ -5186,12 +5202,19 @@ export default function App() {
         {view === "ges" && (
           <>
           <WorkspaceDisclosure title="Consultas del Plan de Acción" open>
-            <PlanConsultationPanel key={consultationMunicipalityId} municipalityId={consultationMunicipalityId}
+            {zagraOffer ? <>
+              <p>La consulta de Zagra se prepara desde la propuesta única del Plan de Acción, con los mismos objetivos e indicadores.</p>
+              <button type="button" className="tp-panel__open-btn" onClick={() => {setPlanTab("eleccion"); setView("plan");}}>Abrir Zagra elige</button>
+              {(workspace.planConsultations ?? []).length > 0 && <details className="zpt__previous-plan"><summary>Archivo de consultas por línea del catálogo anterior</summary>
+                <PlanConsultationPanel key={consultationMunicipalityId} municipalityId={consultationMunicipalityId}
+                  modules={[]} consultations={workspace.planConsultations ?? []} onOpenPlan={() => {setPlanTab("eleccion"); setView("plan");}} />
+              </details>}
+            </> : <PlanConsultationPanel key={consultationMunicipalityId} municipalityId={consultationMunicipalityId}
               priorityId={consultationPriorityId} modules={consultationModules} consultations={workspace.planConsultations ?? []}
               initialTarget={consultationTarget?.municipalityId === consultationMunicipalityId ? consultationTarget : undefined}
               onSave={canWriteConsultations ? savePlanConsultation : undefined}
               onApply={canWriteConsultations ? savePlanConsultation : undefined}
-              onOpenPlan={() => {setPlanTab("lineas"); setView("plan");}} />
+              onOpenPlan={() => {setPlanTab("lineas"); setView("plan");}} />}
           </WorkspaceDisclosure>
           <WorkspaceDisclosure title="Proyectos de encuesta" open>
           <GESPanel

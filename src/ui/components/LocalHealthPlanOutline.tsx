@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { AGENDA_SETTING_LABEL, ACTUATION_STATUS_LABEL, type AgendaActuation } from "../../domain/agenda/AgendaActuation";
 import { LOCAL_HEALTH_PLAN_OUTLINE_STATUS } from "../../domain/health-plan";
 import { ACTION_PLAN_CATALOG } from "../../domain/action-plan-catalog";
@@ -26,6 +26,8 @@ interface LocalHealthPlanOutlineProps {
   drafts?: PlanPreparationDraft[];
   /** Actuaciones registradas en la agenda de Implantación (registro de trabajo, no validado). */
   agendaActuations?: readonly AgendaActuation[];
+  /** Propuesta local compartida, separada de los borradores y acuerdos ya registrados. */
+  proposalContent?: ReactNode;
 }
 
 const PSL_STATUS_LABEL: Record<string, string> = {
@@ -49,6 +51,7 @@ export function LocalHealthPlanOutline({
   prioritiesStale = false,
   drafts = [],
   agendaActuations = [],
+  proposalContent,
 }: LocalHealthPlanOutlineProps) {
   const modules = useMemo(
     () => ACTION_PLAN_CATALOG.map((module) => municipalActionPlanModule(municipalityId, module)),
@@ -121,6 +124,11 @@ export function LocalHealthPlanOutline({
 
       <section className="pie-doc-section">
         <h3>4. Arquitectura estratégica del Plan de Acción</h3>
+        {proposalContent && <>
+          <p className="panel-note">Propuesta técnica vigente para revisión del Grupo Motor. No altera los acuerdos ni los documentos registrados.</p>
+          {proposalContent}
+        </>}
+        {proposalContent ? null : <>
         <p>
           {selectedObjectives} objetivos específicos y {selectedIndicators} indicadores
           forman parte de la selección territorial actual.
@@ -154,6 +162,7 @@ export function LocalHealthPlanOutline({
         )) : (
           <p className="panel-note">Todavía no se han incorporado líneas, objetivos e indicadores al esbozo.</p>
         )}
+        </>}
       </section>
 
       <section className="pie-doc-section">

@@ -25,6 +25,8 @@ import type { ProfilePlanTraceContext } from "./ProfilePlanTracePanel";
 export interface LegacyActionPlanCatalogPanelProps {
   /** Qué parte del panel se muestra: "lineas" (edición), "resultante" (Plan resultante) o "todo". */
   section?: "lineas" | "resultante" | "todo";
+  /** El catálogo anterior se consulta, no se edita como si fuera la propuesta única vigente. */
+  archiveOnly?: boolean;
   /** Nombre visible del ámbito; si falta, se muestra su identificador. */
   municipalityName?: string;
   validatedActionPlans?: import("../../domain/action-plan-catalog/PlanDocument").PlanDocument[];
@@ -409,7 +411,7 @@ export function LegacyActionPlanCatalogPanel(props: LegacyActionPlanCatalogPanel
       {props.onDraftChange && orderedCatalog.map(original => {
         const module = municipalActionPlanModule(props.municipalityId, original);
         const adoption = props.eligibleModules.find(item => item.module.id === original.id);
-        const editable = adoption !== undefined;
+        const editable = adoption !== undefined && !props.archiveOnly;
         const priorityTitles = adoption?.sourceScenarioIds.map(id =>
           recommendationLabel(props.lectura?.escenarios.find(scenario => scenario.id === id)?.tema ??
           props.selection?.ownPriorities?.find(priority => priority.id === id)?.title ?? id)

@@ -12,12 +12,14 @@ export function downloadZagraSelection(selection: ReadonlySet<string>) {
 
 /** Propuesta previa al acuerdo, no modifica los módulos ni los documentos del expediente. */
 export function ZagraProposalTree({ selection, onChange }: { selection: ReadonlySet<string>; onChange: (selection: Set<string>) => void }) {
+  const generals = ZAGRA_PROPOSAL_LINES.flatMap(line => line.blocks);
+  const specifics = generals.flatMap(block => block.objectives);
   return <section className="zpt" aria-label="Propuesta del Plan de Acción de Zagra">
     <header className="zpt__header">
       <div><h2>Propuesta de Plan de Acción · Zagra</h2><p>Grupo Motor · 17 de diciembre de 2026</p></div>
       <button type="button" className="primary-button" onClick={() => downloadZagraSelection(selection)}>Descargar propuesta y selección</button>
     </header>
-    <div className="zpt__stats" aria-label="Estructura de la propuesta"><span><b>2</b> líneas</span><span><b>4</b> objetivos generales</span><span><b>{selection.size}/8</b> específicos seleccionados</span><span><b>8</b> indicadores oficiales</span></div>
+    <div className="zpt__stats" aria-label="Estructura de la propuesta"><span><b>{ZAGRA_PROPOSAL_LINES.length}</b> líneas</span><span><b>{generals.length}</b> objetivos generales</span><span><b>{specifics.filter(item => selection.has(item.code)).length}/{specifics.length}</b> específicos seleccionados</span><span><b>{specifics.filter(item => item.indicator).length}</b> indicadores oficiales</span></div>
     <p className="zpt__note">Propuesta técnica pendiente de acuerdo. Los enunciados reproducen literalmente sus marcos de procedencia; la aplicación de cada objetivo se limita al municipio de Zagra, según el ámbito local indicado. Las marcas son de trabajo: no modifican el Plan registrado.</p>
     {ZAGRA_PROPOSAL_LINES.map((line, li) => <details className="zpt__line" key={line.line} open>
       <summary><span className="zpt__level">Línea {li + 1}</span><strong>{line.line}</strong></summary>
