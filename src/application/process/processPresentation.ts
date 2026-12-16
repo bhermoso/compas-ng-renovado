@@ -35,6 +35,10 @@ export interface Figure {
 export interface TimelineItem { date: string; kindLabel: string; title: string; kind: ProcessMilestoneKind | "validacion"; }
 
 export type Slide =
+  | { type: "zagra-evidence"; eyebrow: string; title: string; metrics: Array<Figure & { denominator?: string; caution?: string; historical?: boolean; scope?: string }>; source: string; note?: string }
+  | { type: "zagra-story"; eyebrow: string; title: string; cards: Array<{ label: string; headline: string; detail: string }>; source: string; note?: string; layout?: "flow" | "grid" }
+  | { type: "zagra-pyramid"; rows: Array<{ ageBand: string; male: number; female: number }>; source: string }
+  | { type: "zagra-plan-map"; lines: Array<{ line: string; blocks: Array<{ title: string; count: number }> }> }
   | { type: "cover"; municipality: string; province?: string; profileTitle?: string; meetingLabel?: string; validatedAt?: string; inReview?: boolean; historical?: boolean }
   | { type: "objective-block"; line: string; title: string; generalObjective?: string; generalSource?: string; basis?: string; objectives: Array<{ code: string; title: string; recommended: boolean; source?: string; localScope?: string; indicator?: { title: string; source: string; comparison: string; caution: string }; catalogChange?: boolean }> }
   | { type: "proposal-review"; title: string; subtitle: string; notes: string[] }
@@ -51,8 +55,8 @@ export type Slide =
   | { type: "youth-coverage"; analysis: IBSEYouthAnalysis }
   | { type: "youth-ibse"; analysis: IBSEYouthAnalysis }
   | { type: "youth-factors"; analysis: IBSEYouthAnalysis }
-  | { type: "conclusions"; items: Array<{ id: string; headline: string }>; total: number; profileTitle: string }
-  | { type: "recommendations"; items: Array<{ id: string; name: string; kind: string }>; profileTitle: string }
+  | { type: "conclusions"; items: Array<{ id: string; headline: string }>; total: number; profileTitle: string; publishedOnly?: boolean }
+  | { type: "recommendations"; items: Array<{ id: string; name: string; kind: string }>; profileTitle: string; publishedOnly?: boolean }
   | { type: "meeting-page"; page: ProcessPresentationPage; historicalSource?: never }
   | { type: "documentary-page"; page: ProcessPresentationPage; historicalSource?: string }
   | { type: "closing"; municipality: string; goToPrioritization?: boolean; pendingChoices?: number; historical?: boolean };

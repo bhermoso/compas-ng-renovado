@@ -11,7 +11,10 @@ import {
 } from "../../domain/process/ProcessPresentationPackage";
 import { ProcessPresentation } from "./ProcessPresentation";
 
+import type { ExternalHealthProfile } from "../../domain/health-profile/ExternalHealthProfile";
+
 interface ProcessPanelProps {
+  profile?: ExternalHealthProfile;
   municipalityName: string;
   milestones: ProcessMilestone[];
   slides: Slide[];
@@ -37,7 +40,7 @@ function shortDate(iso: string): string {
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric" });
 }
 
-export function ProcessPanel({ milestones, slides, historicalSlides, authorName, onChange, savedPresentation, onSavePresentation, onGoToCycle, section, zagraSelection, onZagraSelectionChange }: ProcessPanelProps) {
+export function ProcessPanel({ profile, milestones, slides, historicalSlides, authorName, onChange, savedPresentation, onSavePresentation, onGoToCycle, section, zagraSelection, onZagraSelectionChange }: ProcessPanelProps) {
   const [draft, setDraft] = useState(EMPTY);
   const [error, setError] = useState<string | null>(null);
   const [presenting, setPresenting] = useState<"historical" | "current" | "meeting" | "zagra-meeting" | null>(null);
@@ -85,13 +88,13 @@ export function ProcessPanel({ milestones, slides, historicalSlides, authorName,
     }
   }
 
-  const meetingSlides = zagraMeetingSlides(slides);
+  const meetingSlides = useMemo(() => zagraMeetingSlides(slides, profile), [slides, profile]);
   const DeckContainer = meetingSlides.length ? "details" : "div";
   if (section === "presentacion") return (
     <div className="process-panel process-panel--presentation">
       {meetingSlides.length > 0 ? <>
         <button type="button" className="primary-button" onClick={() => setPresenting("zagra-meeting")}>Presentación del Grupo Motor · 17 de diciembre · {meetingSlides.length} diapositivas</button>
-        <p className="panel-note">Informe de salud, Perfil aprobado, líneas ya priorizadas y propuesta única de Plan de Acción para decidir.</p>
+        <p className="panel-note">Recorrido, resultados del Perfil, epidemiología con periodos y fuentes, participación, activos y propuesta única de Plan de Acción.</p>
         <button type="button" className="secondary-button" onClick={onGoToCycle}>Abrir la propuesta del Plan de Acción</button>
       </> : <>
         <button type="button" className="primary-button" onClick={() => setPresenting("current")}>Presentar el recorrido y la próxima reunión</button>

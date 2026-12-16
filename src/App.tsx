@@ -4946,6 +4946,7 @@ export default function App() {
               municipalityName={municipality.name}
               milestones={workspace.processMilestones ?? []}
               slides={processSlides}
+              profile={activeExternalProfile(workspace)}
               historicalSlides={historicalProcessSlides}
               authorName={remoteClient.auth.currentUser?.email || remoteClient.auth.currentUser?.displayName || ""}
               onChange={documentWriteAllowed ? handleProcessMilestonesChange : undefined}

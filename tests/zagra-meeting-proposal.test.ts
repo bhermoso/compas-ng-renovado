@@ -3,9 +3,12 @@ import { zagraMeetingSlides, ZAGRA_PROPOSAL_BLOCKS } from "../src/application/pr
 import { STRATEGIC_REPERTOIRE } from "../src/domain/strategy/StrategicRepertoire";
 
 describe("Propuesta del Grupo Motor de Zagra", () => {
-  it("ofrece una síntesis de diez diapositivas con dos OG por línea y dos OE por OG", () => {
+  it("ofrece un recorrido epidemiológico y participativo, con dos OG por línea y dos OE por OG", () => {
     const slides = zagraMeetingSlides([{ type: "cover", municipality: "Zagra", profileTitle: "Perfil 0.11.0" }]);
-    expect(slides).toHaveLength(10);
+    expect(slides.length).toBeGreaterThanOrEqual(24);
+    expect(slides.filter(s=>s.type === "objective-block")).toEqual(ZAGRA_PROPOSAL_BLOCKS);
+    expect(slides.some(s=>s.type === "zagra-pyramid")).toBe(true);
+    expect(slides.some(s=>s.type === "zagra-evidence" && s.metrics.some(m=>m.id === "diabetes" && m.period === "2015" && m.historical))).toBe(true);
     expect(slides.at(-1)?.type).toBe("proposal-review");
     expect(ZAGRA_PROPOSAL_BLOCKS.map(b => b.objectives.length)).toEqual([2, 2, 2, 2]);
     const lines = ZAGRA_PROPOSAL_BLOCKS.map(b => b.line);
@@ -44,14 +47,14 @@ it("distingue el guion único de la reunión del archivo documental y enlaza al 
   const { ProcessPanel } = await import("../src/ui/components/ProcessPanel");
   const slides = [{type: "cover" as const, municipality: "Zagra", profileTitle: "Perfil 0.11.0", validatedAt: "2026-12-16"}];
   const markup = renderToStaticMarkup(createElement(ProcessPanel, { municipalityName: "Zagra", milestones: [], slides, authorName: "", onGoToCycle: () => undefined, section: "presentacion" }));
-  expect(markup).toContain("Presentación del Grupo Motor · 17 de diciembre · 10 diapositivas");
+  expect(markup).toContain(`Presentación del Grupo Motor · 17 de diciembre · ${zagraMeetingSlides(slides).length} diapositivas`);
   expect(markup).toContain("Abrir la propuesta del Plan de Acción");
   expect(markup).toContain("Archivo documental del proceso (no es el guion de la reunión)");
   expect(markup).not.toContain("Consultar todos los bloques y objetivos del catálogo vigente");
   expect(markup).not.toContain("Consultar y seleccionar la propuesta en árbol");
   const journey = zagraMeetingSlides(slides)[1];
-  expect(journey.type).toBe("journey");
-  if (journey.type === "journey") expect(journey.items.map(i => i.label)).toEqual(["Informe de salud", "28 de octubre", "Perfil de Salud", "17 de diciembre"]);
+  expect(journey.type).toBe("zagra-story");
+  if (journey.type === "zagra-story") expect(journey.cards.map(i => i.headline)).toEqual(["Diagnóstico", "Prioridades", "Perfil aprobado", "Plan de Acción"]);
 });
 
 // Cambios de la revisión: resultado directo y actuaciones locales, sin comprometer prestaciones.
@@ -80,4 +83,20 @@ it("selecciona las parejas oficiales de resultado o cobertura revisadas, no los 
   expect(pairs[5].indicator?.comparison).toContain("68,6 %");
   expect(pairs.every(p => !/infancia|adolescencia|profesorado|escolar/i.test(p.title))).toBe(true);
   expect(ZAGRA_PROPOSAL_BLOCKS[2].basis).toContain("descanso (65,8 %)");
+});
+
+it("incorpora resultados del Perfil vigente, preservando su fuente, valor, periodo, cautela y comparación", () => {
+  const profile: import("../src/domain/health-profile/ExternalHealthProfile").ExternalHealthProfile = {
+    schema:"compas-external-profile/v1", id:"p", municipalityId:"zagra", title:"Perfil vigente", period:"2026", author:"", createdAt:"",
+    status:"validated", summary:"", text:"", findings:["C1. Una conclusión elegida."], limitations:[], areas:[], attachmentIds:[],
+    choices:[{target:"C1",decision:"chosen",by:"Equipo técnico",at:"2026-12-16"}],
+    results:[{id:"actual",title:"Prevalencia de diabetes",value:"12,3",unit:"%",source:"Registro UGC",page:"p. 7",period:"2026",caution:"Definición del registro",denominator:"Población adscrita",temporalContext:"current",scale:"municipio",comparisons:[{label:"Distrito",value:10}]},
+    {id:"seccion",title:"Renta de sección",value:"10.000",unit:"€",source:"INE",page:"",period:"2024",caution:"",scale:"sección"}],
+  };
+  const slides = zagraMeetingSlides([{type:"cover",municipality:"Zagra",profileTitle:profile.title}],profile);
+  const metrics = slides.flatMap(s=>s.type==="zagra-evidence"?s.metrics:[]);
+  expect(metrics.find(m=>m.id==="actual")).toMatchObject({value:"12,3",source:"Registro UGC · p. 7",period:"2026",caution:"Definición del registro",denominator:"Población adscrita",comparisons:[{label:"Distrito",value:10}],historical:false});
+  expect(metrics.some(m=>m.id==="seccion")).toBe(false);
+  expect(slides.some(s=>s.type==="conclusions" && s.items.some(c=>c.id==="C1"))).toBe(true);
+  expect(slides.filter(s=>s.type==="objective-block")).toEqual(ZAGRA_PROPOSAL_BLOCKS);
 });

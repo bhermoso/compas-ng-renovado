@@ -174,8 +174,82 @@ function YouthFactorsSlide({ a }: { a: IBSEYouthAnalysis }) {
   );
 }
 
+function ZagraEvidence({ slide }: { slide: Extract<Slide, {type:"zagra-evidence"}> }) {
+  const count = slide.metrics.length;
+  const hasComparisons = slide.metrics.some(m => m.comparisons.length);
+  const sameUnit = slide.metrics.every(m => m.unit === slide.metrics[0].unit);
+  const groupMax = Math.max(1, ...slide.metrics.flatMap(m => [m.numeric ?? 0,...m.comparisons.map(c=>c.value)]));
+  return <section className="pp-slide pp-z pp-evidence">
+    <p className="pp-eyebrow">{slide.eyebrow}</p><h2>{slide.title}</h2>
+    <div className={`pp-evidence__grid pp-evidence__grid--${count}${hasComparisons ? " pp-evidence__grid--compare" : ""}`}>
+      {slide.metrics.map(m => {
+        const series = [{label:m.scope && !/^municipio$|^municipal$/i.test(m.scope) ? m.scope : "Zagra",value:m.numeric,display:m.value},...m.comparisons.map(c=>({label:c.label,value:c.value,display:nf.format(c.value)}))];
+        const max = sameUnit ? groupMax : Math.max(1,...series.map(v=>v.value ?? 0));
+        const chart = m.comparisons.length > 0 && series.every(v=>v.value !== undefined && v.value >= 0);
+        return <article className="pp-evidence__metric" key={m.id}>
+          <div className="pp-evidence__period">{m.period}{m.historical && <span> Histórico</span>}</div>
+          <h3>{m.title}</h3>
+          {chart ? <><div className="pp-evidence__unit">{m.unit}</div><div className="pp-evidence__bars">
+            {series.map((v,i)=><div className="pp-evidence__bar" key={v.label}><div><span>{v.label}</span><b>{v.display}</b></div><div className="pp-evidence__track"><span className={i===0?"is-zagra":""} style={{width:`${(v.value??0)/max*100}%`}}/></div></div>)}
+          </div></> : <div className="pp-evidence__number"><strong>{m.value}</strong><span>{m.unit}</span></div>}
+          <div className="pp-evidence__meta">{m.scope && <div>Ámbito: {m.scope}</div>}{m.denominator && <div>Denominador: {m.denominator}</div>}{m.caution && <div>{m.caution}</div>}<div>{m.source}</div></div>
+        </article>;
+      })}
+    </div>
+    {slide.note && <p className="pp-z__note">{slide.note}</p>}
+    <Foot>{slide.source}</Foot>
+  </section>;
+}
+function ZagraStory({slide}: {slide:Extract<Slide,{type:"zagra-story"}>}) {
+  return <section className="pp-slide pp-z pp-z-story">
+    <p className="pp-eyebrow">{slide.eyebrow}</p><h2>{slide.title}</h2>
+    <div className={`pp-z-story__cards pp-z-story__cards--${slide.cards.length}${slide.layout==="flow"?" pp-z-story__cards--flow":""}`}>
+      {slide.cards.map(c=><article key={c.label} className="pp-z-story__card">
+        <p className="pp-z-story__label">{c.label}</p>
+        <div className="pp-z-story__mark" aria-hidden="true">{slide.layout==="flow"?<span/>:<span className="pp-z-story__dot"/>}</div>
+        <h3>{c.headline}</h3><p>{c.detail}</p>
+      </article>)}
+    </div>
+    {slide.note && <p className="pp-z__note">{slide.note}</p>}
+    <Foot>{slide.source}</Foot>
+  </section>;
+}
+function ZagraPyramid({slide}: {slide:Extract<Slide,{type:"zagra-pyramid"}>}) {
+  const rows = [...slide.rows].reverse(), max = Math.max(...rows.flatMap(r=>[r.male,r.female]));
+  const total = rows.reduce((n,r)=>n+r.male+r.female,0);
+  const over65=rows.filter(r=>parseInt(r.ageBand,10)>=65).reduce((n,r)=>n+r.male+r.female,0);
+  const over80=rows.filter(r=>parseInt(r.ageBand,10)>=80).reduce((n,r)=>n+r.male+r.female,0);
+  return <section className="pp-slide pp-z pp-z-pyramid">
+    <p className="pp-eyebrow">Diagnóstico · pirámide de población · 2025</p><h2>¿Quién vive en Zagra?</h2>
+    <div className="pp-z-pyramid__body">
+      <div className="pp-z-pyramid__chart">
+        <div className="pp-z-pyramid__row pp-z-pyramid__head"><span>Hombres</span><span>Edad</span><span>Mujeres</span></div>
+        {rows.map(r=><div key={r.ageBand} className={`pp-z-pyramid__row${parseInt(r.ageBand,10)>=65?" pp-z-pyramid__older":""}`}>
+          <div className="pp-z-pyramid__left"><small>{r.male}</small><span style={{width:`${r.male/max*100}%`}}/></div><b>{r.ageBand}</b>
+          <div className="pp-z-pyramid__right"><span style={{width:`${r.female/max*100}%`}}/><small>{r.female}</small></div>
+        </div>)}
+      </div>
+      <aside className="pp-z-pyramid__stats"><div><strong>{total}</strong><span>habitantes</span></div><div><strong>{over65}</strong><span>personas de 65 años o más · {nf.format(over65/total*100)} %</span></div><div><strong>{over80}</strong><span>personas de 80 años o más · {nf.format(over80/total*100)} %</span></div></aside>
+    </div><Foot>{slide.source}</Foot>
+  </section>;
+}
+function ZagraPlanMap({slide}: {slide: Extract<Slide,{type:"zagra-plan-map"}>}) {
+  return <section className="pp-slide pp-z pp-z-map">
+    <p className="pp-eyebrow">Plan de Acción · propuesta única</p><h2>Dos líneas, cuatro objetivos generales, ocho específicos</h2>
+    <div className="pp-z-map__body">{slide.lines.map(l=><div className="pp-z-map__line" key={l.line}>
+      <h3>{l.line}</h3><div className="pp-z-map__branches">{l.blocks.map(b=><article key={b.title}><p>Objetivo general</p><strong>{b.title}</strong><div className="pp-z-map__oes">{Array.from({length:b.count},(_,i)=><span key={i}>OE {i+1}<small>+ indicador</small></span>)}</div></article>)}</div>
+    </div>)}</div>
+    <p className="pp-z__note">Las cuatro diapositivas siguientes muestran los ocho objetivos específicos con el indicador, marco de procedencia, ámbito y condiciones de comparación.</p>
+    <Foot>Propuesta acordada para deliberación · repertorio estratégico de COMPÁS. Las denominaciones de los bloques son temáticas; los enunciados literales se muestran en las fichas.</Foot>
+  </section>;
+}
+
 function SlideView({ slide, onGoToCycle, step }: { slide: Slide; onGoToCycle: () => void; step: number }) {
   switch (slide.type) {
+    case "zagra-evidence": return <ZagraEvidence slide={slide}/>;
+    case "zagra-story": return <ZagraStory slide={slide}/>;
+    case "zagra-pyramid": return <ZagraPyramid slide={slide}/>;
+    case "zagra-plan-map": return <ZagraPlanMap slide={slide}/>;
     case "tripyramid":
       return <TriPyramidSlide assessment={slide.assessment} focusBands={slide.focusBands} source={slide.source} step={step} />;
     case "youth-coverage":
@@ -186,7 +260,7 @@ function SlideView({ slide, onGoToCycle, step }: { slide: Slide; onGoToCycle: ()
       return <YouthFactorsSlide a={slide.analysis} />;
     case "cover":
       return (
-        <section className="pp-slide pp-cover">
+        <section className={`pp-slide pp-cover${slide.municipality === "Zagra" && slide.meetingLabel ? " pp-z-cover" : ""}`}>
           <div className="pp-logos"><InstitutionalLogoBand variant="cover" ids={LOGOS} /></div>
           <p className="pp-chain">Marco estratégico · Estrategia de Promoción de una Vida Saludable en Andalucía</p>
           <p className="pp-wordmark">COMPÁS</p>
@@ -322,6 +396,14 @@ function SlideView({ slide, onGoToCycle, step }: { slide: Slide; onGoToCycle: ()
         </section>
       );
     case "sections": {
+      if (slide.participation) return <section className="pp-slide pp-z pp-z-votes">
+        <p className="pp-eyebrow">{slide.eyebrow}</p><h2>{slide.title}</h2>
+        <p className="pp-z-votes__sub">{slide.period} · {slide.unit}</p>
+        <div className="pp-z-votes__chart">
+          <div className="pp-z-votes__axis"><span/><div>{[0,25,50,75,100].map(n=><span key={n}>{n} %</span>)}</div><span/></div>
+          {slide.bars.map(b=><div key={b.section} className="pp-z-votes__row"><strong>{b.section}</strong><div className="pp-z-votes__track"><span style={{width:`${b.value}%`}}/></div><b>{b.label}</b></div>)}
+        </div><Foot>{slide.source}</Foot>
+      </section>;
       const max = Math.max(...slide.bars.map((b) => b.value)) || 1;
       return (
         <section className="pp-slide">
@@ -349,7 +431,7 @@ function SlideView({ slide, onGoToCycle, step }: { slide: Slide; onGoToCycle: ()
           <ol className="pp-conclusions">
             {slide.items.map((c) => <li key={c.id}><span className="pp-badge">{c.id}</span><span>{c.headline}</span></li>)}
           </ol>
-          <Foot>{`${slide.profileTitle}. Conclusiones elegidas por el equipo técnico (${slide.total}); texto completo en el Perfil.`}</Foot>
+          <Foot>{`${slide.profileTitle}. ${slide.publishedOnly ? "Conclusiones del Perfil validado; sin elección individual registrada" : "Conclusiones elegidas por el equipo técnico"} (${slide.total}); texto completo en el Perfil.`}</Foot>
         </section>
       );
     case "recommendations":
@@ -366,7 +448,7 @@ function SlideView({ slide, onGoToCycle, step }: { slide: Slide; onGoToCycle: ()
               </div>
             ))}
           </div>
-          <Foot>{`${slide.profileTitle}. Propuestas para la deliberación del Grupo Motor, no prioridades adoptadas.`}</Foot>
+          <Foot>{`${slide.profileTitle}. ${slide.publishedOnly ? "Recomendaciones del Perfil validado; sin elección individual registrada." : "Propuestas para la deliberación del Grupo Motor, no prioridades adoptadas."}`}</Foot>
         </section>
       );
     case "meeting-page":
