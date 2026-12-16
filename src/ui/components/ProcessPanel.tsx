@@ -34,10 +34,38 @@ function shortDate(iso: string): string {
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric" });
 }
 
+function zagraMeetingSlides(slides: Slide[]): Slide[] {
+  const cover = slides.find(slide => slide.type === "cover");
+  if (!cover || cover.municipality !== "Zagra") return [];
+  return [
+    cover,
+    { type: "journey", items: [
+      { label: "Diagnóstico", detail: "Informe de salud y participación local" },
+      { label: "Perfil", detail: cover.validatedAt ? "Validación técnica registrada" : "Consultar el estado del Perfil vigente" },
+      { label: "28 de octubre", detail: "Acuerdo del Grupo Motor sobre las dos líneas" },
+      { label: "17 de diciembre", detail: "Selección de objetivos del Plan de Acción" },
+    ] },
+    { type: "figures", eyebrow: "Líneas ya acordadas", title: "Objetivos de partida para el Plan", source: "Propuestas para la sesión · catálogo de COMPÁS",
+      figures: [
+        { id: "ENV-L-OE3.1", value: "ENV-L-OE3.1", unit: "Envejecimiento saludable", title: "Incrementar la práctica de ejercicio físico en personas mayores de 55 años", period: "", source: "", comparisons: [] },
+        { id: "BEM-OE4.1", value: "BEM-OE4.1", unit: "Bienestar emocional y salud mental", title: "Actualizar anualmente el mapa de activos para la salud de cada UGC", period: "", source: "", comparisons: [] },
+      ],
+    },
+    { type: "figures", eyebrow: "Grupo Motor de Zagra · 17 de diciembre", title: "Una hora para cerrar la selección", source: "Guion de trabajo · Proceso de Zagra",
+      figures: [
+        { id: "recorrido", value: "10", unit: "minutos", title: "Recapitular el recorrido", period: "", source: "", comparisons: [] },
+        { id: "perfil", value: "15", unit: "minutos", title: "Revisar la selección del Perfil", period: "", source: "", comparisons: [] },
+        { id: "objetivos", value: "20", unit: "minutos", title: "Aceptar o cambiar los objetivos", period: "", source: "", comparisons: [] },
+        { id: "cierre", value: "15", unit: "minutos", title: "Cerrar el acta y descargar el Plan", period: "", source: "", comparisons: [] },
+      ],
+    },
+  ];
+}
+
 export function ProcessPanel({ milestones, slides, historicalSlides, authorName, onChange, savedPresentation, onSavePresentation, onGoToCycle, section }: ProcessPanelProps) {
   const [draft, setDraft] = useState(EMPTY);
   const [error, setError] = useState<string | null>(null);
-  const [presenting, setPresenting] = useState<"historical" | "current" | "meeting" | null>(null);
+  const [presenting, setPresenting] = useState<"historical" | "current" | "meeting" | "zagra-meeting" | null>(null);
   const [savingPresentation, setSavingPresentation] = useState(false);
   const [presentationMessage, setPresentationMessage] = useState("");
   const [presentationError, setPresentationError] = useState("");
@@ -82,10 +110,12 @@ export function ProcessPanel({ milestones, slides, historicalSlides, authorName,
     }
   }
 
+  const meetingSlides = zagraMeetingSlides(slides);
   if (section === "presentacion") return (
     <div className="process-panel process-panel--presentation">
-      <button type="button" className="primary-button" onClick={() => setPresenting("current")}>Presentar el recorrido y la próxima reunión</button>
-      {slides.some(slide => slide.type === "meeting") && <button type="button" className="secondary-button" onClick={() => setPresenting("meeting")}>
+      {meetingSlides.length > 0 && <button type="button" className="primary-button" onClick={() => setPresenting("zagra-meeting")}>Presentar la reunión del Grupo Motor</button>}
+      <button type="button" className={meetingSlides.length ? "secondary-button" : "primary-button"} onClick={() => setPresenting("current")}>{meetingSlides.length ? "Consultar el recorrido completo" : "Presentar el recorrido y la próxima reunión"}</button>
+      {!meetingSlides.length && slides.some(slide => slide.type === "meeting") && <button type="button" className="secondary-button" onClick={() => setPresenting("meeting")}>
         Ir a la próxima reunión
       </button>}
       {historicalSlides && <button type="button" className="secondary-button" onClick={() => setPresenting("historical")}>
@@ -119,7 +149,7 @@ export function ProcessPanel({ milestones, slides, historicalSlides, authorName,
       </div>}
       {presenting && (
         <ProcessPresentation
-          slides={presenting === "historical" && historicalSlides ? historicalSlides : slides}
+          slides={presenting === "zagra-meeting" ? meetingSlides : presenting === "historical" && historicalSlides ? historicalSlides : slides}
           initialIndex={presenting === "meeting" ? slides.findIndex(slide => slide.type === "meeting-page" || slide.type === "meeting") : 0}
           onClose={() => setPresenting(null)}
           onGoToCycle={() => { setPresenting(null); onGoToCycle(); }}
