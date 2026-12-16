@@ -125,7 +125,40 @@ export function planDocumentModel(plan: PlanDocument, municipalityName?: string)
    current.paragraphs.push(...p.text.split("\n").filter((t) => t.trim()));
   }
  }
- const monitoringRows = (plan.traceabilityLinks ?? []).map(link => {
+ const links = plan.traceabilityLinks ?? [];
+ const byLine = new Map<string, typeof links>();
+ for (const link of links) {
+  const group = byLine.get(link.moduleTitle) ?? [];
+  group.push(link);
+  byLine.set(link.moduleTitle, group);
+ }
+ const overview: PSLCDocumentSection[] = byLine.size ? [{
+  title: "El Plan de Acción de un vistazo",
+  level: 1,
+  kind: "summaryCards",
+  paragraphs: [],
+  cards: [...byLine].map(([title, group]) => {
+   const objectives = new Set(group.map(link => link.objectiveCode)).size;
+   const indicators = new Set(group.map(link => link.indicatorCode)).size;
+   return {
+    texto: `${title} · ${objectives} ${objectives === 1 ? "objetivo con indicador" : "objetivos con indicador"} · ${indicators} ${indicators === 1 ? "indicador" : "indicadores"}`,
+    destacado: true,
+   };
+  }),
+ }, ...Array.from(byLine, ([title, group]): PSLCDocumentSection => ({
+  title,
+  level: 2,
+  kind: "table",
+  paragraphs: [],
+  table: {
+   headers: ["Objetivo específico", "Indicador"],
+   rows: group.map(link => [
+    `${link.objectiveCode} · ${link.objectiveTitle}`,
+    `${link.indicatorDisplayCode ?? link.indicatorCode} · ${link.indicatorTitle}`,
+   ]),
+  },
+ }))] : [];
+ const monitoringRows = links.map(link => {
   const followup = link.monitoring;
   return [
    `${link.moduleTitle}\n${link.objectiveCode} · ${link.objectiveTitle}`,
@@ -149,8 +182,11 @@ export function planDocumentModel(plan: PlanDocument, municipalityName?: string)
    rows: monitoringRows,
   } } : {}),
  };
- const implementation = sections.findIndex(section => section.title === "Actuaciones y agenda de implementación");
- sections.splice(implementation < 0 ? sections.length : implementation, 0, monitoring);
+ const technicalTitles = new Map([
+  ["Mapa de vínculos del Plan de Acción", "Anexo · Trazabilidad de objetivos e indicadores"],
+  ["Del Perfil al indicador", "Anexo · Del Perfil al indicador"],
+ ]);
+ for (const section of sections) section.title = technicalTitles.get(section.title) ?? section.title;
  const ambito = municipalityName ?? plan.municipalityId;
  return {
   title: `Plan de Acción · ${ambito}`,
@@ -158,7 +194,7 @@ export function planDocumentModel(plan: PlanDocument, municipalityName?: string)
   producto: "Plan de Acción",
   ambito,
   portada: header.filter((p) => !/^Ámbito: /.test(p.text) && !/^(Versión validada técnicamente|BORRADOR — sin validar)$/.test(p.text)).map((p) => p.text),
-  sections,
+  sections: [...overview, monitoring, ...sections],
   fileName: "Plan-Accion-" + plan.municipalityId.replace(/[^a-z0-9-]/gi, "-") + "-" + plan.status + "-" + plan.generatedAt.slice(0, 10) + ".docx",
  };
 }
