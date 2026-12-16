@@ -443,6 +443,9 @@ function SlideView({ slide, onGoToCycle, step }: { slide: Slide; onGoToCycle: ()
 export function ProcessPresentation({ slides, onClose, onGoToCycle, initialIndex = 0, initialStep = 0 }: { slides: Slide[]; onClose: () => void; onGoToCycle: () => void; initialIndex?: number; initialStep?: number }) {
   const [index, setIndex] = useState(Math.max(0, Math.min(slides.length - 1, initialIndex)));
   const [step, setStep] = useState(initialStep);
+  const [selection, setSelection] = useState(() => new Set(slides.flatMap(slide =>
+    slide.type === "objective-block" ? slide.objectives.filter(item => item.recommended).map(item => item.code) : [],
+  )));
   const [scale, setScale] = useState(1);
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -462,6 +465,7 @@ export function ProcessPresentation({ slides, onClose, onGoToCycle, initialIndex
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === " " && e.target instanceof HTMLInputElement && e.target.type === "checkbox") return;
       if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); forward(); }
       else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); back(); }
       else if (e.key === "Home") go(0);
@@ -492,11 +496,34 @@ export function ProcessPresentation({ slides, onClose, onGoToCycle, initialIndex
     onGoToCycle();
   };
 
+  const current = slides[index];
   return (
     <div className="pp-root" ref={rootRef} role="dialog" aria-modal="true" aria-label="Presentación del proceso">
       <div className="pp-stage" ref={stageRef}>
         <div className="pp-frame" style={{ transform: `scale(${scale})` }}>
-          <SlideView slide={slides[index]} onGoToCycle={leaveToCycle} step={step} />
+          {current.type === "objective-block" ? <section className="pp-slide">
+            <p className="pp-eyebrow">{current.line}</p>
+            <h2 style={{fontSize: "clamp(28px, 3vw, 42px)"}}>{current.title}</h2>
+            <div style={{display: "grid", gap: 12, overflow: "auto"}}>
+              {current.objectives.map(objective => <label key={objective.code} className="pp-figure"
+                style={{display: "grid", gridTemplateColumns: "28px 1fr", gap: 14, padding: "14px 18px", cursor: "pointer", background: selection.has(objective.code) ? "#e8f4fa" : undefined}}>
+                <input type="checkbox" checked={selection.has(objective.code)}
+                  onChange={event => {
+                    const checked = event.target.checked;
+                    setSelection(previous => {
+                      const next = new Set(previous);
+                      if (checked) next.add(objective.code);
+                      else next.delete(objective.code);
+                      return next;
+                    });
+                  }} />
+                <span style={{fontSize: 24, lineHeight: 1.35}}>
+                  <strong>{objective.code}</strong> · {objective.title}
+                </span>
+              </label>)}
+            </div>
+            <p className="pp-src">Selección de trabajo · {selection.size} marcados en total · Registrar el acuerdo final en el Plan de Acción.</p>
+          </section> : <SlideView slide={current} onGoToCycle={leaveToCycle} step={step} />}
         </div>
       </div>
       <div className="pp-bar">
