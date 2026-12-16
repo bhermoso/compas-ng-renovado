@@ -7,6 +7,7 @@ const DOCUMENTS: Record<string, string> = {
   "marco-soledades": "Marco Estatal de las Soledades 2026–2030",
   "sns-salud-mental": "Estrategia de Salud Mental del SNS 2022–2026",
   epvsa: "EPVSA 2024–2030",
+  "epvsa-indicadores": "EPVSA 2024–2030 · Cuadro de indicadores",
   "pesma-a": "PESMA-A 2026–2029",
   esca: "ESCA 2026–2030",
 };
@@ -34,7 +35,7 @@ export const ZAGRA_PROPOSAL_BLOCKS: readonly Block[] = [
   ]),
   block("Envejecimiento saludable", "Autonomía personal y autocuidado", "esa-2030:LE1.O3", "C1 y R2–R3: envejecimiento, actividad física y necesidades de apoyo para mantener la autonomía.", [
     pair("ENV-L-OE3.1", "mayores:OE1.1", "mayores:I1", "Encuesta Europea de Salud 2014 / ENS 2017, según ficha del Plan de Mayores; replicar pregunta, codificación y grupo de 55 y más años.", "Actuación local propuesta: paseos y ejercicio adaptado con los recursos deportivos municipales. Comparar solo el mismo tramo de edad."),
-    pair("Mayores · P1_1 OG2", "mayores:P1.1.O2", "mayores:P1.1.I-alimentacion", "Encuesta local de hábitos, con el criterio de alimentación saludable acordado antes de medir. Referencia complementaria: EPVSA 2024–2030, indicador 1.1.5, cuestionario de adherencia a la dieta mediterránea de la EAS; usar el mismo instrumento y tramo de 55 y más años.", "Actuación local propuesta: talleres y actividades de alimentación saludable. El Plan de Mayores no define cuestionario ni umbral; la comparación EAS requiere un criterio idéntico, no equivale automáticamente al indicador P1_1.", true),
+    pair("Mayores · OE1.2", "mayores:OE1.2", "epvsa-indicadores:I1.1.5", "VI EAS 2023, variable Predimed_R3: % con puntuación ≥9 en el cuestionario de adherencia a la dieta mediterránea. Andalucía, 65–74 años: 25,8 % (Informe de seguimiento EPVSA 2024–2025, pp. 12–13). Comparar por los mismos tramos de edad.", "Actuación local propuesta: talleres de alimentación saludable. Indicador oficial de EPVSA seleccionado para medir el objetivo del Plan de Mayores; no confundir adherencia mediterránea con cualquier dieta saludable. No extrapolar la referencia de 65–74 al total de 55 y más años.", true),
   ]),
   block("Bienestar emocional y salud mental", "Promoción de la salud mental", "sns-salud-mental:2.1", "C2 · R1: prioridad del bienestar emocional; promoción universal y preparación del entorno educativo sin presumir prevalencia local de malestar.", [
     pair("PESMA-A · OE1", "pesma-a:OE01", "pesma-a:OE1.I2", "Encuesta Andaluza de Salud 2023 · IBSE de Bericat, población >16 años. Referencia global: 75,94 puntos (mujeres 73,98; hombres 78,01). Aplicar instrumento y cálculo originales.", "Actuación local propuesta: encuentros y actividades de bienestar emocional. Desglosar por sexo y edad si el tamaño lo permite; no mide trastornos.", true),
@@ -42,7 +43,7 @@ export const ZAGRA_PROPOSAL_BLOCKS: readonly Block[] = [
   ]),
   block("Bienestar emocional y salud mental", "Prevención comunitaria y activos", "sns-salud-mental:2.2", "C2 · R1 y C7 · R7: bienestar emocional priorizado y tres activos validados; aprovechar los recursos comunitarios para la prevención.", [
     pair("EPVSA · OE1.7", "epvsa:OE1.7", "epvsa:I1.7.1.a", "DGSPOF / registro corporativo del SSPA según EPVSA, indicador 1.7.1. Comparar número de recomendaciones en el mismo ámbito asistencial y periodos equivalentes.", "Propuesta compartida con Atención Primaria: difundir y facilitar la recomendación de activos. Acordar responsable y confirmar registro SAS; no atribuir al municipio decisiones clínicas ni comparar recuentos de ámbitos desiguales.", true),
-    pair("ESCA · LA2.3.3", "esca:LA2.3.3", "esca:I2.3.3.1", "ESCA, tabla 32, p. 100. Registro de actividades de educación para la salud grupal con enfoque de determinantes sociales realizadas por el EAP; comparar equipos y periodos equivalentes.", "Actuación local propuesta: programar talleres grupales de bienestar y apoyo social con el EAP y las asociaciones. Exige acuerdo del EAP para contabilizar con el criterio ESCA; mide realización, no resultado clínico.", true),
+    pair("Soledades · OE2.3", "marco-soledades:2.3", "marco-soledades:I-posibilidad-ayuda", "INE · ECV 2022, módulo Calidad de Vida, pregunta PMV4 (PW180): % de personas de 16 y más años que responden afirmativamente sobre ayuda de familiares, amistades, vecinos o conocidos fuera del hogar (moral, material o económica). Andalucía 93,3 %; España 93,1 %.", "Actuación local propuesta: encuentros y redes vecinales de apoyo mutuo con asociaciones. Mide disponibilidad de apoyo social, no estructura de las redes. Comparar misma pregunta, edades y población; no requiere registros sanitarios.", true),
   ]),
 ];
 
