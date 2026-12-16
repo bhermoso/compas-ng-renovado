@@ -281,6 +281,7 @@ describe("«<Municipio> elige»: presentación del Perfil en REDCap", () => {
     expect(dictionary).toContain("Loja elige");
     expect(dictionary).toContain("La población envejece más deprisa que la provincia.");
     expect(dictionary).toContain(`${PUBLIC_BRANDING_URL}relas.jpeg`);
+    expect(dictionary).toContain(`${PUBLIC_BRANDING_URL}esca-2026-2030.png`);
     expect(dictionary).not.toMatch(/<script/i);
   });
 

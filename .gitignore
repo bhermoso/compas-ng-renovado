@@ -21,6 +21,8 @@ _archive/
 *.xlsx
 *.csv
 *.png
+# Originales institucionales versionados de la cenefa de COMPÁS.
+!public/branding/*.png
 *.odt
 *.ods
 

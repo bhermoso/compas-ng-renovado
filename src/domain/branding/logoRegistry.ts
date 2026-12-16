@@ -10,13 +10,20 @@ export interface LogoEntry {
   source: string;
   usageScope: string[];
   authorization: LogoAuthorization;
+  /** Confirmación de incorporación por el autor de COMPÁS, no licencia del titular. */
+  authorizationEvidence: string;
 }
 
 // Autorización: el autor confirma (2026-10-20, en chat) que los cinco logos de la caja de logos del
 // COMPÁS histórico se muestran en la portada. Los ficheros son los del histórico, de baja resolución
 // (RELAS 204 px; Distrito, WebP de 4 KB): provisionales hasta disponer de los originales oficiales.
+// 2026-12-16: el autor solicita incorporar la ESCA 2026–2030 a la identidad visual común.
+// Su imagen procede directamente del PDF oficial, sin redibujado ni modificación de colores.
 // La titularidad de RASSELH figura "por confirmar" en `owner`: no verificada.
 // Orden: gobierno (institutional) → territorio → programas
+const LEGACY_AUTHORIZATION = "2026-10-20 · Confirmación del autor de COMPÁS en conversación.";
+const SHARED_BAND_SCOPE = ["portada", "header", "process-presentation", "municipal-choice", "redcap"];
+
 export const LOGO_REGISTRY: LogoEntry[] = [
   {
     id: "consejeria",
@@ -25,8 +32,9 @@ export const LOGO_REGISTRY: LogoEntry[] = [
     kind: "institutional",
     file: "junta-andalucia-consejeria.jpg",
     source: "LOGO_CONSEJERIA_B64_893c8626be.jpg",
-    usageScope: ["report-header", "portada"],
+    usageScope: ["report-header", ...SHARED_BAND_SCOPE],
     authorization: "CONFIRMADA",
+    authorizationEvidence: LEGACY_AUTHORIZATION,
   },
   {
     id: "distrito-sanitario",
@@ -35,8 +43,9 @@ export const LOGO_REGISTRY: LogoEntry[] = [
     kind: "territorial",
     file: "distrito-sanitario.webp",
     source: "LOGO_DISTRITO_B64_05a80171aa.webp",
-    usageScope: ["report-header", "portada"],
+    usageScope: ["report-header", ...SHARED_BAND_SCOPE],
     authorization: "CONFIRMADA",
+    authorizationEvidence: LEGACY_AUTHORIZATION,
   },
   {
     id: "relas",
@@ -45,8 +54,20 @@ export const LOGO_REGISTRY: LogoEntry[] = [
     kind: "program",
     file: "relas.jpeg",
     source: "LOGO_RELAS_B64_1db3b20da3.jpg",
-    usageScope: ["portada", "header"],
+    usageScope: [...SHARED_BAND_SCOPE],
     authorization: "CONFIRMADA",
+    authorizationEvidence: LEGACY_AUTHORIZATION,
+  },
+  {
+    id: "esca",
+    label: "ESCA — Estrategia de Salud Comunitaria de Andalucía 2026–2030",
+    owner: "Junta de Andalucía / Servicio Andaluz de Salud",
+    kind: "program",
+    file: "esca-2026-2030.png",
+    source: "https://www.juntadeandalucia.es/sites/default/files/2026-03/Estrategia%20de%20Salud%20Comunitaria%20de%20Andalucia%202026-2030-ESCA.pdf#page=1 · objeto de imagen 11581 con máscara original, 907 × 915 px",
+    usageScope: [...SHARED_BAND_SCOPE],
+    authorization: "CONFIRMADA",
+    authorizationEvidence: "2026-12-16 · El autor solicita la incorporación del logo ESCA a la cenefa de identidad visual de COMPÁS.",
   },
   {
     id: "violencia-genero",
@@ -55,8 +76,9 @@ export const LOGO_REGISTRY: LogoEntry[] = [
     kind: "program",
     file: "centro-comprometido-violencia-genero.gif",
     source: "LOGO_VIOLENCIA_B64_c6e2eb1685.gif",
-    usageScope: ["header"],
+    usageScope: [...SHARED_BAND_SCOPE],
     authorization: "CONFIRMADA",
+    authorizationEvidence: LEGACY_AUTHORIZATION,
   },
   {
     id: "rasselh",
@@ -65,13 +87,14 @@ export const LOGO_REGISTRY: LogoEntry[] = [
     kind: "program",
     file: "rasselh.jpg",
     source: "LOGO_RASSELH_B64_376e15d364.jpg",
-    usageScope: ["header", "portada"],
+    usageScope: [...SHARED_BAND_SCOPE],
     authorization: "CONFIRMADA",
+    authorizationEvidence: LEGACY_AUTHORIZATION,
   },
 ];
 
-/** Cenefa de portada: la de inicio y la de «<Municipio> elige», también en REDCap. */
-export const COVER_LOGO_IDS = ["consejeria", "distrito-sanitario", "relas", "violencia-genero", "rasselh"];
+/** Cenefa institucional única: portada, espacios de trabajo, presentaciones y «<Municipio> elige», también en REDCap. */
+export const COVER_LOGO_IDS = ["consejeria", "distrito-sanitario", "relas", "esca", "violencia-genero", "rasselh"];
 
 /** Solo los logos con autorización confirmada (publicables). */
 export function getPublishableLogos(): LogoEntry[] {

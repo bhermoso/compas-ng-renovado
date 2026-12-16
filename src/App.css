@@ -11089,6 +11089,7 @@ h3 {
 .ilogo-band--cover .ilogo-band__img--consejeria { height: 94px; }
 .ilogo-band--cover .ilogo-band__img--distrito-sanitario { height: 77px; }
 .ilogo-band--cover .ilogo-band__img--relas { height: 83px; }
+.ilogo-band--cover .ilogo-band__img--esca { height: 96px; }
 .ilogo-band--cover .ilogo-band__img--violencia-genero { height: 66px; }
 .ilogo-band--cover .ilogo-band__img--rasselh { height: 77px; }
 @media (max-width: 640px) {
@@ -11097,6 +11098,7 @@ h3 {
   .ilogo-band--cover .ilogo-band__img--consejeria { height: 64px; }
   .ilogo-band--cover .ilogo-band__img--distrito-sanitario { height: 52px; }
   .ilogo-band--cover .ilogo-band__img--relas { height: 56px; }
+  .ilogo-band--cover .ilogo-band__img--esca { height: 60px; }
   .ilogo-band--cover .ilogo-band__img--violencia-genero { height: 44px; }
   .ilogo-band--cover .ilogo-band__img--rasselh { height: 52px; }
 }

@@ -10,6 +10,7 @@ const expectedFiles = [
   "centro-comprometido-violencia-genero.gif",
   "distrito-sanitario.webp",
   "rasselh.jpg",
+  "esca-2026-2030.png",
 ];
 
 describe("public/branding assets", () => {

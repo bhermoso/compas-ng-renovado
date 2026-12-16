@@ -7,8 +7,8 @@ import { buildSamTriPyramidRows, type SamTriPyramidRow } from "./samTriPyramidRo
 import { InstitutionalLogoBand } from "./InstitutionalLogoBand";
 import "./ProcessPresentation.css";
 import { downloadZagraSelection } from "./ZagraProposalTree";
+import { COVER_LOGO_IDS } from "../../domain/branding/logoRegistry";
 
-const LOGOS = ["consejeria", "distrito-sanitario", "relas", "violencia-genero", "rasselh"];
 // Separador de miles también en cifras de cuatro dígitos (1.242), como en el Perfil.
 const nf = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2, useGrouping: "always" });
 /** Medias del IBSE con un decimal, como las publica el estudio. */
@@ -261,7 +261,7 @@ function SlideView({ slide, onGoToCycle, step }: { slide: Slide; onGoToCycle: ()
     case "cover":
       return (
         <section className={`pp-slide pp-cover${slide.municipality === "Zagra" && slide.meetingLabel ? " pp-z-cover" : ""}`}>
-          <div className="pp-logos"><InstitutionalLogoBand variant="cover" ids={LOGOS} /></div>
+          <div className="pp-logos"><InstitutionalLogoBand variant="cover" ids={COVER_LOGO_IDS} /></div>
           <p className="pp-chain">Marco estratégico · Estrategia de Promoción de una Vida Saludable en Andalucía</p>
           <p className="pp-wordmark">COMPÁS</p>
           <hr className="pp-rule" />

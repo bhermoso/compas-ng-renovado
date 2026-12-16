@@ -122,7 +122,21 @@ que el autor decide conservar como firma de marca.
   autorización registrada en `logoRegistry` (estado `CONFIRMADA`) y de los ficheros originales
   oficiales. El 2026-10-20 el autor confirma en chat la caja de cinco logos del COMPÁS histórico
   en la portada; los ficheros actuales son provisionales (baja resolución) hasta tener los
-  originales.
+  originales. El **16/12/2026**, por indicación expresa del autor, se incorpora el
+  logotipo oficial de la Estrategia de Salud Comunitaria de Andalucía (ESCA 2026–2030).
+  La cenefa tiene seis identificadores, en el orden único: Consejería → Distrito Sanitario
+  → RELAS → ESCA → Centros Comprometidos contra la Violencia de Género → RASSELH.
+  La fuente única es `src/domain/branding/logoRegistry.ts` (`COVER_LOGO_IDS`);
+  portada general, portadas de expediente, presentaciones de Proceso y consulta
+  «Municipio elige» (incluido el diccionario REDCap) la consumen sin listas duplicadas.
+  El recurso ESCA es el objeto de imagen 11581 de la portada del
+  [documento oficial](https://www.juntadeandalucia.es/sites/default/files/2026-03/Estrategia%20de%20Salud%20Comunitaria%20de%20Andalucia%202026-2030-ESCA.pdf),
+  con máscara alfa original (PNG, 907 × 915 px); se conserva el diseño completo, sus
+  colores, transparencia y proporciones. Se prioriza la legibilidad y el ajuste
+  adaptable de la cenefa sin deformar, recortar ni ocultar ningún emblema.
+  La confirmación del autor registrada en el catálogo permite su incorporación al
+  producto; no equivale por sí sola a una licencia o autorización institucional expresa
+  del titular, que no se ha verificado separadamente.
 - Botones secundarios: fondo blanco, borde fino y borde izquierdo de 3 px en azul institucional
   (herencia del histórico). Un solo acento por botón; no se aplica a botones primarios, de
   peligro ni a los que se presentan como enlace.

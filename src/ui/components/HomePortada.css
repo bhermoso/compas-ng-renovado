@@ -92,8 +92,9 @@
 /* Caja de logos de la portada histórica, a escala del alto disponible. */
 .hp .ilogo-band--cover {
   justify-content: flex-end;
-  flex-wrap: nowrap;
-  gap: 18px;
+  flex-wrap: wrap;
+  gap: 8px clamp(8px, 1.15vw, 18px);
+  max-width: 100%;
   margin: 0;
   padding: 0;
 }
@@ -101,6 +102,7 @@
 .hp .ilogo-band--cover .ilogo-band__img--consejeria { height: clamp(36px, 6.2vh, 82px); }
 .hp .ilogo-band--cover .ilogo-band__img--distrito-sanitario { height: clamp(30px, 5.1vh, 67px); }
 .hp .ilogo-band--cover .ilogo-band__img--relas { height: clamp(32px, 5.5vh, 72px); }
+.hp .ilogo-band--cover .ilogo-band__img--esca { height: clamp(46px, 7.3vh, 90px); }
 .hp .ilogo-band--cover .ilogo-band__img--violencia-genero { height: clamp(25px, 4.4vh, 57px); }
 .hp .ilogo-band--cover .ilogo-band__img--rasselh { height: clamp(30px, 5.1vh, 67px); }
 
@@ -354,8 +356,11 @@
   .hp-cover { grid-template-areas: "chain" "brand" "side"; }
 }
 @media (max-width: 560px) {
-  .hp .ilogo-band--cover { gap: 5px 9px; }
-  .hp .ilogo-band--cover .ilogo-band__img[class] { height: 22px; max-width: 100%; }
+  .hp .ilogo-band--cover { display: grid; width: min(100%, 370px); grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 10px; justify-items: center; }
+  .hp .ilogo-band--cover .ilogo-band__img[class] { height: 35px; max-width: 100%; }
+  .hp .ilogo-band--cover .ilogo-band__img--esca[class] { height: 43px; }
+  .hp .ilogo-band--cover .ilogo-band__img--violencia-genero[class],
+  .hp .ilogo-band--cover .ilogo-band__img--rasselh[class] { grid-column: span 2; height: 32px; }
   .hp .ilogo-band--cover .ilogo-band__label { max-width: 100%; white-space: normal; }
   .hp { padding-inline: 16px; }
   .hp-cycle__phases, .hp-cycle__plan { grid-template-columns: repeat(2, minmax(0, 1fr)); }
