@@ -6,6 +6,7 @@ import type { SampleQualityAssessment } from "../../domain/sam";
 import { buildSamTriPyramidRows, type SamTriPyramidRow } from "./samTriPyramidRows";
 import { InstitutionalLogoBand } from "./InstitutionalLogoBand";
 import "./ProcessPresentation.css";
+import { downloadZagraSelection } from "./ZagraProposalTree";
 
 const LOGOS = ["consejeria", "distrito-sanitario", "relas", "violencia-genero", "rasselh"];
 // Separador de miles también en cifras de cuatro dígitos (1.242), como en el Perfil.
@@ -440,12 +441,18 @@ function SlideView({ slide, onGoToCycle, step }: { slide: Slide; onGoToCycle: ()
   }
 }
 
-export function ProcessPresentation({ slides, onClose, onGoToCycle, initialIndex = 0, initialStep = 0 }: { slides: Slide[]; onClose: () => void; onGoToCycle: () => void; initialIndex?: number; initialStep?: number }) {
+export function ProcessPresentation({ slides, onClose, onGoToCycle, initialIndex = 0, initialStep = 0, controlledSelection, onSelectionChange }: { slides: Slide[]; onClose: () => void; onGoToCycle: () => void; initialIndex?: number; initialStep?: number; controlledSelection?: ReadonlySet<string>; onSelectionChange?: (selection: Set<string>) => void }) {
   const [index, setIndex] = useState(Math.max(0, Math.min(slides.length - 1, initialIndex)));
   const [step, setStep] = useState(initialStep);
-  const [selection, setSelection] = useState(() => new Set(slides.flatMap(slide =>
+  const [localSelection, setLocalSelection] = useState(() => new Set(slides.flatMap(slide =>
     slide.type === "objective-block" ? slide.objectives.filter(item => item.recommended).map(item => item.code) : [],
   )));
+  const selection = controlledSelection ?? localSelection;
+  const changeSelection = (code: string, checked: boolean) => {
+    const next = new Set(selection);
+    if (checked) next.add(code); else next.delete(code);
+    if (onSelectionChange) onSelectionChange(next); else setLocalSelection(next);
+  };
   const [scale, setScale] = useState(1);
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -506,30 +513,22 @@ export function ProcessPresentation({ slides, onClose, onGoToCycle, initialIndex
             <h2>{current.title}</h2>
             {current.generalObjective && <div className="pp-proposal__general">
               <strong>Objetivo general · {current.generalObjective}</strong>
-              <small>{current.generalSource}</small>
+              <small>Marco del objetivo general: {current.generalSource}</small>
               <small>{current.basis}</small>
             </div>}
             <div className={current.generalObjective ? "pp-proposal__pairs" : "pp-proposal__catalog"}>
               {current.objectives.map(objective => <label key={objective.code} className={`pp-figure pp-proposal__pair${selection.has(objective.code) ? " is-selected" : ""}`}>
                 <input type="checkbox" checked={selection.has(objective.code)}
-                  onChange={event => {
-                    const checked = event.target.checked;
-                    setSelection(previous => {
-                      const next = new Set(previous);
-                      if (checked) next.add(objective.code);
-                      else next.delete(objective.code);
-                      return next;
-                    });
-                  }} />
+                  onChange={event => changeSelection(objective.code, event.target.checked)} />
                 <div className="pp-proposal__body">
                   <span className="pp-proposal__code">{objective.code}{objective.catalogChange && " · Actualización de catálogo propuesta"}</span>
                   <strong className="pp-proposal__objective">{objective.title}</strong>
-                  {objective.source && <small>{objective.source}</small>}
+                  {objective.source && <small>Marco del objetivo: {objective.source}</small>}
                   {objective.indicator && <div className="pp-proposal__indicator">
                     <span className="pp-proposal__code">Indicador oficial</span>
                     <strong>{objective.indicator.title}</strong>
-                    <small>{objective.indicator.source}</small>
-                    <span>{objective.indicator.comparison}</span>
+                    <small>Marco del indicador: {objective.indicator.source}</small>
+                    <span>Fuente y comparación: {objective.indicator.comparison}</span>
                     <small>{objective.indicator.caution}</small>
                   </div>}
                 </div>
@@ -547,15 +546,7 @@ export function ProcessPresentation({ slides, onClose, onGoToCycle, initialIndex
             </div>
             <div className="pp-proposal-review__count">{selection.size} objetivos específicos marcados · {selection.size === 8 ? "Propuesta completa" : "Selección modificada"}</div>
             <ul>{current.notes.map(note => <li key={note}>{note}</li>)}</ul>
-            <button type="button" className="pp-cta" onClick={() => {
-              const content = ["# Zagra · selección de trabajo del Grupo Motor · 17/12/2026", "No constituye acta ni modifica el Plan de Acción.", ...slides.flatMap(slide => slide.type === "objective-block" ? [
-                `\n## ${slide.line} — ${slide.title}`, slide.generalObjective ?? "", slide.generalSource ?? "", ...slide.objectives.map(item => [
-                  `- [${selection.has(item.code) ? "x" : " "}] ${item.code} — ${item.title}`, item.source ?? "", item.indicator ? `  Indicador: ${item.indicator.title}\n  Fuente: ${item.indicator.source}\n  Comparación: ${item.indicator.comparison}\n  Límite: ${item.indicator.caution}` : "", item.catalogChange ? "  Pendiente de incorporar la pareja al catálogo del Plan." : "",
-                ].filter(Boolean).join("\n")),
-              ] : [])].join("\n");
-              const url = URL.createObjectURL(new Blob([content], { type: "text/markdown;charset=utf-8" }));
-              const anchor = document.createElement("a"); anchor.href = url; anchor.download = "Zagra-seleccion-grupo-motor-2026-12-17.md"; anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-            }}>Descargar selección de trabajo</button>
+            <button type="button" className="pp-cta" onClick={() => downloadZagraSelection(selection)}>Descargar selección de trabajo</button>
           </section> : <SlideView slide={current} onGoToCycle={leaveToCycle} step={step} />}
         </div>
       </div>

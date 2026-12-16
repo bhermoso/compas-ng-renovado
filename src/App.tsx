@@ -211,6 +211,8 @@ import {
   type MunicipalActionPlanModuleReview,
   ACTION_PLAN_CATALOG,
 } from "./domain/action-plan-catalog";
+import { ZagraProposalTree } from "./ui/components/ZagraProposalTree";
+import { initialZagraSelection } from "./application/process/zagraMeetingPresentation";
 import { LocalHealthPlanningCycle, DocumentIngestionPanel, DocumentRepositoryPanel, EvidenceStorePanel, HealthReportViewer, EstudiosComplementariosPanel, ActivosSaludPanel, ThematicPrioritisationPanel, CitizenParticipationSummary, ThematicPrioritisationModal, PipelineTracePanel, LT1Panel, OITPanel, ReconciliacionPanel, PrioritizationPanel, LecturaEstrategicaView, PAIView, DeliberativePrioritySelectionPanel, ActionPlanCatalogPanel, GESPanel, LocalHealthPlanOutline, AgendaBoard, ProcessPanel, GroupMotorDecisionSummary, type ProcessSection } from "./ui/components";
 import { sortMilestones } from "./domain/process/ProcessMilestone";
 import type { AgendaActuation } from "./domain/agenda/AgendaActuation";
@@ -469,6 +471,7 @@ export default function App() {
   const [agendaFocusId, setAgendaFocusId] = useState<string | undefined>(undefined);
   // Plan de Acción abre de partida «Plan resultante»: el Plan generado, su validación y sus descargas (13/12/2026).
   const [planTab, setPlanTab] = useState<PlanSection | null>("resultante");
+  const [zagraProposalSelection, setZagraProposalSelection] = useState(initialZagraSelection);
   const [inicioChoiceBusy, setInicioChoiceBusy] = useState(false);
   // Aviso del recorrido de Inicio tras registrar algo cuya herramienta desaparece al resolverse (14/12/2026).
   const [assistantNotice, setAssistantNotice] = useState<{ municipalityId: string; text: string }>();
@@ -4777,7 +4780,10 @@ export default function App() {
               {catalog("lineas")}
             </> },
             { id: "resultante", title: "Plan resultante", summary: validated === 0 ? "Ninguna versión validada" : validated === 1 ? "1 versión validada" : `${validated} versiones validadas`, body: () => <>
-              {catalog("resultante")}
+              {municipality.id === "zagra" ? <>
+                <ZagraProposalTree selection={zagraProposalSelection} onChange={setZagraProposalSelection} />
+                <details className="zpt__previous-plan"><summary>Consultar Plan resultante registrado (versión existente)</summary>{catalog("resultante")}</details>
+              </> : catalog("resultante")}
               <AssetMappingPanel key={`${municipality.id}-${workspace.deliberativePrioritySelection?.id ?? "sin-decision"}-${workspace.validatedActionPlans?.length ?? 0}`}
                 workspace={workspace} decisionCurrent={!!consultationPriorityId}
                 authorName={remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || ""}
@@ -4937,6 +4943,8 @@ export default function App() {
               onSavePresentation={documentWriteAllowed ? handleSaveProcessPresentation : undefined}
               onGoToCycle={() => setView(hasOwnPresentation ? "priorizacion" : "inicio")}
               section={section}
+              zagraSelection={zagraProposalSelection}
+              onZagraSelectionChange={setZagraProposalSelection}
             />
           );
           return (

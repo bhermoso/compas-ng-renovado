@@ -94,3 +94,38 @@ export function zagraCatalogSlides(): Slide[] {
     objectives: general.specificObjectives.map(objective => ({ code: objective.displayCode ?? objective.code, title: objective.title, recommended: false })),
   })));
 }
+
+/** Modelo de la propuesta, común al árbol del Plan y a la presentación. */
+export const ZAGRA_PROPOSAL_LINES = [...new Set(ZAGRA_PROPOSAL_BLOCKS.map(b => b.line))].map(line => ({
+  line, blocks: ZAGRA_PROPOSAL_BLOCKS.filter(b => b.line === line),
+}));
+export function initialZagraSelection(): Set<string> {
+  return new Set(ZAGRA_PROPOSAL_BLOCKS.flatMap(b => b.objectives.filter(item => item.recommended).map(item => item.code)));
+}
+
+/** No es un acta ni una versión validada; conserva toda la jerarquía, incluso las alternativas desmarcadas. */
+export function formatZagraSelection(selection: ReadonlySet<string>): string {
+  return [
+    "# Zagra · propuesta técnica del Grupo Motor · 17/12/2026",
+    "Selección de trabajo. No constituye acta ni modifica el Plan registrado.",
+    ...ZAGRA_PROPOSAL_LINES.flatMap((line, li) => [
+      `\n## Línea ${li + 1}. ${line.line}`,
+      ...line.blocks.flatMap((block, gi) => [
+        `\n### Objetivo general ${li + 1}.${gi + 1}. ${block.generalObjective}`,
+        `Documento de procedencia: ${block.generalSource}`,
+        `Fundamento local: ${block.basis}`,
+        ...block.objectives.flatMap((item, si) => [
+          `\n#### Objetivo específico ${li + 1}.${gi + 1}.${si + 1}. ${item.title}`,
+          `- Selección: ${selection.has(item.code) ? "Marcado" : "No marcado"}`,
+          `- Referencia: ${item.code}`,
+          `- Documento de procedencia del objetivo: ${item.source}`,
+          `- **Indicador oficial:** ${item.indicator?.title}`,
+          `- Documento de procedencia del indicador: ${item.indicator?.source}`,
+          `- Fuente de medición y comparación: ${item.indicator?.comparison}`,
+          `- Límite: ${item.indicator?.caution}`,
+          ...(item.catalogChange ? ["- Incorporación de la pareja al catálogo del Plan pendiente de acuerdo."] : []),
+        ]),
+      ]),
+    ]),
+  ].join("\n");
+}

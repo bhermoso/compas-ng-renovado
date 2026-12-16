@@ -10,6 +10,7 @@ import {
   type StoredProcessPresentation,
 } from "../../domain/process/ProcessPresentationPackage";
 import { ProcessPresentation } from "./ProcessPresentation";
+import { ZagraProposalTree } from "./ZagraProposalTree";
 
 interface ProcessPanelProps {
   municipalityName: string;
@@ -24,6 +25,8 @@ interface ProcessPanelProps {
   onGoToCycle: () => void;
   /** Sección de la página de Proceso que se muestra. */
   section: ProcessSection;
+  zagraSelection?: ReadonlySet<string>;
+  onZagraSelectionChange?: (selection: Set<string>) => void;
 }
 
 export type ProcessSection = "presentacion" | "hitos" | "registrar";
@@ -35,7 +38,7 @@ function shortDate(iso: string): string {
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric" });
 }
 
-export function ProcessPanel({ milestones, slides, historicalSlides, authorName, onChange, savedPresentation, onSavePresentation, onGoToCycle, section }: ProcessPanelProps) {
+export function ProcessPanel({ milestones, slides, historicalSlides, authorName, onChange, savedPresentation, onSavePresentation, onGoToCycle, section, zagraSelection, onZagraSelectionChange }: ProcessPanelProps) {
   const [draft, setDraft] = useState(EMPTY);
   const [error, setError] = useState<string | null>(null);
   const [presenting, setPresenting] = useState<"historical" | "current" | "meeting" | "zagra-meeting" | "zagra-catalog" | null>(null);
@@ -89,6 +92,7 @@ export function ProcessPanel({ milestones, slides, historicalSlides, authorName,
       {meetingSlides.length > 0 && <button type="button" className="primary-button" onClick={() => setPresenting("zagra-meeting")}>Presentar la reunión del Grupo Motor · {meetingSlides.length} diapositivas</button>}
       <button type="button" className={meetingSlides.length ? "secondary-button" : "primary-button"} onClick={() => setPresenting("current")}>{meetingSlides.length ? `Consultar el recorrido completo · ${slides.length} diapositivas` : "Presentar el recorrido y la próxima reunión"}</button>
       {meetingSlides.length > 0 && <button type="button" className="secondary-button" onClick={() => setPresenting("zagra-catalog")}>Consultar todos los bloques y objetivos del catálogo vigente</button>}
+      {meetingSlides.length > 0 && zagraSelection && onZagraSelectionChange && <details className="zpt__previous-plan"><summary>Consultar y seleccionar la propuesta en árbol</summary><ZagraProposalTree selection={zagraSelection} onChange={onZagraSelectionChange} /></details>}
       {!meetingSlides.length && slides.some(slide => slide.type === "meeting") && <button type="button" className="secondary-button" onClick={() => setPresenting("meeting")}>
         Ir a la próxima reunión
       </button>}
@@ -125,6 +129,7 @@ export function ProcessPanel({ milestones, slides, historicalSlides, authorName,
         <ProcessPresentation
           slides={presenting === "zagra-meeting" ? meetingSlides : presenting === "zagra-catalog" ? zagraCatalogSlides() : presenting === "historical" && historicalSlides ? historicalSlides : slides}
           initialIndex={presenting === "meeting" ? slides.findIndex(slide => slide.type === "meeting-page" || slide.type === "meeting") : 0}
+          {...(presenting === "zagra-meeting" && zagraSelection && onZagraSelectionChange ? { controlledSelection: zagraSelection, onSelectionChange: onZagraSelectionChange } : {})}
           onClose={() => setPresenting(null)}
           onGoToCycle={() => { setPresenting(null); onGoToCycle(); }}
         />

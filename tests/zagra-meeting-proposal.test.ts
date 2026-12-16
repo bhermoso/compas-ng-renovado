@@ -25,3 +25,16 @@ describe("Propuesta del Grupo Motor de Zagra", () => {
     expect(pairs.every(p => p.indicator?.comparison && p.indicator.caution)).toBe(true);
   });
 });
+
+it("exporta una jerarquía inequívoca de líneas, objetivos generales, específicos e indicadores", async () => {
+  const { formatZagraSelection, initialZagraSelection } = await import("../src/application/process/zagraMeetingPresentation");
+  const selection = initialZagraSelection(); selection.delete("BEM-OE2.1");
+  const markdown = formatZagraSelection(selection);
+  expect(markdown.match(/^## Línea /gm)).toHaveLength(2);
+  expect(markdown.match(/^### Objetivo general /gm)).toHaveLength(4);
+  expect(markdown.match(/^#### Objetivo específico /gm)).toHaveLength(8);
+  expect(markdown.match(/^- \*\*Indicador oficial:\*\*/gm)).toHaveLength(8);
+  expect(markdown.match(/^- Documento de procedencia del indicador:/gm)).toHaveLength(8);
+  expect(markdown.match(/^- Fuente de medición y comparación:/gm)).toHaveLength(8);
+  expect(markdown.match(/^- Selección: No marcado$/gm)).toHaveLength(1);
+});
