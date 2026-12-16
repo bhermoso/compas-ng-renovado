@@ -125,6 +125,32 @@ export function planDocumentModel(plan: PlanDocument, municipalityName?: string)
    current.paragraphs.push(...p.text.split("\n").filter((t) => t.trim()));
   }
  }
+ const monitoringRows = (plan.traceabilityLinks ?? []).map(link => {
+  const followup = link.monitoring;
+  return [
+   `${link.moduleTitle}\n${link.objectiveCode} · ${link.objectiveTitle}`,
+   `${link.indicatorDisplayCode ?? link.indicatorCode} · ${link.indicatorTitle}`,
+   [
+    `Fuente: ${followup?.source || "Por acordar"}`,
+    `Responsable: ${followup?.responsible || "Por acordar"}`,
+    `Periodicidad: ${followup?.frequency || "Por acordar"}`,
+    ...(followup?.target ? [`Meta: ${followup.target}`] : []),
+    ...(followup?.latest ? [`Última medición revisada: ${followup.latest}`] : []),
+   ].join("\n"),
+  ];
+ });
+ const monitoring: PSLCDocumentSection = {
+  title: "Cuadro de mando integral",
+  level: 1,
+  kind: "table",
+  paragraphs: monitoringRows.length ? [] : ["El Plan todavía no incorpora indicadores para seguimiento."],
+  ...(monitoringRows.length ? { table: {
+   headers: ["Línea y objetivo", "Indicador", "Seguimiento"],
+   rows: monitoringRows,
+  } } : {}),
+ };
+ const implementation = sections.findIndex(section => section.title === "Actuaciones y agenda de implementación");
+ sections.splice(implementation < 0 ? sections.length : implementation, 0, monitoring);
  const ambito = municipalityName ?? plan.municipalityId;
  return {
   title: `Plan de Acción · ${ambito}`,
