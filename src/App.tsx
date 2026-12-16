@@ -4768,22 +4768,20 @@ export default function App() {
           );
           const validated = (workspace.validatedActionPlans ?? []).length;
           const sections: { id: PlanSection; title: string; summary: string; body: () => ReactNode }[] = [
-            { id: "lineas", title: "Líneas e indicadores", summary: "Catálogo RELAS · selección y redacción del territorio", body: () => <>
-              <ActionPlanProposalPanel presentation={workspace.processPresentation} profile={choiceExternalProfile}
-                onOpenProcess={() => setView("proceso")} />
+            { id: "lineas", title: "Líneas e indicadores", summary: municipality.id === "zagra" ? "Repertorio de referencia y expediente anterior" : "Catálogo RELAS · selección y redacción del territorio", body: () => <>
+              {municipality.id !== "zagra" && <ActionPlanProposalPanel presentation={workspace.processPresentation} profile={choiceExternalProfile}
+                onOpenProcess={() => setView("proceso")} />}
+              {municipality.id === "zagra" && <p className="panel-note">Consulta documental del catálogo. La única propuesta que se llevará al Grupo Motor está en «Plan resultante».</p>}
               <PlanConsultationPreview key={consultationMunicipalityId} municipalityId={consultationMunicipalityId}
                 priorityId={consultationPriorityId} modules={consultationModules} consultations={workspace.planConsultations ?? []}
                 onOpenManager={target => {
                   setConsultationTarget({...target, municipalityId: consultationMunicipalityId});
                   setView("ges");
                 }} />
-              {catalog("lineas")}
+              {municipality.id === "zagra" ? <details className="zpt__previous-plan"><summary>Consultar catálogo y expediente técnico anterior</summary>{catalog("lineas")}<details className="zpt__previous-plan"><summary>Consultar versión anterior del Plan (archivo)</summary>{catalog("resultante")}</details></details> : catalog("lineas")}
             </> },
-            { id: "resultante", title: "Plan resultante", summary: validated === 0 ? "Ninguna versión validada" : validated === 1 ? "1 versión validada" : `${validated} versiones validadas`, body: () => <>
-              {municipality.id === "zagra" ? <>
-                <ZagraProposalTree selection={zagraProposalSelection} onChange={setZagraProposalSelection} />
-                <details className="zpt__previous-plan"><summary>Consultar Plan resultante registrado (versión existente)</summary>{catalog("resultante")}</details>
-              </> : catalog("resultante")}
+            { id: "resultante", title: "Plan resultante", summary: municipality.id === "zagra" ? "Propuesta única del Grupo Motor · pendiente de acuerdo" : validated === 0 ? "Ninguna versión validada" : validated === 1 ? "1 versión validada" : `${validated} versiones validadas`, body: () => <>
+              {municipality.id === "zagra" ? <ZagraProposalTree selection={zagraProposalSelection} onChange={setZagraProposalSelection} /> : catalog("resultante")}
               <AssetMappingPanel key={`${municipality.id}-${workspace.deliberativePrioritySelection?.id ?? "sin-decision"}-${workspace.validatedActionPlans?.length ?? 0}`}
                 workspace={workspace} decisionCurrent={!!consultationPriorityId}
                 authorName={remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || ""}
@@ -4926,7 +4924,7 @@ export default function App() {
           const yearSpan = milestones.length ? `${milestones[0].date.slice(0, 4)}${milestones[milestones.length - 1].date.slice(0, 4) !== milestones[0].date.slice(0, 4) ? `–${milestones[milestones.length - 1].date.slice(0, 4)}` : ""}` : "";
           const hasOwnPresentation = processSlides.some(slide => slide.type === "documentary-page" && !slide.historicalSource);
           const sections: { id: ProcessSection; title: string; summary: string }[] = [
-            { id: "presentacion", title: "Presentación", summary: municipality.id === "zagra" ? "Reunión del Grupo Motor y recorrido completo" : `${processSlides.length} diapositivas · recorrido y próxima reunión` },
+            { id: "presentacion", title: "Presentación", summary: municipality.id === "zagra" ? "Grupo Motor · 17 de diciembre · síntesis y propuesta" : `${processSlides.length} diapositivas · recorrido y próxima reunión` },
             { id: "hitos", title: "Hitos del proceso", summary: milestones.length ? `${milestones.length} ${milestones.length === 1 ? "hito" : "hitos"} · ${yearSpan}` : "Sin hitos registrados" },
             { id: "registrar", title: "Registrar un hito", summary: documentWriteAllowed ? "Fecha, tipo, título, lugar y nota" : "Requiere permiso de edición" },
           ];
@@ -4941,7 +4939,7 @@ export default function App() {
               onChange={documentWriteAllowed ? handleProcessMilestonesChange : undefined}
               savedPresentation={workspace.processPresentation}
               onSavePresentation={documentWriteAllowed ? handleSaveProcessPresentation : undefined}
-              onGoToCycle={() => setView(hasOwnPresentation ? "priorizacion" : "inicio")}
+              onGoToCycle={() => { if (municipality.id === "zagra") { setPlanTab("resultante"); setView("plan"); } else setView(hasOwnPresentation ? "priorizacion" : "inicio"); }}
               section={section}
               zagraSelection={zagraProposalSelection}
               onZagraSelectionChange={setZagraProposalSelection}

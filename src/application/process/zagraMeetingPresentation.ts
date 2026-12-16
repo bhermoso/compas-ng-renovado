@@ -1,4 +1,3 @@
-import { EMOTIONAL_WELLBEING_MODULE, LITERAL_AGING_MODULE } from "../../domain/action-plan-catalog/ActionPlanCatalog";
 import { repertoireEntry } from "../../domain/strategy/StrategicRepertoire";
 import type { Figure, Slide } from "./processPresentation";
 
@@ -56,10 +55,10 @@ export function zagraMeetingSlides(slides: Slide[]): Slide[] {
   return [
     { ...cover, meetingLabel: "Grupo Motor · 17 de diciembre de 2026 · Propuesta de Plan de Acción" },
     { type: "journey", items: [
-      { label: "Perfil", detail: "Síntesis de resultados y recomendaciones" },
-      { label: "28 de octubre", detail: "Dos líneas priorizadas por el Grupo Motor" },
-      { label: "17 de diciembre", detail: "Aceptar o modificar la propuesta de 4 OG y 8 OE" },
-      { label: "Después", detail: "Acciones, responsables y primera medición comparable" },
+      { label: "Informe de salud", detail: "Diagnóstico, escucha local y activos de salud" },
+      { label: "28 de octubre", detail: "Grupo Motor: dos líneas ya priorizadas" },
+      { label: "Perfil de Salud", detail: cover.validatedAt ? "Perfil aprobado · síntesis de los resultados" : "Síntesis del Perfil vigente; revisar estado de validación" },
+      { label: "17 de diciembre", detail: "Decidir sobre la única propuesta de Plan de Acción" },
     ] },
     { type: "comparison", eyebrow: "Perfil de Salud Local · 843 habitantes (2025)", title: "Una población especialmente envejecida", source: "Perfil 0.11.0 · C1 · Padrón 2025. En 2024 el 33,4 % de hogares son unipersonales; no es una medida de soledad no deseada.", rows: [
       figure("edad65", "23,49", "% de habitantes", "65 años o más", "2025", [{ label: "Granada", value: 19.95 }, { label: "Andalucía", value: 19.13 }]),
@@ -84,15 +83,6 @@ export function zagraMeetingSlides(slides: Slide[]): Slide[] {
       "Acordar acciones y responsables. La primera medición puede hacerse después; no inventar valores basales.",
     ] },
   ];
-}
-
-/** Consulta de todo el catálogo vigente, no parte del guion principal ni de su selección. */
-export function zagraCatalogSlides(): Slide[] {
-  return [LITERAL_AGING_MODULE, EMOTIONAL_WELLBEING_MODULE].flatMap(module => module.generalObjectives.map((general): Slide => ({
-    type: "objective-block", line: module.title,
-    title: general.thematicBlockName ?? `${general.displayCode ?? general.code} · ${general.title}`,
-    objectives: general.specificObjectives.map(objective => ({ code: objective.displayCode ?? objective.code, title: objective.title, recommended: false })),
-  })));
 }
 
 /** Modelo de la propuesta, común al árbol del Plan y a la presentación. */

@@ -547,6 +547,7 @@ export function ProcessPresentation({ slides, onClose, onGoToCycle, initialIndex
             <div className="pp-proposal-review__count">{selection.size} objetivos específicos marcados · {selection.size === 8 ? "Propuesta completa" : "Selección modificada"}</div>
             <ul>{current.notes.map(note => <li key={note}>{note}</li>)}</ul>
             <button type="button" className="pp-cta" onClick={() => downloadZagraSelection(selection)}>Descargar selección de trabajo</button>
+            <button type="button" className="pp-cta" onClick={leaveToCycle}>Abrir la propuesta del Plan de Acción</button>
           </section> : <SlideView slide={current} onGoToCycle={leaveToCycle} step={step} />}
         </div>
       </div>

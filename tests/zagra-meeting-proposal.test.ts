@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { zagraMeetingSlides, ZAGRA_PROPOSAL_BLOCKS, zagraCatalogSlides } from "../src/application/process/zagraMeetingPresentation";
+import { zagraMeetingSlides, ZAGRA_PROPOSAL_BLOCKS } from "../src/application/process/zagraMeetingPresentation";
 import { STRATEGIC_REPERTOIRE } from "../src/domain/strategy/StrategicRepertoire";
 
 describe("Propuesta del Grupo Motor de Zagra", () => {
@@ -12,7 +12,6 @@ describe("Propuesta del Grupo Motor de Zagra", () => {
     expect(new Set(lines).size).toBe(2);
     expect(lines.filter(l => l === lines[0])).toHaveLength(2);
     expect(zagraMeetingSlides([{ type: "cover", municipality: "Loja" }])).toEqual([]);
-    expect(zagraCatalogSlides()).toHaveLength(11);
   });
   it("premarca ocho parejas distintas y reproduce sus fuentes del repertorio", () => {
     const pairs = ZAGRA_PROPOSAL_BLOCKS.flatMap(b => b.objectives);
@@ -37,4 +36,20 @@ it("exporta una jerarquía inequívoca de líneas, objetivos generales, específ
   expect(markdown.match(/^- Documento de procedencia del indicador:/gm)).toHaveLength(8);
   expect(markdown.match(/^- Fuente de medición y comparación:/gm)).toHaveLength(8);
   expect(markdown.match(/^- Selección: No marcado$/gm)).toHaveLength(1);
+});
+
+it("distingue el guion único de la reunión del archivo documental y enlaza al Plan", async () => {
+  const { createElement } = await import("react");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const { ProcessPanel } = await import("../src/ui/components/ProcessPanel");
+  const slides = [{type: "cover" as const, municipality: "Zagra", profileTitle: "Perfil 0.11.0", validatedAt: "2026-12-16"}];
+  const markup = renderToStaticMarkup(createElement(ProcessPanel, { municipalityName: "Zagra", milestones: [], slides, authorName: "", onGoToCycle: () => undefined, section: "presentacion" }));
+  expect(markup).toContain("Presentación del Grupo Motor · 17 de diciembre · 10 diapositivas");
+  expect(markup).toContain("Abrir la propuesta del Plan de Acción");
+  expect(markup).toContain("Archivo documental del proceso (no es el guion de la reunión)");
+  expect(markup).not.toContain("Consultar todos los bloques y objetivos del catálogo vigente");
+  expect(markup).not.toContain("Consultar y seleccionar la propuesta en árbol");
+  const journey = zagraMeetingSlides(slides)[1];
+  expect(journey.type).toBe("journey");
+  if (journey.type === "journey") expect(journey.items.map(i => i.label)).toEqual(["Informe de salud", "28 de octubre", "Perfil de Salud", "17 de diciembre"]);
 });

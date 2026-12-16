@@ -1,4 +1,4 @@
-import { zagraMeetingSlides, zagraCatalogSlides } from "../../application/process/zagraMeetingPresentation";
+import { zagraMeetingSlides } from "../../application/process/zagraMeetingPresentation";
 import { useMemo, useState } from "react";
 import {
   PROCESS_MILESTONE_KINDS, milestoneKindLabel, sortMilestones,
@@ -10,7 +10,6 @@ import {
   type StoredProcessPresentation,
 } from "../../domain/process/ProcessPresentationPackage";
 import { ProcessPresentation } from "./ProcessPresentation";
-import { ZagraProposalTree } from "./ZagraProposalTree";
 
 interface ProcessPanelProps {
   municipalityName: string;
@@ -41,7 +40,7 @@ function shortDate(iso: string): string {
 export function ProcessPanel({ milestones, slides, historicalSlides, authorName, onChange, savedPresentation, onSavePresentation, onGoToCycle, section, zagraSelection, onZagraSelectionChange }: ProcessPanelProps) {
   const [draft, setDraft] = useState(EMPTY);
   const [error, setError] = useState<string | null>(null);
-  const [presenting, setPresenting] = useState<"historical" | "current" | "meeting" | "zagra-meeting" | "zagra-catalog" | null>(null);
+  const [presenting, setPresenting] = useState<"historical" | "current" | "meeting" | "zagra-meeting" | null>(null);
   const [savingPresentation, setSavingPresentation] = useState(false);
   const [presentationMessage, setPresentationMessage] = useState("");
   const [presentationError, setPresentationError] = useState("");
@@ -87,23 +86,25 @@ export function ProcessPanel({ milestones, slides, historicalSlides, authorName,
   }
 
   const meetingSlides = zagraMeetingSlides(slides);
+  const DeckContainer = meetingSlides.length ? "details" : "div";
   if (section === "presentacion") return (
     <div className="process-panel process-panel--presentation">
-      {meetingSlides.length > 0 && <button type="button" className="primary-button" onClick={() => setPresenting("zagra-meeting")}>Presentar la reunión del Grupo Motor · {meetingSlides.length} diapositivas</button>}
-      <button type="button" className={meetingSlides.length ? "secondary-button" : "primary-button"} onClick={() => setPresenting("current")}>{meetingSlides.length ? `Consultar el recorrido completo · ${slides.length} diapositivas` : "Presentar el recorrido y la próxima reunión"}</button>
-      {meetingSlides.length > 0 && <button type="button" className="secondary-button" onClick={() => setPresenting("zagra-catalog")}>Consultar todos los bloques y objetivos del catálogo vigente</button>}
-      {meetingSlides.length > 0 && zagraSelection && onZagraSelectionChange && <details className="zpt__previous-plan"><summary>Consultar y seleccionar la propuesta en árbol</summary><ZagraProposalTree selection={zagraSelection} onChange={onZagraSelectionChange} /></details>}
-      {!meetingSlides.length && slides.some(slide => slide.type === "meeting") && <button type="button" className="secondary-button" onClick={() => setPresenting("meeting")}>
-        Ir a la próxima reunión
-      </button>}
-      {historicalSlides && <button type="button" className="secondary-button" onClick={() => setPresenting("historical")}>
-        Presentar la revisión anterior · {historicalSlides.length} diapositivas
-      </button>}
-      {!meetingSlides.length && <p className="panel-note">
-        {slides.length} diapositivas con el recorrido registrado, los materiales del expediente y una propuesta de trabajo para la próxima reunión.
-      </p>}
-      {(onSavePresentation || savedPresentation) && <div className="process-deck">
-        <h3>Presentación del expediente</h3>
+      {meetingSlides.length > 0 ? <>
+        <button type="button" className="primary-button" onClick={() => setPresenting("zagra-meeting")}>Presentación del Grupo Motor · 17 de diciembre · {meetingSlides.length} diapositivas</button>
+        <p className="panel-note">Informe de salud, Perfil aprobado, líneas ya priorizadas y propuesta única de Plan de Acción para decidir.</p>
+        <button type="button" className="secondary-button" onClick={onGoToCycle}>Abrir la propuesta del Plan de Acción</button>
+      </> : <>
+        <button type="button" className="primary-button" onClick={() => setPresenting("current")}>Presentar el recorrido y la próxima reunión</button>
+        {slides.some(slide => slide.type === "meeting") && <button type="button" className="secondary-button" onClick={() => setPresenting("meeting")}>Ir a la próxima reunión</button>}
+        {historicalSlides && <button type="button" className="secondary-button" onClick={() => setPresenting("historical")}>Presentar la revisión anterior · {historicalSlides.length} diapositivas</button>}
+        <p className="panel-note">{slides.length} diapositivas con el recorrido registrado, los materiales del expediente y una propuesta de trabajo para la próxima reunión.</p>
+      </>}
+      {meetingSlides.length > 0 && <details className="zpt__previous-plan"><summary>Archivo documental del proceso (no es el guion de la reunión)</summary>
+        <button type="button" className="secondary-button" onClick={() => setPresenting("current")}>Consultar recorrido documentado</button>
+        {historicalSlides && <button type="button" className="secondary-button" onClick={() => setPresenting("historical")}>Consultar revisión anterior</button>}
+      </details>}
+      {(onSavePresentation || savedPresentation) && <DeckContainer className="process-deck">
+        {meetingSlides.length ? <summary>Archivo: documento de presentación incorporado al expediente</summary> : <h3>Presentación del expediente</h3>}
         {savedPresentation && <p className="panel-note">
           {slides.some(slide => slide.type === "documentary-page" && !slide.historicalSource)
             ? `Asociada a «${savedPresentation.profileTitle}».`
@@ -124,10 +125,10 @@ export function ProcessPanel({ milestones, slides, historicalSlides, authorName,
         </div>}
         {presentationMessage && <p role="status">{presentationMessage}</p>}
         {presentationError && <p role="alert" className="process-form__error">{presentationError}</p>}
-      </div>}
+      </DeckContainer>}
       {presenting && (
         <ProcessPresentation
-          slides={presenting === "zagra-meeting" ? meetingSlides : presenting === "zagra-catalog" ? zagraCatalogSlides() : presenting === "historical" && historicalSlides ? historicalSlides : slides}
+          slides={presenting === "zagra-meeting" ? meetingSlides : presenting === "historical" && historicalSlides ? historicalSlides : slides}
           initialIndex={presenting === "meeting" ? slides.findIndex(slide => slide.type === "meeting-page" || slide.type === "meeting") : 0}
           {...(presenting === "zagra-meeting" && zagraSelection && onZagraSelectionChange ? { controlledSelection: zagraSelection, onSelectionChange: onZagraSelectionChange } : {})}
           onClose={() => setPresenting(null)}
