@@ -1,3 +1,4 @@
+import { EMOTIONAL_WELLBEING_MODULE, LITERAL_AGING_MODULE } from "../../domain/action-plan-catalog/ActionPlanCatalog";
 import { useMemo, useState } from "react";
 import {
   PROCESS_MILESTONE_KINDS, milestoneKindLabel, sortMilestones,
@@ -64,21 +65,17 @@ function zagraMeetingSlides(slides: Slide[]): Slide[] {
         { id: "BEM-OE4.1", value: "BEM-OE4.1", unit: "Bienestar emocional y salud mental", title: "Actualizar anualmente el mapa de activos para la salud de cada UGC", period: "", source: "", comparisons: [] },
       ],
     },
-    { type: "figures", eyebrow: "Selección de objetivos · Envejecimiento saludable", title: "Cuatro objetivos para comparar", source: "Catálogo literal de Zagra · El ejercicio es la propuesta inicial. La soledad ya figura en el borrador.",
-      figures: [
-        { id: "edadismo", value: "01", unit: "Edadismo", title: "Dar mayor visibilización social al maltrato hacia las personas mayores en general y hacia la mujer mayor en particular", period: "Disponible para deliberar.", source: "", comparisons: [] },
-        { id: "soledad", value: "02", unit: "Soledad", title: "Reducir el porcentaje de personas mayores que sufren soledad no deseada", period: "Incluido en el borrador actual.", source: "", comparisons: [] },
-        { id: "ejercicio", value: "03", unit: "Autonomía", title: "Incrementar la práctica de ejercicio físico en personas mayores de 55 años", period: "Preselección recomendada.", source: "", comparisons: [] },
-        { id: "participacion", value: "04", unit: "Participación", title: "Aumentar el n.º de voluntarios/as entre las personas mayores que viven solas", period: "Disponible para deliberar.", source: "", comparisons: [] },
-      ],
-    },
-    { type: "figures", eyebrow: "Selección de objetivos · Bienestar emocional y salud mental", title: "Dieciséis objetivos para comparar", source: "Catálogo literal de Zagra · Todos los objetivos, con casillas editables, en la plantilla de selección.",
-      figures: [
-        { id: "mapa", value: "1", unit: "Objetivo recomendado", title: "Actualizar anualmente el mapa de activos para la salud de cada UGC", period: "Preselección de partida.", source: "", comparisons: [] },
-        { id: "borrador", value: "3", unit: "Además, en el borrador actual", title: "Encuentro y participación, apoyo mutuo y detección temprana de la soledad", period: "El Grupo Motor decide si los incorpora.", source: "", comparisons: [] },
-        { id: "catalogo", value: "12", unit: "Otras opciones en la plantilla", title: "Consultar objetivos e indicadores antes de marcar", period: "Cada objetivo puede elegirse por separado.", source: "", comparisons: [] },
-      ],
-    },
+    ...[LITERAL_AGING_MODULE, EMOTIONAL_WELLBEING_MODULE].flatMap(module =>
+      module.generalObjectives.map((general): Slide => ({
+        type: "objective-block",
+        line: module.title,
+        title: general.thematicBlockName ?? `${general.displayCode ?? general.code} · ${general.title}`,
+        objectives: general.specificObjectives.map(objective => {
+          const code = objective.displayCode ?? objective.code;
+          return { code, title: objective.title, recommended: code === "ENV-L-OE3.1" || code === "BEM-OE4.1" };
+        }),
+      })),
+    ),
     { type: "figures", eyebrow: "Cuadro de mando · Envejecimiento saludable", title: "Cómo seguir el objetivo de ejercicio", source: "Plan de mayores · Ficha de ENV-L-I3.1. La primera medición puede hacerse después de acordar el Plan.",
       figures: [
         { id: "indicador-ejercicio", value: "%", unit: "ENV-L-I3.1", title: "Práctica de actividad física regular en el tiempo libre entre la población andaluza de 55 y más años", period: "Para Zagra, aplicar el mismo instrumento y codificación a la población municipal.", source: "", comparisons: [] },
