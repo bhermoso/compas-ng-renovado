@@ -54,14 +54,15 @@ it("distingue el guion único de la reunión del archivo documental y enlaza al 
   if (journey.type === "journey") expect(journey.items.map(i => i.label)).toEqual(["Informe de salud", "28 de octubre", "Perfil de Salud", "17 de diciembre"]);
 });
 
-// Cambios de la revisión: resultado directo frente a proxy, con dos medidas distintas de recomendación.
+// Cambios de la revisión: resultado directo y actuaciones locales, sin comprometer prestaciones.
 it("selecciona las parejas oficiales de resultado o cobertura revisadas, no los proxies retirados", () => {
   const pairs = ZAGRA_PROPOSAL_BLOCKS.flatMap(b => b.objectives);
   const mappings = [
     ["mayores:OE5.1", "mayores:I12"], ["mayores:P5.2.O1", "mayores:P5.2.I-voluntariado"],
-    ["mayores:OE1.1", "mayores:I1"], ["mayores:OE2.1", "mayores:I6"],
-    ["pesma-a:OE01", "pesma-a:OE1.I2"], ["pesma-a:P.01.02.O2", "pesma-a:P.01.02.I1"],
-    ["epvsa:OE1.7", "epvsa:I1.7.1.a"], ["esca:LA2.2.3", "esca:I2.2.A"],
+    ["mayores:OE1.1", "mayores:I1"], ["mayores:P1.1.O2", "mayores:P1.1.I-alimentacion"],
+    ["pesma-a:OE01", "pesma-a:OE1.I2"], ["pesma-a:P.01.02.O6", "pesma-a:P.01.02.I3"],
+    ["epvsa:OE1.7", "epvsa:I1.7.1.a"], ["esca:LA2.3.3", "esca:I2.3.3.1"],
   ];
   expect(pairs.map(p => [p.title, p.indicator?.title])).toEqual(mappings.map(([o,i]) => [STRATEGIC_REPERTOIRE.find(e => e.id === o)?.text, STRATEGIC_REPERTOIRE.find(e => e.id === i)?.text]));
+  expect(pairs.every(p => !/prestación.*dependencia/i.test(p.title))).toBe(true);
 });

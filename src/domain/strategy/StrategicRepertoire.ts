@@ -173,6 +173,8 @@ export const STRATEGIC_REPERTOIRE: readonly RepertoireEntry[] = Object.freeze([
   e("mayores:P5.2.I-voluntariado", "mayores", "Programa P5_2, indicador de resultados, p. 139", "indicador", "Incremento porcentual del voluntariado social por parte de personas mayores de 55 años", "pdf-visual"),
   e("mayores:OE2.1", "mayores", "Apartado 7, objetivo estratégico 2.1, pp. 74–75", "objetivo-estrategico", "Incrementar el porcentaje de personas mayores de 65 años con prestación de la dependencia reconocida"),
   e("mayores:I6", "mayores", "Apartado 12.4.1, indicador de impacto 6, p. 153", "indicador", "Personas con prestación de dependencia reconocida"),
+  e("mayores:P1.1.O2", "mayores", "Programa P1_1, objetivo general 2, p. 82", "objetivo-programa", "Incrementar el porcentaje de personas de 55 y más años que siguen una alimentación saludable", "pdf-visual"),
+  e("mayores:P1.1.I-alimentacion", "mayores", "Programa P1_1, indicador de resultados, p. 83", "indicador", "Incremento de personas de 55 y más años que siguen una alimentación saludable, desagregado por sexo", "pdf-visual"),
 
   // ── Plan de Acción para la Prevención del Suicidio 2025–2027 ─────────────
   e("plan-suicidio-2025-2027:O4", "plan-suicidio-2025-2027", "Objetivos del Plan, objetivo 4", "objetivo-estrategico", "Reducir el estigma asociado a la conducta suicida"),
