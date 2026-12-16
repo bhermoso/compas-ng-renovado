@@ -43,7 +43,7 @@ describe("Repertorio estratégico (CONTRACT-ACTION-PLAN-CATALOG §14)", () => {
 
   it("solo se coteja con PDF lo que COMPÁS conserva en PDF", () => {
     const inCompas = new Set(SUPPORT_DOCUMENTS.filter((d) => d.location.kind === "compas").map((d) => d.id));
-    expect(STRATEGIC_REPERTOIRE.filter((entry) => entry.verified === "pdf" && !inCompas.has(entry.document)).map((e) => e.id)).toEqual([]);
+    expect(STRATEGIC_REPERTOIRE.filter((entry) => (entry.verified === "pdf" || entry.verified === "pdf-visual") && !inCompas.has(entry.document)).map((e) => e.id)).toEqual([]);
   });
 
   it("ningún texto lleva comillas exteriores ni punto final añadidos", () => {

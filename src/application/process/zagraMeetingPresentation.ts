@@ -6,7 +6,8 @@ const DOCUMENTS: Record<string, string> = {
   "esa-2030": "ESA 2030",
   "marco-soledades": "Marco Estatal de las Soledades 2026–2030",
   "sns-salud-mental": "Estrategia de Salud Mental del SNS 2022–2026",
-  epvsa: "EPVSA",
+  epvsa: "EPVSA 2024–2030",
+  "pesma-a": "PESMA-A 2026–2029",
   esca: "ESCA 2026–2030",
 };
 function literal(id: string) {
@@ -28,20 +29,20 @@ function block(line: string, title: string, generalId: string, basis: string, ob
 /** Propuesta técnica de reunión. No sustituye una decisión registrada ni modifica las versiones del catálogo activas. */
 export const ZAGRA_PROPOSAL_BLOCKS: readonly Block[] = [
   block("Envejecimiento saludable", "Soledad no deseada", "mayores:LE5", "C1 · R3: envejecimiento y necesidades de apoyo; vivir solo no equivale a sentirse solo.", [
-    pair("ENV-L-OE2.1", "mayores:OE5.1", "marco-soledades:I-soledad-65", "ECV 2022, INE · España, 65 y más años: 7,7 %. Replicar pregunta, opciones, edad y codificación.", "Correspondencia parcial: sentimiento frecuente de soledad, no prevalencia de toda soledad no deseada."),
-    pair("P5_1 · OG4", "mayores:P5.1.OG4", "mayores:P5.1.I-deteccion", "Registro de detecciones, personas únicas de 55 y más años y desglose por sexo; comparar periodos equivalentes.", "Mide detección; el recuento no es una tasa ni acredita intervención o seguimiento.", true),
+    pair("ENV-L-OE2.1", "mayores:OE5.1", "mayores:I12", "Fuente original: estudio andaluz de soledad no deseada, 55 y más años. Referencia alternativa: Barómetro SoledadES 2024, gráfico 12: 55–64: 14,8 %; 65–74: 14,5 %; ≥75: 20,0 %. Replicar cuestionario y criterio por tramo.", "El Plan de Mayores dejó por definir el criterio de su estudio; no afirmar equivalencia con SoledadES sin comprobarlo. No usar hogares unipersonales ni frecuencia de sentirse solo como sustituto.", true),
+    pair("Mayores · P5_2 OG1", "mayores:P5.2.O1", "mayores:P5.2.I-voluntariado", "Fuente local a confirmar: registros del programa y entidades de voluntariado; personas del tramo previsto, periodos iguales y definición oficial del incremento porcentual.", "Mide crecimiento de la participación, no número de programas subvencionados; verificar edad exacta y denominador antes de comparar. Sin referencia publicada del mismo ámbito.", true),
   ]),
-  block("Envejecimiento saludable", "Autonomía personal y autocuidado", "esa-2030:LE1.O3", "C1 y C3 · R2: envejecimiento y preferencias por actividad física y alimentación.", [
+  block("Envejecimiento saludable", "Autonomía personal y autocuidado", "esa-2030:LE1.O3", "C1 y R2–R3: envejecimiento, actividad física y necesidades de apoyo para mantener la autonomía.", [
     pair("ENV-L-OE3.1", "mayores:OE1.1", "mayores:I1", "Encuesta Europea de Salud 2014 / ENS 2017, según ficha del Plan de Mayores; replicar pregunta, codificación y grupo de 55 y más años.", "Obtener referencia del mismo tramo de edad; los datos nacionales publicados por otros tramos no son directamente comparables."),
-    pair("Mayores · OE1.2", "mayores:OE1.2", "mayores:I2", "Encuesta de Condiciones de Vida en Andalucía: fruta fresca (sin zumos) dos o más veces al día, personas de 55 y más años.", "Mide consumo de fruta, una dimensión de la alimentación. EAS solo si coincide la definición.", true),
+    pair("Mayores · OE2.1", "mayores:OE2.1", "mayores:I6", "Estadística sobre la atención a la dependencia en Andalucía: personas de 65 y más años con prestación reconocida / total de personas del tramo en situación de dependencia.", "Mide cobertura de prestaciones, no dependencia o autonomía en sí. Confirmar denominador y acceso a los datos con servicios sociales; no usar el padrón total.", true),
   ]),
-  block("Bienestar emocional y salud mental", "Capital social y apoyo mutuo", "sns-salud-mental:2.2.4", "C2 · R1: bienestar emocional y relaciones; contrastar qué apoyos necesita la población.", [
-    pair("BEM-OE2.1", "marco-soledades:2.2", "marco-soledades:I-voluntariado-organizaciones", "ESE 2024 · España: 19,8 %. Replicar pregunta, universo y codificación.", "Correspondencia parcial: voluntariado es una modalidad de participación, no toda la vida comunitaria.", true),
-    pair("BEM-OE2.2", "marco-soledades:2.3", "marco-soledades:I-posibilidad-ayuda", "ECV 2022, INE · España: 93,1 %. Replicar pregunta, universo y codificación.", "Correspondencia parcial: disponibilidad percibida de apoyo; no acredita el funcionamiento de redes formales.", true),
+  block("Bienestar emocional y salud mental", "Promoción de la salud mental", "sns-salud-mental:2.1", "C2 · R1: prioridad del bienestar emocional; promoción universal y preparación del entorno educativo sin presumir prevalencia local de malestar.", [
+    pair("PESMA-A · OE1", "pesma-a:OE01", "pesma-a:OE1.I2", "Encuesta Andaluza de Salud 2023 · IBSE de Bericat, población >16 años. Referencia global: 75,94 puntos (mujeres 73,98; hombres 78,01). Aplicar instrumento y cálculo originales.", "Mide bienestar socioemocional, no prevalencia de trastornos. Desglosar por sexo y edad si el tamaño de la muestra lo permite.", true),
+    pair("PESMA-A · P.01.02 O2", "pesma-a:P.01.02.O2", "pesma-a:P.01.02.I1", "PESMA-A, p. 138: tasa de docentes con formación específica. Fuente local a confirmar: registros oficiales de formación y docentes elegibles del centro, mismo criterio y periodo.", "Mide cobertura formativa de docentes, no la de todos los perfiles, ni detección precoz o bienestar del alumnado. Confirmar datos con Educación.", true),
   ]),
-  block("Bienestar emocional y salud mental", "Activos comunitarios", "epvsa:OE1.7", "C7 · R7: tres activos validados; completar el mapa y facilitar su recomendación.", [
-    pair("BEM-OE4.1", "esca:LA2.1.2", "esca:I2.1.2.1", "Registro y mapa de activos; verificar actualización en la UGC de referencia. Comparar entre UGC con el criterio ESCA.", "El indicador oficial es de UGC, no de habitantes ni de número de activos. Para una UGC, verificar el estado.", true),
-    pair("BEM-OE4.2", "esca:LA2.2.3", "esca:I2.2.A", "Registro de profesionales de APyC que recomiendan activos / profesionales elegibles, con criterio ESCA. Comparación entre ámbitos asistenciales equivalentes.", "Requiere registro y denominador de APyC, no una encuesta a residentes.", true),
+  block("Bienestar emocional y salud mental", "Orientación comunitaria y activos", "esca:OE2.2", "C7 · R7: tres activos validados; vincular recursos comunitarios a las necesidades de las personas mediante su recomendación.", [
+    pair("EPVSA · OE1.7", "epvsa:OE1.7", "epvsa:I1.7.1.a", "DGSPOF / registro corporativo del SSPA según EPVSA, indicador 1.7.1. Comparar número de recomendaciones en el mismo ámbito asistencial y periodos equivalentes.", "Mide volumen de recomendaciones; la ficha EPVSA 2024 constataba falta de herramienta de registro. Verificar disponibilidad actual con SAS, no estimar ni comparar recuentos de ámbitos de distinto tamaño.", true),
+    pair("BEM-OE4.2", "esca:LA2.2.3", "esca:I2.2.A", "Registro de profesionales de APyC que recomiendan activos / profesionales elegibles, con criterio ESCA. Comparación entre ámbitos asistenciales equivalentes.", "Mide cobertura de profesionales, distinta del volumen total de recomendaciones. Requiere registro y denominador de APyC, no una encuesta a residentes.", true),
   ]),
 ];
 

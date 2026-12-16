@@ -18,7 +18,7 @@ export function ZagraProposalTree({ selection, onChange }: { selection: Readonly
       <button type="button" className="primary-button" onClick={() => downloadZagraSelection(selection)}>Descargar propuesta y selección</button>
     </header>
     <div className="zpt__stats" aria-label="Estructura de la propuesta"><span><b>2</b> líneas</span><span><b>4</b> objetivos generales</span><span><b>{selection.size}/8</b> específicos seleccionados</span><span><b>8</b> indicadores oficiales</span></div>
-    <p className="zpt__note">Propuesta técnica pendiente de acuerdo. Cada específico conserva su indicador y su procedencia documental. Las marcas son de trabajo: no modifican el Plan registrado.</p>
+    <p className="zpt__note">Propuesta técnica pendiente de acuerdo. Cada específico se establece respecto al objetivo general local y conserva el nivel, el texto y la procedencia de su fuente. Las marcas son de trabajo: no modifican el Plan registrado.</p>
     {ZAGRA_PROPOSAL_LINES.map((line, li) => <details className="zpt__line" key={line.line} open>
       <summary><span className="zpt__level">Línea {li + 1}</span><strong>{line.line}</strong></summary>
       <div className="zpt__branches">

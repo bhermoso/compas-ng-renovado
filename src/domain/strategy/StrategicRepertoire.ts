@@ -9,7 +9,9 @@
  *
  * `verified` dice con qué se ha cotejado el texto: «pdf», con el texto extraído del
  * PDF que conserva COMPÁS (docs/source-material/strategic-frameworks/texto/); una
- * prueba comprueba que cada entrada aparece tal cual. «web», con la versión pública
+ * prueba comprueba que cada entrada aparece tal cual; «pdf-visual», con la página
+ * del PDF inspeccionada visualmente cuando su fuente tipográfica impide extraer
+ * algún carácter. «web», con la versión pública
  * del documento, pendiente de cotejo cuando su PDF se incorpore a COMPÁS.
  */
 
@@ -32,10 +34,10 @@ export interface RepertoireEntry {
   kind: RepertoireEntryKind;
   /** Texto literal, sin comillas ni punto final añadidos. */
   text: string;
-  verified: "pdf" | "web";
+  verified: "pdf" | "pdf-visual" | "web";
 }
 
-const e = (id: string, document: string, reference: string, kind: RepertoireEntryKind, text: string, verified: "pdf" | "web" = "pdf"): RepertoireEntry =>
+const e = (id: string, document: string, reference: string, kind: RepertoireEntryKind, text: string, verified: "pdf" | "pdf-visual" | "web" = "pdf"): RepertoireEntry =>
   ({ id, document, reference, kind, text, verified });
 
 export const STRATEGIC_REPERTOIRE: readonly RepertoireEntry[] = Object.freeze([
@@ -165,6 +167,12 @@ export const STRATEGIC_REPERTOIRE: readonly RepertoireEntry[] = Object.freeze([
   e("marco-soledades:I-posibilidad-ayuda", "marco-soledades", "Sistema de seguimiento, p. 65", "indicador", "Posibilidad de pedir ayuda a familiares, amigos o vecinos de la población española en 2022"),
   e("esca:I2.1.2.1", "esca", "Tabla 32, indicador de proceso 2.1.2.1, p. 100", "indicador", "Porcentaje de UGC con mapa de activos actualizado"),
   e("esca:I2.2.A", "esca", "Tabla 32, indicador de resultado 2.2.A, p. 100", "indicador", "Porcentaje de profesionales que realizan recomendación de activos y recursos comunitarios"),
+
+  // Revisión de adecuación objetivo–indicador de Zagra (17/12/2026).
+  e("mayores:I12", "mayores", "Apartado 12.4.1, indicador de impacto 12, p. 156", "indicador", "Personas de 55 y más años que se encuentran en situación de soledad no deseada"),
+  e("mayores:P5.2.I-voluntariado", "mayores", "Programa P5_2, indicador de resultados, p. 139", "indicador", "Incremento porcentual del voluntariado social por parte de personas mayores de 55 años", "pdf-visual"),
+  e("mayores:OE2.1", "mayores", "Apartado 7, objetivo estratégico 2.1, pp. 74–75", "objetivo-estrategico", "Incrementar el porcentaje de personas mayores de 65 años con prestación de la dependencia reconocida"),
+  e("mayores:I6", "mayores", "Apartado 12.4.1, indicador de impacto 6, p. 153", "indicador", "Personas con prestación de dependencia reconocida"),
 
   // ── Plan de Acción para la Prevención del Suicidio 2025–2027 ─────────────
   e("plan-suicidio-2025-2027:O4", "plan-suicidio-2025-2027", "Objetivos del Plan, objetivo 4", "objetivo-estrategico", "Reducir el estigma asociado a la conducta suicida"),
