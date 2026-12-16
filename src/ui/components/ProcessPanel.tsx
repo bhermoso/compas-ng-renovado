@@ -64,6 +64,21 @@ function zagraMeetingSlides(slides: Slide[]): Slide[] {
         { id: "BEM-OE4.1", value: "BEM-OE4.1", unit: "Bienestar emocional y salud mental", title: "Actualizar anualmente el mapa de activos para la salud de cada UGC", period: "", source: "", comparisons: [] },
       ],
     },
+    { type: "figures", eyebrow: "Selección de objetivos · Envejecimiento saludable", title: "Cuatro objetivos para comparar", source: "Catálogo literal de Zagra · El ejercicio es la propuesta inicial. La soledad ya figura en el borrador.",
+      figures: [
+        { id: "edadismo", value: "01", unit: "Edadismo", title: "Dar mayor visibilización social al maltrato hacia las personas mayores en general y hacia la mujer mayor en particular", period: "Disponible para deliberar.", source: "", comparisons: [] },
+        { id: "soledad", value: "02", unit: "Soledad", title: "Reducir el porcentaje de personas mayores que sufren soledad no deseada", period: "Incluido en el borrador actual.", source: "", comparisons: [] },
+        { id: "ejercicio", value: "03", unit: "Autonomía", title: "Incrementar la práctica de ejercicio físico en personas mayores de 55 años", period: "Preselección recomendada.", source: "", comparisons: [] },
+        { id: "participacion", value: "04", unit: "Participación", title: "Aumentar el n.º de voluntarios/as entre las personas mayores que viven solas", period: "Disponible para deliberar.", source: "", comparisons: [] },
+      ],
+    },
+    { type: "figures", eyebrow: "Selección de objetivos · Bienestar emocional y salud mental", title: "Dieciséis objetivos para comparar", source: "Catálogo literal de Zagra · Todos los objetivos, con casillas editables, en la plantilla de selección.",
+      figures: [
+        { id: "mapa", value: "1", unit: "Objetivo recomendado", title: "Actualizar anualmente el mapa de activos para la salud de cada UGC", period: "Preselección de partida.", source: "", comparisons: [] },
+        { id: "borrador", value: "3", unit: "Además, en el borrador actual", title: "Encuentro y participación, apoyo mutuo y detección temprana de la soledad", period: "El Grupo Motor decide si los incorpora.", source: "", comparisons: [] },
+        { id: "catalogo", value: "12", unit: "Otras opciones en la plantilla", title: "Consultar objetivos e indicadores antes de marcar", period: "Cada objetivo puede elegirse por separado.", source: "", comparisons: [] },
+      ],
+    },
     { type: "figures", eyebrow: "Cuadro de mando · Envejecimiento saludable", title: "Cómo seguir el objetivo de ejercicio", source: "Plan de mayores · Ficha de ENV-L-I3.1. La primera medición puede hacerse después de acordar el Plan.",
       figures: [
         { id: "indicador-ejercicio", value: "%", unit: "ENV-L-I3.1", title: "Práctica de actividad física regular en el tiempo libre entre la población andaluza de 55 y más años", period: "Para Zagra, aplicar el mismo instrumento y codificación a la población municipal.", source: "", comparisons: [] },
@@ -138,17 +153,17 @@ export function ProcessPanel({ milestones, slides, historicalSlides, authorName,
   const meetingSlides = zagraMeetingSlides(slides);
   if (section === "presentacion") return (
     <div className="process-panel process-panel--presentation">
-      {meetingSlides.length > 0 && <button type="button" className="primary-button" onClick={() => setPresenting("zagra-meeting")}>Presentar la reunión del Grupo Motor</button>}
-      <button type="button" className={meetingSlides.length ? "secondary-button" : "primary-button"} onClick={() => setPresenting("current")}>{meetingSlides.length ? "Consultar el recorrido completo" : "Presentar el recorrido y la próxima reunión"}</button>
+      {meetingSlides.length > 0 && <button type="button" className="primary-button" onClick={() => setPresenting("zagra-meeting")}>Presentar la reunión del Grupo Motor · {meetingSlides.length} diapositivas</button>}
+      <button type="button" className={meetingSlides.length ? "secondary-button" : "primary-button"} onClick={() => setPresenting("current")}>{meetingSlides.length ? `Consultar el recorrido completo · ${slides.length} diapositivas` : "Presentar el recorrido y la próxima reunión"}</button>
       {!meetingSlides.length && slides.some(slide => slide.type === "meeting") && <button type="button" className="secondary-button" onClick={() => setPresenting("meeting")}>
         Ir a la próxima reunión
       </button>}
       {historicalSlides && <button type="button" className="secondary-button" onClick={() => setPresenting("historical")}>
         Presentar la revisión anterior · {historicalSlides.length} diapositivas
       </button>}
-      <p className="panel-note">
+      {!meetingSlides.length && <p className="panel-note">
         {slides.length} diapositivas con el recorrido registrado, los materiales del expediente y una propuesta de trabajo para la próxima reunión.
-      </p>
+      </p>}
       {(onSavePresentation || savedPresentation) && <div className="process-deck">
         <h3>Presentación del expediente</h3>
         {savedPresentation && <p className="panel-note">
