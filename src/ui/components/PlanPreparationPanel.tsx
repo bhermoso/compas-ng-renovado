@@ -177,6 +177,23 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
   });
  }
 
+ function selectAgingObjective(general: {code: string; title: string}, objective: {code: string; title: string}, selected: boolean) {
+  const decisions = {...draft?.decisions};
+  if (selected) {
+   decisions[module.id] = {status: "included", sourceText: module.strategicObjective};
+   decisions[general.code] = {status: "included", sourceText: general.title};
+  }
+  decisions[objective.code] = {status: selected ? "included" : "excluded", sourceText: objective.title};
+  onChange({
+   ...draft,
+   municipalityId,
+   moduleId: module.id,
+   version: module.version,
+   updatedAt: new Date().toISOString(),
+   decisions,
+  });
+ }
+
  function updateReview(id: string, source: string, patch: Partial<PlanPreparationReviewDecision>) {
   if (literal || !canReview || !onReviewChange) return;
   const proposal = proposedTextFor(draft?.decisions[id], source);
@@ -349,6 +366,20 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
    <p className="panel-note">Las decisiones se guardan en el expediente de {municipalityName ?? municipalityId}. {literal ? "La redacción literal se mantiene." : "Al incluirlos todos se respetan las redacciones modificadas."} Qué líneas entran en el Plan lo decide el Grupo Motor en «Priorización»; aquí se eligen sus objetivos e indicadores. El catálogo es común a todos los expedientes: no trae datos de seguimiento ni acuerdos de ningún territorio, y no aprueba el Plan.</p>
   </div>}
   {control(module.id, module.strategicObjective, [])}
+  {fourBlocks && literal && <fieldset className="pcm-tree-module">
+   <legend>Elegir objetivos específicos</legend>
+   <div className="pcm-tree-branches">
+    {module.generalObjectives.flatMap(general => general.specificObjectives.map(specific => {
+     const selected = draft?.decisions[specific.code]?.status === "included" &&
+      !excludedByAncestor(draft, [module.id, general.code]);
+     return <label className="pcm-tree-node pcm-tree-node--objective" key={specific.code}>
+      <span className="pcm-tree-node__label">{general.thematicBlockName} · {specific.displayCode ?? specific.code}</span>
+      <input type="checkbox" checked={selected} disabled={!canEditProposal}
+       onChange={event => selectAgingObjective(general, specific, event.target.checked)} />{" "}{specific.title}
+     </label>;
+    }))}
+   </div>
+  </fieldset>}
   {module.generalObjectives.map(general => {
    const sourceGeneral = general.title;
    const visibleGeneral = canReview ? consolidatedText(general.code, sourceGeneral) : territorialText(general.code, sourceGeneral);
