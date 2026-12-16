@@ -60,7 +60,7 @@ it("selecciona las parejas oficiales de resultado o cobertura revisadas, no los 
   const mappings = [
     ["mayores:OE5.1", "mayores:I12"], ["mayores:P5.2.O1", "mayores:P5.2.I-voluntariado"],
     ["mayores:OE1.1", "mayores:I1"], ["mayores:OE1.2", "epvsa-indicadores:I1.1.5"],
-    ["pesma-a:OE01", "pesma-a:OE1.I2"], ["pesma-a:P.01.02.O6", "pesma-a:P.01.02.I3"],
+    ["pesma-a:OE01", "pesma-a:OE1.I2"], ["epvsa:OE1.3", "epvsa-indicadores:I1.3.3"],
     ["epvsa:OE1.7", "epvsa:I1.7.1.a"], ["marco-soledades:2.3", "marco-soledades:I-posibilidad-ayuda"],
   ];
   expect(pairs.map(p => [p.title, p.indicator?.title])).toEqual(mappings.map(([o,i]) => [STRATEGIC_REPERTOIRE.find(e => e.id === o)?.text, STRATEGIC_REPERTOIRE.find(e => e.id === i)?.text]));
@@ -70,4 +70,8 @@ it("selecciona las parejas oficiales de resultado o cobertura revisadas, no los 
   expect(pairs[3].indicator?.comparison).toContain("Predimed_R3");
   expect(pairs[7].indicator?.comparison).toContain("93,3 %");
   expect(pairs[7].indicator?.comparison).toContain("PW180");
+  expect(pairs[5].indicator?.comparison).toContain("P33A");
+  expect(pairs[5].indicator?.comparison).toContain("68,6 %");
+  expect(pairs.every(p => !/infancia|adolescencia|profesorado|escolar/i.test(p.title))).toBe(true);
+  expect(ZAGRA_PROPOSAL_BLOCKS[2].basis).toContain("descanso (65,8 %)");
 });
