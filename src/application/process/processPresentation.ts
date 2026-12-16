@@ -36,6 +36,7 @@ export interface TimelineItem { date: string; kindLabel: string; title: string; 
 
 export type Slide =
   | { type: "cover"; municipality: string; province?: string; profileTitle?: string; validatedAt?: string; inReview?: boolean; historical?: boolean }
+  | { type: "objective-block"; line: string; title: string; objectives: Array<{ code: string; title: string; recommended: boolean }> }
   | { type: "journey"; items: Array<{ label: string; detail: string }> }
   | { type: "meeting"; meeting: ProcessMeeting; historicalSource?: string }
   | { type: "timeline"; items: TimelineItem[]; page?: number; pages?: number }
