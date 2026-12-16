@@ -297,13 +297,6 @@ export function DefinitiveActionPlanPreview({municipalityId, municipalityName: v
 
   return <section className="workspace-panel pcm-definitive-plan" aria-label={`Plan de Acción resultante · ${municipalityName}`}>
     {incompatibleDrafts.length > 0 && <p role="alert">Hay borradores con una versión pendiente de compatibilidad. Se conservan y no se incorporan a esta proyección ni a su exportación.</p>}
-    <PlanDocumentActions key={`documento-${municipalityId}`} municipalityId={municipalityId} municipalityName={municipalityName} active={active} versions={validatedActionPlans} worksheets={worksheets} agendaActuations={agendaActuations} profilePlanLinks={linked} currentPrioritySelectionId={modules.length > 0 ? sources?.selection?.id : undefined} currentModuleVersions={modules.map(module => ({ moduleId: module.id, version: module.version }))} evaluationRounds={profileTrace?.workspace.evaluationRounds} onValidate={onValidatePlan} onDeleteVersion={onDeletePlanVersion} withdrawn={withdrawnPlans} onWithdrawVersion={onWithdrawPlanVersion} onRestoreVersion={onRestorePlanVersion}/>
-    {sources && <ProfilePlanTracePanel key={`perfil-${municipalityId}`} options={sources} links={links}
-      onSave={profileTrace?.onChange ? saveLink : undefined}
-      onRemove={profileTrace?.onChange && (link => profileTrace.onChange!(links.filter(item => profilePlanLinkKey(item) !== profilePlanLinkKey(link))))} />}
-    {onDraftChange && active.some((item) => item.draft) && (
-      <UnaddressedNeedsEditor active={active} onDraftChange={onDraftChange} proposedNeeds={proposedNeeds} />
-    )}
     <div className="pcm-module__header">
       <div>
         <p className="eyebrow">Vista consolidada del borrador territorial</p>
@@ -314,7 +307,50 @@ export function DefinitiveActionPlanPreview({municipalityId, municipalityName: v
     {modules.length > 0 && idleModules.length > 0 && <p className="phase-blocked-notice" role="status">
       Línea{idleModules.length === 1 ? "" : "s"} adoptada{idleModules.length === 1 ? "" : "s"} por el Grupo Motor sin objetivos incorporados todavía: {idleModules.map(m => m.title).join(" · ")}. Se trabaja{idleModules.length === 1 ? "" : "n"} en «Líneas e indicadores».
     </p>}
-    <p className="panel-note">Esta vista utiliza únicamente los elementos marcados como <strong>Incluir</strong> o <strong>Modificar</strong>. Los modificados conservan su redacción territorial; los excluidos no se incorporan.</p>
+    <div className="pcm-operational-tree" aria-label="Árbol estratégico">
+      {modules.map(module => {
+        const rows = active.find(item => item.module.id === module.id)?.rows ?? [];
+        return <details className="pcm-tree-module" key={module.id} open>
+          <summary className="pcm-tree-module__header pcm-fold-summary">
+            <strong>{module.title}</strong>
+            <span className="status-pill">{countLabel(rows.length, "objetivo", "objetivos")}</span>
+          </summary>
+          {rows.length ? <div className="pcm-tree-branches">
+            {rows.map(row => {
+              const indicator = row.specific.indicator;
+              const link = traceability.find(item => item.moduleId === module.id && item.objectiveCode === (row.specific.displayCode ?? row.specific.code) && item.indicatorCode === indicator.code);
+              return <article className="pcm-tree-branch" key={row.specific.code}>
+                <div className="pcm-tree-node pcm-tree-node--objective">
+                  <span className="pcm-tree-node__label">Objetivo · {row.specific.displayCode ?? row.specific.code}</span>
+                  <p>{resolvedPlanDecisionText(row.objectiveDecision, row.specific.title)}</p>
+                </div>
+                {row.indicatorIncluded ? <details className="pcm-tree-node pcm-tree-node--indicator">
+                  <summary><strong>{indicator.displayCode ?? indicator.code}</strong> · {resolvedPlanDecisionText(row.indicatorDecision, indicator.title)}</summary>
+                  <dl>
+                    <dt>Fuente</dt><dd>{link?.monitoring?.source || indicator.suggestedSource || "Por acordar"}</dd>
+                    <dt>Responsable</dt><dd>{link?.monitoring?.responsible || "Por acordar"}</dd>
+                    <dt>Periodicidad</dt><dd>{link?.monitoring?.frequency || indicator.periodicity || "Por acordar"}</dd>
+                    {link?.monitoring?.target && <><dt>Meta</dt><dd>{link.monitoring.target}</dd></>}
+                    {link?.monitoring?.latest && <><dt>Última medición revisada</dt><dd>{link.monitoring.latest}</dd></>}
+                  </dl>
+                  <button type="button" className="pcm-preview-ficha__open" onClick={() => (onOpenIndicatorFicha ?? openIndicatorFicha)(indicator.code)}>Abrir ficha del indicador</button>
+                </details> : <p className="pcm-tree-empty">Indicador por seleccionar.</p>}
+              </article>;
+            })}
+          </div> : <p>Selecciona objetivos en «Líneas e indicadores».</p>}
+        </details>;
+      })}
+    </div>
+    <PlanDocumentActions key={`documento-${municipalityId}`} municipalityId={municipalityId} municipalityName={municipalityName} active={active} versions={validatedActionPlans} worksheets={worksheets} agendaActuations={agendaActuations} profilePlanLinks={linked} currentPrioritySelectionId={modules.length > 0 ? sources?.selection?.id : undefined} currentModuleVersions={modules.map(module => ({ moduleId: module.id, version: module.version }))} evaluationRounds={profileTrace?.workspace.evaluationRounds} onValidate={onValidatePlan} onDeleteVersion={onDeletePlanVersion} withdrawn={withdrawnPlans} onWithdrawVersion={onWithdrawPlanVersion} onRestoreVersion={onRestorePlanVersion}/>
+    <details className="pcm-traceability-map">
+      <summary>Desarrollo del Plan y trazabilidad</summary>
+      {sources && <ProfilePlanTracePanel key={`perfil-${municipalityId}`} options={sources} links={links}
+      onSave={profileTrace?.onChange ? saveLink : undefined}
+      onRemove={profileTrace?.onChange && (link => profileTrace.onChange!(links.filter(item => profilePlanLinkKey(item) !== profilePlanLinkKey(link))))} />}
+    {onDraftChange && active.some((item) => item.draft) && (
+      <UnaddressedNeedsEditor active={active} onDraftChange={onDraftChange} proposedNeeds={proposedNeeds} />
+    )}
+
     {modules.length === 0 ? <p>El Plan resultante reúne las líneas que adopta el Grupo Motor. No hay ninguna línea adoptada en una decisión vigente.</p>
     : active.length === 0 ? <p>No hay todavía líneas con decisiones territoriales. Selecciona o modifica elementos para construir el Plan de Acción.</p> : <>
       <p><strong>{selectedObjectives}</strong> objetivos específicos seleccionados · <strong>{selectedIndicators}</strong> indicadores seleccionados.</p>
@@ -448,5 +484,6 @@ export function DefinitiveActionPlanPreview({municipalityId, municipalityName: v
         </div>
       )}
     </>}
+    </details>
   </section>;
 }
