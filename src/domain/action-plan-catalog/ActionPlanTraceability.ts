@@ -95,6 +95,13 @@ export interface ActionPlanTraceabilityLink {
   indicatorFichaStatus: "missing" | "draft" | "linked-actions";
   actionCards: ActionPlanLinkedActionSummary[];
   consolidationCount: number;
+  monitoring?: {
+    source?: string;
+    responsible?: string;
+    frequency?: string;
+    target?: string;
+    latest?: string;
+  };
   pendingSummary: string[];
 }
 
@@ -190,6 +197,23 @@ export function buildActionPlanTraceability(
           source: module.sourceLabel,
         });
         const sheet = byKey.get(key);
+        const closed = [...(sheet?.consolidations ?? [])]
+          .filter(item => item.status === "reviewed" && item.closedAt)
+          .sort((left, right) => (right.closedAt ?? "").localeCompare(left.closedAt ?? ""));
+        const latest = closed.find(item => item.measuredValues?.length || clean(item.values.result));
+        const latestValue = latest?.measuredValues?.map(value =>
+          [value.series + ": " + value.value, value.period].filter(Boolean).join(" · ")
+        ).join("\n") || clean(latest?.values.result);
+        const targets = sheet?.targetValues?.map(value =>
+          [value.series + ": " + value.value, value.period].filter(Boolean).join(" · ")
+        ).join("\n");
+        const monitoring = {
+          source: clean(sheet?.context.source) || clean(row.specific.indicator.suggestedSource),
+          responsible: clean(sheet?.values.owner),
+          frequency: clean(sheet?.values.frequency) || clean(row.specific.indicator.periodicity),
+          target: targets || clean(sheet?.values.target),
+          latest: latestValue && [latestValue, clean(latest?.values.period) || latest?.closedAt].filter(Boolean).join(" · "),
+        };
         const legacyCards = (sheet?.actions ?? []).filter(legacyActionHasContent).map(actionSummary);
         const agendaCards = agendaActuationsForIndicator(agendaActuations, row.specific.indicator.code, row.specific.indicator.displayCode).map(agendaSummary);
         const actionCards = [...agendaCards, ...legacyCards];
@@ -211,6 +235,7 @@ export function buildActionPlanTraceability(
           indicatorFichaStatus: !sheet ? "missing" : actionCards.length > 0 ? "linked-actions" : "draft",
           actionCards,
           consolidationCount: sheet?.consolidations.length ?? 0,
+          monitoring,
           pendingSummary,
         };
       })
