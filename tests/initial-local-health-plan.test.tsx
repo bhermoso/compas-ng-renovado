@@ -456,6 +456,49 @@ describe("Plan Local de Salud v3.0: el documento oficial", () => {
   expect(milestones?.paragraphs.join(" ")).not.toContain("No consta una aprobación registrada");
   expect(r.pending.some(item => item.includes("Gobernanza"))).toBe(true);
  });
+ it("compila el acuerdo de Zagra para el Pleno, sin volver a las versiones anteriores ni publicar anotaciones técnicas", async () => {
+  const { compileLocalHealthPlan } = await import("../src/application/health-plan/compileLocalHealthPlan");
+  const { ZAGRA_APPROVED_MODULES, validateZagraApprovedPlan } = await import("../src/domain/action-plan-catalog/ZagraApprovedPlan");
+  const { acceptPreselectedChoices, evaluationChoiceOptions } = await import("../src/domain/action-plan-catalog/evaluationChoices");
+  const { ZAGRA_CONFIRMED_MILESTONES } = await import("../src/application/process/zagraConfirmedMilestones");
+  const ws = workspace();
+  ws.municipality.identity.id = "zagra";
+  ws.municipality.identity.name = "Zagra";
+  const profile = externalProfileFixture("zagra");
+  profile.results = [{id:"epid",title:"Indicador epidemiológico",value:"12",unit:"%",source:"Fuente del perfil",page:"1",period:"2026",caution:"Muestra pequeña",scale:"Zagra",topic:"Salud",comparison:{label:"Distrito",value:15}}];
+  ws.externalProfileLibrary = {profiles:[profile], attachments:[], activeId:profile.id};
+  ws.deliberativePrioritySelection = {
+   id:"decision",municipalityId:"zagra",sourceLecturaId:"l",sourcePSLId:profile.id,sourcePSLVersion:"0.11.0",candidateScenarioIds:[],selectedScenarioIds:[],
+   adoptedModuleIds:ZAGRA_APPROVED_MODULES.map(m=>m.id),modality:"grupo-motor",citizenTopicIds:[],
+   deliberationRationale:"Registro restablecido el 12/12/2026; el texto original se perdió.",citizenInfluenceStatement:"Consta la priorización ciudadana de 2026; el texto original de esta declaración se perdió el 12/12/2026.",
+   decidedBy:"Grupo Motor",decidedByRole:"group-motor",decidedAt:"2026-10-28",requiresHumanValidation:true,
+  };
+  ws.groupMotorProfileApprovals=[{id:"gma",profileId:profile.id,profileTitle:profile.title,sessionDate:"2026-12-17",reference:"Acta pendiente de incorporar",recordedBy:"Equipo",recordedAt:"2026-12-17T17:00:00Z"}];
+  ws.processMilestones=[...ZAGRA_CONFIRMED_MILESTONES.map(m=>({...m,createdAt:"2026-12-17"})),{id:"hist",kind:"impulso",date:"2017-02-15",title:"Acuerdo de colaboración",createdAt:"2026-12-17"},{id:"previsto",kind:"otro",date:"2026-12-17",title:"Reunión prevista del Grupo Motor",createdAt:"2026-12-16",note:"Guion de 60 minutos"}];
+  const frameworks = Object.fromEntries(ZAGRA_APPROVED_MODULES.map(m=>[m.id,acceptPreselectedChoices(m.generalObjectives.flatMap(g=>g.specificObjectives.map(s=>evaluationChoiceOptions(m,s))),undefined)]));
+  const plan=validateZagraApprovedPlan("decision","Blas","2026-12-17T17:00:00Z",frameworks);
+  expect(Object.keys(plan.evaluationFramework?.objectiveChoices ?? {})).toHaveLength(8);
+  // Comprueba también el registro anterior, que conserva los códigos en el texto.
+  delete plan.evaluationFramework!.objectiveChoices;
+  ws.validatedActionPlans=[plan];
+  const r=compileLocalHealthPlan(ws,"2026-12-17T18:00:00Z");
+  if (!r.ok) throw new Error(r.issues.join("; "));
+  expect(r.document.subtitle).toContain("Pleno municipal");
+  const json=JSON.stringify(r.document);
+  expect(json).toContain("Plan de Acción aprobado por el Grupo Motor de Zagra en sesión del 17/12/2026");
+  expect(json).toContain("Perfil aprobado por el Grupo Motor en sesión del 17/12/2026");
+  expect(json).toContain("Acuerdo de colaboración");
+  expect(json).toContain("Indicador epidemiológico");
+  expect(json).toContain("Distrito: 15 %");
+  expect(json).not.toMatch(/Registro restablecido|texto original se perdió|Reunión prevista del Grupo Motor|Guion de 60 minutos/);
+  const rows=r.document.sections.filter(s=>s.title.includes("Objetivo general") && s.table).flatMap(s=>s.table!.rows);
+  expect(rows).toHaveLength(8);
+  for(const row of rows) {
+   expect(row[4]).toBe("Primera medición antes de iniciar las actuaciones, guardada en la ficha");
+   expect(row[5]).toBe("Al cierre de cada año del Plan");
+  }
+  expect(r.document.sections.filter(s=>s.title.includes("Objetivo general") && s.table).every(s=>s.paragraphs.some(p=>p.includes("Fundamento local:")))).toBe(true);
+ });
  it("sin Perfil cargado no se compila", async () => {
   const { compileLocalHealthPlan } = await import("../src/application/health-plan/compileLocalHealthPlan");
   const r = compileLocalHealthPlan(workspace());

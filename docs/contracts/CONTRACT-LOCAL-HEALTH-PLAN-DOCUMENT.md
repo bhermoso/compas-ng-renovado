@@ -115,3 +115,7 @@ El sistema no genera ni completa: la presentación institucional; los acuerdos l
 | 2026-12-11 | 3.0 | Documento oficial: síntesis del Perfil, conclusiones y recomendaciones, priorización, Plan de Acción línea a línea con indicadores en tabla, evaluación semafórica sin metas, gobernanza; agendas anuales en anexo. Decisión del responsable: «el plan es el plan» |
 
 | 2026-12-17 | 3.1 | Plan de Acción con cuadro de mando integral y capítulo común de gobernanza, participación, seguimiento y evaluación; referencia al Manual RELAS de 2023. Agendas anuales en anexos. |
+
+### Compilación institucional y dependencias (17/12/2026)
+
+La compilación del Plan Local de Salud es el documento que se tramita para aprobación por el Pleno municipal. Se genera desde los registros vigentes: revisión activa del Perfil y aprobación del Grupo Motor, decisión de priorización, versión validada del Plan de Acción (incluidas las elecciones del marco de evaluación y procedencia de los objetivos), hitos celebrados y agendas. Pantalla, Word y PDF comparten modelo. No se confunde aprobación del Grupo Motor, validación técnica y aprobación plenaria. Las anotaciones de recuperación o vinculación técnica quedan en el expediente, no como motivación institucional; la ausencia de constancia expresa se declara sin inventar el acuerdo. Las convocatorias previstas no se incluyen como hitos celebrados. Los valores basales y las metas solo se publican si constan en la fuente correspondiente.

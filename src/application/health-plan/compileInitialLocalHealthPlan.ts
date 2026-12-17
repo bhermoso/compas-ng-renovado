@@ -77,8 +77,14 @@ export function groupMotorDecisionParagraphs(workspace: MunicipalityWorkspace, c
    ].filter(Boolean).join(" "));
   }
  }
- if (selection.deliberationRationale) out.push(`Motivación de la decisión: ${selection.deliberationRationale}`);
- if (selection.citizenInfluenceStatement) out.push(`Influencia de profesionales y ciudadanía: ${selection.citizenInfluenceStatement}`);
+ // El registro de recuperación de diciembre es una anotación de custodia, no el acuerdo.
+ const zagraOctober = selection.municipalityId === "zagra" && selection.decidedAt.slice(0, 10) === "2026-10-28";
+ if (selection.deliberationRationale) out.push(zagraOctober && /registro restablecido|texto original se perdió/i.test(selection.deliberationRationale)
+  ? "No consta el texto literal de la motivación del acuerdo de priorización. El fundamento diagnóstico de las líneas y objetivos se recoge en el Plan de Acción."
+  : `Motivación de la decisión: ${selection.deliberationRationale}`);
+ if (selection.citizenInfluenceStatement) out.push(zagraOctober && /texto original.*perdió/i.test(selection.citizenInfluenceStatement)
+  ? "Consta la priorización ciudadana de 2026. No consta una declaración específica sobre su influencia en el acuerdo del Grupo Motor."
+  : `Influencia de profesionales y ciudadanía: ${selection.citizenInfluenceStatement}`);
  return out;
 }
 

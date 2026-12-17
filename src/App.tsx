@@ -5168,7 +5168,7 @@ export default function App() {
         {/* ── ⑧ Plan Local de Salud — esbozo previo a las actuaciones ── */}
         {view === "plan-local" && !awaitingPlanWorkspace && (
           <>
-          <WorkspaceDisclosure title={zagraOffer ? "Documento registrado del Plan Local de Salud" : "Documento del Plan Local de Salud"} open>
+          <WorkspaceDisclosure title="Documento del Plan Local de Salud" open>
             {isZagra && !zagraPlanRegistered ? <><p className="panel-note">El Plan Local de Salud se compilará con la versión aprobada por el Grupo Motor, una vez registrada y validada. Las versiones anteriores se conservan en el archivo del Plan de acción.</p><button type="button" onClick={() => {setPlanTab("resultante");setView("plan");}}>Revisar el marco y validar el Plan de acción</button></> : <InitialLocalHealthPlanPanel workspace={workspace} pslIsStale={runtime.pslIsStale} groupMotor={groupMotorPlanContext} />}
           </WorkspaceDisclosure>
           <WorkspaceDisclosure title="Estructura y contenido del Plan">

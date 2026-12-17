@@ -30,6 +30,8 @@ import { groupMotorDecisionParagraphs, recommendationTitle, type GroupMotorDecis
 import { readPlanStructure, type PlanLine } from "./planStructure";
 import { RELAS_GOVERNANCE_TITLE, RELAS_GOVERNANCE_SECTIONS, RELAS_MANUAL } from "../../domain/health-plan/relasGovernance";
 import { currentProfileApproval } from "../action-plan/municipalChoice";
+import { isZagraApprovedPlan } from "../../domain/action-plan-catalog/ZagraApprovedPlan";
+import { sortMilestones } from "../../domain/process/ProcessMilestone";
 
 export const PLAN_PERIOD = "2027-2030";
 
@@ -67,13 +69,13 @@ function worksheetFor(workspace: MunicipalityWorkspace, plan: PlanDocument, indi
   const link = plan.traceabilityLinks?.find(l => (l.indicatorDisplayCode ?? l.indicatorCode) === indicatorCode || l.indicatorCode === indicatorCode);
   if (!link) return undefined;
   return (workspace.indicatorWorksheets ?? []).find(w =>
-    `${w.context.municipalityId}/${w.context.moduleId}/${w.context.indicatorCode}` === link.indicatorWorksheetKey);
+    `${w.context.municipalityId}/${w.context.moduleId}/${w.context.indicatorCode}` === link.indicatorWorksheetKey && w.context.moduleVersion === link.moduleVersion);
 }
 
-function baselineText(sheet: IndicatorWorksheet | undefined): string {
+function baselineText(sheet: IndicatorWorksheet | undefined, agreedBaseline?: string): string {
   const values = sheet?.baselineValues ?? [];
   if (values.length) return values.map(v => `${v.series === "Total" ? "" : v.series + ": "}${nf(v.value)} (${v.period}${v.source ? `, ${v.source}` : ""})`).join("; ");
-  return sheet?.values.baseline?.trim() || "Por medir al inicio del Plan";
+  return sheet?.values.baseline?.trim() || agreedBaseline || "Por medir al inicio del Plan";
 }
 
 function lineConclusions(plan: PlanDocument, line: PlanLine): string[] {
@@ -112,9 +114,18 @@ export function compileLocalHealthPlan(
   const { omitted, labelled } = discardedPresentation(profile);
   const structure = omitProposals(parseProfileStructure(profile.text), omitted);
   const selection = workspace.deliberativePrioritySelection?.municipalityId === municipalityId ? workspace.deliberativePrioritySelection : undefined;
+  const approval = currentProfileApproval(workspace.groupMotorProfileApprovals, profile.id);
+  // Solo hechos registrados y compatibles con la versión vigente del Plan.
+  const milestones = sortMilestones(workspace.processMilestones ?? []).filter(m => !/reunión prevista|sesión prevista/i.test(m.title));
+  const zagraApproved = isZagraApprovedPlan(plan, selection?.id) && !!milestones.find(m => m.kind === "plan" && m.date === "2026-12-17" && /aprobación del plan/i.test(m.title));
+  const approvalText = approval ? `Perfil aprobado por el Grupo Motor en sesión del ${esDate(approval.sessionDate)}${approval.reference ? ` · referencia: ${approval.reference}` : ""}.` : "No consta una aprobación registrada por el Grupo Motor para la revisión vigente del Perfil.";
+  const planApprovalText = zagraApproved ? "Plan de Acción aprobado por el Grupo Motor de Zagra en sesión del 17/12/2026, por decisión soberana. No se realizará Zagra elige." : undefined;
+  const technicalPlanText = `Plan de Acción: versión validada técnicamente el ${esDate(plan.generatedAt)}${plan.validatedBy ? ` por ${plan.validatedBy}` : ""}.`;
   const indicators = lines.flatMap(l => l.generals.flatMap(g => g.specifics.filter(s => s.indicator)));
   const sections: PSLCDocumentSection[] = [];
 
+  // No confundir la aprobación del Grupo Motor con la aprobación plenaria.
+  if (!approval) pending.push("Aprobación del Perfil vigente por el Grupo Motor");
   // ── Presentación institucional ────────────────────────────────────────────
   sections.push(text("Presentación", ["Presentación institucional del Plan, firmada por la alcaldía. Pendiente de redacción: COMPÁS no la redacta."]));
   pending.push("Presentación institucional");
@@ -125,23 +136,34 @@ export function compileLocalHealthPlan(
     ...glance,
     { texto: `${lines.length} ${lines.length === 1 ? "línea estratégica" : "líneas estratégicas"} · ${lines.reduce((n, l) => n + l.generals.length, 0)} objetivos generales · ${lines.reduce((n, l) => n + l.generals.reduce((m, g) => m + g.specifics.length, 0), 0)} objetivos específicos · ${indicators.length} indicadores` },
     { texto: `Periodo ${PLAN_PERIOD}.${selection ? ` ${selection.modality === "compas" ? `Líneas de la priorización COMPÁS aceptada el ${esDate(selection.decidedAt)}` : `Líneas adoptadas por el Grupo Motor el ${esDate(selection.decidedAt)}${selection.modality ? ` (${PRIORITISATION_MODALITY_LABELS[selection.modality].toLowerCase()})` : ""}`}.` : ""}` },
+    ...(approval ? [{ texto: `Perfil aprobado por el Grupo Motor el ${esDate(approval.sessionDate)}.` }] : []),
+    ...(planApprovalText ? [{ texto: "Plan de Acción aprobado por el Grupo Motor el 17/12/2026." }] : []),
+    { texto: "Aprobación del Plan Local de Salud por el Pleno municipal: pendiente." },
   ], [`Plan Local de Salud de ${name} para el periodo ${PLAN_PERIOD}. Parte del Perfil de Salud Local, que describe la salud del municipio y sus determinantes; recoge las líneas que el Grupo Motor decidió abordar, con sus objetivos e indicadores, y cómo se comprobará si mejoran.`], 1));
 
   // ── 2. De dónde partimos: síntesis del Perfil ─────────────────────────────
   sections.push(text("2. De dónde partimos", [
     `Síntesis del ${profile.title}${profile.status === "validated" ? ", validado por el equipo técnico" : ", pendiente de validación técnica"}. El Perfil completo se publica aparte y es el documento de referencia.`,
+    ...(approval ? [approvalText] : []),
     ...structure.summary.slice(0, 2),
   ]));
   if (structure.keyFigures.length) {
     sections.push(cards("Cifras clave", structure.keyFigures.map(f => ({ texto: `${f.value}${f.unit ? " " + f.unit : ""} · ${f.sentence}${f.citation ? ` (${f.citation})` : ""}`, destacado: true }))));
   }
-  const results = (profile.results ?? []).filter(r => r.value?.trim() && (!r.scale || /municipio/i.test(r.scale)));
+  const results = (profile.results ?? []).filter(r => r.value?.trim() && (!r.scale || /municipio/i.test(r.scale) || r.scale.trim().toLocaleLowerCase("es") === name.trim().toLocaleLowerCase("es")));
   if (results.length) {
     const byTopic = new Map<string, typeof results>();
     for (const r of results) { const t = r.topic?.trim() || "Otros indicadores"; byTopic.set(t, [...(byTopic.get(t) ?? []), r]); }
-    sections.push(table("Indicadores del Perfil", ["Ámbito", "Indicador", "Valor", "Periodo", "Fuente"],
-      [...byTopic.entries()].flatMap(([topic, rs]) => rs.slice(0, 4).map((r, i) => [i === 0 ? topic : "", r.title, `${r.value}${r.unit ? " " + r.unit : ""}`, r.period, r.source])),
-      "Selección del panel del Perfil vigente: hasta cuatro indicadores por ámbito, en la escala municipal. Valores tal como los publica cada fuente; el panel completo, con sus comparaciones, está en el Perfil."));
+    sections.push(table("Indicadores del Perfil", ["Ámbito", "Indicador", "Valor", "Periodo", "Fuente y comparación"],
+      [...byTopic.entries()].flatMap(([topic, rs]) => {
+        // Priorizar los indicadores vinculados expresamente con las conclusiones y los comparables.
+        const ranked = [...rs].sort((a, b) => Number(!!b.supportsConclusions?.length) - Number(!!a.supportsConclusions?.length) ||
+          Number(!!(b.comparisons?.length || b.comparison)) - Number(!!(a.comparisons?.length || a.comparison)));
+        const chosen = ranked.slice(0, 4);
+        return chosen.map((r, i) => [i === 0 ? topic : "", r.title, `${r.value}${r.unit ? " " + r.unit : ""}`, r.period,
+          [r.source, ...(r.comparisons ?? (r.comparison ? [r.comparison] : [])).map(c => `${c.label}: ${nf(c.value)}${r.unit ? " " + r.unit : ""}`), r.caution].filter(Boolean).join(" · ")]);
+      }),
+      "Síntesis de los resultados municipales del Perfil vigente, priorizando sus vínculos explícitos con las conclusiones y sus comparaciones. Se conserva el periodo de cada cifra; datos de distintos años no son intercambiables. El panel íntegro se publica con el Perfil."));
   }
   const assets = profileAssetCapacity(workspace);
   sections.push(text("Activos para la salud", [
@@ -180,7 +202,10 @@ export function compileLocalHealthPlan(
   }
 
   // ── 4. Qué hemos priorizado ───────────────────────────────────────────────
-  sections.push(text("4. Qué hemos priorizado", groupMotorDecisionParagraphs(workspace, groupMotor)));
+  sections.push(text("4. Qué hemos priorizado", [
+    ...groupMotorDecisionParagraphs(workspace, groupMotor),
+    ...(planApprovalText ? [planApprovalText] : []),
+  ]));
   if (!selection) pending.push("Decisión del Grupo Motor en «Priorización»");
   if (groupMotor.isStale) pending.push("Renovar la decisión del Grupo Motor: es anterior al Perfil vigente");
   const links = selection?.catalogModuleLinks ?? [];
@@ -192,10 +217,12 @@ export function compileLocalHealthPlan(
   const unaddressed = plan.unaddressedNeeds ?? [];
   sections.push(unaddressed.length
     ? table("Necesidades que no se abordan en este ciclo", ["Necesidad", "Por qué no se aborda ahora"], unaddressed.map(n => [n.title, n.justification]))
-    : text("Necesidades que no se abordan en este ciclo", ["El Plan de Acción no registra necesidades identificadas que queden fuera de este ciclo."], 2));
+    : text("Necesidades que no se abordan en este ciclo", [plan.unaddressedNeeds !== undefined ? "El Plan de Acción registra una relación vacía de necesidades no abordadas. No implica que todas las necesidades del Perfil queden cubiertas." : "No consta una relación acordada de necesidades no abordadas. Pendiente de documentar."], 2));
+  if (plan.unaddressedNeeds === undefined) pending.push("Relación acordada de necesidades no abordadas");
 
   // ── 5. El Plan de Acción ──────────────────────────────────────────────────
-  sections.push(text("5. Plan de Acción y cuadro de mando integral", [`Líneas estratégicas, objetivos e indicadores de la versión del Plan de Acción validada el ${esDate(plan.generatedAt)}${plan.validatedBy ? ` por ${plan.validatedBy}` : ""}. El cuadro de mando integral presenta, para cada objetivo específico, su indicador, procedencia, fuente de medición, punto de partida y periodicidad. Las actuaciones que los desarrollan se recogen cada año en las agendas anuales (anexo A).`]));
+  const fw = plan.evaluationFramework;
+  sections.push(text("5. Plan de Acción y cuadro de mando integral", [...(planApprovalText ? [planApprovalText] : []), technicalPlanText, `El cuadro de mando integral presenta, para cada objetivo específico, su indicador, procedencia, fuente de medición, punto de partida y periodicidad. Las actuaciones que los desarrollan se recogen cada año en las agendas anuales (anexo A).`]));
   for (const line of lines) {
     const supports = lineConclusions(plan, line);
     sections.push(text(line.title, [
@@ -209,12 +236,20 @@ export function compileLocalHealthPlan(
         ["Objetivo específico", "Indicador", "Procedencia estratégica", "Fuente o instrumento", "Línea de base", "Periodicidad"],
         general.specifics.map(s => {
           const sheet = s.indicator ? worksheetFor(workspace, plan, s.indicator.code) : undefined;
-          return [`${s.code} · ${s.title}`, s.indicator ? `${s.indicator.code} · ${s.indicator.title}` : "Sin indicador", s.references?.trim() || "No registrada en la versión validada", sheet?.values.instrument?.trim() || s.measurement || "Por acordar en la ficha", s.indicator ? baselineText(sheet) : "—", sheet?.values.frequency?.trim() || "Por acordar en la ficha"];
-        }), undefined, 2));
+          const link = plan.traceabilityLinks?.find(l => l.objectiveCode === s.code && l.moduleTitle === line.title);
+          const choice = fw?.objectiveChoices?.[link?.objectiveId ?? s.code];
+          // Las versiones anteriores guardaban las elecciones como texto con código.
+          const prefix = `${s.code} · `;
+          const indicatorPrefix = `${s.indicator?.code} · `;
+          const moment = choice?.moment || fw?.evaluationMoments.find(m => m.startsWith(prefix))?.slice(prefix.length);
+          const baselineRows = lines.reduce((note, l) => note.replaceAll(` · ${l.title}: `, "\n").replaceAll(`${l.title}: `, ""), fw?.baselineNote ?? "").split("\n");
+          const baseline = choice?.baseline || baselineRows.find(v => v.trim().startsWith(indicatorPrefix))?.trim().slice(indicatorPrefix.length);
+          return [`${s.code} · ${s.title}`, s.indicator ? `${s.indicator.code} · ${s.indicator.title}` : "Sin indicador", s.references?.trim() || "No registrada en la versión validada", sheet?.values.instrument?.trim() || s.measurement || "Por acordar en la ficha", s.indicator ? baselineText(sheet, baseline) : "—", sheet?.values.frequency?.trim() || moment || "Por acordar en la ficha"];
+        }), undefined, 2, general.references ? [`Procedencia y fundamento: ${general.references}`] : []));
     }
   }
   const unmeasured = indicators.filter(s => !worksheetFor(workspace, plan, s.indicator!.code)?.values.instrument?.trim()).length;
-  if (unmeasured) pending.push(`Fichas de indicador sin instrumento acordado: ${unmeasured}`);
+  if (unmeasured) pending.push(`Fichas de medición pendientes de concretar el instrumento o registro operativo: ${unmeasured}`);
 
   // ── 6. Gobernanza, participación, seguimiento y evaluación ────────────────
   sections.push(text(`6. ${RELAS_GOVERNANCE_TITLE}`, [
@@ -222,19 +257,34 @@ export function compileLocalHealthPlan(
     "Las orientaciones siguientes son una estructura de trabajo RELAS. No acreditan la constitución de órganos, reuniones ni acuerdos locales que no consten en el expediente.",
   ]));
   for (const section of RELAS_GOVERNANCE_SECTIONS) {
-    sections.push(text(section.title, [section.method, section.pending], 2));
+    const localNotes = zagraApproved ? (
+      section.title === "Participación y comunicación" ? [
+        "Consta la consulta ciudadana de priorización temática de mayo de 2026. El acuerdo de selección del Plan de Acción corresponde al Grupo Motor, sin una segunda consulta Zagra elige.",
+        "Por documentar: actores y colectivos participantes, aportaciones y devolución de resultados."
+      ] : section.title === "Funcionamiento y memoria de las reuniones" ? [
+        "Los hitos celebrados figuran a continuación. Pendiente de incorporar el acta de la sesión del 17/12/2026 y de documentar integrantes, restantes actas y calendario de implantación y seguimiento."
+      ] : section.title === "Seguimiento y evaluación del proceso" ? [
+        ...(fw?.evaluationResponsible ? [`Responsabilidad de evaluación acordada: ${fw.evaluationResponsible}.`] : []),
+        "Por documentar: calendario operativo, informes, devolución de resultados y revisión de la participación."
+      ] : [section.pending]
+    ) : [section.pending];
+    sections.push(text(section.title, [section.method, ...localNotes], 2));
   }
-  const approval = currentProfileApproval(workspace.groupMotorProfileApprovals, profile.id);
   sections.push(text("Hitos registrados en el expediente", [
-    approval ? `Perfil aprobado por el Grupo Motor en sesión del ${esDate(approval.sessionDate)}${approval.reference ? ` · referencia: ${approval.reference}` : ""}.`
-      : "No consta una aprobación registrada por el Grupo Motor para la revisión vigente del Perfil.",
+    approvalText,
     selection ? `Decisión de priorización registrada por ${selection.decidedBy} el ${esDate(selection.decidedAt)}${groupMotor.isStale ? " (pendiente de renovación respecto al Perfil vigente)" : ""}.`
       : "No consta decisión registrada de priorización del Grupo Motor.",
-    `Plan de Acción: versión validada el ${esDate(plan.generatedAt)}${plan.validatedBy ? ` por ${plan.validatedBy}` : ""}. Esta validación no acredita por sí sola una reunión del Grupo Motor ni la aprobación municipal.`,
+    ...(planApprovalText ? [planApprovalText] : []),
+    technicalPlanText,
+    ...(zagraApproved ? ["Acta del 17/12/2026 pendiente de incorporar."] : ["La validación técnica del Plan de Acción no acredita por sí sola su aprobación por el Grupo Motor."]),
+    "Aprobación del Plan Local de Salud por el Pleno municipal: pendiente.",
   ], 2));
+  if (milestones.length) sections.push(table("Cronología del proceso local de salud", ["Fecha", "Hito", "Lugar y constancia registrada"],
+    milestones.map(m => [esDate(m.date), m.title, [m.place, m.note].filter(Boolean).join(" · ")]),
+    "Hitos registrados en el expediente. Las convocatorias previstas no se presentan como reuniones celebradas."));
   pending.push("Gobernanza, participación y memoria del proceso: completar los acuerdos locales con el Grupo Motor");
+  if (zagraApproved) pending.push("Acta del Grupo Motor de 17/12/2026 pendiente de incorporar");
 
-  const fw = plan.evaluationFramework;
   sections.push(text("Evaluación de resultados mediante el cuadro de mando integral", [
     "El Plan no fija metas. Cada indicador se valora respecto a su punto de partida: mejora, se mantiene o empeora. La valoración se hace con los datos de la fuente que figura en su ficha, en los momentos de evaluación acordados; cuando no hay datos comparables, se declara no evaluable.",
     ...(fw?.evaluationMoments.length ? [`Momentos de evaluación acordados: ${fw.evaluationMoments.join("; ")}.`] : ["Momentos concretos de evaluación: por acordar."]),
@@ -273,7 +323,9 @@ export function compileLocalHealthPlan(
   sections.push(text("Anexo C. Versiones utilizadas", [
     `Perfil de Salud Local: ${profile.title} · ${profileValidation.label}${profile.validatedAt ? ` (${esDate(profile.validatedAt)})` : ""}.`,
     selection ? `Decisión del Grupo Motor: registrada por ${selection.decidedBy} el ${esDate(selection.decidedAt)}.` : "Decisión del Grupo Motor: no registrada.",
-    `Plan de Acción: versión validada el ${esDate(plan.generatedAt)}${plan.validatedBy ? ` por ${plan.validatedBy}` : ""}.`,
+    approvalText,
+    ...(planApprovalText ? [planApprovalText] : []),
+    technicalPlanText,
     `Agenda: lectura a fecha de corte ${esDate(generatedAt)}.`,
     `Documento compilado por COMPÁS el ${esDate(generatedAt)}.`,
   ]));
@@ -290,11 +342,11 @@ export function compileLocalHealthPlan(
     ok: true, profileValidation, pending,
     document: {
       title: `Plan Local de Salud de ${name} ${PLAN_PERIOD}`,
-      subtitle: pending.length ? "Borrador para revisión del Grupo Motor" : "Documento para aprobación",
+      subtitle: zagraApproved && approval ? "Documento para tramitación de la aprobación por el Pleno municipal" : pending.length ? "Borrador para revisión del Grupo Motor" : "Documento para aprobación",
       portada: [
         `${name} · Periodo ${PLAN_PERIOD}`,
         `Compilado por COMPÁS el ${esDate(generatedAt)}.`,
-        "Aprobación: pendiente de acuerdo del órgano municipal.",
+        "Aprobación del Plan Local de Salud: pendiente de acuerdo del Pleno municipal.",
       ],
       producto: "Plan Local de Salud",
       ambito: `${name} · Periodo ${PLAN_PERIOD}`,

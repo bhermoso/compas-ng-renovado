@@ -73,6 +73,7 @@ export function mergeLineEvaluationFrameworks(lines: ReadonlyArray<{ title: stri
   evaluationMoments: unique(withFramework.flatMap(l => l.framework.evaluationMoments)),
   evaluationResponsible: labelled(f => f.evaluationResponsible),
   baselineNote: labelled(f => f.baselineNote),
+  ...(withFramework.some(l => l.framework.objectiveChoices) ? { objectiveChoices: Object.assign({}, ...withFramework.map(l => l.framework.objectiveChoices ?? {})) } : {}),
  };
 }
 
