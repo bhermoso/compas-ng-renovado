@@ -1,3 +1,4 @@
+import { campaignsForTheme } from "../../domain/implementation-resources/campaigns";
 import { repertoireEntry } from "../../domain/strategy/StrategicRepertoire";
 import { parseSpanishNumber, conclusionHeadline, recommendationLabel, type Figure, type Slide } from "./processPresentation";
 import type { ExternalHealthProfile, ProfileResult } from "../../domain/health-profile/ExternalHealthProfile";
@@ -257,6 +258,13 @@ export function formatZagraSelection(selection: ReadonlySet<string>): string {
           ...(item.catalogChange ? ["- Incorporación de la pareja al catálogo del Plan pendiente de acuerdo."] : []),
         ]),
       ]),
+    ]),
+    "\n## Recursos para la implantación · Soledad no deseada",
+    "Materiales de apoyo: no cambian la selección de objetivos ni sus indicadores.",
+    ...campaignsForTheme("Soledad no deseada").flatMap(campaign => [
+      `- [${campaign.title}](${campaign.articleUrl ?? campaign.portalUrl}) · ${campaign.publishedOn.split("-").reverse().join("/")} · ${campaign.publisher}`,
+      ...campaign.materials.map(material => material.url ? `  - [${material.title}](${material.url})` : `  - ${material.title} (enlace pendiente)`),
+      ...(campaign.relatedPrograms ?? []).map(program => `  - Programa relacionado: [${program.title}](${program.url})`),
     ]),
   ].join("\n");
 }

@@ -1,3 +1,4 @@
+import { ImplementationResources } from "./ImplementationResources";
 import { buildDefinitiveActionPlanProjection } from "../../domain/action-plan-catalog/DefinitiveActionPlanProjection";
 import { compasPlanDraft } from "../../application/action-plan/compasPrioritisation";
 import { EVALUATION_RESPONSIBLES, PRESELECTED_RESPONSIBLE, acceptPreselectedChoices, evaluationChoiceOptions, frameworkFromChoices, keepPreviousNarrative, preselectedChoice } from "../../domain/action-plan-catalog/evaluationChoices";
@@ -388,6 +389,7 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
     {draft?.decisions[general.code]?.status === "pending" && <p className="panel-note">Bloque pendiente de revisión.</p>}
     <p><strong>Objetivo general · {actionPlanElementCode(module,general.code)}:</strong> <ProposalText text={visibleGeneral}/></p>
     <ElementProvenance p={general.provenance}/>
+    {general.thematicBlockName === "Soledad no deseada" && <ImplementationResources theme={general.thematicBlockName}/>}
     {control(general.code, sourceGeneral, [module.id], true)}
     {general.specificObjectives.map(specific => {
      const indicator = specific.indicator;

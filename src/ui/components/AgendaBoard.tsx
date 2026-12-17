@@ -16,6 +16,7 @@ import { agendaToCsv } from "../../application/agenda/agendaCsv";
 import { findHistoricAgendas, importHistoricAgenda, type HistoricAgendaSource } from "../../application/agenda/historicAgendaImport";
 import { instantiateTemplate } from "../../application/agenda/actuationTemplates";
 import "./AgendaBoard.css";
+import { ImplementationResources } from "./ImplementationResources";
 
 interface Props {
   /** Lleva a la fase Plan de Acción desde el aviso de plan vacío. */
@@ -169,6 +170,8 @@ export function AgendaBoard({ municipalityId, municipalityName, ineCodes, actuat
           {onGoToPlan && <> <button type="button" onClick={onGoToPlan}>Ir al Plan de Acción</button></>}
         </div>
       )}
+
+      <ImplementationResources />
 
       <div className="agenda-tabs" role="tablist" aria-label="Implantación">
         <button type="button" role="tab" aria-selected={tab === "tipo"} className={tab === "tipo" ? "agenda-tabs__tab agenda-tabs__tab--on" : "agenda-tabs__tab"} onClick={() => setTab("tipo")}>Catálogo de actuaciones-tipo · EPVSA y otros instrumentos</button>

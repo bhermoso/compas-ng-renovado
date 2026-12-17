@@ -1,5 +1,6 @@
 import { formatZagraSelection, ZAGRA_PROPOSAL_LINES } from "../../application/process/zagraMeetingPresentation";
 import "./ZagraProposalTree.css";
+import { ImplementationResources } from "./ImplementationResources";
 
 export function downloadZagraSelection(selection: ReadonlySet<string>) {
   const url = URL.createObjectURL(new Blob([formatZagraSelection(selection)], { type: "text/markdown;charset=utf-8" }));
@@ -27,6 +28,7 @@ export function ZagraProposalTree({ selection, onChange }: { selection: Readonly
         {line.blocks.map((block, gi) => <details className="zpt__general" key={block.title} open>
           <summary><span className="zpt__level">Objetivo general {li + 1}.{gi + 1}</span><strong>{block.generalObjective}</strong></summary>
           <div className="zpt__general-context"><b>Marco de procedencia:</b> {block.generalSource}<br/><b>Fundamento en el Perfil:</b> {block.basis}</div>
+          {block.title === "Soledad no deseada" && <ImplementationResources theme={block.title} />}
           <div className="zpt__objectives">
             {block.objectives.map((item, si) => <article className={`zpt__objective${selection.has(item.code) ? " is-selected" : ""}`} key={item.code}>
               <header className="zpt__objective-header">

@@ -1,0 +1,13 @@
+.implementation-resources { margin: 12px 0; border: 1px solid var(--borde, #d7e4ea); border-radius: 8px; background: var(--fondo-principal, #fff); overflow: hidden; text-align: left; }
+.implementation-resources > summary { padding: 12px 14px; color: var(--azul-profundo, #1e3a5f); background: #edf5f8; cursor: pointer; }
+.implementation-resources > summary span { display: block; font-size: .82rem; margin-top: 3px; color: var(--texto-secundario, #526070); }
+.implementation-resources__body { padding: 12px 14px; }
+.implementation-resources__campaign { margin-top: 12px; }
+.implementation-resources__campaign h4 { font-size: 1rem; text-align: left; margin: 4px 0 8px; line-height: 1.4; }
+.implementation-resources__source, .implementation-resources__location { font-size: .82rem; color: var(--texto-secundario, #526070); margin: 4px 0; }
+.implementation-resources__link, .implementation-resources__materials a { color: #006bab; font-weight: 600; text-decoration: underline; }
+.implementation-resources__materials { list-style: none; padding: 0; margin: 12px 0; }
+.implementation-resources__materials li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 5px 16px; border-top: 1px solid var(--borde, #d7e4ea); padding: 10px 0; }
+.implementation-resources__materials small { display: block; font-size: .8rem; color: var(--texto-secundario, #526070); margin-top: 2px; }
+.implementation-resources__pending { font-size: .8rem; color: var(--texto-secundario, #526070); overflow-wrap: anywhere; }
+.zpt__general > .implementation-resources { margin: 0 15px 15px 20px; }
