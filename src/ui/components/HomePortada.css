@@ -144,7 +144,9 @@
   cursor: pointer;
 }
 
-.hp-phase__head { display: flex; align-items: baseline; gap: 8px; }
+.hp-phase__head { display: flex; align-items: baseline; gap: 8px; min-height: 3.5em; }
+.hp-phase__head > span:first-child { flex: 0 0 auto; }
+.hp-phase__verb { min-width: 0; overflow-wrap: normal; }
 .hp-phase__n {
   font-size: var(--fs-3xl);
   font-weight: 800;
@@ -178,7 +180,7 @@
 .hp-phase__btn:focus-visible,
 .hp-cycle__plan-btn:focus-visible { outline: 3px solid var(--azul); outline-offset: 3px; }
 
-/* Plan Local de Salud: compilación que abarca de Perfilar a Implantar. */
+/* Plan Local de Salud: compilación que abarca del Perfil local de salud a Implantar. */
 .hp-cycle__plan {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -349,6 +351,7 @@
 @media (max-width: 560px) {
   .hp { padding-inline: 16px; }
   .hp-cycle__phases, .hp-cycle__plan { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hp-phase__head { flex-direction: column; align-items: flex-start; gap: 4px; min-height: 4.5em; }
   .workspace-page > .hp-cover { gap: 5px; }
 }
 

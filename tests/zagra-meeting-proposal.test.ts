@@ -54,7 +54,9 @@ it("distingue el guion único de la reunión del archivo documental y enlaza al 
   expect(markup).not.toContain("Consultar y seleccionar la propuesta en árbol");
   const journey = zagraMeetingSlides(slides)[1];
   expect(journey.type).toBe("zagra-story");
-  if (journey.type === "zagra-story") expect(journey.cards.map(i => i.headline)).toEqual(["Diagnóstico", "Prioridades", "Perfil aprobado", "Plan de Acción"]);
+  if (journey.type === "zagra-story") expect(journey.cards.map(i => i.headline)).toEqual(["Diagnóstico", "Prioridades", "Perfil validado", "Plan de Acción"]);
+  const approvedJourney = zagraMeetingSlides(slides, undefined, "2026-12-16")[1];
+  if (approvedJourney.type === "zagra-story") expect(approvedJourney.cards[2]).toMatchObject({headline:"Perfil aprobado", detail:expect.stringContaining("16/12/2026")});
 });
 
 // Cambios de la revisión: resultado directo y actuaciones locales, sin comprometer prestaciones.

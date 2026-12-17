@@ -28,7 +28,7 @@ export function GroupMotorProfileApprovalPanel({ profile, approvals, authorName,
   const history = approvals.filter(a => a !== current);
   return <section className="workspace-panel" aria-labelledby="gm-profile-approval">
     <h3 id="gm-profile-approval">Aprobación del Perfil por el Grupo Motor</h3>
-    <p>Sin priorización del Grupo Motor, la consulta «elige» del Plan de Acción es de elección popular: ofrece todas las líneas del catálogo y requiere que el Grupo Motor haya aprobado antes el Perfil vigente.</p>
+    <p>Es un acuerdo distinto de la adopción de las líneas del Plan. La consulta abierta sobre todo el catálogo requiere la aprobación del Perfil vigente por el Grupo Motor.</p>
     {profile && <p><strong>Perfil vigente:</strong> {profile.title} · {profile.status === "validated" ? "Validado por el equipo técnico" : "Pendiente de validación técnica"}.</p>}
     {!profile
       ? <p role="status">No hay un Perfil de Salud Local vigente en el expediente.</p>
@@ -53,7 +53,7 @@ export function GroupMotorProfileApprovalPanel({ profile, approvals, authorName,
                 setMessage(error instanceof Error ? error.message : "No se pudo registrar la aprobación.");
               }
             }}>
-              <label>Fecha de la sesión del Grupo Motor <input type="date" required value={sessionDate} onChange={e => setSessionDate(e.target.value)} /></label>
+              <label>Fecha de aprobación del Perfil por el Grupo Motor <input type="date" required value={sessionDate} onChange={e => setSessionDate(e.target.value)} /></label>
               <label>Acta o referencia de la sesión (opcional) <input type="text" value={reference} onChange={e => setReference(e.target.value)} /></label>
               <label>Quién registra <input type="text" required value={recordedBy} onChange={e => setRecordedBy(e.target.value)} /></label>
               <button type="submit">Registrar la aprobación del Perfil</button>

@@ -58,6 +58,8 @@ export interface MunicipalChoiceOffer {
   priorityId?: string;
   /** Identificador de la propuesta única de trabajo (no equivale a aprobación del Plan). */
   proposalVersion?: string;
+  /** Consulta de elección abierta: ofrece toda la jerarquía, sin recortes por preselección. */
+  catalogScope?: "catalogo-completo";
   /** Modalidad de elección popular: aprobación del Perfil por el Grupo Motor en que se apoya. */
   profileApproval?: { id: string; profileId: string; sessionDate: string };
   lines: MunicipalChoiceLine[];
@@ -194,6 +196,7 @@ export function municipalChoiceOffer(
 export function municipalChoiceBlockedReason(offer: MunicipalChoiceOffer): string | undefined {
   if (offer.proposalVersion && !offer.priorityId) return "Para generar el diccionario, confirma la priorización vigente de las dos líneas del Grupo Motor. La propuesta se puede revisar entretanto.";
   if (offer.basis === "grupo-motor" && !offer.lines.length) return "La priorización vigente del Grupo Motor no adopta líneas del catálogo del Plan de Acción.";
+  if (offer.catalogScope === "catalogo-completo" && !offer.profileApproval) return "Para publicar la consulta sobre todo el catálogo, registra primero la aprobación del Perfil vigente por el Grupo Motor en Priorización.";
   if (offer.basis === "catalogo" && !offer.profileApproval) {
     return "Sin priorización del Grupo Motor, la consulta es de elección popular: ofrece todas las líneas del Plan con sus objetivos generales y específicos, y requiere que el Grupo Motor haya aprobado antes el Perfil vigente. La aprobación se registra en «Priorización → Decisión del Grupo Motor».";
   }
@@ -279,6 +282,7 @@ export function municipalChoiceCodes(lines: readonly MunicipalChoiceLine[]): Set
  * línea). Un general sin específicos marcados se pregunta solo como general.
  */
 export function municipalChoiceSelection(offer: MunicipalChoiceOffer, marked: ReadonlySet<string>): MunicipalChoiceOffer {
+  if (offer.catalogScope === "catalogo-completo") return offer;
   const chosen = impliedMarks(offer.lines, marked);
   return {
     ...offer,
@@ -300,8 +304,8 @@ export function municipalChoiceSelection(offer: MunicipalChoiceOffer, marked: Re
 export function municipalChoiceIsCurrent(consultation: MunicipalChoiceConsultation, municipalityId: string, offer: MunicipalChoiceOffer): boolean {
   return consultation.municipalityId === municipalityId && consultation.basis === offer.basis && consultation.format === offer.format &&
     consultation.priorityId === offer.priorityId && consultation.profileApproval?.id === offer.profileApproval?.id &&
-    consultation.proposalVersion === offer.proposalVersion &&
-    JSON.stringify(consultation.lines) === JSON.stringify(offer.proposalVersion ? offer.lines : municipalChoiceSelection(offer, municipalChoiceCodes(consultation.lines)).lines);
+    consultation.proposalVersion === offer.proposalVersion && consultation.catalogScope === offer.catalogScope &&
+    JSON.stringify(consultation.lines) === JSON.stringify(offer.proposalVersion || offer.catalogScope === "catalogo-completo" ? offer.lines : municipalChoiceSelection(offer, municipalChoiceCodes(consultation.lines)).lines);
 }
 
 /** La consulta vigente: la última guardada que corresponde a la oferta. */
@@ -372,7 +376,7 @@ export function municipalChoiceDictionary(consultation: MunicipalChoiceConsultat
     fields.push({
       fieldName: names.lines, formName, ...checkbox, sectionHeader: "Líneas del Plan de Acción",
       fieldLabel: surveyQuestionHtml(q.lines), fieldNote: q.linesNote,
-      choicesOrCalculations: choices(consultation.lines.map(l => literal ? l.strategicObjective || l.title : l.title)),
+      choicesOrCalculations: choices(consultation.lines.map(l => consultation.catalogScope === "catalogo-completo" ? l.title : literal ? l.strategicObjective || l.title : l.title)),
     });
   }
   consultation.lines.forEach((line, i) => {

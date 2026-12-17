@@ -213,7 +213,7 @@ export function DeliberativePrioritySelectionPanel({
           <input value={decidedBy} onChange={(event) => setDecidedBy(event.target.value)} />
         </label>
         <label>
-          <span className="deliberative-selection__label">Fecha de la decisión</span>
+          <span className="deliberative-selection__label">Fecha de adopción de las líneas del Plan de Acción</span>
           <input
             type="date"
             required

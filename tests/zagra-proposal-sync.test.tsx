@@ -15,7 +15,7 @@ const selected = zagraSelectedChoice(offer, selection);
 const specifics = ZAGRA_PROPOSAL_LINES.flatMap(l => l.blocks.flatMap(b => b.objectives));
 const consultation = createMunicipalChoiceConsultation("zagra", selected, "2026-12-16T21:00:00Z", {municipalityName:"Zagra"});
 
-describe("La propuesta única de Zagra se comparte entre Plan, Proceso, Elige, REDCap y GES", () => {
+describe("La propuesta de ocho objetivos y el formato anterior de consulta se conservan", () => {
   it("reproduce las dos líneas, cuatro generales y ocho específicos con todos los textos, fuentes y ámbitos", () => {
     expect(offer.lines.map(l => l.title)).toEqual(ZAGRA_PROPOSAL_LINES.map(l => l.line));
     const generals = offer.lines.flatMap(l => l.generals);

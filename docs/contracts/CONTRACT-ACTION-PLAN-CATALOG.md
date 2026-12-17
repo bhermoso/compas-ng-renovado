@@ -544,6 +544,21 @@ Grupo Motor.
   visual: blanco y grises, separadores finos, el azul institucional como único
   acento.
 
+### 15.1. Zagra elige — elección ciudadana abierta (17/12/2026)
+
+Decisión expresa del responsable: ofrecer **todas** las líneas del catálogo de
+COMPÁS, incluidas las no priorizadas, todos sus objetivos generales y
+específicos, y las parejas literales revisadas de la propuesta del 17/12.
+Si el mismo objetivo literal ya existe en una línea, se conserva su código y
+se muestra la ficha de indicador revisada, sin duplicar la pregunta. El
+cuestionario incluye la oferta completa; no se recorta al modificar las ocho
+marcas de trabajo del Plan y de Proceso. La ciudadanía elige libremente.
+La aprobación registrada del Perfil vigente habilita esta modalidad, aun si
+hay una priorización anterior. No modifica la decisión del Grupo Motor ni
+valida el Plan. La fecha de aprobación del Perfil y la fecha de adopción de
+las líneas son acuerdos distintos. La consulta anterior queda en el historial;
+la nueva oferta se utiliza en Elige, REDCap y Gestor de Encuestas.
+
 ## 15 bis. Tabla de correspondencias entre recomendaciones y líneas — decisión del responsable de 2026-12-09
 
 La propuesta de partida de «<Municipio> elige» se apoya en una tabla de

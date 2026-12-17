@@ -11,7 +11,7 @@ describe("Perfil de Salud Local con el diseño de Inicio", () => {
 
   it("usa la portada común con la fase 02 y el estado de la versión vigente", () => {
     expect(block).toContain('title="Perfil de Salud Local"');
-    expect(block).toContain('context="02 · Perfilar"');
+    expect(block).toContain('context="02 · Perfil local de salud"');
     expect(block).toContain("Vigente: <strong>{active.title}</strong>");
     expect(block).toContain('className="hp profile-page workspace-page"');
   });

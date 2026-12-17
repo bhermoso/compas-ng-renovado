@@ -213,7 +213,7 @@ import {
 } from "./domain/action-plan-catalog";
 import { ZagraProposalTree } from "./ui/components/ZagraProposalTree";
 import { initialZagraSelection } from "./application/process/zagraMeetingPresentation";
-import { zagraChoiceOffer, zagraChoicePriorityId, zagraSelectedChoice, zagraSpecificSelection } from "./application/action-plan/zagraProposalChoice";
+import { zagraCompleteChoiceOffer } from "./application/action-plan/zagraProposalChoice";
 import { LocalHealthPlanningCycle, DocumentIngestionPanel, DocumentRepositoryPanel, EvidenceStorePanel, HealthReportViewer, EstudiosComplementariosPanel, ActivosSaludPanel, ThematicPrioritisationPanel, CitizenParticipationSummary, ThematicPrioritisationModal, PipelineTracePanel, LT1Panel, OITPanel, ReconciliacionPanel, PrioritizationPanel, LecturaEstrategicaView, PAIView, DeliberativePrioritySelectionPanel, ActionPlanCatalogPanel, GESPanel, LocalHealthPlanOutline, AgendaBoard, ProcessPanel, GroupMotorDecisionSummary, type ProcessSection } from "./ui/components";
 import { sortMilestones } from "./domain/process/ProcessMilestone";
 import type { AgendaActuation } from "./domain/agenda/AgendaActuation";
@@ -1254,10 +1254,9 @@ export default function App() {
   const choiceExternalProfile = activeExternalProfile(workspace);
   const choiceProfile = useMemo(() => municipalChoiceProfile(choiceExternalProfile), [choiceExternalProfile]);
   const choiceApproval = currentProfileApproval(workspace.groupMotorProfileApprovals, choiceExternalProfile?.id);
-  // Zagra tiene una propuesta local única. No reutilizar el catálogo que motivó la decisión anterior.
-  const zagraOffer = consultationMunicipalityId === "zagra" ? zagraChoiceOffer(zagraChoicePriorityId(
-    consultationPriorityId, consultationModules.map(module => module.id))) : undefined;
-  const choiceOffer = zagraOffer ? zagraSelectedChoice(zagraOffer, zagraProposalSelection)
+  // Zagra elige abre todo el catálogo (incluidas las líneas no priorizadas); la propuesta técnica de ocho objetivos sigue independiente.
+  const zagraOffer = consultationMunicipalityId === "zagra" ? zagraCompleteChoiceOffer(choiceCatalog, choiceApproval) : undefined;
+  const choiceOffer = zagraOffer ? zagraOffer
     : choiceStale ? undefined : municipalChoiceOffer(choiceCatalog, consultationModules, consultationPriorityId, choiceApproval);
   // Tabla de correspondencias recomendación → línea (§15 bis): la declara y valida una persona; COMPÁS solo la aplica.
   const choiceCatalogLines = useMemo(() => choiceCatalog.map(municipalChoiceLine), [choiceCatalog]);
@@ -1322,7 +1321,7 @@ export default function App() {
   ]));
   const choicePendingAdoption = Boolean(consultationPriorityId && workspace.deliberativePrioritySelection &&
     selectionNeedsLineAdoption(workspace.deliberativePrioritySelection));
-  const choiceBlockedReason = choiceStale
+  const choiceBlockedReason = zagraOffer ? municipalChoiceBlockedReason(zagraOffer) : choiceStale
     ? "La priorización del Grupo Motor no está vigente. Revísala en «Priorización» antes de preparar la consulta."
     : choicePendingAdoption
       ? "La decisión del Grupo Motor no indica qué líneas adopta: se registró cuando relacionar una recomendación con una línea equivalía a adoptarla. Revísala en «Priorización», marca las líneas que adopta y vuelve a registrarla."
@@ -4819,13 +4818,12 @@ export default function App() {
             ) },
             { id: "eleccion", title: `${municipality.name} elige`, summary: (() => {
               const current = currentMunicipalChoice(workspace.municipalChoiceConsultations ?? [], consultationMunicipalityId, choiceOffer);
-              if (!current) return "Elegir qué se pregunta y generar el diccionario REDCap";
+              if (!current) return zagraOffer ? "Catálogo completo · generar diccionario REDCap" : "Elegir qué se pregunta y generar el diccionario REDCap";
               return current.result ? `Consulta en REDCap · ${current.result.completed} respuestas leídas` : "Diccionario REDCap generado";
             })(), body: () => (
               <MunicipalChoiceSpace key={`${consultationMunicipalityId}-${correspondenceApplied?.id ?? "sin-tabla"}`} municipalityId={consultationMunicipalityId}
                 municipalityName={municipality.name}
-                profile={choiceProfile} offer={zagraOffer ?? choiceOffer} blockedReason={choiceBlockedReason}
-                {...(zagraOffer ? { controlledSelection: zagraProposalSelection, onControlledSelectionChange: (marked: Set<string>) => setZagraProposalSelection(zagraSpecificSelection(zagraOffer, marked)) } : {})}
+                profile={choiceProfile} offer={choiceOffer} blockedReason={choiceBlockedReason}
                 consultations={workspace.municipalChoiceConsultations ?? []}
                 onSave={canWriteConsultations ? saveMunicipalChoice : undefined}
                 lineSources={choiceLineSources}
@@ -4892,7 +4890,7 @@ export default function App() {
             <section key="psl" className="hp profile-page workspace-page" aria-labelledby="workspace-cover-title">
               <CompasCover
                 title="Perfil de Salud Local"
-                context="02 · Perfilar"
+                context="02 · Perfil local de salud"
                 subtitle={<><strong>{municipality.name}</strong>{municipality.province && ` · ${municipality.province}`}{municipality.ineCode && ` · INE ${municipality.ineCode}`}</>}
                 side={<p className="hp-cover__mission">{awaitingSharedWorkspace
                   ? "Consultando el Perfil del expediente compartido."
@@ -4947,6 +4945,7 @@ export default function App() {
               milestones={workspace.processMilestones ?? []}
               slides={processSlides}
               profile={activeExternalProfile(workspace)}
+              approvedProfileSessionDate={currentProfileApproval(workspace.groupMotorProfileApprovals, activeExternalProfile(workspace)?.id)?.sessionDate}
               historicalSlides={historicalProcessSlides}
               authorName={remoteClient.auth.currentUser?.email || remoteClient.auth.currentUser?.displayName || ""}
               onChange={documentWriteAllowed ? handleProcessMilestonesChange : undefined}
@@ -5204,7 +5203,7 @@ export default function App() {
           <>
           <WorkspaceDisclosure title="Consultas del Plan de Acción" open>
             {zagraOffer ? <>
-              <p>La consulta de Zagra se prepara desde la propuesta única del Plan de Acción, con los mismos objetivos e indicadores.</p>
+              <p>Zagra elige ofrece todas las líneas y objetivos del catálogo, incluidas las opciones no priorizadas y las parejas revisadas de la propuesta de Zagra. No modifica la selección del Grupo Motor.</p>
               <button type="button" className="tp-panel__open-btn" onClick={() => {setPlanTab("eleccion"); setView("plan");}}>Abrir Zagra elige</button>
               {(workspace.planConsultations ?? []).length > 0 && <details className="zpt__previous-plan"><summary>Archivo de consultas por línea del catálogo anterior</summary>
                 <PlanConsultationPanel key={consultationMunicipalityId} municipalityId={consultationMunicipalityId}

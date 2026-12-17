@@ -114,18 +114,20 @@ function profileSynthesis(profile?: ExternalHealthProfile): Slide[] {
   return pages;
 }
 
-export function zagraMeetingSlides(slides: Slide[], profile?: ExternalHealthProfile): Slide[] {
+export function zagraMeetingSlides(slides: Slide[], profile?: ExternalHealthProfile, approvedSessionDate?: string): Slide[] {
   const cover = slides.find(slide => slide.type === "cover");
   if (!cover || cover.municipality !== "Zagra") return [];
   const recorded = slides.filter(s => s.type === "timeline");
   const currentEvidence = liveEvidence(profile);
+  const validated = profile ? profile.status === "validated" : Boolean(cover.validatedAt);
+  const approved = validated && Boolean(approvedSessionDate);
   return [
     { ...cover, meetingLabel: "Grupo Motor · 17 de diciembre de 2026 · Del Perfil al Plan de Acción" },
     story("Proceso local de salud", "Hoy no partimos de cero", [
-      {label:"01 · Informe", headline:"Diagnóstico",detail:"Informe de Salud incorporado y antecedentes de RELAS."},
-      {label:"02 · Escucha",headline:"Prioridades",detail:"Consulta de mayo y acuerdo del 28 de octubre de 2026."},
-      {label:"03 · Perfil",headline:(cover.validatedAt || profile?.status === "validated") ? "Perfil aprobado" : "Perfil vigente",detail:(cover.validatedAt || profile?.status === "validated") ? "Presentar sus resultados y conclusiones." : "Presentar sus resultados; comprobar la validación en el expediente."},
-      {label:"04 · Hoy",headline:"Plan de Acción",detail:"Decidir sobre una única propuesta de objetivos e indicadores."},
+      {label:"Informe", headline:"Diagnóstico",detail:"Informe de Salud incorporado y antecedentes de RELAS."},
+      {label:"Escucha y acuerdo",headline:"Prioridades",detail:"Consulta de mayo y acuerdo del 28 de octubre de 2026."},
+      {label:"Perfil local de salud",headline:approved ? "Perfil aprobado" : validated ? "Perfil validado" : "Perfil vigente",detail:approved ? `Aprobación del Grupo Motor: ${approvedSessionDate!.split("-").reverse().join("/")}. Presentar resultados y conclusiones.` : validated ? "Validación técnica registrada. Presentar resultados y conclusiones." : "Presentar sus resultados; comprobar la validación en el expediente."},
+      {label:"Hoy",headline:"Plan de Acción",detail:"Decidir sobre una única propuesta de objetivos e indicadores."},
     ], "Expediente de Zagra · recorrido de planificación", undefined, "flow"),
     story("Recorrido · 2016–2020", "El primer ciclo: de la adhesión al diagnóstico", [
       {label:"20/10/2016",headline:"Adhesión a RELAS",detail:"Solicitud del Ayuntamiento."},
@@ -219,7 +221,7 @@ export function zagraMeetingSlides(slides: Slide[], profile?: ExternalHealthProf
     ...ZAGRA_PROPOSAL_BLOCKS,
     { type: "proposal-review", title: "¿Aceptamos esta propuesta de Plan de Acción?", subtitle: "Grupo Motor · 17 de diciembre de 2026", notes: [
       "Aceptar o modificar la preselección: dos objetivos generales por línea y dos específicos por general.",
-      "Registrar el acuerdo del Grupo Motor, no confundirlo con las marcas de esta presentación.",
+      "Registrar el acuerdo del Grupo Motor. Zagra elige ofrece todo el catálogo, independientemente de estas marcas.",
       "Incorporar las nuevas parejas al catálogo del Plan antes de registrar la selección definitiva; mantener la trazabilidad de las versiones anteriores.",
       "Acordar actuaciones realizables y responsables locales; confirmar los compromisos de Atención Primaria. Los resultados se evalúan, no se garantizan. No inventar valores basales.",
     ] },

@@ -15,6 +15,7 @@ import type { ExternalHealthProfile } from "../../domain/health-profile/External
 
 interface ProcessPanelProps {
   profile?: ExternalHealthProfile;
+  approvedProfileSessionDate?: string;
   municipalityName: string;
   milestones: ProcessMilestone[];
   slides: Slide[];
@@ -40,7 +41,7 @@ function shortDate(iso: string): string {
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric" });
 }
 
-export function ProcessPanel({ profile, milestones, slides, historicalSlides, authorName, onChange, savedPresentation, onSavePresentation, onGoToCycle, section, zagraSelection, onZagraSelectionChange }: ProcessPanelProps) {
+export function ProcessPanel({ profile, approvedProfileSessionDate, milestones, slides, historicalSlides, authorName, onChange, savedPresentation, onSavePresentation, onGoToCycle, section, zagraSelection, onZagraSelectionChange }: ProcessPanelProps) {
   const [draft, setDraft] = useState(EMPTY);
   const [error, setError] = useState<string | null>(null);
   const [presenting, setPresenting] = useState<"historical" | "current" | "meeting" | "zagra-meeting" | null>(null);
@@ -88,7 +89,7 @@ export function ProcessPanel({ profile, milestones, slides, historicalSlides, au
     }
   }
 
-  const meetingSlides = useMemo(() => zagraMeetingSlides(slides, profile), [slides, profile]);
+  const meetingSlides = useMemo(() => zagraMeetingSlides(slides, profile, approvedProfileSessionDate), [slides, profile, approvedProfileSessionDate]);
   const DeckContainer = meetingSlides.length ? "details" : "div";
   if (section === "presentacion") return (
     <div className="process-panel process-panel--presentation">

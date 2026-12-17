@@ -20,7 +20,7 @@ const cases = [
   ["home", 1440, 900], ["home", 1280, 720], ["home", 390, 844], ["home", 320, 640],
   ["diagnostico", 1280, 720], ["perfil", 1280, 720], ["plan", 1280, 720], ["plan", 390, 844],
   ["elige", 1280, 720], ["elige", 390, 844], ["presentation", 1620, 960], ["presentation", 1280, 720],
-  ["redcap", 960, 720], ["redcap", 390, 844],
+  ["redcap", 960, 720], ["redcap", 390, 844], ["closing", 1620, 960], ["closing", 1280, 720], ["meeting", 1280, 720], ["review", 1280, 720],
 ];
 const server = spawn(process.execPath, [vite,"--host","127.0.0.1","--port",String(port),"--strictPort"], {cwd:root,stdio:"ignore"});
 let browser;
@@ -35,6 +35,19 @@ try {
   for (const [view,width,height] of cases) {
     const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1});
     await page.goto(`${url}?view=${view}`,{waitUntil:"networkidle"});
+    if(view==="closing" || view==="meeting" || view==="review"){
+      const slide=page.locator(".pp-slide"); await slide.waitFor();
+      const clipped=await slide.evaluate(s=>s.scrollHeight>s.clientHeight+1||s.scrollWidth>s.clientWidth+1);
+      assert(!clipped,`${view} ${width}: contenido recortado`);
+      const overlaps=await page.locator(".pp-cycle__step").evaluateAll(steps=>steps.some(s=>{
+        const head=s.querySelector(".pp-cycle__head").getBoundingClientRect(), desc=s.querySelector(".pp-cycle__desc").getBoundingClientRect();
+        return head.bottom>desc.top+1||s.scrollWidth>s.clientWidth+1;
+      }));
+      assert(!overlaps,`${view} ${width}: encabezados del ciclo solapados`);
+      if(process.env.BRANDING_SCREENSHOTS)await page.screenshot({path:`${process.env.BRANDING_SCREENSHOTS}/${view}-${width}.png`,fullPage:true});
+      console.log(`OK ${view} ${width}×${height}: presentación sin recortes`);
+      await page.close(); continue;
+    }
     const selector=view==="redcap"?'div[aria-label="Logotipos institucionales y de programas"] img':".ilogo-band--cover img";
     await page.locator(selector).first().waitFor();
     await page.locator(selector).evaluateAll(async images=>{ await Promise.all(images.map(image=>image.decode())); });
@@ -59,6 +72,21 @@ try {
     }else if(view!=="redcap"){
       const other=await page.locator(".hp-cover__brand, .hp-cover__side").evaluateAll(els=>els.map(e=>e.getBoundingClientRect().bottom));
       assert(Math.min(...logos.map(l=>l.rect.y))>=Math.max(...other)-1,`${view} ${width}: la cenefa invade los textos`);
+    }
+    if(view==="home"){
+      const invalid=await page.locator(".hp-phase").evaluateAll(phases=>phases.some(p=>{
+        const head=p.querySelector(".hp-phase__head").getBoundingClientRect(), desc=p.querySelector(".hp-phase__desc").getBoundingClientRect();
+        return head.bottom>desc.top+1||p.scrollWidth>p.clientWidth+1;
+      }));
+      assert(!invalid,`Inicio ${width}: encabezado del ciclo recortado`);
+    }
+    if(view==="elige"){
+      const catalogue=page.locator(".mce-select__line--catalog");
+      assert.equal(await catalogue.count(),5,"Todas las líneas del catálogo deben ser accesibles");
+      await catalogue.last().locator("summary").click();
+      assert(await catalogue.last().evaluate(d=>d.open),"No se puede desplegar la última línea");
+      assert(await catalogue.last().locator(".mce-select__indicator").count()>0,"Faltan los indicadores de la línea no preseleccionada");
+      await catalogue.last().locator("summary").click();
     }
     assert(await page.evaluate(()=>document.documentElement.scrollWidth)<=width+1,`${view} ${width}: desbordamiento horizontal`);
     if(process.env.BRANDING_SCREENSHOTS)await page.screenshot({path:`${process.env.BRANDING_SCREENSHOTS}/${view}-${width}.png`,fullPage:true});

@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import "./CompasAssistantPanel.css";
+import { PLANNING_CYCLE_STEPS } from "./planningCycleSteps";
 
 export interface AssistantProfileStep {
   title: string;
@@ -50,17 +51,18 @@ interface CompasAssistantPanelProps {
 interface RouteItem { key: string; title: string; state: string; done: boolean; action?: ReactNode; tool?: ReactNode }
 
 /** Fase del ciclo de Inicio a la que pertenece cada paso: número, verbo y color de la portada. */
+const cyclePhase = (phase: number) => ({ n: PLANNING_CYCLE_STEPS[phase - 1].n, verb: PLANNING_CYCLE_STEPS[phase - 1].verb, phase });
 const PHASE: Record<string, { n: string; verb: string; phase: number | "pls" }> = {
-  informe: { n: "01", verb: "Diagnosticar", phase: 1 },
-  revision: { n: "02", verb: "Perfilar", phase: 2 },
-  perfil: { n: "02", verb: "Perfilar", phase: 2 },
-  eleccion: { n: "02", verb: "Perfilar", phase: 2 },
-  validacion: { n: "02", verb: "Perfilar", phase: 2 },
-  plan: { n: "03", verb: "Priorizar", phase: 3 },
-  "validar-plan": { n: "04", verb: "Planificar", phase: 4 },
+  informe: cyclePhase(1),
+  revision: cyclePhase(2),
+  perfil: cyclePhase(2),
+  eleccion: cyclePhase(2),
+  validacion: cyclePhase(2),
+  plan: cyclePhase(3),
+  "validar-plan": cyclePhase(4),
   pls: { n: "PLS", verb: "Compilar", phase: "pls" },
-  implantacion: { n: "05", verb: "Implantar", phase: 5 },
-  evaluacion: { n: "06", verb: "Evaluar", phase: 6 },
+  implantacion: cyclePhase(5),
+  evaluacion: cyclePhase(6),
 };
 
 /**
