@@ -216,6 +216,7 @@ import { initialZagraSelection } from "./application/process/zagraMeetingPresent
 import { zagraCompleteChoiceOffer } from "./application/action-plan/zagraProposalChoice";
 import { LocalHealthPlanningCycle, DocumentIngestionPanel, DocumentRepositoryPanel, EvidenceStorePanel, HealthReportViewer, EstudiosComplementariosPanel, ActivosSaludPanel, ThematicPrioritisationPanel, CitizenParticipationSummary, ThematicPrioritisationModal, PipelineTracePanel, LT1Panel, OITPanel, ReconciliacionPanel, PrioritizationPanel, LecturaEstrategicaView, PAIView, DeliberativePrioritySelectionPanel, ActionPlanCatalogPanel, GESPanel, LocalHealthPlanOutline, AgendaBoard, ProcessPanel, GroupMotorDecisionSummary, type ProcessSection } from "./ui/components";
 import { sortMilestones } from "./domain/process/ProcessMilestone";
+import { pendingZagraConfirmedMilestones } from "./application/process/zagraConfirmedMilestones";
 import type { AgendaActuation } from "./domain/agenda/AgendaActuation";
 import { latestValidatedPlan, removeSupersededValidatedPlan, type PlanDocument } from "./domain/action-plan-catalog/PlanDocument";
 import type { ProfilePlanLink } from "./application/action-plan/profilePlanLinks";
@@ -332,10 +333,10 @@ type AppView = "inicio" | "proceso" | "repositorio" | "analisis" | "psl" | "prio
 const NAV_ITEMS: { id: AppView; label: string; phase?: string }[] = [
   { id: "inicio",        label: "Inicio" },
   { id: "proceso",       label: "Proceso", phase: "00" },
-  { id: "repositorio",   label: "Diagnóstico territorial", phase: "01" },
-  { id: "psl",           label: "Perfil de Salud Local", phase: "02" },
+  { id: "repositorio",   label: "Informe sobre la situación de salud", phase: "01" },
+  { id: "psl",           label: "Perfil de salud local", phase: "02" },
   { id: "priorizacion",  label: "Priorización", phase: "03" },
-  { id: "plan",          label: "Plan de Acción", phase: "04" },
+  { id: "plan",          label: "Plan de acción", phase: "04" },
   { id: "plan-local",    label: "Plan Local de Salud" },
   { id: "agenda",        label: "Implantación", phase: "05" },
   { id: "evaluacion",    label: "Evaluación", phase: "06" },
@@ -343,16 +344,16 @@ const NAV_ITEMS: { id: AppView; label: string; phase?: string }[] = [
 ];
 /** Rótulo de fase en la portada de cada pantalla, como en el ciclo de Inicio (15/12/2026). */
 const PHASE_CONTEXT: Partial<Record<AppView, string>> = {
-  priorizacion: "03 · Priorizar", "plan-local": "PLS · Compilar", agenda: "05 · Implantar", evaluacion: "06 · Evaluar",
+  priorizacion: "03 · Priorización", "plan-local": "PLS · Compilar", agenda: "05 · Implantación", evaluacion: "06 · Evaluación",
 };
 type PlanSection = "lineas" | "resultante" | "lectura" | "prioridades" | "eleccion" | "borrador";
 
 /** En escritorio una etiqueta larga se parte en dos líneas por un punto fijo
  * («Perfil de / Salud Local»), nunca en tres; el texto accesible no cambia. */
 const NAV_LABEL_BREAKS: Record<string, [string, string]> = {
-  "Diagnóstico territorial": ["Diagnóstico", "territorial"],
-  "Perfil de Salud Local": ["Perfil de", "Salud Local"],
-  "Plan de Acción": ["Plan de", "Acción"],
+  "Informe sobre la situación de salud": ["Informe sobre la", "situación de salud"],
+  "Perfil de salud local": ["Perfil de", "salud local"],
+  "Plan de acción": ["Plan de", "acción"],
   "Plan Local de Salud": ["Plan Local", "de Salud"],
   "Gestor de Encuestas": ["Gestor de", "Encuestas"],
 };
@@ -1321,7 +1322,7 @@ export default function App() {
   ]));
   const choicePendingAdoption = Boolean(consultationPriorityId && workspace.deliberativePrioritySelection &&
     selectionNeedsLineAdoption(workspace.deliberativePrioritySelection));
-  const choiceBlockedReason = zagraOffer ? municipalChoiceBlockedReason(zagraOffer) : choiceStale
+  const choiceBlockedReason = zagraOffer ? "El Grupo Motor aprobó el Plan el 17/12/2026. No se realizará Zagra elige." : choiceStale
     ? "La priorización del Grupo Motor no está vigente. Revísala en «Priorización» antes de preparar la consulta."
     : choicePendingAdoption
       ? "La decisión del Grupo Motor no indica qué líneas adopta: se registró cuando relacionar una recomendación con una línea equivalía a adoptarla. Revísala en «Priorización», marca las líneas que adopta y vuelve a registrarla."
@@ -4790,7 +4791,7 @@ export default function App() {
                 }} />}
               {municipality.id === "zagra" ? <details className="zpt__previous-plan"><summary>Consultar catálogo y expediente técnico anterior</summary>{catalog("lineas")}<details className="zpt__previous-plan"><summary>Consultar versión anterior del Plan (archivo)</summary>{catalog("resultante")}</details></details> : catalog("lineas")}
             </> },
-            { id: "resultante", title: "Plan resultante", summary: municipality.id === "zagra" ? "Propuesta única del Grupo Motor · pendiente de acuerdo" : validated === 0 ? "Ninguna versión validada" : validated === 1 ? "1 versión validada" : `${validated} versiones validadas`, body: () => <>
+            { id: "resultante", title: "Plan resultante", summary: municipality.id === "zagra" ? "Plan aprobado el 17/12/2026 · pendiente de registro formal" : validated === 0 ? "Ninguna versión validada" : validated === 1 ? "1 versión validada" : `${validated} versiones validadas`, body: () => <>
               {municipality.id === "zagra" ? <ZagraProposalTree selection={zagraProposalSelection} onChange={setZagraProposalSelection} /> : catalog("resultante")}
               <AssetMappingPanel key={`${municipality.id}-${workspace.deliberativePrioritySelection?.id ?? "sin-decision"}-${workspace.validatedActionPlans?.length ?? 0}`}
                 workspace={workspace} decisionCurrent={!!consultationPriorityId}
@@ -4818,14 +4819,15 @@ export default function App() {
             ) },
             { id: "eleccion", title: `${municipality.name} elige`, summary: (() => {
               const current = currentMunicipalChoice(workspace.municipalChoiceConsultations ?? [], consultationMunicipalityId, choiceOffer);
-              if (!current) return zagraOffer ? "Catálogo completo · generar diccionario REDCap" : "Elegir qué se pregunta y generar el diccionario REDCap";
+              if (zagraOffer) return "No se aplica · acuerdo del Grupo Motor del 17/12/2026";
+               if (!current) return "Elegir qué se pregunta y generar el diccionario REDCap";
               return current.result ? `Consulta en REDCap · ${current.result.completed} respuestas leídas` : "Diccionario REDCap generado";
             })(), body: () => (
               <MunicipalChoiceSpace key={`${consultationMunicipalityId}-${correspondenceApplied?.id ?? "sin-tabla"}`} municipalityId={consultationMunicipalityId}
                 municipalityName={municipality.name}
                 profile={choiceProfile} offer={choiceOffer} blockedReason={choiceBlockedReason}
                 consultations={workspace.municipalChoiceConsultations ?? []}
-                onSave={canWriteConsultations ? saveMunicipalChoice : undefined}
+                onSave={canWriteConsultations && !zagraOffer ? saveMunicipalChoice : undefined}
                 lineSources={choiceLineSources}
                 decision={consultationPriorityId && workspace.deliberativePrioritySelection
                   ? { decidedAt: workspace.deliberativePrioritySelection.decidedAt, decidedBy: workspace.deliberativePrioritySelection.decidedBy } : undefined}
@@ -4855,8 +4857,8 @@ export default function App() {
           return (
             <section key="plan" className="hp plan-page workspace-page" aria-labelledby="workspace-cover-title" style={{"--plan-cols": sections.length} as CSSProperties}>
               <CompasCover
-                title="Plan de Acción"
-                context="04 · Planificar"
+                title="Plan de acción"
+                context="04 · Plan de acción"
                 subtitle={<><strong>{municipality.name}</strong>{municipality.province && ` · ${municipality.province}`}{municipality.ineCode && ` · INE ${municipality.ineCode}`}</>}
                 side={<p className="hp-cover__mission">{runtime.lectura
                   ? "COMPÁS aporta candidaturas desde la Lectura Estratégica Local y la selección del Grupo Motor; no selecciona prioridades ni adopta compromisos municipales."
@@ -4889,8 +4891,8 @@ export default function App() {
           return (
             <section key="psl" className="hp profile-page workspace-page" aria-labelledby="workspace-cover-title">
               <CompasCover
-                title="Perfil de Salud Local"
-                context="02 · Perfil local de salud"
+                title="Perfil de salud local"
+                context="02 · Perfil de salud local"
                 subtitle={<><strong>{municipality.name}</strong>{municipality.province && ` · ${municipality.province}`}{municipality.ineCode && ` · INE ${municipality.ineCode}`}</>}
                 side={<p className="hp-cover__mission">{awaitingSharedWorkspace
                   ? "Consultando el Perfil del expediente compartido."
@@ -4902,7 +4904,7 @@ export default function App() {
                 {workspace.healthReport
                   ? "El expediente ya tiene un Informe de Salud disponible para preparar el Perfil."
                   : "Puedes incorporar un Perfil existente o empezar por registrar las fuentes del diagnóstico."}{" "}
-                <button type="button" onClick={() => setView("repositorio")}>Ir a Diagnóstico territorial</button>
+                <button type="button" onClick={() => setView("repositorio")}>Ir a Informe sobre la situación de salud</button>
               </p>}
               {awaitingSharedWorkspace ? <p role="status">{remotePersistenceMessage ?? "Recuperando el expediente…"}</p> : <ExternalProfileDashboard
                 auditWorkspace={workspace}
@@ -4931,11 +4933,12 @@ export default function App() {
         {/* ── 00 Proceso: portada común y una columna por sección, como Diagnóstico ── */}
         {view === "proceso" && !awaitingPlanWorkspace && (() => {
           const milestones = sortMilestones(workspace.processMilestones ?? []);
+          const pendingConfirmedMilestones = pendingZagraConfirmedMilestones(workspace.municipality.identity.id, milestones);
           const yearSpan = milestones.length ? `${milestones[0].date.slice(0, 4)}${milestones[milestones.length - 1].date.slice(0, 4) !== milestones[0].date.slice(0, 4) ? `–${milestones[milestones.length - 1].date.slice(0, 4)}` : ""}` : "";
           const hasOwnPresentation = processSlides.some(slide => slide.type === "documentary-page" && !slide.historicalSource);
           const sections: { id: ProcessSection; title: string; summary: string }[] = [
             { id: "presentacion", title: "Presentación", summary: municipality.id === "zagra" ? "Grupo Motor · 17 de diciembre · síntesis y propuesta" : `${processSlides.length} diapositivas · recorrido y próxima reunión` },
-            { id: "hitos", title: "Hitos del proceso", summary: milestones.length ? `${milestones.length} ${milestones.length === 1 ? "hito" : "hitos"} · ${yearSpan}` : "Sin hitos registrados" },
+            { id: "hitos", title: "Hitos del proceso", summary: `${milestones.length ? `${milestones.length} ${milestones.length === 1 ? "hito" : "hitos"} · ${yearSpan}` : "Sin hitos registrados"}${pendingConfirmedMilestones.length ? ` · ${pendingConfirmedMilestones.length} confirmados por incorporar` : ""}` },
             { id: "registrar", title: "Registrar un hito", summary: documentWriteAllowed ? "Fecha, tipo, título, lugar y nota" : "Requiere permiso de edición" },
           ];
           const panel = (section: ProcessSection) => (
@@ -4943,6 +4946,7 @@ export default function App() {
               key={`${workspace.municipality.identity.id}-${section}`}
               municipalityName={municipality.name}
               milestones={workspace.processMilestones ?? []}
+              pendingConfirmedMilestones={pendingConfirmedMilestones}
               slides={processSlides}
               profile={activeExternalProfile(workspace)}
               approvedProfileSessionDate={currentProfileApproval(workspace.groupMotorProfileApprovals, activeExternalProfile(workspace)?.id)?.sessionDate}
@@ -5161,7 +5165,7 @@ export default function App() {
         {/* ── Agenda de actuaciones por entornos (registro de trabajo; sin condicionar a PSL validado: decisión provisional) */}
         {view === "agenda" && (
           <WorkspaceDisclosure title="Agenda de actuaciones" open={agendaFocusId ? true : undefined}>
-          {zagraOffer && <p className="panel-note">Las vinculaciones registradas se conservan. La propuesta del 17 de diciembre todavía no ha sido aprobada; consulta sus objetivos e indicadores en el <button type="button" className="mce-deps__link" onClick={() => {setPlanTab("resultante"); setView("plan");}}>Plan de Acción</button>.</p>}
+          {zagraOffer && <p className="panel-note">Las vinculaciones registradas se conservan. El Grupo Motor aprobó el Plan el 17 de diciembre; su registro formal está pendiente. Consulta sus objetivos e indicadores en el <button type="button" className="mce-deps__link" onClick={() => {setPlanTab("resultante"); setView("plan");}}>Plan de Acción</button>.</p>}
           <AgendaBoard
             key={`${municipality.id}-${agendaFocusId ?? ""}`}
             municipalityId={municipality.id}
@@ -5184,7 +5188,7 @@ export default function App() {
         {/* ── ⑨ Evaluación — espacio canónico (pendiente de implementación) */}
         {view === "evaluacion" && (
           <WorkspaceDisclosure title="Evaluación del Plan" open={evaluationValidatedPlans.length === 0 ? true : undefined}>
-            {zagraOffer && <p className="panel-note">La evaluación utiliza versiones validadas y sus mediciones. La propuesta revisada está pendiente de acuerdo: <button type="button" className="mce-deps__link" onClick={() => {setPlanTab("resultante"); setView("plan");}}>ver sus ocho indicadores</button>.</p>}
+            {zagraOffer && <p className="panel-note">La evaluación utiliza versiones validadas y sus mediciones. El Plan aprobado el 17 de diciembre está pendiente de registro formal: <button type="button" className="mce-deps__link" onClick={() => {setPlanTab("resultante"); setView("plan");}}>ver sus ocho indicadores</button>.</p>}
             <EvaluationPanel
               key={municipality.id}
               municipalityId={workspace.municipality.identity.id}
@@ -5203,8 +5207,8 @@ export default function App() {
           <>
           <WorkspaceDisclosure title="Consultas del Plan de Acción" open>
             {zagraOffer ? <>
-              <p>Zagra elige ofrece todas las líneas y objetivos del catálogo, incluidas las opciones no priorizadas y las parejas revisadas de la propuesta de Zagra. No modifica la selección del Grupo Motor.</p>
-              <button type="button" className="tp-panel__open-btn" onClick={() => {setPlanTab("eleccion"); setView("plan");}}>Abrir Zagra elige</button>
+              <p>No se realizará Zagra elige: el Grupo Motor eligió y aprobó el Plan de acción el 17/12/2026. Se conserva el archivo de consultas anteriores.</p>
+              <button type="button" className="tp-panel__open-btn" onClick={() => {setPlanTab("eleccion"); setView("plan");}}>Consultar archivo de Zagra elige</button>
               {(workspace.planConsultations ?? []).length > 0 && <details className="zpt__previous-plan"><summary>Archivo de consultas por línea del catálogo anterior</summary>
                 <PlanConsultationPanel key={consultationMunicipalityId} municipalityId={consultationMunicipalityId}
                   modules={[]} consultations={workspace.planConsultations ?? []} onOpenPlan={() => {setPlanTab("eleccion"); setView("plan");}} />

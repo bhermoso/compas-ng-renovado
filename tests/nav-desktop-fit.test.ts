@@ -20,8 +20,8 @@ describe("Navegación principal en escritorio", () => {
 
   it("parte las etiquetas largas en dos líneas fijas, nunca en tres", () => {
     for (const [label, a, b] of [
-      ["Diagnóstico territorial", "Diagnóstico", "territorial"],
-      ["Perfil de Salud Local", "Perfil de", "Salud Local"],
+      ["Informe sobre la situación de salud", "Informe sobre la", "situación de salud"],
+      ["Perfil de salud local", "Perfil de", "salud local"],
       ["Plan Local de Salud", "Plan Local", "de Salud"],
       ["Gestor de Encuestas", "Gestor de", "Encuestas"],
     ]) expect(app).toContain(`"${label}": ["${a}", "${b}"]`);

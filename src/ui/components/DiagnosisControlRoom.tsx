@@ -56,8 +56,8 @@ export function DiagnosisControlRoom({ municipalityName, province, ineCode, summ
   return (
     <>
       <CompasCover
-        title="Diagnóstico territorial"
-        context="01 · Diagnosticar"
+        title="Informe sobre la situación de salud"
+        context="01 · Informe sobre la situación de salud"
         subtitle={<><strong>{municipalityName}</strong>{province && ` · ${province}`}{ineCode && ` · INE ${ineCode}`}</>}
         side={<p className="hp-cover__mission">Períodos: {periodLabel}</p>}
       />

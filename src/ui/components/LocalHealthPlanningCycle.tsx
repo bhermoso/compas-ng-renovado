@@ -1,5 +1,6 @@
 import type { LocalHealthProfileStatus } from "../../domain/health-profile";
 import "./LocalHealthPlanningCycle.css";
+import { PLANNING_CYCLE_STEPS } from "./planningCycleSteps";
 
 // ── Tipos ─────────────────────────────────────────────────────────────────────
 
@@ -180,7 +181,7 @@ function derivePhases({
     {
       id:          "informe",
       num:         1,
-      label:       "Informe sobre la situación de salud",
+      label:       PLANNING_CYCLE_STEPS[0].verb,
       status:      healthReportLoaded ? "completed" : "pending",
       statusLabel: healthReportLoaded ? "Informe incorporado" : "Sin informe incorporado",
       navigateTo:  "repositorio",
@@ -188,7 +189,7 @@ function derivePhases({
     {
       id:          "psl",
       num:         2,
-      label:       "Perfil de salud local",
+      label:       PLANNING_CYCLE_STEPS[1].verb,
       status:      pslPhase,
       statusLabel: pslStatusLabel,
       note:        pslNote,
@@ -197,7 +198,7 @@ function derivePhases({
     {
       id:          "priorizacion",
       num:         3,
-      label:       "Priorización",
+      label:       PLANNING_CYCLE_STEPS[2].verb,
       status:      prioPhase,
       note:        prioNote,
       navigateTo:  "priorizacion",
@@ -205,7 +206,7 @@ function derivePhases({
     {
       id:          "plan-accion",
       num:         4,
-      label:       "Plan de acción",
+      label:       PLANNING_CYCLE_STEPS[3].verb,
       status:      planPhase,
       note:        planNote,
       navigateTo:  "plan",
@@ -213,7 +214,7 @@ function derivePhases({
     {
       id:            "implantacion",
       num:           5,
-      label:         "Implantación",
+      label:         PLANNING_CYCLE_STEPS[4].verb,
       status:        implantationPhase,
       note:          implantationNote,
       navigateTo:    "agenda",
@@ -222,7 +223,7 @@ function derivePhases({
     {
       id:          "evaluacion",
       num:         6,
-      label:       "Evaluación",
+      label:       PLANNING_CYCLE_STEPS[5].verb,
       status:      evaluationPhase,
       note:        evaluationNote,
       navigateTo:  "evaluacion",

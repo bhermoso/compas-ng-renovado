@@ -34,7 +34,7 @@ function block(line: string, title: string, generalId: string, basis: string, ob
 
 /** Propuesta técnica de reunión. No sustituye una decisión registrada ni modifica las versiones del catálogo activas. */
 export const ZAGRA_PROPOSAL_BLOCKS: readonly Block[] = [
-  block("Envejecimiento saludable", "Soledad no deseada", "mayores:LE5", "C1 · R3: envejecimiento y necesidades de apoyo; vivir solo no equivale a sentirse solo.", [
+  block("Envejecimiento saludable", "Soledad no deseada", "mayores:P5.1.OG4", "C1 · R3: envejecimiento y necesidades de apoyo; vivir solo no equivale a sentirse solo.", [
     pair("ENV-L-OE2.1", "mayores:OE5.1", "mayores:I12", "Zagra · población de 55 y más años", "Fuente original: estudio andaluz de soledad no deseada, 55 y más años. Referencia alternativa: Barómetro SoledadES 2024, gráfico 12: 55–64: 14,8 %; 65–74: 14,5 %; ≥75: 20,0 %. Replicar cuestionario y criterio por tramo.", "Actuación local propuesta: encuentros y acompañamiento. El estudio del Plan no fijó criterio; verificar equivalencia con SoledadES. Vivir solo no es soledad no deseada.", true),
     pair("Mayores · P5_2 OG1", "mayores:P5.2.O1", "mayores:P5.2.I-voluntariado", "Zagra · personas mayores, entidades locales de voluntariado", "Fuente local a confirmar: registros del programa y entidades de voluntariado; personas del tramo previsto, periodos iguales y definición oficial del incremento porcentual.", "Actuación local propuesta: dinamizar el voluntariado con asociaciones. Verificar edad y denominador; sin referencia publicada del mismo ámbito.", true),
   ]),
@@ -221,7 +221,7 @@ export function zagraMeetingSlides(slides: Slide[], profile?: ExternalHealthProf
     ...ZAGRA_PROPOSAL_BLOCKS,
     { type: "proposal-review", title: "¿Aceptamos esta propuesta de Plan de Acción?", subtitle: "Grupo Motor · 17 de diciembre de 2026", notes: [
       "Aceptar o modificar la preselección: dos objetivos generales por línea y dos específicos por general.",
-      "Registrar el acuerdo del Grupo Motor. Zagra elige ofrece todo el catálogo, independientemente de estas marcas.",
+      "Registrar el acuerdo del Grupo Motor del 17/12/2026. No se realizará Zagra elige.",
       "Incorporar las nuevas parejas al catálogo del Plan antes de registrar la selección definitiva; mantener la trazabilidad de las versiones anteriores.",
       "Acordar actuaciones realizables y responsables locales; confirmar los compromisos de Atención Primaria. Los resultados se evalúan, no se garantizan. No inventar valores basales.",
     ] },

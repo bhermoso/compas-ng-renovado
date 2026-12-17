@@ -60,7 +60,7 @@ describe("DiagnosisControlRoom", () => {
     const html = renderToStaticMarkup(<DiagnosisControlRoom municipalityName="Zagra" summary={summary} kindLabels={[{ value: "health-report", label: "Informe de Salud" }]} onOpenModule={() => {}} />);
     // Diseño de Inicio (#185, #188): portada común y accesos plegables; sin estados globales.
     expect(html).toContain("Zagra");
-    expect(html).toContain("Diagnóstico territorial");
+    expect(html).toContain("Informe sobre la situación de salud");
     expect(html).toContain("Ver estado y cronología");
     expect(html).not.toContain("Diagnóstico en elaboración");
     expect(html).not.toContain("Diagnóstico vacío");

@@ -11,8 +11,8 @@ describe("Plan de Acción con el diseño de Inicio", () => {
 
   it("usa la portada común con la fase 04 y no la caja de título anterior", () => {
     expect(block).toContain('<CompasCover');
-    expect(block).toContain('title="Plan de Acción"');
-    expect(block).toContain('context="04 · Planificar"');
+    expect(block).toContain('title="Plan de acción"');
+    expect(block).toContain('context="04 · Plan de acción"');
     expect(block).not.toContain('<WorkspaceDisclosure title="Secciones del Plan de Acción">');
     expect(block).not.toContain('<h2>Plan de Acción · edición directa</h2>');
     expect(block).not.toContain('className="plan-tabs"');

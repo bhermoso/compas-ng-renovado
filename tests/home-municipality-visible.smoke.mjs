@@ -80,7 +80,7 @@ try{
   await page.locator(".municipality-selector").waitFor({state:"visible",timeout:5000});
   assert(await page.locator(".municipality-selector__option").count()>0,"El selector no ofrece ámbitos");
   // Comprobación con otra pantalla: la identificación no se pierde al navegar.
-  await page.getByRole("button",{name:/Diagnóstico territorial/i}).first().click();
+  await page.getByRole("button",{name:/Informe sobre la situación de salud/i}).first().click();
   await municipality.waitFor({state:"visible",timeout:5000});
   assert((await municipality.innerText()).includes(name),"El ámbito desapareció al navegar");
   // La estadística es una fuente de Diagnóstico, no una pestaña de Perfil.

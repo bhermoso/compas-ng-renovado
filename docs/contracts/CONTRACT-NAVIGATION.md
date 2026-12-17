@@ -58,9 +58,11 @@ Este principio es invariante. No puede ceder ante consideraciones de convenienci
 
 ### 4.1 Objetos y términos visibles en la interfaz
 
+**Nomenclatura de fases (17/12/2026):** 01 Informe sobre la situación de salud · 02 Perfil de salud local · 03 Priorización · 04 Plan de acción · 05 Implantación · 06 Evaluación. Es la denominación común de Inicio, navegación, estado del expediente y cierre de Proceso. «Diagnóstico territorial» puede describir el análisis realizado dentro de la fase 01, pero no sustituir su rótulo. La consulta ciudadana es un instrumento de participación cuando procede, no un requisito para registrar una decisión soberana del Grupo Motor.
+
 | Nombre visible | Concepto que representa | Producto asociado |
 |---|---|---|
-| **Diagnóstico territorial** | Recogida, organización y calidad de la evidencia disponible sobre el municipio | Base de Productos 1–3 |
+| **Informe sobre la situación de salud** | Recogida, organización y calidad de la evidencia disponible sobre el municipio | Base de Productos 1–3 |
 | **Perfil de Salud Local** | Síntesis interpretativa del diagnóstico; objeto analítico validado | Producto 3 |
 | **Perfil de Salud Local COMPÁS (PSL-C)** | Documento institucional compilado e inmutable del diagnóstico | Producto 3 |
 | **Priorización** | Proceso técnico y participativo de selección de áreas de actuación | Base de Productos 5–6 |

@@ -8,7 +8,7 @@ describe("Terminología común de las fases", () => {
   it("la portada y el cierre de Proceso usan exactamente el mismo ciclo vigente", () => {
     const home=renderToStaticMarkup(<HomePortada municipality={{name:"Zagra"}} onNavigate={()=>{}} onChangeMunicipality={()=>{}}/>);
     const close=renderToStaticMarkup(<ProcessPresentation slides={[{type:"closing",municipality:"Zagra"}]} onClose={()=>{}} onGoToCycle={()=>{}}/>);
-    expect(PLANNING_CYCLE_STEPS[1].verb).toBe("Perfil local de salud");
+    expect(PLANNING_CYCLE_STEPS.map(step => step.verb)).toEqual(["Informe sobre la situación de salud", "Perfil de salud local", "Priorización", "Plan de acción", "Implantación", "Evaluación"]);
     for(const step of PLANNING_CYCLE_STEPS) for(const markup of [home,close]) {
       expect(markup).toContain(step.verb);
       expect(markup).toContain(step.desc);

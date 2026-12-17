@@ -10,8 +10,8 @@ describe("Perfil de Salud Local con el diseño de Inicio", () => {
   const block = app.slice(app.indexOf('{view === "psl" && (() => {'), app.indexOf("{/* ── ⑤ Priorizaciones"));
 
   it("usa la portada común con la fase 02 y el estado de la versión vigente", () => {
-    expect(block).toContain('title="Perfil de Salud Local"');
-    expect(block).toContain('context="02 · Perfil local de salud"');
+    expect(block).toContain('title="Perfil de salud local"');
+    expect(block).toContain('context="02 · Perfil de salud local"');
     expect(block).toContain("Vigente: <strong>{active.title}</strong>");
     expect(block).toContain('className="hp profile-page workspace-page"');
   });

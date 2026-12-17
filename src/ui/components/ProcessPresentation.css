@@ -48,13 +48,13 @@
 .pp-cycle__step { display: flex; flex-direction: column; gap: 12px; padding-top: 16px; border-top: 6px solid var(--borde, #e2e8f0); }
 .pp-cycle__step--1 { border-top-color: var(--azul, #0074c8); } .pp-cycle__step--2 { border-top-color: var(--cyan, #00acd9); } .pp-cycle__step--3 { border-top-color: var(--verde, #94d40b); }
 .pp-cycle__step--4 { border-top-color: var(--amarillo, #ffb61b); } .pp-cycle__step--5 { border-top-color: var(--naranja, #ff6600); } .pp-cycle__step--6 { border-top-color: var(--rojo, #dc143c); }
-.pp-cycle__head { display: flex; align-items: baseline; gap: 10px; min-height: 3.2em; }
+.pp-cycle__head { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 5em; }
 .pp-cycle__n { flex: 0 0 auto; }
 .pp-cycle__verb { min-width: 0; overflow-wrap: normal; }
 .pp-cycle__n { font-size: var(--fs-3xl); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
 .pp-cycle__step--1 .pp-cycle__n { color: var(--azul, #0074c8); } .pp-cycle__step--2 .pp-cycle__n { color: var(--cyan, #00acd9); } .pp-cycle__step--3 .pp-cycle__n { color: #6ea80a; }
 .pp-cycle__step--4 .pp-cycle__n { color: #b45309; } .pp-cycle__step--5 .pp-cycle__n { color: #cc4e00; } .pp-cycle__step--6 .pp-cycle__n { color: var(--rojo, #dc143c); }
-.pp-cycle__verb { font-size: var(--fs-lg); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-principal, #1e293b); }
+.pp-cycle__verb { font-size: var(--fs-lg); font-weight: 700; letter-spacing: .025em; color: var(--texto-principal, #1e293b); }
 .pp-cycle__desc { font-size: var(--fs-xl); line-height: 1.4; color: var(--texto-secundario, #526070); }
 .pp-cycle__plan { margin-left: calc((100% - 120px) / 6 + 24px); width: calc((100% - 120px) / 6 * 4 + 72px); box-sizing: border-box; padding: 10px 16px; border: 1px solid var(--borde, #e2e8f0); border-radius: 6px; background: var(--fondo-principal, #f8fafc); font-size: var(--fs-xl); color: var(--texto-secundario, #526070); }
 .pp-cycle__plan strong { color: var(--texto-principal, #1e293b); }

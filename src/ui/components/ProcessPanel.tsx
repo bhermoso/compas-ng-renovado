@@ -1,5 +1,6 @@
 import { zagraMeetingSlides } from "../../application/process/zagraMeetingPresentation";
 import { useMemo, useState } from "react";
+import type { ConfirmedProcessMilestone } from "../../application/process/zagraConfirmedMilestones";
 import {
   PROCESS_MILESTONE_KINDS, milestoneKindLabel, sortMilestones,
   type ProcessMilestone, type ProcessMilestoneKind,
@@ -18,6 +19,7 @@ interface ProcessPanelProps {
   approvedProfileSessionDate?: string;
   municipalityName: string;
   milestones: ProcessMilestone[];
+  pendingConfirmedMilestones?: readonly ConfirmedProcessMilestone[];
   slides: Slide[];
   historicalSlides?: Slide[];
   authorName: string;
@@ -41,7 +43,7 @@ function shortDate(iso: string): string {
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric" });
 }
 
-export function ProcessPanel({ profile, approvedProfileSessionDate, milestones, slides, historicalSlides, authorName, onChange, savedPresentation, onSavePresentation, onGoToCycle, section, zagraSelection, onZagraSelectionChange }: ProcessPanelProps) {
+export function ProcessPanel({ profile, approvedProfileSessionDate, milestones, pendingConfirmedMilestones = [], slides, historicalSlides, authorName, onChange, savedPresentation, onSavePresentation, onGoToCycle, section, zagraSelection, onZagraSelectionChange }: ProcessPanelProps) {
   const [draft, setDraft] = useState(EMPTY);
   const [error, setError] = useState<string | null>(null);
   const [presenting, setPresenting] = useState<"historical" | "current" | "meeting" | "zagra-meeting" | null>(null);
@@ -144,6 +146,19 @@ export function ProcessPanel({ profile, approvedProfileSessionDate, milestones, 
 
   if (section === "hitos") return (
     <div className="process-panel">
+      {pendingConfirmedMilestones.length > 0 && <section aria-label="Hitos confirmados pendientes de incorporar">
+        <h3>Hitos confirmados pendientes de incorporar al expediente</h3>
+        <ol className="process-milestones">
+          {pendingConfirmedMilestones.map(m => <li key={m.id} className={`process-milestone process-milestone--${m.kind}`}>
+            <span className="process-milestone__date">{shortDate(m.date)}</span>
+            <span className="process-milestone__body"><strong>{m.title}</strong><span className="process-milestone__note">{m.note}</span></span>
+          </li>)}
+        </ol>
+        {onChange ? <button type="button" className="primary-button" onClick={() => {
+          const createdAt = new Date().toISOString();
+          onChange([...milestones, ...pendingConfirmedMilestones.map(m => ({...m, createdAt, ...(authorName ? {createdBy: authorName} : {})}))]);
+        }}>Registrar los hitos confirmados</button> : <p className="panel-note">La incorporación al expediente requiere acceso de edición.</p>}
+      </section>}
       {ordered.length === 0
         ? <p className="empty-state">Todavía no hay hitos registrados.</p>
         : (

@@ -24,6 +24,7 @@ describe("Propuesta del Grupo Motor de Zagra", () => {
     expect(new Set(pairs.map(p => p.indicator?.title)).size).toBe(8);
     expect(pairs.every(p => literalTexts.includes(p.title) && literalTexts.includes(p.indicator!.title))).toBe(true);
     expect(ZAGRA_PROPOSAL_BLOCKS.every(b => literalTexts.includes(b.generalObjective!))).toBe(true);
+    expect(ZAGRA_PROPOSAL_BLOCKS[0].generalObjective).toBe(STRATEGIC_REPERTOIRE.find(e => e.id === "mayores:P5.1.OG4")?.text);
     expect(pairs.every(p => p.indicator?.comparison && p.indicator.caution)).toBe(true);
   });
 });

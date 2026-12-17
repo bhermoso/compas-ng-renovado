@@ -20,7 +20,7 @@ describe("Diagnóstico territorial consolidado", () => {
     const html = renderToStaticMarkup(
       <DiagnosisControlRoom municipalityName="Atarfe" province="Granada" ineCode="18022" summary={summary} />
     );
-    expect(html).toContain("01 · Diagnosticar");
+    expect(html).toContain("01 · Informe sobre la situación de salud");
     expect(html).toContain("Atarfe");
     expect(html).toContain("Granada");
     expect(html).toContain("INE 18022");
