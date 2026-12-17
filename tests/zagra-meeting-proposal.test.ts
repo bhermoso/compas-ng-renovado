@@ -139,3 +139,30 @@ it("evita repetir la epidemiología de 2015 sin eliminar mediciones nuevas ni co
   expect(page && "note" in page ? page.note : undefined).toBeUndefined();
   expect(slides.filter(s=>s.type==="zagra-evidence" && s.metrics.some(m=>m.id==="hta"||m.id==="epoc")).every(s=>s.type==="zagra-evidence" && s.note?.includes("denominador"))).toBe(true);
 });
+
+it("no rellena con cáncer, defunciones, renta, papeletas o activos ya presentados en otras láminas", () => {
+  const result = (id: string,title: string,value: string,unit: string,period: string,comparisons: Array<{label:string;value:number}> = []) => ({
+    id,title,value,unit,period,comparisons,source:"Perfil de Salud Local de Zagra",page:"",scale:"Zagra",caution:""
+  });
+  const profile: import("../src/domain/health-profile/ExternalHealthProfile").ExternalHealthProfile = {
+    schema:"compas-external-profile/v1",id:"p",municipalityId:"zagra",title:"Perfil 0.11.0",period:"2026",author:"",createdAt:"",
+    status:"validated",summary:"",text:"",findings:[],limitations:[],areas:[],attachmentIds:[],
+    results:[
+      result("dup-cancer","Incidencia anual estandarizada de todos los cánceres","277,1","casos por 100.000 y año","2008-2012",[{label:"Provincia de Granada",value:459.3}]),
+      result("dup-deaths2015","Defunciones históricas","17","personas","2015"),
+      result("dup-deaths2024","Defunciones","16","personas","2024"),
+      result("dup-renta","Renta neta por persona","10.656","euros/persona","2024",[{label:"Provincia de Granada",value:13509}]),
+      result("dup-renta2","Renta neta media por persona","10.656","€/persona/año","2024",[{label:"Provincia de Granada",value:13509},{label:"Andalucía",value:13342}]),
+      result("dup-voto","Priorización: Bienestar emocional y salud mental","84,8","%","14-24/5/2026"),
+      result("dup-activos","Fichas registradas en Localiza Salud","3","fichas","Octubre 2026"),
+      result("unique","Pacientes en anticoagulación","44,8","%","2015",[{label:"Distrito Granada Metropolitano",value:23.3}]),
+    ],
+  };
+  profile.results[7].topic="Epidemiología";
+  const slides=zagraMeetingSlides([{type:"cover",municipality:"Zagra"}],profile);
+  const metrics=slides.flatMap(s=>s.type==="zagra-evidence"?s.metrics:[]);
+  expect(metrics.filter(m=>m.id.startsWith("dup-"))).toHaveLength(0);
+  expect(metrics.find(m=>m.id==="unique")).toBeTruthy();
+  expect(slides.filter(s=>s.type==="sections")).toHaveLength(2);
+  expect(metrics.filter(m=>m.title==="Incidencia anual estandarizada de todos los cánceres")).toHaveLength(1);
+});

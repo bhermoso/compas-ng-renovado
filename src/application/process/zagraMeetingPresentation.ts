@@ -11,6 +11,23 @@ type Metric = Extract<Slide, { type: "zagra-evidence" }>["metrics"][number];
 const RELAS = "Informe de Salud de Zagra (RELAS, 2017)";
 const DOCUMENTAL = "Expediente RELAS de Zagra · Perfil documental, revisión 0.2 (anexos A, B, E y F)";
 const PRIORIDADES = "Ayuntamiento de Zagra · papeleta de priorización temática, 14–24/05/2026 · 158 completas de 164 registros";
+// Estos gráficos son el lugar único de los resultados de la papeleta.
+const citizenVoteSlides: Extract<Slide, {type:"sections"}>[] = [
+    { type: "sections", eyebrow: "Escucha ciudadana · mayo de 2026", title: "Lo más votado: bienestar, actividad, alimentación y descanso", unit: "% de papeletas completas", period: "158 papeletas completas", participation: true, bars: [
+      { section: "Bienestar emocional y salud mental", value: 84.8, label: "84,8 %" },
+      { section: "Actividad física", value: 74.7, label: "74,7 %" },
+      { section: "Alimentación", value: 71.5, label: "71,5 %" },
+      { section: "Sueño y descanso", value: 65.8, label: "65,8 %" },
+      { section: "Sexualidad y salud", value: 34.8, label: "34,8 %" },
+    ], source: PRIORIDADES + " · preferencias de participantes, no prevalencias poblacionales (respuesta múltiple)." },
+    { type: "sections", eyebrow:"Escucha ciudadana · mayo de 2026",title:"Los restantes temas de la consulta",unit:"% de papeletas completas",period:"158 papeletas completas",participation:true,bars:[
+      {section:"Tabaco, alcohol y otras drogas",value:34.2,label:"34,2 %"},
+      {section:"Medioambiente",value:29.1,label:"29,1 %"},
+      {section:"Pantallas",value:28.5,label:"28,5 %"},
+      {section:"Violencia de género",value:24.7,label:"24,7 %"},
+      {section:"Accidentes",value:16.5,label:"16,5 %"},
+    ],source: PRIORIDADES + " · preferencias de participantes, no prevalencias poblacionales (respuesta múltiple)."},
+];
 function metric(id: string, value: string, unit: string, title: string, period: string, source: string, comparisons: Figure["comparisons"] = [], historical = false): Metric {
   return { id, value, unit, title, period, source, numeric: parseSpanishNumber(value), comparisons, historical };
 }
@@ -31,7 +48,7 @@ function fromResult(r: ProfileResult): Metric {
 const groups: Array<{ label: string; match: RegExp }> = [
   { label: "Demografía y convivencia", match: /demograf|hogar|envejec|natalidad|migraci[oó]n|nacionalidad|\bedad\b|poblaci[oó]n total|habitantes|65 a[nñ]os|80 a[nñ]os|soledad residencial/i },
   { label: "Determinantes y desigualdades", match: /renta|pobreza|ingreso|desempleo|empleo|educaci[oó]n|vivienda|determinante|gini|estudios/i },
-  { label: "Epidemiología · enfermedad y mortalidad", match: /mortalidad|morbilidad|enfermedad|diabetes|hipertensi|epoc|demencia|c[aá]ncer|suicidio|cr[oó]nic|incidencia|prevalencia|vacuna/i },
+  { label: "Epidemiología · enfermedad y mortalidad", match: /mortalidad|morbilidad|enfermedad|diabetes|hipertensi|epoc|demencia|c[aá]ncer|suicidio|cr[oó]nic|incidencia|prevalencia|vacuna|anticoagulaci[oó]n/i },
   { label: "Salud, hábitos y bienestar", match: /salud|bienestar|actividad f[ií]sica|alimentaci[oó]n|descanso|sue[nñ]o|dependencia|discapacidad|tabaco|alcohol|soledad/i },
 ];
 /** La misma magnitud y el mismo periodo pueden aparecer en el diagnóstico
@@ -44,6 +61,7 @@ function comparableLabel(text: string): string {
 }
 function measureLabel(title: string): string {
   const name = comparableLabel(title).replace(/^prevalencia (de |del )?/,"");
+  if (name === "defunciones historicas") return "defunciones";
   if (name === "renta neta por persona") return "renta neta media por persona";
   if (name === "poblacion bajo el 60 de la mediana de ingresos") return "ingresos por unidad de consumo inferiores al 60 de la mediana";
   return name;
@@ -54,7 +72,10 @@ function comparisonLabel(label: string): string {
 function measureUnit(unit: string): string {
   if (unit.trim().startsWith("%")) return "%";
   const label = comparableLabel(unit);
-  if (["habitantes","personas"].includes(label)) return "personas";
+  if (["habitantes","personas","defunciones"].includes(label)) return "personas";
+  // El Atlas de Renta publica el importe anual por persona; el símbolo y
+  // la palabra euros son equivalentes en estos rótulos.
+  if (/^(€|euros?)\s*[/ ]\s*(por )?persona(?:\s*[/ ]\s*a[ñn]o)?$/i.test(unit.trim())) return "euros/persona/año";
   return label;
 }
 function alreadyPresented(result: ProfileResult, earlier: readonly Metric[]): boolean {
@@ -75,9 +96,9 @@ function alreadyPresented(result: ProfileResult, earlier: readonly Metric[]): bo
 /** Añade resultados del Perfil vigente, incluso si hay una presentación documental guardada.
  * No usa datos de secciones ni comparaciones deducidas. Conserva periodo, unidad, fuente y cautela.
  * Los gráficos documentales siguientes son antecedentes explícitamente fechados, no valores basales del Plan. */
-function liveEvidence(profile: ExternalHealthProfile | undefined, previous: readonly Slide[]): Slide[] {
+function liveEvidence(profile: ExternalHealthProfile | undefined, previous: readonly Slide[], presentedElsewhere: readonly Metric[]): Slide[] {
   if (!profile || profile.municipalityId !== "zagra") return [];
-  const earlier = previous.flatMap(slide => slide.type === "zagra-evidence" ? slide.metrics : []);
+  const earlier = [...previous.flatMap(slide => slide.type === "zagra-evidence" ? slide.metrics : []), ...presentedElsewhere];
   const candidates = profile.results.filter(r => !alreadyPresented(r, earlier) && !/secci[oó]n|^(provincia|andaluc[ií]a|españa)$/i.test((r.scale ?? "").trim()) &&
     !!r.value && !!r.title && !!r.source && (r.chartValue !== undefined || parseSpanishNumber(r.value) !== undefined));
   const used = new Set<string>();
@@ -154,7 +175,7 @@ export function zagraMeetingSlides(slides: Slide[], profile?: ExternalHealthProf
       metric("extranjeros2016","13","personas","Nacionalidad extranjera en 2016","2016",RELAS+" · p. 17",[],true),
     ], "Vivir solo no mide la soledad no deseada. La nacionalidad no permite inferir participación ni necesidades individuales."),
     evidence("Diagnóstico · determinantes sociales", "Renta y pobreza relativa", [
-      metric("renta","10.656","€ / persona","Renta neta media por persona","2024","INE · ADRH · tablas 31025, 53694 y 53689",granada(13509,13342)),
+      metric("renta","10.656","€/persona/año","Renta neta media por persona","2024","INE · ADRH · tablas 31025, 53694 y 53689",granada(13509,13342)),
       metric("pobreza","37,0","% de población","Ingresos por unidad de consumo inferiores al 60 % de la mediana","2024","INE · ADRH · tablas 31030, 53694 y 53689",granada(27.8,26.2)),
     ], "Comparaciones territoriales con el mismo indicador y periodo."),
     evidence("Diagnóstico · empleo", "Condiciones laborales y diferencias por sexo", [
@@ -175,35 +196,30 @@ export function zagraMeetingSlides(slides: Slide[], profile?: ExternalHealthProf
     story("Epidemiología · antecedente histórico", "Mortalidad y causas de muerte", [
       {label:"2015",headline:"17 defunciones",detail:"9 hombres y 8 mujeres, según el Informe de Salud."},
       {label:"Comparación con España",headline:"Excesos de riesgo",detail:"El informe señaló exceso de mortalidad por suicidio y por otras causas, entre ellas cardiovasculares y respiratorias."},
-      {label:"2024",headline:"16 defunciones",detail:"Total municipal; no son datos desglosados por causa."},
+      {label:"2024",headline:"Sin desglose por causa",detail:"El total municipal figura en la diapositiva de población. No permite comparar causas de muerte."},
     ], RELAS+" · pp. 30–32 (2015); IECA/INE (2024).", "Números pequeños: no inferir tendencias ni riesgos actuales de una comparación histórica."),
     evidence("Epidemiología · antecedente histórico", "Cáncer y prevención: referencias del informe", [
-      metric("cancer","277,1","casos / 100.000 hab.","Incidencia de cáncer","2008–2012",RELAS+" · p. 33",[{label:"Granada",value:459.3}],true),
+      metric("cancer","277,1","casos por 100.000 y año","Incidencia anual estandarizada de todos los cánceres","2008–2012",RELAS+" · p. 33",[{label:"Granada",value:459.3}],true),
       metric("vacuna",">95","%","Cobertura de vacunación de recién nacidos","Informe 2017 · año del dato no explicitado",RELAS+" · p. 33",[],true),
     ], "No son indicadores actuales. El informe también recogía la vigilancia de enfermedades de declaración obligatoria."),
   ];
+  // Las cifras de las láminas narrativas y las barras de participación
+  // también cuentan como ya presentadas, aunque no sean tarjetas de evidencia.
+  const presentedElsewhere: Metric[] = [
+    metric("defunciones2015","17","personas","Defunciones","2015",RELAS+" · p. 30",[],true),
+    metric("activos2026","3","fichas","Fichas registradas en Localiza Salud","Octubre 2026","Perfil 0.11.0 · C7/R7 · Localiza Salud"),
+    ...citizenVoteSlides.flatMap(slide => slide.bars.map(bar =>
+      metric("papeleta-"+bar.section,bar.label.replace(/\s*%$/,""),"%","Priorización: "+bar.section,"14-24/5/2026",PRIORIDADES))),
+  ];
   return [
     ...opening,
-    ...liveEvidence(profile, opening),
+    ...liveEvidence(profile, opening, presentedElsewhere),
     story("Participación · 2017", "Los problemas que ya preocupaban al Grupo Motor", [
       {label:"1.º y 2.º",headline:"Sedentarismo y desmotivación",detail:"Falta de actividad y de participación."},
       {label:"3.º y 4.º",headline:"Soledad y salud mental",detail:"Soledad de las personas mayores; salud mental y emocional."},
       {label:"5.º",headline:"Sobrecarga de cuidadoras",detail:"Necesidad de apoyo a quienes cuidan."},
     ], "Taller del Grupo Motor · 27/04/2017 · listado de 18 problemas priorizados.", "La metodología de aquel taller es distinta de la papeleta de 2026."),
-    { type: "sections", eyebrow: "Escucha ciudadana · mayo de 2026", title: "Lo más votado: bienestar, actividad, alimentación y descanso", unit: "% de papeletas completas", period: "158 papeletas completas", participation: true, bars: [
-      { section: "Bienestar emocional y salud mental", value: 84.8, label: "84,8 %" },
-      { section: "Actividad física", value: 74.7, label: "74,7 %" },
-      { section: "Alimentación", value: 71.5, label: "71,5 %" },
-      { section: "Sueño y descanso", value: 65.8, label: "65,8 %" },
-      { section: "Sexualidad y salud", value: 34.8, label: "34,8 %" },
-    ], source: PRIORIDADES + " · preferencias de participantes, no prevalencias poblacionales (respuesta múltiple)." },
-    { type: "sections", eyebrow:"Escucha ciudadana · mayo de 2026",title:"Los restantes temas de la consulta",unit:"% de papeletas completas",period:"158 papeletas completas",participation:true,bars:[
-      {section:"Tabaco, alcohol y otras drogas",value:34.2,label:"34,2 %"},
-      {section:"Medioambiente",value:29.1,label:"29,1 %"},
-      {section:"Pantallas",value:28.5,label:"28,5 %"},
-      {section:"Violencia de género",value:24.7,label:"24,7 %"},
-      {section:"Accidentes",value:16.5,label:"16,5 %"},
-    ],source: PRIORIDADES + " · preferencias de participantes, no prevalencias poblacionales (respuesta múltiple)."},
+    ...citizenVoteSlides,
     story("Activos para la salud · Localiza Salud", "Tres activos identificados y una red por ampliar", [
       {label:"Relación social",headline:"Asociación de Mujeres ZAHRA",detail:"Actividades de envejecimiento activo y apoyo social."},
       {label:"Actividad física",headline:"Complejo deportivo municipal",detail:"Instalaciones y actividades de movimiento y encuentro."},
