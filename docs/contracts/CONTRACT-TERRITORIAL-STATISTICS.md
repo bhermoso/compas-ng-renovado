@@ -207,6 +207,13 @@ El paquete no modifica la revisión vigente ni constituye validación.
    datos. Para que el documento publicado los recoja, hay que regenerar el PDF.
 5. Antes de guardar, el usuario ve cada cambio con el valor anterior y su motivo.
 
+### 10 ter. Consolidación conservadora de importaciones censales anteriores
+
+- En una revisión nueva se consolida la doble incorporación documentada del Atlas de Renta 2024 (registro RC2024 y registro de tabla oficial 31025/31030) cuando corresponde al mismo indicador de renta por persona, renta por hogar o umbral de pobreza, código completo de sección y periodo. Se comprueba la identificación de ambos registros y la procedencia; no se fusiona por mera semejanza de títulos.
+- Se conserva el registro de la tabla oficial, con su literal sin recalcular, y se declara en cautela el ID, literal, unidad, periodo, fuente y metadatos de la fila anterior. Se unen los vínculos a conclusiones. No se reemplaza una cifra por una ausencia; una cota idéntica sigue siendo una cota. Las dos filas originales continúan en la revisión de origen.
+- Se registra el número de consolidaciones en la vista previa e historial de revisión. La misma transformación repetida no vuelve a reducir el inventario.
+- El desempleo registrado total y los desgloses por sexo o duración se cotejan como medidas diferentes; una colisión no resuelta sigue marcada para revisión técnica.
+
 ## 11. Invariantes
 
 | ID | Invariante |
