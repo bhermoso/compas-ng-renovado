@@ -187,13 +187,14 @@ function ZagraEvidence({ slide }: { slide: Extract<Slide, {type:"zagra-evidence"
         const series = [{label:m.scope && !/^municipio$|^municipal$/i.test(m.scope) ? m.scope : "Zagra",value:m.numeric,display:m.value},...m.comparisons.map(c=>({label:c.label,value:c.value,display:nf.format(c.value)}))];
         const max = sameUnit ? groupMax : Math.max(1,...series.map(v=>v.value ?? 0));
         const chart = m.comparisons.length > 0 && series.every(v=>v.value !== undefined && v.value >= 0);
-        return <article className="pp-evidence__metric" key={m.id}>
+        const dense = (m.caution?.length ?? 0) + m.source.length > 250 || series.length > 2;
+        return <article className={`pp-evidence__metric${dense ? " pp-evidence__metric--dense" : ""}`} key={m.id}>
           <div className="pp-evidence__period">{m.period}{m.historical && <span> Histórico</span>}</div>
           <h3>{m.title}</h3>
           {chart ? <><div className="pp-evidence__unit">{m.unit}</div><div className="pp-evidence__bars">
             {series.map((v,i)=><div className="pp-evidence__bar" key={v.label}><div><span>{v.label}</span><b>{v.display}</b></div><div className="pp-evidence__track"><span className={i===0?"is-zagra":""} style={{width:`${(v.value??0)/max*100}%`}}/></div></div>)}
           </div></> : <div className="pp-evidence__number"><strong>{m.value}</strong><span>{m.unit}</span></div>}
-          <div className="pp-evidence__meta">{m.scope && <div>Ámbito: {m.scope}</div>}{m.denominator && <div>Denominador: {m.denominator}</div>}{m.caution && <div>{m.caution}</div>}<div>{m.source}</div></div>
+          <div className="pp-evidence__meta">{m.scope && !chart && <div>Ámbito: {m.scope}</div>}{m.denominator && <div>Denominador: {m.denominator}</div>}{m.caution && <div>{m.caution}</div>}<div>{m.source}</div></div>
         </article>;
       })}
     </div>

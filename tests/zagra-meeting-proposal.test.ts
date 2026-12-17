@@ -103,3 +103,39 @@ it("incorpora resultados del Perfil vigente, preservando su fuente, valor, perio
   expect(slides.some(s=>s.type==="conclusions" && s.items.some(c=>c.id==="C1"))).toBe(true);
   expect(slides.filter(s=>s.type==="objective-block")).toEqual(ZAGRA_PROPOSAL_BLOCKS);
 });
+
+it("evita repetir la epidemiología de 2015 sin eliminar mediciones nuevas ni comparadores distintos", () => {
+  const historical = (id: string, title: string, value: string, district: number) => ({
+    id, title, value, unit: "%", source: "Informe de Salud Zagra 2017, p. 34", page: "8",
+    period: "2015", scale: "Zagra", temporalContext: "historical" as const,
+    caution: "Dato histórico. La fuente no explicita el denominador; no extrapolar al presente.",
+    denominator: "Denominador no explicitado por la fuente",
+    comparisons: [{ label: "Distrito Granada Metropolitano", value: district }],
+  });
+  const population = { id:"population",title:"Población total",value:"843",unit:"personas",period:"2025",source:"INE tabla 69181",page:"",scale:"Municipio de Zagra",denominator:"residentes",
+    caution:"Los recuentos de territorios de distinto tamaño no son medidas de riesgo.",
+    comparisons:[{label:"Provincia de Granada",value:945797},{label:"Andalucía",value:8676713}] };
+  const profile: import("../src/domain/health-profile/ExternalHealthProfile").ExternalHealthProfile = {
+    schema:"compas-external-profile/v1", id:"p", municipalityId:"zagra", title:"Perfil de Salud Local de Zagra · revisión 0.11.0",period:"2026",author:"",createdAt:"",
+    status:"validated",summary:"",text:"",findings:[],limitations:[],areas:[],attachmentIds:[],
+    results:[
+      population,
+      historical("dup-diabetes","Diabetes","10,36",7.01),
+      historical("dup-hta","Hipertensión arterial","27,56",12.32),
+      historical("dup-epoc","EPOC","4,39",3.99),
+      {...historical("new-period","Diabetes","10,36",7.01),period:"2026",temporalContext:"current"},
+      {...historical("new-reference","EPOC","4,39",3.99),comparisons:[{label:"Granada",value:4.1}]},
+    ],
+  };
+  const slides = zagraMeetingSlides([{type:"cover",municipality:"Zagra"}],profile);
+  const metrics=slides.flatMap(s=>s.type==="zagra-evidence"?s.metrics:[]);
+  expect(metrics.filter(m=>m.id.startsWith("dup-"))).toHaveLength(0);
+  expect(metrics.filter(m=>m.title==="Hipertensión arterial" && m.period==="2015")).toHaveLength(1);
+  expect(metrics.find(m=>m.id==="new-period")?.period).toBe("2026");
+  expect(metrics.find(m=>m.id==="new-reference")?.comparisons).toEqual([{label:"Granada",value:4.1}]);
+  expect(metrics.find(m=>m.id==="population")).toMatchObject({source:population.source,caution:population.caution,comparisons:population.comparisons});
+  const page = slides.find(s=>s.type==="zagra-evidence" && s.metrics.some(m=>m.id==="population"));
+  expect(page).toMatchObject({source:profile.title});
+  expect(page && "note" in page ? page.note : undefined).toBeUndefined();
+  expect(slides.filter(s=>s.type==="zagra-evidence" && s.metrics.some(m=>m.id==="hta"||m.id==="epoc")).every(s=>s.type==="zagra-evidence" && s.note?.includes("denominador"))).toBe(true);
+});

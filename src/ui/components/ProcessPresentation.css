@@ -325,6 +325,13 @@
 .pp-evidence__track { background: #edf2f4; height: 23px; overflow: hidden; border-radius: 3px; }
 .pp-evidence__track span { display: block; height: 100%; background: #8da7b7; border-radius: 3px; }
 .pp-evidence__track .is-zagra { background: #087c99; }
+/* Cede espacio a las fuentes y cautelas largas sin reducir el cuerpo de letra.
+   El nombre del ámbito ya se lee junto al valor: no se repite bajo el gráfico. */
+.pp-evidence__metric--dense { gap: 6px; padding: 18px 24px; }
+.pp-evidence__metric--dense .pp-evidence__bars { gap: 8px; margin: 0; }
+.pp-evidence__metric--dense .pp-evidence__bar { gap: 3px; }
+.pp-evidence__metric--dense .pp-evidence__track { height: 15px; }
+.pp-evidence__metric--dense .pp-evidence__meta { gap: 4px; }
 .pp-evidence__grid--3 .pp-evidence__bar { font-size: 18px; }
 .pp-evidence__grid--3 .pp-evidence__metric h3 { font-size: 28px; }
 .pp-z-story__cards { display: grid; flex: 1; min-height: 0; gap: 24px; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: center; }

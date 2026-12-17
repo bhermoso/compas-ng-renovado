@@ -14,7 +14,7 @@ const PRIORIDADES = "Ayuntamiento de Zagra · papeleta de priorización temátic
 function metric(id: string, value: string, unit: string, title: string, period: string, source: string, comparisons: Figure["comparisons"] = [], historical = false): Metric {
   return { id, value, unit, title, period, source, numeric: parseSpanishNumber(value), comparisons, historical };
 }
-function evidence(eyebrow: string, title: string, metrics: Metric[], note?: string): Slide {
+function evidence(eyebrow: string, title: string, metrics: Metric[], note?: string): Extract<Slide, {type:"zagra-evidence"}> {
   return { type: "zagra-evidence", eyebrow, title, metrics, note, source: "Fuentes y periodos indicados junto a cada resultado." };
 }
 function story(eyebrow: string, title: string, cards: Extract<Slide, { type: "zagra-story" }>["cards"], source: string, note?: string, layout?: "flow" | "grid"): Slide {
@@ -34,12 +34,51 @@ const groups: Array<{ label: string; match: RegExp }> = [
   { label: "Epidemiología · enfermedad y mortalidad", match: /mortalidad|morbilidad|enfermedad|diabetes|hipertensi|epoc|demencia|c[aá]ncer|suicidio|cr[oó]nic|incidencia|prevalencia|vacuna/i },
   { label: "Salud, hábitos y bienestar", match: /salud|bienestar|actividad f[ií]sica|alimentaci[oó]n|descanso|sue[nñ]o|dependencia|discapacidad|tabaco|alcohol|soledad/i },
 ];
+/** La misma magnitud y el mismo periodo pueden aparecer en el diagnóstico
+ * documental y en la tabla estructurada del Perfil. Solo se omite una fila
+ * cuando el valor y las referencias comparativas ya están en el guion.
+ * No se deduplican por tema: un dato actualizado u otro comparador se conserva.
+ */
+function comparableLabel(text: string): string {
+  return text.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+}
+function measureLabel(title: string): string {
+  const name = comparableLabel(title).replace(/^prevalencia (de |del )?/,"");
+  if (name === "renta neta por persona") return "renta neta media por persona";
+  if (name === "poblacion bajo el 60 de la mediana de ingresos") return "ingresos por unidad de consumo inferiores al 60 de la mediana";
+  return name;
+}
+function comparisonLabel(label: string): string {
+  return comparableLabel(label).replace(/^provincia (de )?/,"").replace(/^distrito de /,"distrito ");
+}
+function measureUnit(unit: string): string {
+  if (unit.trim().startsWith("%")) return "%";
+  const label = comparableLabel(unit);
+  if (["habitantes","personas"].includes(label)) return "personas";
+  return label;
+}
+function alreadyPresented(result: ProfileResult, earlier: readonly Metric[]): boolean {
+  const value = result.chartValue ?? parseSpanishNumber(result.value);
+  const scope = comparableLabel(result.scale ?? "");
+  if (scope && !["zagra","municipio","municipal","municipio de zagra"].includes(scope)) return false;
+  const comparisons = result.comparisons ?? (result.comparison ? [result.comparison] : []);
+  return value !== undefined && earlier.some(m =>
+    measureLabel(m.title) === measureLabel(result.title) &&
+    comparableLabel(m.period) === comparableLabel(result.period) &&
+    measureUnit(m.unit) === measureUnit(result.unit) &&
+    m.numeric !== undefined && Math.abs(m.numeric - value) < 1e-8 &&
+    comparisons.every(c => m.comparisons.some(ref =>
+      comparisonLabel(ref.label) === comparisonLabel(c.label) &&
+      Math.abs(ref.value - c.value) < 1e-8))
+  );
+}
 /** Añade resultados del Perfil vigente, incluso si hay una presentación documental guardada.
  * No usa datos de secciones ni comparaciones deducidas. Conserva periodo, unidad, fuente y cautela.
  * Los gráficos documentales siguientes son antecedentes explícitamente fechados, no valores basales del Plan. */
-function liveEvidence(profile?: ExternalHealthProfile): Slide[] {
+function liveEvidence(profile: ExternalHealthProfile | undefined, previous: readonly Slide[]): Slide[] {
   if (!profile || profile.municipalityId !== "zagra") return [];
-  const candidates = profile.results.filter(r => !/secci[oó]n|^(provincia|andaluc[ií]a|españa)$/i.test((r.scale ?? "").trim()) &&
+  const earlier = previous.flatMap(slide => slide.type === "zagra-evidence" ? slide.metrics : []);
+  const candidates = profile.results.filter(r => !alreadyPresented(r, earlier) && !/secci[oó]n|^(provincia|andaluc[ií]a|españa)$/i.test((r.scale ?? "").trim()) &&
     !!r.value && !!r.title && !!r.source && (r.chartValue !== undefined || parseSpanishNumber(r.value) !== undefined));
   const used = new Set<string>();
   const pages: Slide[] = [];
@@ -51,9 +90,11 @@ function liveEvidence(profile?: ExternalHealthProfile): Slide[] {
     // El guion proyecta una selección; la tabla completa permanece en el Perfil.
     const selection = matched.slice(0, 4);
     selection.forEach(r => used.add(r.id));
-    for (let i=0; i<selection.length; i+=2) pages.push(evidence(
-      "Perfil vigente · " + group.label, group.label + (selection.length > 2 ? " · " + (i/2+1) : ""),
-      selection.slice(i,i+2).map(fromResult), profile.title));
+    for (let i=0; i<selection.length; i+=2) pages.push({
+      ...evidence("Perfil vigente · " + group.label, group.label + (selection.length > 2 ? " · " + (i/2+1) : ""),
+        selection.slice(i,i+2).map(fromResult)),
+      source: profile.title,
+    });
   }
   return pages;
 }
@@ -73,10 +114,9 @@ export function zagraMeetingSlides(slides: Slide[], profile?: ExternalHealthProf
   const cover = slides.find(slide => slide.type === "cover");
   if (!cover || cover.municipality !== "Zagra") return [];
   const recorded = slides.filter(s => s.type === "timeline");
-  const currentEvidence = liveEvidence(profile);
   const validated = profile ? profile.status === "validated" : Boolean(cover.validatedAt);
   const approved = validated && Boolean(approvedSessionDate);
-  return [
+  const opening: Slide[] = [
     { ...cover, meetingLabel: "Grupo Motor · 17 de diciembre de 2026 · Del Perfil al Plan de Acción" },
     story("Proceso local de salud", "Hoy no partimos de cero", [
       {label:"Informe", headline:"Diagnóstico",detail:"Informe de Salud incorporado y antecedentes de RELAS."},
@@ -126,12 +166,12 @@ export function zagraMeetingSlides(slides: Slide[], profile?: ExternalHealthProf
     evidence("Epidemiología · antecedente histórico", "Enfermedad crónica: diabetes e hipertensión", [
       metric("diabetes","10,36","% de prevalencia","Diabetes","2015",RELAS+" · p. 34",distrito(7.01),true),
       metric("hta","27,56","% de prevalencia","Hipertensión arterial","2015",RELAS+" · p. 34",distrito(12.32),true),
-    ], "Comparación de registros de 2015, no prevalencia de 2026. Cotejar con información actualizada del consultorio."),
+    ], "Registros de 2015. La fuente no explicita el denominador. No representan la prevalencia actual. Cotejar con el consultorio."),
     evidence("Epidemiología · antecedente histórico", "Otras enfermedades crónicas registradas", [
       metric("epoc","4,39","% de prevalencia","EPOC","2015",RELAS+" · p. 34",distrito(3.99),true),
       metric("demencia","4,39","% de prevalencia","Demencia","2015",RELAS+" · p. 34",distrito(3.7),true),
       metric("ic","0,44","% de prevalencia","Insuficiencia cardíaca","2015",RELAS+" · p. 34",distrito(4.84),true),
-    ], "Datos antiguos de registro asistencial; no permiten interpretar la situación actual ni la calidad del registro."),
+    ], "Registros de 2015. La fuente no explicita el denominador. No permiten interpretar la situación actual ni la calidad del registro."),
     story("Epidemiología · antecedente histórico", "Mortalidad y causas de muerte", [
       {label:"2015",headline:"17 defunciones",detail:"9 hombres y 8 mujeres, según el Informe de Salud."},
       {label:"Comparación con España",headline:"Excesos de riesgo",detail:"El informe señaló exceso de mortalidad por suicidio y por otras causas, entre ellas cardiovasculares y respiratorias."},
@@ -141,7 +181,10 @@ export function zagraMeetingSlides(slides: Slide[], profile?: ExternalHealthProf
       metric("cancer","277,1","casos / 100.000 hab.","Incidencia de cáncer","2008–2012",RELAS+" · p. 33",[{label:"Granada",value:459.3}],true),
       metric("vacuna",">95","%","Cobertura de vacunación de recién nacidos","Informe 2017 · año del dato no explicitado",RELAS+" · p. 33",[],true),
     ], "No son indicadores actuales. El informe también recogía la vigilancia de enfermedades de declaración obligatoria."),
-    ...currentEvidence,
+  ];
+  return [
+    ...opening,
+    ...liveEvidence(profile, opening),
     story("Participación · 2017", "Los problemas que ya preocupaban al Grupo Motor", [
       {label:"1.º y 2.º",headline:"Sedentarismo y desmotivación",detail:"Falta de actividad y de participación."},
       {label:"3.º y 4.º",headline:"Soledad y salud mental",detail:"Soledad de las personas mayores; salud mental y emocional."},
