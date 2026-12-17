@@ -4777,12 +4777,12 @@ export default function App() {
           );
           const validated = (workspace.validatedActionPlans ?? []).length;
           const sections: { id: PlanSection; title: string; summary: string; body: () => ReactNode }[] = [
-            { id: "lineas", title: "Líneas e indicadores", summary: municipality.id === "zagra" ? "Propuesta única · objetivos e indicadores" : "Catálogo RELAS · selección y redacción del territorio", body: () => <>
+            { id: "lineas", title: "Líneas e indicadores", summary: municipality.id === "zagra" ? "Plan aprobado · objetivos e indicadores" : "Catálogo RELAS · selección y redacción del territorio", body: () => <>
               {municipality.id !== "zagra" && <ActionPlanProposalPanel presentation={workspace.processPresentation} profile={choiceExternalProfile}
                 onOpenProcess={() => setView("proceso")} />}
               {municipality.id === "zagra" ? <>
-                <ZagraProposalTree selection={zagraProposalSelection} onChange={setZagraProposalSelection} />
-                <p><button type="button" className="tp-panel__open-btn" onClick={() => setPlanTab("eleccion")}>Abrir Zagra elige · consulta sobre esta propuesta</button></p>
+                <ZagraProposalTree selection={zagraProposalSelection} onChange={setZagraProposalSelection} confirmed />
+                <p className="panel-note">No se realizará Zagra elige: el Plan lo ha elegido y aprobado el Grupo Motor.</p>
               </> : <PlanConsultationPreview key={consultationMunicipalityId} municipalityId={consultationMunicipalityId}
                 priorityId={consultationPriorityId} modules={consultationModules} consultations={workspace.planConsultations ?? []}
                 onOpenManager={target => {
@@ -4792,7 +4792,7 @@ export default function App() {
               {municipality.id === "zagra" ? <details className="zpt__previous-plan"><summary>Consultar catálogo y expediente técnico anterior</summary>{catalog("lineas")}<details className="zpt__previous-plan"><summary>Consultar versión anterior del Plan (archivo)</summary>{catalog("resultante")}</details></details> : catalog("lineas")}
             </> },
             { id: "resultante", title: "Plan resultante", summary: municipality.id === "zagra" ? "Plan aprobado el 17/12/2026 · pendiente de registro formal" : validated === 0 ? "Ninguna versión validada" : validated === 1 ? "1 versión validada" : `${validated} versiones validadas`, body: () => <>
-              {municipality.id === "zagra" ? <ZagraProposalTree selection={zagraProposalSelection} onChange={setZagraProposalSelection} /> : catalog("resultante")}
+              {municipality.id === "zagra" ? <ZagraProposalTree selection={zagraProposalSelection} onChange={setZagraProposalSelection} confirmed /> : catalog("resultante")}
               <AssetMappingPanel key={`${municipality.id}-${workspace.deliberativePrioritySelection?.id ?? "sin-decision"}-${workspace.validatedActionPlans?.length ?? 0}`}
                 workspace={workspace} decisionCurrent={!!consultationPriorityId}
                 authorName={remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || ""}
@@ -4937,7 +4937,7 @@ export default function App() {
           const yearSpan = milestones.length ? `${milestones[0].date.slice(0, 4)}${milestones[milestones.length - 1].date.slice(0, 4) !== milestones[0].date.slice(0, 4) ? `–${milestones[milestones.length - 1].date.slice(0, 4)}` : ""}` : "";
           const hasOwnPresentation = processSlides.some(slide => slide.type === "documentary-page" && !slide.historicalSource);
           const sections: { id: ProcessSection; title: string; summary: string }[] = [
-            { id: "presentacion", title: "Presentación", summary: municipality.id === "zagra" ? "Grupo Motor · 17 de diciembre · síntesis y propuesta" : `${processSlides.length} diapositivas · recorrido y próxima reunión` },
+            { id: "presentacion", title: "Presentación", summary: municipality.id === "zagra" ? "Grupo Motor · 17 de diciembre · síntesis y acuerdos" : `${processSlides.length} diapositivas · recorrido y próxima reunión` },
             { id: "hitos", title: "Hitos del proceso", summary: `${milestones.length ? `${milestones.length} ${milestones.length === 1 ? "hito" : "hitos"} · ${yearSpan}` : "Sin hitos registrados"}${pendingConfirmedMilestones.length ? ` · ${pendingConfirmedMilestones.length} confirmados por incorporar` : ""}` },
             { id: "registrar", title: "Registrar un hito", summary: documentWriteAllowed ? "Fecha, tipo, título, lugar y nota" : "Requiere permiso de edición" },
           ];
@@ -4957,6 +4957,7 @@ export default function App() {
               onSavePresentation={documentWriteAllowed ? handleSaveProcessPresentation : undefined}
               onGoToCycle={() => { if (municipality.id === "zagra") { setPlanTab("resultante"); setView("plan"); } else setView(hasOwnPresentation ? "priorizacion" : "inicio"); }}
               section={section}
+              zagraPlanConfirmed={municipality.id === "zagra"}
               zagraSelection={zagraProposalSelection}
               onZagraSelectionChange={setZagraProposalSelection}
             />
@@ -5141,7 +5142,7 @@ export default function App() {
         {view === "plan-local" && !awaitingPlanWorkspace && (
           <>
           <WorkspaceDisclosure title={zagraOffer ? "Documento registrado del Plan Local de Salud" : "Documento del Plan Local de Salud"} open>
-            {zagraOffer && <p className="panel-note">Los documentos oficiales requieren un Plan de Acción validado. La propuesta revisada se encuentra en «Estructura y contenido del Plan».</p>}
+            {zagraOffer && <p className="panel-note">Los documentos oficiales requieren un Plan de Acción validado. El Plan aprobado por el Grupo Motor, pendiente de registro formal, se encuentra en «Estructura y contenido del Plan».</p>}
             <InitialLocalHealthPlanPanel workspace={workspace} pslIsStale={runtime.pslIsStale} groupMotor={groupMotorPlanContext} />
           </WorkspaceDisclosure>
           <WorkspaceDisclosure title="Estructura y contenido del Plan">
@@ -5156,7 +5157,7 @@ export default function App() {
             prioritiesStale={groupMotorPlanContext.isStale}
             drafts={workspace.planPreparationDrafts ?? []}
             agendaActuations={workspace.agendaActuations ?? []}
-            {...(zagraOffer ? { proposalContent: <ZagraProposalTree selection={zagraProposalSelection} onChange={setZagraProposalSelection} /> } : {})}
+            {...(zagraOffer ? { proposalContent: <ZagraProposalTree selection={zagraProposalSelection} onChange={setZagraProposalSelection} confirmed /> } : {})}
           />
           </WorkspaceDisclosure>
           </>

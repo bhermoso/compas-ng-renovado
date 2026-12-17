@@ -524,13 +524,13 @@ function SlideView({ slide, onGoToCycle, step }: { slide: Slide; onGoToCycle: ()
   }
 }
 
-export function ProcessPresentation({ slides, onClose, onGoToCycle, initialIndex = 0, initialStep = 0, controlledSelection, onSelectionChange }: { slides: Slide[]; onClose: () => void; onGoToCycle: () => void; initialIndex?: number; initialStep?: number; controlledSelection?: ReadonlySet<string>; onSelectionChange?: (selection: Set<string>) => void }) {
+export function ProcessPresentation({ slides, onClose, onGoToCycle, initialIndex = 0, initialStep = 0, controlledSelection, onSelectionChange, confirmedSelection = false }: { slides: Slide[]; onClose: () => void; onGoToCycle: () => void; initialIndex?: number; initialStep?: number; controlledSelection?: ReadonlySet<string>; onSelectionChange?: (selection: Set<string>) => void; confirmedSelection?: boolean }) {
   const [index, setIndex] = useState(Math.max(0, Math.min(slides.length - 1, initialIndex)));
   const [step, setStep] = useState(initialStep);
   const [localSelection, setLocalSelection] = useState(() => new Set(slides.flatMap(slide =>
     slide.type === "objective-block" ? slide.objectives.filter(item => item.recommended).map(item => item.code) : [],
   )));
-  const selection = controlledSelection ?? localSelection;
+  const selection = confirmedSelection ? new Set(slides.flatMap(slide => slide.type === "objective-block" ? slide.objectives.filter(item => item.recommended).map(item => item.code) : [])) : controlledSelection ?? localSelection;
   const changeSelection = (code: string, checked: boolean) => {
     const next = new Set(selection);
     if (checked) next.add(code); else next.delete(code);
@@ -601,7 +601,7 @@ export function ProcessPresentation({ slides, onClose, onGoToCycle, initialIndex
             </div>}
             <div className={current.generalObjective ? "pp-proposal__pairs" : "pp-proposal__catalog"}>
               {current.objectives.map(objective => <label key={objective.code} className={`pp-figure pp-proposal__pair${selection.has(objective.code) ? " is-selected" : ""}`}>
-                <input type="checkbox" checked={selection.has(objective.code)}
+                <input type="checkbox" disabled={confirmedSelection} checked={selection.has(objective.code)}
                   onChange={event => changeSelection(objective.code, event.target.checked)} />
                 <div className="pp-proposal__body">
                   <span className="pp-proposal__code">{objective.code}{objective.catalogChange && " · Actualización de catálogo propuesta"}</span>
@@ -618,7 +618,7 @@ export function ProcessPresentation({ slides, onClose, onGoToCycle, initialIndex
                 </div>
               </label>)}
             </div>
-            <p className="pp-src">{current.generalObjective ? "Propuesta técnica · textos literales del repertorio · " : "Consulta de catálogo · "}{selection.size} marcados en total. Las marcas no modifican el expediente.</p>
+            <p className="pp-src">{current.generalObjective ? (confirmedSelection ? "Acuerdo del Grupo Motor · registro formal pendiente · " : "Propuesta técnica · textos literales del repertorio · ") : "Consulta de catálogo · "}{selection.size} marcados en total. Las marcas no modifican el expediente.</p>
           </section> : current.type === "proposal-review" ? <section className="pp-slide pp-proposal-review">
             <p className="pp-eyebrow">{current.subtitle}</p>
             <h2>{current.title}</h2>
@@ -628,11 +628,11 @@ export function ProcessPresentation({ slides, onClose, onGoToCycle, initialIndex
                 return <div className="pp-figure" key={block.title}><small>{block.line}</small><strong>{block.title}</strong><span>{selected.length} de {block.objectives.length} específicos</span></div>;
               })}
             </div>
-            <div className="pp-proposal-review__count">{selection.size} objetivos específicos marcados · {selection.size === 8 ? "Propuesta completa" : "Selección modificada"}</div>
+            <div className="pp-proposal-review__count">{selection.size} objetivos específicos marcados · {confirmedSelection ? "Selección aprobada" : selection.size === 8 ? "Propuesta completa" : "Selección modificada"}</div>
             <ul>{current.notes.map(note => <li key={note}>{note}</li>)}</ul>
             <div className="pp-proposal-review__actions">
-              <button type="button" className="pp-cta" onClick={() => downloadZagraSelection(selection)}>Descargar selección de trabajo</button>
-              <button type="button" className="pp-cta" onClick={leaveToCycle}>Abrir la propuesta del Plan de Acción</button>
+              <button type="button" className="pp-cta" onClick={() => downloadZagraSelection(selection, confirmedSelection)}>{confirmedSelection ? "Descargar estructura aprobada" : "Descargar selección de trabajo"}</button>
+              <button type="button" className="pp-cta" onClick={leaveToCycle}>{confirmedSelection ? "Abrir el Plan de acción" : "Abrir la propuesta del Plan de Acción"}</button>
             </div>
           </section> : <SlideView slide={current} onGoToCycle={leaveToCycle} step={step} />}
         </div>

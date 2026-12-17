@@ -127,7 +127,7 @@ export function zagraMeetingSlides(slides: Slide[], profile?: ExternalHealthProf
       {label:"Informe", headline:"Diagnóstico",detail:"Informe de Salud incorporado y antecedentes de RELAS."},
       {label:"Escucha y acuerdo",headline:"Prioridades",detail:"Consulta de mayo y acuerdo del 28 de octubre de 2026."},
       {label:"Perfil local de salud",headline:approved ? "Perfil aprobado" : validated ? "Perfil validado" : "Perfil vigente",detail:approved ? `Aprobación del Grupo Motor: ${approvedSessionDate!.split("-").reverse().join("/")}. Presentar resultados y conclusiones.` : validated ? "Validación técnica registrada. Presentar resultados y conclusiones." : "Presentar sus resultados; comprobar la validación en el expediente."},
-      {label:"Hoy",headline:"Plan de Acción",detail:"Decidir sobre una única propuesta de objetivos e indicadores."},
+      {label:"17/12",headline:"Plan de Acción",detail:"Aprobado por el Grupo Motor; pendiente de incorporar el acta y registrar formalmente."},
     ], "Expediente de Zagra · recorrido de planificación", undefined, "flow"),
     story("Recorrido · 2016–2020", "El primer ciclo: de la adhesión al diagnóstico", [
       {label:"20/10/2016",headline:"Adhesión a RELAS",detail:"Solicitud del Ayuntamiento."},
@@ -139,7 +139,7 @@ export function zagraMeetingSlides(slides: Slide[], profile?: ExternalHealthProf
       {label:"14–24/05",headline:"Consulta ciudadana",detail:"158 papeletas completas de 164 registros."},
       {label:"21/10",headline:"Recursos y activos",detail:"Incorporación del registro de Localiza Salud al expediente."},
       {label:"28/10",headline:"Dos líneas priorizadas",detail:"Bienestar emocional y salud mental; envejecimiento saludable."},
-      {label:"17/12",headline:"Deliberación del Plan",detail:"Aceptar o modificar objetivos e indicadores, sin reabrir innecesariamente el diagnóstico."},
+      {label:"17/12",headline:"Perfil y Plan aprobados",detail:"Grupo Motor: Perfil 0.11.0 y Plan de acción acordados. Acta pendiente de incorporar."},
     ], "Expediente RELAS · priorización ciudadana y acuerdo del Grupo Motor de 28/10/2026", undefined, "flow"),
     ...recorded,
     evidence("Diagnóstico · territorio y población", "Zagra: una población pequeña y cambiante", [
@@ -219,10 +219,10 @@ export function zagraMeetingSlides(slides: Slide[], profile?: ExternalHealthProf
     ], "Perfil 0.11.0 · C1–C3 y C7 · R1–R3 y R7. Los antecedentes epidemiológicos tienen su periodo explícito."),
     { type:"zagra-plan-map", lines: ZAGRA_PROPOSAL_LINES.map(l=>({line:l.line,blocks:l.blocks.map(b=>({title:b.title,count:b.objectives.length}))})) },
     ...ZAGRA_PROPOSAL_BLOCKS,
-    { type: "proposal-review", title: "¿Aceptamos esta propuesta de Plan de Acción?", subtitle: "Grupo Motor · 17 de diciembre de 2026", notes: [
-      "Aceptar o modificar la preselección: dos objetivos generales por línea y dos específicos por general.",
+    { type: "proposal-review", title: "Plan de acción aprobado por el Grupo Motor", subtitle: "Grupo Motor · 17 de diciembre de 2026", notes: [
+      "Acuerdo confirmado: dos líneas, dos objetivos generales por línea y dos específicos por general.",
       "Registrar el acuerdo del Grupo Motor del 17/12/2026. No se realizará Zagra elige.",
-      "Incorporar las nuevas parejas al catálogo del Plan antes de registrar la selección definitiva; mantener la trazabilidad de las versiones anteriores.",
+      "Incorporar las parejas revisadas y registrar formalmente el Plan; mantener la trazabilidad de las versiones anteriores.",
       "Acordar actuaciones realizables y responsables locales; confirmar los compromisos de Atención Primaria. Los resultados se evalúan, no se garantizan. No inventar valores basales.",
     ] },
   ];
@@ -237,10 +237,10 @@ export function initialZagraSelection(): Set<string> {
 }
 
 /** No es un acta ni una versión validada; conserva toda la jerarquía, incluso las alternativas desmarcadas. */
-export function formatZagraSelection(selection: ReadonlySet<string>): string {
+export function formatZagraSelection(selection: ReadonlySet<string>, confirmed = false): string {
   return [
-    "# Zagra · propuesta técnica del Grupo Motor · 17/12/2026",
-    "Selección de trabajo. No constituye acta ni modifica el Plan registrado. Los enunciados son literales de sus marcos; toda la aplicación del Plan se limita a Zagra.",
+    confirmed ? "# Zagra · Plan de acción aprobado por el Grupo Motor · 17/12/2026" : "# Zagra · propuesta técnica del Grupo Motor · 17/12/2026",
+    confirmed ? "Acuerdo confirmado. Pendientes el registro formal en COMPÁS y el acta. No se realizará Zagra elige. Los enunciados son literales de sus marcos; toda la aplicación del Plan se limita a Zagra." : "Selección de trabajo. No constituye acta ni modifica el Plan registrado. Los enunciados son literales de sus marcos; toda la aplicación del Plan se limita a Zagra.",
     ...ZAGRA_PROPOSAL_LINES.flatMap((line, li) => [
       `\n## Línea ${li + 1}. ${line.line}`,
       ...line.blocks.flatMap((block, gi) => [
@@ -257,7 +257,7 @@ export function formatZagraSelection(selection: ReadonlySet<string>): string {
           `- Documento de procedencia del indicador: ${item.indicator?.source}`,
           `- Fuente de medición y comparación: ${item.indicator?.comparison}`,
           `- Límite: ${item.indicator?.caution}`,
-          ...(item.catalogChange ? ["- Incorporación de la pareja al catálogo del Plan pendiente de acuerdo."] : []),
+          ...(item.catalogChange ? ["- Incorporación de la pareja al catálogo del Plan pendiente de registro formal."] : []),
         ]),
       ]),
     ]),
