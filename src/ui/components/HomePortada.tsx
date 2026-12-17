@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { InstitutionalLogoBand } from "./InstitutionalLogoBand";
 import { COVER_LOGO_IDS } from "../../domain/branding/logoRegistry";
+import { COMPAS_PURPOSE, STRATEGIC_IDENTITY_LABEL } from "../../domain/branding/strategicIdentity";
 import { PLANNING_CYCLE_PLAN, PLANNING_CYCLE_STEPS, type PlanningCycleTarget } from "./planningCycleSteps";
 import "./HomePortada.css";
 
@@ -35,7 +36,7 @@ export function CompasCover({ title, context, subtitle, side, titleId = "workspa
   return (
     <header className="hp-cover">
       <div className="hp-cover__context">
-        <p className="hp-cover__chain">Marco estratégico · Estrategia de Promoción de una Vida Saludable en Andalucía</p>
+        <p className="hp-cover__chain hp-cover__framework">{STRATEGIC_IDENTITY_LABEL}</p>
         {context && <p className="hp-cover__chain">{context}</p>}
       </div>
       <div className="hp-cover__brand">
@@ -65,10 +66,7 @@ export function WorkspaceDisclosure({ title, children, open }: { title: string; 
 export function HomePortada(_props: HomePortadaProps) {
   return (
     <div className="hp" aria-label="Portada de COMPÁS">
-      <CompasCover
-        subtitle="Herramienta en desarrollo para la planificación local en salud"
-        side={<p className="hp-cover__mission">Prototipo para elaborar Planes Locales de Salud municipales con la metodología RELAS y la experiencia de COMPÁS. No está desplegado oficialmente.</p>}
-      />
+      <CompasCover subtitle={COMPAS_PURPOSE} />
 
       <details className="hp-cycle workspace-disclosure" open>
         <summary><strong>El ciclo de planificación local en salud</strong></summary>

@@ -192,7 +192,7 @@ export function CompasAssistantPanel({
   });
   items.push({
     key: "pls", title: "Plan Local de Salud",
-    state: planValidated && planStale ? "Se compone con el Plan de Acción validado, que corresponde a una decisión anterior del Grupo Motor: valida antes el Plan vigente." : planValidated ? "Se compone solo con el Perfil, el Plan de Acción validado y las agendas." : "Se compone solo cuando hay un Plan de Acción validado: valida antes el Plan.",
+    state: planValidated && planStale ? "Se compone con el Plan de Acción validado, que corresponde a una decisión anterior del Grupo Motor: valida antes el Plan vigente." : planValidated ? "Integra el Perfil, el Plan de Acción validado con su cuadro de mando integral y la gobernanza, participación y evaluación. Las agendas van en anexos." : "Se compone solo cuando hay un Plan de Acción validado: valida antes el Plan.",
     done: planValidated > 0 && !planStale,
     action: planValidated ? open("plan-local", "Abrir el Plan Local de Salud") : open("plan", "Revisar y validar el Plan de Acción"),
   });

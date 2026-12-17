@@ -1,5 +1,6 @@
 import { useMemo, type ReactNode } from "react";
 import { AGENDA_SETTING_LABEL, ACTUATION_STATUS_LABEL, type AgendaActuation } from "../../domain/agenda/AgendaActuation";
+import { RELAS_GOVERNANCE_TITLE, RELAS_GOVERNANCE_SECTIONS, RELAS_MANUAL } from "../../domain/health-plan/relasGovernance";
 import { LOCAL_HEALTH_PLAN_OUTLINE_STATUS } from "../../domain/health-plan";
 import { ACTION_PLAN_CATALOG } from "../../domain/action-plan-catalog";
 import { municipalActionPlanModule } from "../../domain/action-plan-catalog/MunicipalActionPlanModule";
@@ -123,7 +124,7 @@ export function LocalHealthPlanOutline({
       </section>
 
       <section className="pie-doc-section">
-        <h3>4. Arquitectura estratégica del Plan de Acción</h3>
+        <h3>4. Plan de Acción y cuadro de mando integral</h3>
         {proposalContent && <>
           <p className="panel-note">Propuesta técnica vigente para revisión del Grupo Motor. No altera los acuerdos ni los documentos registrados.</p>
           {proposalContent}
@@ -195,7 +196,16 @@ export function LocalHealthPlanOutline({
       </section>
 
       <section className="pie-doc-section">
-        <h3>6. Seguimiento, evaluación y aprobación</h3>
+        <h3>6. {RELAS_GOVERNANCE_TITLE}</h3>
+        <p>Referencia metodológica: <a href={RELAS_MANUAL.url} target="_blank" rel="noreferrer">{RELAS_MANUAL.title} (RELAS, {RELAS_MANUAL.year})</a>. Los acuerdos locales aún no documentados quedan pendientes del Grupo Motor.</p>
+        {RELAS_GOVERNANCE_SECTIONS.map(section => (
+          <div key={section.title}>
+            <h4>{section.title}</h4>
+            <p>{section.method}</p>
+            <p className="panel-note">{section.pending}</p>
+          </div>
+        ))}
+        <h4>Evaluación de resultados mediante el cuadro de mando integral</h4>
         <p className="panel-note">
           El marco de seguimiento, la evaluación y la aprobación institucional se completarán
           cuando el Plan de Acción y su agenda estén cerrados. Hasta entonces este documento

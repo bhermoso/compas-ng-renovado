@@ -1,7 +1,7 @@
 # CONTRACT-LOCAL-HEALTH-PLAN-COMPILER
 
 > COMPÁS — Contrato de producción del Plan Local de Salud
-> Versión 2.1 — 2026-12-11. Estado: VIGENTE. El borrador sigue la estructura v3.0 del documento.
+> Versión 2.2 — 2026-12-17. Estado: VIGENTE. El borrador sigue la estructura v3.1 del documento.
 > Sustituye a la versión de 2026-06-28 y a sus revisiones, conservadas en
 > `docs/historico/contratos-plan/`.
 >
@@ -17,7 +17,7 @@ COMPÁS produce tres representaciones del futuro Plan Local de Salud. Solo la te
 | Representación | Para qué | Implementación | Estado |
 |---|---|---|---|
 | Esbozo | Ver la forma que va tomando el Plan mientras se trabaja; su apartado 3 lista las prioridades del Grupo Motor | `LocalHealthPlanOutline` (pestaña «Plan Local de Salud», «Estructura y contenido del Plan») | Implementado |
-| Borrador | Documento de trabajo completo para revisión del grupo, en pantalla, Word y PDF | `compileLocalHealthPlan` (estructura de `CONTRACT-LOCAL-HEALTH-PLAN-DOCUMENT` v3.0, desde el 11/12/2026) y `downloadInitialLocalHealthPlan`; `compileInitialLocalHealthPlan` queda como compilación anterior | Implementado |
+| Borrador | Documento de trabajo completo para revisión del grupo, en pantalla, Word y PDF | `compileLocalHealthPlan` (estructura de `CONTRACT-LOCAL-HEALTH-PLAN-DOCUMENT` v3.1, desde el 11/12/2026) y `downloadInitialLocalHealthPlan`; `compileInitialLocalHealthPlan` queda como compilación anterior | Implementado |
 | Documento institucional | Plan aprobado, congelado y versionado | `LocalHealthPlanDocument` | Tipo definido según la versión anterior; sin compilador |
 
 Las tres leen lo mismo, la revisión vigente del Perfil, la decisión del Grupo Motor y el Plan de Acción validado, y ninguna escribe en el expediente.
@@ -43,7 +43,7 @@ El productor no lee el `EvidenceStore`, ni el repositorio documental, ni los mot
 ## 3. Borrador del Plan
 
 1. **Requisito.** Solo exige un Plan de Acción validado del municipio (G-PLS-5). Sin él, no se genera y lo dice.
-2. **Apartados.** Los del §4 de `CONTRACT-LOCAL-HEALTH-PLAN-DOCUMENT`, salvo el 7 (gobernanza y memoria), que el borrador no tiene todavía; por eso sus versiones utilizadas llevan el número 7. El apartado 6 declara pendientes la aplicación del marco de evaluación y la aprobación.
+2. **Apartados.** Los del §3 de `CONTRACT-LOCAL-HEALTH-PLAN-DOCUMENT`. El capítulo 5 integra el cuadro de mando integral; el 6 reúne gobernanza, participación, seguimiento y evaluación. La estructura metodológica se comparte con el esbozo y cita el Manual RELAS de 2023. Se consignan únicamente hitos registrados (aprobación del Perfil por el Grupo Motor, decisión de priorización y validación del Plan de Acción); los acuerdos locales ausentes se declaran pendientes. Las agendas se mantienen como anexos.
 3. **Prioridades.** El apartado «3. Prioridades del Grupo Motor» reproduce la decisión registrada en «Priorización»: quién la registró y cuándo, con la modalidad de la priorización; las líneas adoptadas, con las recomendaciones del Perfil en que se apoyan cuando se citan; la motivación de la decisión y la influencia de profesionales y ciudadanía. Una decisión anterior al 08/12/2026 se reproduce como se registró (recomendaciones elegidas y prioridades propias) y se indica que falta decidir las líneas adoptadas. Si la decisión está desfasada, lo dice; si no hay decisión, dice «El Grupo Motor no ha registrado su decisión en «Priorización»» y no toma prioridades de otra parte.
 4. **Identificación.** Se rotula BORRADOR y el apartado de versiones registra la revisión del Perfil, la fecha del Plan de Acción validado y quién lo validó.
 5. **Vigencia.** El modelo generado se conserva en memoria para consultarlo y descargarlo; no se guardan copias en el expediente. Si cambian las fuentes, hay que generarlo de nuevo antes de descargar.

@@ -1,7 +1,7 @@
 # CONTRACT-LOCAL-HEALTH-PLAN-DOCUMENT
 
 > COMPÁS — Contrato del Plan Local de Salud como documento oficial
-> Versión 3.0 — 2026-12-11. Estado: VIGENTE (decisión del responsable del 2026-12-11).
+> Versión 3.1 — 2026-12-17. Estado: VIGENTE (decisión del responsable del 2026-12-17).
 > Sustituye a la versión 2.0 (2026-11-29), conservada en `docs/historico/contratos-plan/`.
 >
 > Se alinea con el contrato metodológico del Perfil v3.4.0 y con
@@ -14,7 +14,7 @@
 
 El Plan Local de Salud es el documento oficial con el que un municipio formaliza, para un periodo, qué ha decidido abordar para mejorar la salud de su población, cómo lo hará y cómo sabrá si mejora. Es un compromiso explícito y verificable: un plan que no puede evaluarse es una declaración, no un plan.
 
-No es una sucesión de indicadores ni una reproducción del Perfil. El Perfil, el Plan de Acción y las agendas son instrumentos distintos; el Plan Local de Salud los sintetiza en un documento que pueda leer y aprobar el órgano municipal. Motivo del cambio de versión: el borrador de la v2.0 reproducía el Perfil entero, volcaba el Plan de Acción como lista de frases y metía las actuaciones en el cuerpo (decisiones del responsable del 10 y el 11/12/2026).
+No es una sucesión de indicadores ni una reproducción del Perfil. El Plan Local de Salud integra la síntesis del Perfil de Salud Local, el Plan de Acción con su cuadro de mando integral, y un capítulo de gobernanza, participación, seguimiento y evaluación. Las agendas anuales son instrumentos de implantación que se incorporan en anexos. Motivo del cambio de versión: el borrador de la v2.0 reproducía el Perfil entero, volcaba el Plan de Acción como lista de frases y metía las actuaciones en el cuerpo (decisiones del responsable del 10 y el 11/12/2026).
 
 ---
 
@@ -28,6 +28,7 @@ COMPÁS no redacta afirmaciones nuevas: selecciona, ordena y presenta lo que cad
 | Priorización | Grupo Motor | Su decisión: fecha, modalidad, líneas adoptadas y recomendaciones en que se apoyan; necesidades que no se abordan |
 | Plan de Acción | Grupo Motor, con el equipo técnico | La versión validada, línea a línea: objetivo estratégico, objetivos generales y específicos, indicadores con su ficha |
 | Agendas anuales | Entidades responsables | Anexo A, año a año, a fecha de corte |
+| Gobernanza y participación | Grupo Motor y agentes locales | Composición, coordinación, funcionamiento, participación, reuniones por fases y memoria de acuerdos; hitos registrados; lo que falta se declara pendiente de documentar |
 | Evaluación | `CONTRACT-EVALUATION` | Criterio semafórico respecto al punto de partida, momentos, responsable y preguntas |
 | Aprobación | Órgano municipal | Fecha, órgano y referencia del acuerdo |
 
@@ -45,9 +46,8 @@ Pantalla, Word y PDF son el mismo documento (Art. 17 bis). Extensión del cuerpo
 | 2 | De dónde partimos | Síntesis visual del Perfil vigente: resumen, cifras clave, indicadores del panel (hasta cuatro por ámbito, escala municipal), activos de Localiza Salud y lo que prioriza la ciudadanía. Remite al Perfil completo, que se publica aparte | Perfil vigente y expediente |
 | 3 | Qué concluye y qué recomienda el Perfil | Lectura de conjunto; conclusiones elegidas (título y primer párrafo, literales); recomendaciones elegidas, agrupadas en Conocer, Contrastar y Abordar | Perfil vigente |
 | 4 | Qué hemos priorizado | Decisión del Grupo Motor; tabla de la recomendación a la línea que la recoge; necesidades que no se abordan en este ciclo, con su justificación | Decisión del Grupo Motor y Plan de Acción |
-| 5 | El Plan de Acción | Por cada línea: objetivo estratégico, a qué responde del Perfil y su procedencia; por cada objetivo general, una tabla con un objetivo específico por fila y su indicador, fuente o instrumento, línea de base y periodicidad. Sin metas | Plan de Acción validado y fichas de indicador |
-| 6 | Cómo sabremos si avanzamos | El Plan no fija metas: cada indicador se valora respecto a su punto de partida (mejora, se mantiene, empeora). Momentos, responsable y preguntas de evaluación | Marco de evaluación del Plan de Acción |
-| 7 | Gobernanza y seguimiento | Composición del Grupo Motor, seguimiento y memoria del proceso | Redacción humana |
+| 5 | Plan de Acción y cuadro de mando integral | Por cada línea: objetivo estratégico, a qué responde del Perfil y su procedencia; por cada objetivo general, una tabla con un objetivo específico por fila y su indicador, procedencia estratégica, fuente o instrumento, línea de base y periodicidad. Sin metas | Plan de Acción validado y fichas de indicador |
+| 6 | Gobernanza, participación, seguimiento y evaluación | Liderazgo y coordinación municipal e intersectorial; composición, funciones y funcionamiento del Grupo Motor; participación y comunicación; reuniones por fases y memoria de acuerdos; seguimiento de actuaciones y agendas, evaluación del proceso y evaluación de resultados mediante el cuadro de mando (comparación con el punto de partida, momentos, responsables, preguntas); devolución y aprendizaje. Marco metodológico: Manual RELAS de 2023, capítulos 3–9. Los hechos proceden del expediente o de la redacción humana: no se inventan órganos, fechas, actas ni acuerdos | Manual RELAS, expediente, Grupo Motor, Plan de Acción y fichas |
 | A | Agendas anuales | Una tabla por año (2027, 2028…): entorno, actuación, responsable, plazo, recurso, indicador al que contribuye y estado. Lectura a fecha de corte | Agenda |
 | B | Trazabilidad | Línea, objetivo general, objetivo específico, indicador y recomendación del Perfil de origen | Plan de Acción validado |
 | C | Versiones utilizadas | Revisión del Perfil, decisión del Grupo Motor, versión del Plan de Acción, fecha de corte de la agenda y de compilación | Expediente |
@@ -76,7 +76,7 @@ Mientras haya pendientes, el documento se presenta como «Borrador para revisió
 
 ## 5. Contenido humano
 
-El sistema no genera ni completa: la presentación institucional; la gobernanza y la memoria del proceso; la decisión del Grupo Motor y su motivación; la justificación de las necesidades que no se abordan; las conclusiones y recomendaciones del Perfil; las preguntas de evaluación; los responsables, plazos y recursos de las agendas; la aprobación.
+El sistema no genera ni completa: la presentación institucional; los acuerdos locales sobre gobernanza, participación y memoria del proceso (COMPÁS proporciona una estructura metodológica RELAS y reproduce hitos registrados); la decisión del Grupo Motor y su motivación; la justificación de las necesidades que no se abordan; las conclusiones y recomendaciones del Perfil; las preguntas de evaluación; los responsables, plazos y recursos de las agendas; la aprobación.
 
 ---
 
@@ -113,3 +113,5 @@ El sistema no genera ni completa: la presentación institucional; la gobernanza 
 | 2026-11-29 | 2.0 | Reescritura conforme al contrato metodológico v3.1.0: Perfil vigente cargado, decisión del Grupo Motor, actuaciones de la agenda; requisitos redefinidos |
 | 2026-11-29 | 2.0 | Aprobado por el responsable |
 | 2026-12-11 | 3.0 | Documento oficial: síntesis del Perfil, conclusiones y recomendaciones, priorización, Plan de Acción línea a línea con indicadores en tabla, evaluación semafórica sin metas, gobernanza; agendas anuales en anexo. Decisión del responsable: «el plan es el plan» |
+
+| 2026-12-17 | 3.1 | Plan de Acción con cuadro de mando integral y capítulo común de gobernanza, participación, seguimiento y evaluación; referencia al Manual RELAS de 2023. Agendas anuales en anexos. |

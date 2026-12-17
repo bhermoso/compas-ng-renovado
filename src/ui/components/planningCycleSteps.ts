@@ -17,4 +17,4 @@ export const PLANNING_CYCLE_STEPS: readonly PlanningCycleStep[] = [
   { n: "06", verb: "Evaluar", desc: "Cumplimiento, resultados y recomendaciones para el ciclo siguiente.", target: "evaluacion" },
 ];
 
-export const PLANNING_CYCLE_PLAN = { title: "Plan Local de Salud", desc: "compila el Perfil, el Plan de Acción y las agendas anuales" } as const;
+export const PLANNING_CYCLE_PLAN = { title: "Plan Local de Salud", desc: "integra el Perfil de Salud Local, el Plan de Acción con su cuadro de mando integral y la gobernanza, participación y evaluación" } as const;

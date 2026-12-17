@@ -416,14 +416,21 @@ describe("Plan Local de Salud v3.0: el documento oficial", () => {
   const r = compileLocalHealthPlan(ws, "2026-12-11T18:00:00.000Z");
   if (!r.ok) throw new Error(r.issues.join("; "));
   const top = r.document.sections.filter(s => s.level === 1).map(s => s.title);
-  expect(top).toEqual(["Presentación", "1. El Plan de un vistazo", "2. De dónde partimos", "3. Qué concluye y qué recomienda el Perfil", "4. Qué hemos priorizado", "5. El Plan de Acción", "6. Cómo sabremos si avanzamos", "7. Gobernanza y seguimiento", "Anexo A. Agendas anuales", ...(top.includes("Anexo B. Trazabilidad") ? ["Anexo B. Trazabilidad"] : []), "Anexo C. Versiones utilizadas", "Anexo D. Fuentes y bibliografía básica"]);
+  expect(top).toEqual(["Presentación", "1. El Plan de un vistazo", "2. De dónde partimos", "3. Qué concluye y qué recomienda el Perfil", "4. Qué hemos priorizado", "5. Plan de Acción y cuadro de mando integral", "6. Gobernanza, participación, seguimiento y evaluación", "Anexo A. Agendas anuales", ...(top.includes("Anexo B. Trazabilidad") ? ["Anexo B. Trazabilidad"] : []), "Anexo C. Versiones utilizadas", "Anexo D. Fuentes y bibliografía básica"]);
   expect(r.document.title).toBe(`Plan Local de Salud de ${ws.municipality.identity.name} 2027-2030`);
   const objectives = r.document.sections.filter(s => s.kind === "table" && s.title.includes("Objetivo general"));
   expect(objectives.length).toBeGreaterThan(0);
-  expect(objectives[0].table!.headers).toEqual(["Objetivo específico", "Indicador", "Fuente o instrumento", "Línea de base", "Periodicidad"]);
-  expect(r.pending).toEqual(expect.arrayContaining(["Presentación institucional", "Gobernanza y memoria del proceso"]));
+  expect(objectives[0].table!.headers).toEqual(["Objetivo específico", "Indicador", "Procedencia estratégica", "Fuente o instrumento", "Línea de base", "Periodicidad"]);
+  expect(r.pending).toEqual(expect.arrayContaining(["Presentación institucional", "Gobernanza, participación y memoria del proceso: completar los acuerdos locales con el Grupo Motor"]));
   const json = JSON.stringify(r.document);
   expect(json).toContain("El Plan no fija metas");
+  expect(json).toContain("Gobernanza y trabajo intersectorial");
+  expect(json).toContain("Funcionamiento y memoria de las reuniones");
+  expect(json).toContain("Participación y comunicación");
+  expect(json).toContain("Seguimiento y evaluación del proceso");
+  expect(json).toContain("Evaluación de resultados mediante el cuadro de mando integral");
+  expect(json).toContain("No consta una aprobación registrada por el Grupo Motor");
+  expect(json).toContain("493168.html");
   expect(json).not.toContain("Compilación inicial");
  });
  it("no reproduce el Perfil entero y sale igual en pantalla, Word y PDF", async () => {
@@ -437,6 +444,17 @@ describe("Plan Local de Salud v3.0: el documento oficial", () => {
   const word = await Packer.toBuffer(buildPSLCDocx(r.document));
   expect(word.subarray(0, 2).toString()).toBe("PK");
   expect(buildPSLCPdf(r.document).output()).toContain("Plan de Acci");
+ });
+ it("recoge el acuerdo registrado del Perfil sin simular actas ni reuniones", async () => {
+  const { compileLocalHealthPlan } = await import("../src/application/health-plan/compileLocalHealthPlan");
+  const { ws, profile } = ws3();
+  ws.groupMotorProfileApprovals = [{ id: "gma-test", profileId: profile.id, profileTitle: profile.title, sessionDate: "2026-12-10", reference: "Acta 2", recordedBy: "Equipo", recordedAt: "2026-12-10T12:00:00Z" }];
+  const r = compileLocalHealthPlan(ws);
+  if (!r.ok) throw new Error(r.issues.join("; "));
+  const milestones = r.document.sections.find(s => s.title === "Hitos registrados en el expediente");
+  expect(milestones?.paragraphs.join(" ")).toContain("10/12/2026 · referencia: Acta 2");
+  expect(milestones?.paragraphs.join(" ")).not.toContain("No consta una aprobación registrada");
+  expect(r.pending.some(item => item.includes("Gobernanza"))).toBe(true);
  });
  it("sin Perfil cargado no se compila", async () => {
   const { compileLocalHealthPlan } = await import("../src/application/health-plan/compileLocalHealthPlan");

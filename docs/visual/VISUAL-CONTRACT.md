@@ -137,6 +137,14 @@ que el autor decide conservar como firma de marca.
   La confirmación del autor registrada en el catálogo permite su incorporación al
   producto; no equivale por sí sola a una licencia o autorización institucional expresa
   del titular, que no se ha verificado separadamente.
+- Identificación estratégica (17/12/2026): la cabecera común cita, como mínimo, la
+  Estrategia de Salud Comunitaria de Andalucía (ESCA), la Estrategia de Promoción de
+  una Vida Saludable en Andalucía (EPVSA) y la Red Local de Acción en Salud (RELAS).
+  La fuente única del texto de portada y presentaciones es
+  `src/domain/branding/strategicIdentity.ts`. Esta identificación no limita el
+  repertorio de otros marcos estratégicos. En Inicio, la única definición visible
+  de COMPÁS es «Herramienta para la planificación local en salud», sin repetirla
+  con una descripción paralela de prototipo. No supone declaración de despliegue oficial.
 - Botones secundarios: fondo blanco, borde fino y borde izquierdo de 3 px en azul institucional
   (herencia del histórico). Un solo acento por botón; no se aplica a botones primarios, de
   peligro ni a los que se presentan como enlace.

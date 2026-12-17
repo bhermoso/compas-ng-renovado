@@ -17,7 +17,14 @@ describe("Portada municipal e indicadores compactos", () => {
   it("no duplica el expediente ni el selector municipal dentro de la portada", () => {
     const html = renderToStaticMarkup(<HomePortada onNavigate={()=>{}} municipality={{name:"Loja",province:"Granada",ineCode:"18122"}} onChangeMunicipality={()=>{}}/>);
     expect(html).toContain("El ciclo de planificación local en salud");
-    expect(html).toContain("Estrategia de Promoción de una Vida Saludable en Andalucía");
+    expect(html).toContain("Estrategia de Salud Comunitaria de Andalucía (ESCA)");
+    expect(html).toContain("Estrategia de Promoción de una Vida Saludable en Andalucía (EPVSA)");
+    expect(html).toContain("Red Local de Acción en Salud (RELAS)");
+    expect(html.match(/Herramienta para la planificación local en salud/g)).toHaveLength(1);
+    expect(html).not.toContain("Prototipo para elaborar");
+    expect(html).not.toContain("Herramienta en desarrollo");
+    expect(html).toContain("cuadro de mando integral");
+    expect(html).toContain("gobernanza, participación y evaluación");
     expect(html).toContain("ilogo-band--cover");
     expect(html).not.toContain("Expediente cargado");
     expect(html).not.toContain("Cambiar ámbito");

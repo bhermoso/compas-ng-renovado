@@ -3,8 +3,8 @@
  *
  * Compila, en este orden: el Plan de un vistazo, la síntesis del Perfil vigente,
  * sus conclusiones y recomendaciones elegidas, la priorización del Grupo Motor, el
- * Plan de Acción validado (línea a línea, con sus indicadores en tabla), cómo se
- * evaluará y la gobernanza; y en anexos, las agendas anuales a fecha de corte, la
+ * Plan de Acción validado con su cuadro de mando integral, gobernanza,
+ * participación, seguimiento y evaluación; y en anexos, las agendas anuales a fecha de corte, la
  * trazabilidad, las versiones utilizadas y las fuentes. COMPÁS selecciona y ordena
  * lo decidido y lo validado: no redacta afirmaciones nuevas (Alcance, Art. 16). Lo
  * que solo pueden escribir personas queda señalado como pendiente.
@@ -28,6 +28,8 @@ import { profileAssetCapacity } from "../localiza-assets/profileAssetCapacity";
 import { STRATEGIC_REFERENCES } from "../strategic-reference-library";
 import { groupMotorDecisionParagraphs, recommendationTitle, type GroupMotorDecisionContext } from "./compileInitialLocalHealthPlan";
 import { readPlanStructure, type PlanLine } from "./planStructure";
+import { RELAS_GOVERNANCE_TITLE, RELAS_GOVERNANCE_SECTIONS, RELAS_MANUAL } from "../../domain/health-plan/relasGovernance";
+import { currentProfileApproval } from "../action-plan/municipalChoice";
 
 export const PLAN_PERIOD = "2027-2030";
 
@@ -193,7 +195,7 @@ export function compileLocalHealthPlan(
     : text("Necesidades que no se abordan en este ciclo", ["El Plan de Acción no registra necesidades identificadas que queden fuera de este ciclo."], 2));
 
   // ── 5. El Plan de Acción ──────────────────────────────────────────────────
-  sections.push(text("5. El Plan de Acción", [`Líneas estratégicas, objetivos e indicadores de la versión del Plan de Acción validada el ${esDate(plan.generatedAt)}${plan.validatedBy ? ` por ${plan.validatedBy}` : ""}. Las actuaciones que los desarrollan se recogen cada año en las agendas anuales (anexo A).`]));
+  sections.push(text("5. Plan de Acción y cuadro de mando integral", [`Líneas estratégicas, objetivos e indicadores de la versión del Plan de Acción validada el ${esDate(plan.generatedAt)}${plan.validatedBy ? ` por ${plan.validatedBy}` : ""}. El cuadro de mando integral presenta, para cada objetivo específico, su indicador, procedencia, fuente de medición, punto de partida y periodicidad. Las actuaciones que los desarrollan se recogen cada año en las agendas anuales (anexo A).`]));
   for (const line of lines) {
     const supports = lineConclusions(plan, line);
     sections.push(text(line.title, [
@@ -204,32 +206,43 @@ export function compileLocalHealthPlan(
     ], 2));
     for (const general of line.generals) {
       sections.push(table(`${general.block ? general.block + " · " : ""}Objetivo general ${general.code} · ${general.title}`,
-        ["Objetivo específico", "Indicador", "Fuente o instrumento", "Línea de base", "Periodicidad"],
+        ["Objetivo específico", "Indicador", "Procedencia estratégica", "Fuente o instrumento", "Línea de base", "Periodicidad"],
         general.specifics.map(s => {
           const sheet = s.indicator ? worksheetFor(workspace, plan, s.indicator.code) : undefined;
-          return [`${s.code} · ${s.title}`, s.indicator ? `${s.indicator.code} · ${s.indicator.title}` : "Sin indicador", sheet?.values.instrument?.trim() || "Por acordar en la ficha", s.indicator ? baselineText(sheet) : "—", sheet?.values.frequency?.trim() || "Por acordar en la ficha"];
+          return [`${s.code} · ${s.title}`, s.indicator ? `${s.indicator.code} · ${s.indicator.title}` : "Sin indicador", s.references?.trim() || "No registrada en la versión validada", sheet?.values.instrument?.trim() || "Por acordar en la ficha", s.indicator ? baselineText(sheet) : "—", sheet?.values.frequency?.trim() || "Por acordar en la ficha"];
         }), undefined, 2));
     }
   }
   const unmeasured = indicators.filter(s => !worksheetFor(workspace, plan, s.indicator!.code)?.values.instrument?.trim()).length;
   if (unmeasured) pending.push(`Fichas de indicador sin instrumento acordado: ${unmeasured}`);
 
-  // ── 6. Cómo sabremos si avanzamos ─────────────────────────────────────────
-  const fw = plan.evaluationFramework;
-  sections.push(text("6. Cómo sabremos si avanzamos", [
-    "El Plan no fija metas. Cada indicador se valora respecto a su punto de partida: mejora, se mantiene o empeora. La valoración se hace con los datos de la fuente que figura en su ficha, en los momentos de evaluación acordados.",
-    ...(fw?.evaluationMoments.length ? [`Momentos de evaluación: ${fw.evaluationMoments.join("; ")}.`] : []),
-    ...(fw?.evaluationResponsible ? [`Responsable de la evaluación: ${fw.evaluationResponsible}.`] : []),
-    ...(fw?.baselineNote ? [`Punto de partida: ${fw.baselineNote}`] : []),
+  // ── 6. Gobernanza, participación, seguimiento y evaluación ────────────────
+  sections.push(text(`6. ${RELAS_GOVERNANCE_TITLE}`, [
+    `Marco metodológico: ${RELAS_MANUAL.title} (Junta de Andalucía y EASP, ${RELAS_MANUAL.year}), capítulos 3–9. ${RELAS_MANUAL.url}`,
+    "Las orientaciones siguientes son una estructura de trabajo RELAS. No acreditan la constitución de órganos, reuniones ni acuerdos locales que no consten en el expediente.",
   ]));
+  for (const section of RELAS_GOVERNANCE_SECTIONS) {
+    sections.push(text(section.title, [section.method, section.pending], 2));
+  }
+  const approval = currentProfileApproval(workspace.groupMotorProfileApprovals, profile.id);
+  sections.push(text("Hitos registrados en el expediente", [
+    approval ? `Perfil aprobado por el Grupo Motor en sesión del ${esDate(approval.sessionDate)}${approval.reference ? ` · referencia: ${approval.reference}` : ""}.`
+      : "No consta una aprobación registrada por el Grupo Motor para la revisión vigente del Perfil.",
+    selection ? `Decisión de priorización registrada por ${selection.decidedBy} el ${esDate(selection.decidedAt)}${groupMotor.isStale ? " (pendiente de renovación respecto al Perfil vigente)" : ""}.`
+      : "No consta decisión registrada de priorización del Grupo Motor.",
+    `Plan de Acción: versión validada el ${esDate(plan.generatedAt)}${plan.validatedBy ? ` por ${plan.validatedBy}` : ""}. Esta validación no acredita por sí sola una reunión del Grupo Motor ni la aprobación municipal.`,
+  ], 2));
+  pending.push("Gobernanza, participación y memoria del proceso: completar los acuerdos locales con el Grupo Motor");
+
+  const fw = plan.evaluationFramework;
+  sections.push(text("Evaluación de resultados mediante el cuadro de mando integral", [
+    "El Plan no fija metas. Cada indicador se valora respecto a su punto de partida: mejora, se mantiene o empeora. La valoración se hace con los datos de la fuente que figura en su ficha, en los momentos de evaluación acordados; cuando no hay datos comparables, se declara no evaluable.",
+    ...(fw?.evaluationMoments.length ? [`Momentos de evaluación acordados: ${fw.evaluationMoments.join("; ")}.`] : ["Momentos concretos de evaluación: por acordar."]),
+    ...(fw?.evaluationResponsible ? [`Responsable de la evaluación: ${fw.evaluationResponsible}.`] : ["Responsable de la evaluación: por designar."]),
+    ...(fw?.baselineNote ? [`Punto de partida: ${fw.baselineNote}`] : []),
+  ], 2));
   if (fw?.evaluationQuestions.length) sections.push(text("Preguntas de evaluación", fw.evaluationQuestions, 2));
   if (!fw) pending.push("Marco de evaluación");
-
-  // ── 7. Gobernanza ─────────────────────────────────────────────────────────
-  sections.push(text("7. Gobernanza y seguimiento", [
-    "Composición del Grupo Motor, forma de seguimiento del Plan y memoria del proceso participativo. Pendiente de redacción por el Grupo Motor: COMPÁS no la redacta.",
-  ]));
-  pending.push("Gobernanza y memoria del proceso");
 
   // ── Anexos ────────────────────────────────────────────────────────────────
   const actuations = (workspace.agendaActuations ?? []).filter(a => a.municipalityId === municipalityId);
@@ -266,7 +279,8 @@ export function compileLocalHealthPlan(
   ]));
 
   sections.push(text("Anexo D. Fuentes y bibliografía básica", [
-    "Marco estratégico",
+    "Marco estratégico y metodológico",
+    `Junta de Andalucía y Escuela Andaluza de Salud Pública. ${RELAS_MANUAL.title} (${RELAS_MANUAL.year}). ${RELAS_MANUAL.url}`,
     ...STRATEGIC_REFERENCES.map(r => `${r.issuer}. ${r.title}${r.period ? ` (${r.period})` : ""}.${r.url ? ` ${r.url}` : ""}`),
     "Determinantes sociales, desigualdades, salutogénesis y activos",
     ...BASE_BIBLIOGRAPHY,
