@@ -2,6 +2,7 @@
  * Indicadores que se evalúan: los de la versión validada del Plan de Acción,
  * cada uno con su ficha y el sentido que le da el catálogo.
  */
+import { ZAGRA_APPROVED_MODULES } from "../../domain/action-plan-catalog/ZagraApprovedPlan";
 import type { IndicatorWorksheet } from "../../domain/action-plan-catalog/IndicatorWorksheet";
 import type { ActionPlanTraceabilityLink } from "../../domain/action-plan-catalog/ActionPlanTraceability";
 import type { PlanDocument } from "../../domain/action-plan-catalog/PlanDocument";
@@ -20,7 +21,7 @@ function catalogIndicator(municipalityId: string, moduleId: string, version: str
   const original = ACTION_PLAN_CATALOG.find(m => m.id === moduleId);
   if (!original) return undefined;
   const current = municipalActionPlanModule(municipalityId, original);
-  const versions = [current, HEALTHY_AGING_MODULE, COMMON_AGING_FOUR_BLOCKS, ZAGRA_AGING_PROPOSAL, ADDICTIONS_MODULE];
+  const versions = [...(municipalityId === "zagra" ? ZAGRA_APPROVED_MODULES : []), current, HEALTHY_AGING_MODULE, COMMON_AGING_FOUR_BLOCKS, ZAGRA_AGING_PROPOSAL, ADDICTIONS_MODULE];
   const matched = versions.find(module => module.id === moduleId && module.version === version);
   const module = matched ?? current;
   for (const og of module.generalObjectives) for (const oe of og.specificObjectives) if (oe.indicator.code === code) return oe.indicator;

@@ -105,7 +105,7 @@ export function buildPlanDocument(
   if (!rows.length) continue;
   paragraphs.push(
    {text:module.title,heading:true},
-   {text:"Objetivo estratégico: "+resolvedPlanDecisionText(moduleDecision,module.strategicObjective)}
+   ...(module.strategicObjective.trim() ? [{text:"Objetivo estratégico: "+resolvedPlanDecisionText(moduleDecision,module.strategicObjective)}] : [])
   );
   if (module.strategicObjectiveProvenance?.repertoire) paragraphs.push({text: module.strategicObjectiveProvenance.source});
   const groups = new Map<string, typeof rows>();

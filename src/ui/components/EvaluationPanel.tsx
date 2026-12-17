@@ -27,6 +27,7 @@ interface Props {
   worksheets?: readonly IndicatorWorksheet[];
   rounds?: readonly EvaluationRound[];
   agendaActuations?: readonly AgendaActuation[];
+  allowNewRound?: boolean;
   onRoundsChange: (rounds: EvaluationRound[]) => void;
 }
 
@@ -49,7 +50,7 @@ function SeriesTable({ comparisons, unit }: { comparisons: readonly SeriesCompar
  * equipo técnico declara la comparabilidad, elige el estado y escribe la lectura
  * de cada objetivo. No evalúa actuaciones ni atribuye el cambio.
  */
-export function EvaluationPanel({ municipalityId, municipalityName, validatedPlans, worksheets = [], rounds = [], agendaActuations = [], onRoundsChange }: Props) {
+export function EvaluationPanel({ municipalityId, municipalityName, validatedPlans, worksheets = [], rounds = [], agendaActuations = [], allowNewRound = true, onRoundsChange }: Props) {
   const own = rounds.filter(r => r.municipalityId === municipalityId);
   const [activeId, setActiveId] = useState<string | undefined>(own.at(-1)?.id);
   const [form, setForm] = useState({ moment: "intermediate" as EvaluationMoment, label: "", cutoffDate: "", responsible: "" });
@@ -114,7 +115,7 @@ export function EvaluationPanel({ municipalityId, municipalityName, validatedPla
       </select>
     </label>}
 
-    {validatedPlans.length > 0 && <details className="evaluation-panel__new" open={own.length === 0}>
+    {allowNewRound && validatedPlans.length > 0 && <details className="evaluation-panel__new" open={own.length === 0}>
       <summary>Nueva evaluación</summary>
       <div className="evaluation-panel__form">
         <label>Momento<select value={form.moment} onChange={e => setForm({ ...form, moment: e.target.value as EvaluationMoment })}>

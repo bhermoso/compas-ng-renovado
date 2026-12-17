@@ -209,7 +209,7 @@ export function compileLocalHealthPlan(
         ["Objetivo específico", "Indicador", "Procedencia estratégica", "Fuente o instrumento", "Línea de base", "Periodicidad"],
         general.specifics.map(s => {
           const sheet = s.indicator ? worksheetFor(workspace, plan, s.indicator.code) : undefined;
-          return [`${s.code} · ${s.title}`, s.indicator ? `${s.indicator.code} · ${s.indicator.title}` : "Sin indicador", s.references?.trim() || "No registrada en la versión validada", sheet?.values.instrument?.trim() || "Por acordar en la ficha", s.indicator ? baselineText(sheet) : "—", sheet?.values.frequency?.trim() || "Por acordar en la ficha"];
+          return [`${s.code} · ${s.title}`, s.indicator ? `${s.indicator.code} · ${s.indicator.title}` : "Sin indicador", s.references?.trim() || "No registrada en la versión validada", sheet?.values.instrument?.trim() || s.measurement || "Por acordar en la ficha", s.indicator ? baselineText(sheet) : "—", sheet?.values.frequency?.trim() || "Por acordar en la ficha"];
         }), undefined, 2));
     }
   }

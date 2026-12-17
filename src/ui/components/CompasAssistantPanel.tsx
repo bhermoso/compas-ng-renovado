@@ -22,7 +22,7 @@ interface CompasAssistantPanelProps {
   healthReport?: boolean;
   profile?: AssistantProfileStep;
   /** Lo que aplicaría el asistente sobre el Plan, calculado sin guardar. */
-  planPreview: { applied: string[]; blocked?: string; resolve?: PlanBlockResolution };
+  planPreview: { applied: string[]; blocked?: string; resolve?: PlanBlockResolution; description?: string };
   planValidated: number;
   /** La última versión validada del Plan se basó en otra decisión del Grupo Motor. */
   planStale?: boolean;
@@ -175,7 +175,7 @@ export function CompasAssistantPanel({
       ? planPreview.blocked
       : planPreview.applied.length
         ? `Propuestas pendientes: ${planPreview.applied.join(" ")}`
-        : "Tabla, priorización, objetivos, marco de evaluación y necesidades: sin propuestas pendientes.",
+        : planPreview.description ?? "Tabla, priorización, objetivos, marco de evaluación y necesidades: sin propuestas pendientes.",
     done: !planPreview.blocked && planPreview.applied.length === 0,
     ...planAction(),
   });

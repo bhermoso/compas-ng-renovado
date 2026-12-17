@@ -790,3 +790,17 @@ sustituye una decisión del Grupo Motor y no valida el Perfil ni el Plan.
   15/12/2026: el primer criterio, seis rótulos y siete números, avisaba de Perfiles bien construidos).
 - Origen: revisión crítica de Prueba del 15/12/2026, que encontró Inicio «8 de 8» con el Plan
   pendiente de revalidar y un Perfil de cinco apartados validado sin aviso.
+
+## Acuerdo municipal de Zagra (17/12/2026)
+
+La versión municipal `zagra-acuerdo-2026-12-17-v1` es independiente de los
+módulos históricos del catálogo. La estructura aprobada (2 líneas, 4 objetivos
+generales, 8 específicos y sus 8 indicadores literales) se conserva en
+`ZagraApprovedPlanDefinition.ts`, fuente única para el árbol, presentación y
+documento de Plan. No se aplica Zagra elige ni se generan objetivos adicionales.
+En Plan resultante, la persona responsable revisa los menús de evaluación de
+cada indicador y confirma personalmente la validación técnica; no hay
+validación automática. Se requiere perfil técnicamente validado, decisión
+vigente y escritura confirmada en el expediente compartido. El acta de la sesión
+queda pendiente de incorporación. Los valores basales y metas no acordados
+permanecen pendientes; los documentos históricos se conservan sin alteración.

@@ -8,7 +8,7 @@
 import type { PlanDocument } from "../../domain/action-plan-catalog/PlanDocument";
 
 export interface PlanIndicator { code: string; title: string }
-export interface PlanSpecificObjective { code: string; title: string; indicator?: PlanIndicator; references?: string }
+export interface PlanSpecificObjective { code: string; title: string; indicator?: PlanIndicator; references?: string; measurement?: string }
 export interface PlanGeneralObjective { code: string; title: string; block?: string; references?: string; pending?: boolean; specifics: PlanSpecificObjective[] }
 export interface PlanLine {
   title: string; strategicObjective: string; references?: string; generals: PlanGeneralObjective[];
@@ -50,6 +50,7 @@ export function readPlanStructure(plan: Pick<PlanDocument, "paragraphs">): PlanL
     }
     if ((m = text.match(INDICATOR))) { if (specific) specific.indicator = { code: m[1], title: m[2] }; continue; }
     if (text === "Indicador no incorporado.") continue;
+    if (specific && text.startsWith("Medición en el municipio · ")) { specific.measurement = text.slice("Medición en el municipio · ".length); continue; }
     if (text === "Bloque pendiente de revisión.") { if (general) general.pending = true; continue; }
     // Línea de procedencia (repertorio): se asigna al último elemento leído.
     if (last === "specific" && specific) specific.references = text;
