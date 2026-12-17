@@ -105,6 +105,64 @@ const territorialResultId = (indicatorId: string, section?: string) =>
 
 const territorialCatalogIds = new Set(TERRITORIAL_INDICATORS.map(ficha => ficha.id));
 
+// Las fichas totales no deben apropiarse de desgloses explícitos ni de otras
+// medidas del mercado laboral. Las fichas desagregadas se cotejan por separado.
+function isDifferentBreakdown(ficha: IndicatorFicha, result: ProfileResult): boolean {
+  const title = normalizeScope(result.title);
+  if (["ieca-tasa-desempleo-registrado", "ieca-paro-registrado", "adrh-bajo-60-mediana"].includes(ficha.id)) {
+    if (/\b(?:mujeres|hombres|femenin[oa]|masculin[oa]|varones)\b/.test(title)) return true;
+  }
+  if (ficha.id === "ieca-paro-registrado" && (/\b(?:tasa|larga duracion|mas de un ano)\b/.test(title) || /%/.test(result.unit))) return true;
+  if (ficha.id === "ieca-tasa-desempleo-registrado" && (/\b(?:larga duracion|mas de un ano)\b/.test(title) || !/%/.test(result.unit))) return true;
+  return false;
+}
+
+/**
+ * Consolida exclusivamente la doble importación censal conocida: RC2024 y
+ * las tablas oficiales 31025/31030 de la misma sección y periodo.
+ * No elimina otros resultados ni fusiona mediciones diferentes por título.
+ * El registro oficial de tabla mantiene su ID; la procedencia y el literal
+ * de RC2024, así como sus vínculos, quedan explícitos en el resultado nuevo.
+ * La revisión de origen sigue conservando ambas filas.
+ */
+export function consolidateLegacySectionIncome(results: ProfileResult[], ineCode: string): { results: ProfileResult[]; changes: RevisionChange[] } {
+  const changes: RevisionChange[] = [];
+  const replacements = new Map<string, ProfileResult>();
+  const removed = new Set<string>();
+  const variants = [
+    { legacy: "persona", modern: "incomePerson2024", indicator: "adrh-renta-neta-persona", table: "31025" },
+    { legacy: "hogar", modern: "incomeHousehold2024", indicator: "adrh-renta-neta-hogar", table: "31025" },
+    { legacy: "umbral", modern: "below60MedianPct2024", indicator: "adrh-bajo-60-mediana", table: "31030" },
+  ];
+  for (const legacy of results) {
+    const section = sectionCodeOf(legacy, ineCode);
+    if (!section || !section.startsWith(ineCode) || legacy.period !== "2024" || !legacy.source.includes("[RC2024]")) continue;
+    const variant = variants.find(v => legacy.id.endsWith(`-renta-2024-${section}-${v.legacy}`));
+    if (!variant) continue;
+    const candidates = results.filter(r => r.id.endsWith(`-territorial-${section}-${variant.modern}`) &&
+      sectionCodeOf(r, ineCode) === section && r.period === legacy.period &&
+      new RegExp(`INE · tabla ${variant.table}\\b`).test(r.source));
+    if (candidates.length !== 1) continue;
+    const official = candidates[0];
+    if (replacements.has(official.id)) continue;
+    // Ambas filas deben tener la misma clase de medida. No sustituir un dato
+    // publicado por un dato ausente. Las cotas idénticas sí son consolidables.
+    if ((legacy.unit.includes("%")) !== (official.unit.includes("%"))) continue;
+    if (official.chartValue == null && (legacy.chartValue != null || official.value !== legacy.value)) continue;
+    const provenance = `Registro RC2024 consolidado: ${legacy.id}; ${legacy.title}; literal ${legacy.value} ${legacy.unit}; periodo ${legacy.period}; ${legacy.source}; ${legacy.page}. ${legacy.caution ?? ""}`;
+    const supportsConclusions = [...new Set([...(official.supportsConclusions ?? []), ...(legacy.supportsConclusions ?? [])])];
+    // No perder comparadores ni descripciones de denominador cuando difieran.
+    const extra = JSON.stringify({ denominator: legacy.denominator, comparison: legacy.comparison, comparisons: legacy.comparisons });
+    replacements.set(official.id, {
+      ...official, caution: `${official.caution ?? ""} ${provenance} Metadatos de la fila anterior: ${extra}`.trim(),
+      ...(supportsConclusions.length ? { supportsConclusions } : {}),
+    });
+    removed.add(legacy.id);
+    changes.push({ kind: "consolidado", indicatorId: variant.indicator, title: official.title, scale: official.scale ?? "", value: official.value, period: official.period, previous: { title: legacy.title, value: legacy.value, period: legacy.period, reason: "al-dia" } });
+  }
+  return { results: results.filter(r => !removed.has(r.id)).map(r => replacements.get(r.id) ?? r), changes };
+}
+
 /** Resultados compatibles por indicador y ámbito. Un identificador territorial prima sobre el nombre. */
 function profileMatches(ficha: IndicatorFicha, results: ProfileResult[], ineCode: string) {
   const re = new RegExp(ficha.profileMatch, "i");
@@ -119,7 +177,7 @@ function profileMatches(ficha: IndicatorFicha, results: ProfileResult[], ineCode
     const identified = result.id === canonicalId || result.id.startsWith(`${canonicalId}:`) ||
       (knownCatalogId && result.id === canonicalId.slice(3));
     // Las filas con un identificador de catálogo no se vuelven a emparejar por título.
-    if (!identified && (knownCatalogId || result.id.startsWith("ts-") || !re.test(result.title) || summaryRow(result) || (ficha.id === "censo-ocupados" && !/%/.test(`${result.unit} ${result.value}`)))) return [];
+    if (!identified && (knownCatalogId || result.id.startsWith("ts-") || isDifferentBreakdown(ficha, result) || !re.test(result.title) || summaryRow(result) || (ficha.id === "censo-ocupados" && !/%/.test(`${result.unit} ${result.value}`)))) return [];
     return [{ result, section: scope.section, identified }];
   });
 }
@@ -160,8 +218,9 @@ function compareWithProfile(ficha: IndicatorFicha, local: TerritorialObservation
  */
 export function profileCoverage(snapshot: TerritorialStatisticsSnapshot, profile?: Pick<ExternalHealthProfile, "results">, catalog: IndicatorFicha[] = TERRITORIAL_INDICATORS): CoverageRow[] {
   // Las referencias supramunicipales no tienen valor municipal que cotejar con el Perfil.
+  const results = consolidateLegacySectionIncome(profile?.results ?? [], snapshot.ineCode).results;
   return catalog.filter(ficha => !ficha.reference).map(ficha => {
-    const matches = profileMatches(ficha, profile?.results ?? [], snapshot.ineCode);
+    const matches = profileMatches(ficha, results, snapshot.ineCode);
     const municipal = preferredProfileMatches(matches);
     const sectionObservations = snapshot.observations.filter(o =>
       o.indicatorId === ficha.id && o.level === "seccion" && o.territoryCode.startsWith(snapshot.ineCode));
@@ -195,7 +254,7 @@ export const SECTION_REVISION_INDICATORS = [
 ];
 
 export interface RevisionChange {
-  kind: "añadido" | "actualizado" | "conservado" | "por revisar";
+  kind: "añadido" | "actualizado" | "conservado" | "por revisar" | "consolidado";
   indicatorId: string;
   title: string;
   scale: string;
@@ -256,9 +315,11 @@ function alignSectionLabels(ficha: IndicatorFicha, ids: string[], next: ProfileR
  * conclusiones); en los demás casos se conserva el del Perfil. No toca el texto.
  */
 export function mergeTerritorialResults(snapshot: TerritorialStatisticsSnapshot, results: ProfileResult[], catalog: IndicatorFicha[] = TERRITORIAL_INDICATORS): { results: ProfileResult[]; changes: RevisionChange[] } {
+  const consolidated = consolidateLegacySectionIncome(results, snapshot.ineCode);
+  results = consolidated.results;
   const next = [...results];
   const usedIds = new Set(results.map(result => result.id));
-  const changes: RevisionChange[] = [];
+  const changes: RevisionChange[] = [...consolidated.changes];
   const sectionCount = new Set(snapshot.observations
     .filter(o => o.level === "seccion" && o.territoryCode.startsWith(snapshot.ineCode))
     .map(o => o.territoryCode)).size;
@@ -295,7 +356,7 @@ export function mergeTerritorialResults(snapshot: TerritorialStatisticsSnapshot,
         // fila que las demás secciones del indicador (matriz por sección).
         replacement.title = found.title; replacement.topic = found.topic ?? replacement.topic; replacement.scale = found.scale ?? replacement.scale;
         if (found.supportsConclusions) replacement.supportsConclusions = found.supportsConclusions;
-        replacement.caution = `${replacement.caution} Sustituye en esta revisión el valor ${found.value} (${found.period || "periodo no declarado"}) del Perfil anterior.`.trim();
+        replacement.caution = `${replacement.caution} ${found.caution?.includes("Registro RC2024 consolidado:") ? found.caution : ""} Sustituye en esta revisión el valor ${found.value} (${found.period || "periodo no declarado"}) del Perfil anterior.`.trim();
         next[next.findIndex(r => r.id === found.id)] = replacement;
         changes.push({ kind: "actualizado", indicatorId: ficha.id, title: ficha.title, scale, value: o.literal, period: o.period, previous });
       } else {
