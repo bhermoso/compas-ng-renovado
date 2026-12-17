@@ -43,15 +43,17 @@
 /* ── Identidad ─────────────────────────────────────────────── */
 .hp-cover {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas: "chain chain" "brand side";
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "chain chain" "brand side" "logos logos";
   align-items: end;
-  gap: 0 40px;
+  gap: 8px 32px;
 }
 .hp-cover__context { grid-area: chain; display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:4px 16px; margin-bottom:clamp(4px,1vh,14px); }
 .hp-cover__chain { grid-area: auto; }
 .hp-cover__brand { grid-area: brand; }
 .hp-cover__side { grid-area: side; }
+.hp-cover__logos { grid-area: logos; min-width: 0; width: 100%; }
+.hp-cover:not(:has(> .hp-cover__side)) { grid-template-areas: "chain chain" "brand brand" "logos logos"; }
 
 .hp-cover__chain {
   margin: 0 0 clamp(4px, 1vh, 14px);
@@ -89,22 +91,14 @@
   gap: clamp(6px, 1.3vh, 16px);
 }
 
-/* Caja de logos de la portada histórica, a escala del alto disponible. */
-.hp .ilogo-band--cover {
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 8px clamp(8px, 1.15vw, 18px);
-  max-width: 100%;
+/* Cenefa común a ancho completo; no comparte espacio con los textos de portada.
+   El tamaño de cada emblema procede del registro de identidad institucional. */
+.hp-cover__logos .ilogo-band--cover {
+  justify-content: center;
   margin: 0;
-  padding: 0;
+  padding: 2px 0;
+  width: 100%;
 }
-.hp .ilogo-band--cover .ilogo-band__img { max-width: 200px; }
-.hp .ilogo-band--cover .ilogo-band__img--consejeria { height: clamp(36px, 6.2vh, 82px); }
-.hp .ilogo-band--cover .ilogo-band__img--distrito-sanitario { height: clamp(30px, 5.1vh, 67px); }
-.hp .ilogo-band--cover .ilogo-band__img--relas { height: clamp(32px, 5.5vh, 72px); }
-.hp .ilogo-band--cover .ilogo-band__img--esca { height: clamp(46px, 7.3vh, 90px); }
-.hp .ilogo-band--cover .ilogo-band__img--violencia-genero { height: clamp(25px, 4.4vh, 57px); }
-.hp .ilogo-band--cover .ilogo-band__img--rasselh { height: clamp(30px, 5.1vh, 67px); }
 
 .hp-cover__mission {
   margin: 0;
@@ -225,7 +219,6 @@
   .hp-cover { grid-template-columns: 1fr; }
   .hp-cover__side { align-items: flex-start; }
   .hp-cover__mission { text-align: left; }
-  .hp .ilogo-band--cover { flex-wrap: wrap; justify-content: flex-start; }
   .hp-cycle__phases, .hp-cycle__plan { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 16px; }
   .hp-cycle__plan-btn { grid-column: 1 / -1; }
 }
@@ -299,10 +292,6 @@
   color: var(--azul-profundo);
 }
 .hp-cover__territory { margin: 0; color: var(--texto-secundario); font-size: var(--fs-base); }
-/* Portada de sección: el título conserva su ancho y los logos pasan a una segunda
-   fila antes de montarse sobre él. */
-.hp-cover:has(> .hp-cover__brand .hp-cover__section-title) { grid-template-columns: minmax(min-content, max-content) minmax(0, 1fr); }
-.hp-cover:has(> .hp-cover__brand .hp-cover__section-title) .ilogo-band--cover { flex-wrap: wrap; row-gap: 8px; }
 .hp-cover__brand { min-width: 0; }
 .workspace-disclosure {
   min-width: 0;
@@ -354,15 +343,10 @@
 .external-profile--compact .ep-tabs--primary button[aria-expanded="true"]::after { content: "▲" / ""; }
 .external-profile--compact .ep-legacy { margin: 8px 0 0; padding: 0; }
 @media (max-width: 960px) {
-  .hp-cover { grid-template-areas: "chain" "brand" "side"; }
+  .hp-cover { grid-template-areas: "chain" "brand" "side" "logos"; }
+  .hp-cover:not(:has(> .hp-cover__side)) { grid-template-areas: "chain" "brand" "logos"; }
 }
 @media (max-width: 560px) {
-  .hp .ilogo-band--cover { display: grid; width: min(100%, 370px); grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 10px; justify-items: center; }
-  .hp .ilogo-band--cover .ilogo-band__img[class] { height: 35px; max-width: 100%; }
-  .hp .ilogo-band--cover .ilogo-band__img--esca[class] { height: 43px; }
-  .hp .ilogo-band--cover .ilogo-band__img--violencia-genero[class],
-  .hp .ilogo-band--cover .ilogo-band__img--rasselh[class] { grid-column: span 2; height: 32px; }
-  .hp .ilogo-band--cover .ilogo-band__label { max-width: 100%; white-space: normal; }
   .hp { padding-inline: 16px; }
   .hp-cycle__phases, .hp-cycle__plan { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .workspace-page > .hp-cover { gap: 5px; }

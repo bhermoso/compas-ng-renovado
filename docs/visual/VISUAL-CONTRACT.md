@@ -134,6 +134,14 @@ que el autor decide conservar como firma de marca.
   con máscara alfa original (PNG, 907 × 915 px); se conserva el diseño completo, sus
   colores, transparencia y proporciones. Se prioriza la legibilidad y el ajuste
   adaptable de la cenefa sin deformar, recortar ni ocultar ningún emblema.
+  **17/12/2026:** se reserva una fila de ancho completo para los seis logos,
+  independiente del título, del subtítulo y del texto lateral. Las alturas de
+  referencia se registran en `logoRegistry.ts` (`coverHeight`), compartidas por
+  portada, Proceso y HTML generado para REDCap. El Distrito tiene 100 px de
+  referencia (80 px en pantalla estrecha). Los logos no se encogen para caber:
+  pasan a otra fila y mantienen la proporción. El lienzo de Proceso conserva
+  la escala de referencia y se adapta como unidad; no se superpone la cenefa
+  al texto. El original del Distrito se conserva íntegro.
   La confirmación del autor registrada en el catálogo permite su incorporación al
   producto; no equivale por sí sola a una licencia o autorización institucional expresa
   del titular, que no se ha verificado separadamente.

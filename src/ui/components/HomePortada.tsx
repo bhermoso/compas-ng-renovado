@@ -46,9 +46,9 @@ export function CompasCover({ title, context, subtitle, side, titleId = "workspa
         <hr className="home-cover__rule hp-cover__rule" />
         {subtitle && <p className={title ? "hp-cover__territory" : "hp-cover__subtitle"}>{subtitle}</p>}
       </div>
-      <div className="hp-cover__side">
+      {side && <div className="hp-cover__side">{side}</div>}
+      <div className="hp-cover__logos">
         <InstitutionalLogoBand variant="cover" ids={COVER_LOGOS} />
-        {side}
       </div>
     </header>
   );

@@ -38,7 +38,11 @@
 .pp-rule--small { width: 300px; height: 6px; }
 .pp-cover__sub { margin: 0; font-size: var(--fs-3xl); color: var(--texto-secundario, #526070); }
 .pp-cover__profile { margin: 0; font-size: var(--fs-xl); color: var(--texto-terciario, #64748b); }
-.pp-logos { position: absolute; top: 64px; left: 96px; right: 96px; display: flex; justify-content: flex-end; }
+/* El lienzo de Proceso escala en bloque: la cenefa tiene su propia fila y
+   conserva los tamaños de referencia incluso cuando el visor es estrecho. */
+.pp-logos { display: flex; align-self: stretch; width: 100%; justify-content: center; flex: 0 0 auto; margin-bottom: 12px; }
+.pp-logos .ilogo-band--cover { gap: 12px 30px; }
+.pp-logos .ilogo-band--cover .ilogo-band__img { height: var(--ilogo-cover-height, 80px); max-width: 280px; }
 .pp-closing { align-items: flex-start; justify-content: center; gap: 14px; }
 .pp-cycle { list-style: none; margin: 18px 0 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 24px; }
 .pp-cycle__step { display: flex; flex-direction: column; gap: 12px; padding-top: 16px; border-top: 6px solid var(--borde, #e2e8f0); }

@@ -10839,6 +10839,7 @@ h3 {
   width: auto;
   object-fit: contain;
   display: block;
+  flex: 0 0 auto;
 }
 
 /* Logo sin permiso confirmado: etiqueta de texto institucional */
@@ -11077,30 +11078,31 @@ h3 {
   .app-status-strip__details { flex-basis: 100%; margin-left: 0; }
 }
 
-/* ===== Identidad COMPÁS: caja de logos de portada (herencia del histórico) ===== */
+/* ===== Identidad COMPÁS: cenefa completa y adaptable =====
+   Las alturas de referencia son las del registro de logos. En cualquier ancho
+   se conserva la imagen íntegra: sin flex-shrink, recortes ni logos ocultos.
+   Los emblemas saltan de fila por su ancho natural. */
 .ilogo-band--cover {
-  gap: 1.25rem 2rem;
-  margin-top: 1.75rem;
-  padding-bottom: 2.5rem;
+  flex-wrap: wrap;
+  gap: 10px clamp(12px, 1.6vw, 24px);
+  margin: 0;
+  padding: 0;
+  max-width: 100%;
 }
-/* Proporciones de la caja del histórico (consejería 170, distrito 140, RELAS 150, violencia 120, RASSELH 140),
-   a ~0,55 de escala. */
-.ilogo-band--cover .ilogo-band__img { max-width: 280px; }
-.ilogo-band--cover .ilogo-band__img--consejeria { height: 94px; }
-.ilogo-band--cover .ilogo-band__img--distrito-sanitario { height: 77px; }
-.ilogo-band--cover .ilogo-band__img--relas { height: 83px; }
-.ilogo-band--cover .ilogo-band__img--esca { height: 96px; }
-.ilogo-band--cover .ilogo-band__img--violencia-genero { height: 66px; }
-.ilogo-band--cover .ilogo-band__img--rasselh { height: 77px; }
-@media (max-width: 640px) {
-  .ilogo-band--cover { gap: 1rem 1.25rem; padding-bottom: 1.75rem; }
-  .ilogo-band--cover .ilogo-band__img { max-width: 44%; }
-  .ilogo-band--cover .ilogo-band__img--consejeria { height: 64px; }
-  .ilogo-band--cover .ilogo-band__img--distrito-sanitario { height: 52px; }
-  .ilogo-band--cover .ilogo-band__img--relas { height: 56px; }
-  .ilogo-band--cover .ilogo-band__img--esca { height: 60px; }
-  .ilogo-band--cover .ilogo-band__img--violencia-genero { height: 44px; }
-  .ilogo-band--cover .ilogo-band__img--rasselh { height: 52px; }
+.ilogo-band--cover .ilogo-band__img {
+  flex: 0 0 auto;
+  height: var(--ilogo-cover-height, 80px);
+  width: auto;
+  max-width: min(100%, 280px);
+  object-fit: contain;
+}
+@media (max-width: 700px) {
+  .ilogo-band--cover { gap: 8px 12px; }
+  .ilogo-band--cover .ilogo-band__img {
+    height: calc(var(--ilogo-cover-height, 80px) * .8);
+    max-width: 100%;
+  }
+  .ilogo-band--cover .ilogo-band__label { white-space: normal; max-width: 100%; }
 }
 
 /* ===== Identidad COMPÁS: botones secundarios (herencia del histórico) =====

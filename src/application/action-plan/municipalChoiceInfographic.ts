@@ -61,8 +61,8 @@ export function municipalChoiceInfographicHtml(municipalityName: string, profile
   parts.push(`<div style="width:180px;height:3px;background:${C.gradient};margin:10px 0 12px"></div>`);
   parts.push(`<div style="font-size:15px;line-height:1.5;color:${C.muted};max-width:62ch">Estos son los principales resultados del Perfil de Salud Local. Con ellos te preguntamos qué líneas y objetivos debe trabajar el Plan de Acción.</div>`);
   if (logos.length) {
-    parts.push(`<div style="margin:18px 0 4px">${logos.map(logo =>
-      `<img src="${esc(logoBaseUrl + logo.file)}" alt="${esc(logo.label)}" style="height:${logo.id === "esca" ? 56 : 40}px;width:auto;max-width:100%;margin:0 14px 10px 0;vertical-align:middle">`).join("")}</div>`);
+    parts.push(`<div aria-label="Logotipos institucionales y de programas" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 18px;margin:18px 0 4px">${logos.map(logo =>
+      `<img src="${esc(logoBaseUrl + logo.file)}" alt="${esc(logo.label)}" style="height:${logo.coverHeight}px;width:auto;max-width:100%;flex:0 0 auto;object-fit:contain;vertical-align:middle">`).join("")}</div>`);
   }
   if (!profile) {
     parts.push(`<p style="margin:20px 0 0;color:${C.muted}">El Perfil de Salud Local no está disponible.</p>`);

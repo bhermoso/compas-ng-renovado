@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { LOGO_REGISTRY, type LogoEntry } from "../../domain/branding/logoRegistry";
 
 interface Props {
@@ -16,13 +17,15 @@ export function InstitutionalLogoBand({ ids, variant = "default" }: Props) {
   if (entries.length === 0) return null;
 
   return (
-    <div className={variant === "cover" ? "ilogo-band ilogo-band--cover" : "ilogo-band"}>
+    <div className={variant === "cover" ? "ilogo-band ilogo-band--cover" : "ilogo-band"} role="group" aria-label="Logotipos institucionales y de programas">
       {entries.map((logo) =>
         logo.authorization === "CONFIRMADA" ? (
           <img
             key={logo.id}
             src={`${import.meta.env.BASE_URL}branding/${logo.file}`}
             alt={logo.label}
+            title={logo.label}
+            style={variant === "cover" ? { "--ilogo-cover-height": `${logo.coverHeight}px` } as CSSProperties : undefined}
             className={`ilogo-band__img ilogo-band__img--${logo.id}`}
           />
         ) : (
