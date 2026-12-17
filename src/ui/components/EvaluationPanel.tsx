@@ -3,6 +3,7 @@ import type { PlanDocument } from "../../domain/action-plan-catalog/PlanDocument
 import type { IndicatorWorksheet, MeasuredValue } from "../../domain/action-plan-catalog/IndicatorWorksheet";
 import type { AgendaActuation } from "../../domain/agenda/AgendaActuation";
 import { DocumentModelViewer } from "./PSLCArtifactViewer";
+import { CompactDashboard } from "./CompactDashboard";
 import { downloadInitialLocalHealthPlan } from "../../application/health-plan/downloadInitialLocalHealthPlan";
 import {
   EVALUATION_MOMENT_LABELS, INDICATOR_EVALUATION_STATUS_LABELS,
@@ -109,6 +110,7 @@ export function EvaluationPanel({ municipalityId, municipalityName, validatedPla
       COMPÁS calcula la diferencia con la línea base; el estado de cada indicador y la lectura de cada objetivo son del equipo técnico.
       No se evalúan actuaciones ni se reparte el cambio entre ellas.</p>
 
+    {plan && <CompactDashboard plan={plan} worksheets={worksheets} rounds={rounds} municipalityName={municipalityName} />}
     {own.length > 0 && <label className="evaluation-panel__select">Evaluación
       <select value={activeId ?? ""} onChange={e => { setActiveId(e.target.value); setMessage(""); }}>
         {own.map(r => <option key={r.id} value={r.id}>{r.label} · corte {esDate(r.cutoffDate)} · {r.status === "validated" ? "validada" : "borrador"}</option>)}

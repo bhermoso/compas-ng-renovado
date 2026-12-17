@@ -212,6 +212,7 @@ import {
   ACTION_PLAN_CATALOG,
 } from "./domain/action-plan-catalog";
 import { ZagraProposalTree } from "./ui/components/ZagraProposalTree";
+import { CompactDashboard } from "./ui/components/CompactDashboard";
 import { ZagraPlanRegistration } from "./ui/components/ZagraPlanRegistration";
 import { ZAGRA_APPROVED_MODULE_IDS, isZagraApprovedPlan, zagraApprovedRows } from "./domain/action-plan-catalog/ZagraApprovedPlan";
 import { initialZagraSelection } from "./application/process/zagraMeetingPresentation";
@@ -4806,6 +4807,7 @@ export default function App() {
             </> },
             { id: "resultante", title: "Plan resultante", summary: municipality.id === "zagra" ? (zagraPlanRegistered ? "Plan aprobado · validación registrada" : "Plan aprobado · revisar marco y validar") : validated === 0 ? "Ninguna versión validada" : validated === 1 ? "1 versión validada" : `${validated} versiones validadas`, body: () => <>
               {municipality.id === "zagra" ? <>
+                {zagraPlanRegistered && <CompactDashboard plan={zagraPlanRegistered} worksheets={workspace.indicatorWorksheets} rounds={workspace.evaluationRounds} municipalityName={municipality.name} />}
                 <ZagraPlanRegistration key={zagraDecision?.id ?? "zagra-sin-decision"} decisionId={zagraDecision?.id} authorName={actorName()}
                   blockedReason={zagraValidationBlocked ?? (!documentWriteAllowed ? "Recupera el expediente compartido con permiso de edición." : undefined)}
                   registered={zagraPlanRegistered} worksheets={workspace.indicatorWorksheets ?? []} agendaActuations={workspace.agendaActuations ?? []}

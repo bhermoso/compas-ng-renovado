@@ -4,6 +4,8 @@ import type { GroupMotorDecisionContext } from "../../application/health-plan/co
 import { compileLocalHealthPlan } from "../../application/health-plan/compileLocalHealthPlan";
 import { downloadInitialLocalHealthPlan } from "../../application/health-plan/downloadInitialLocalHealthPlan";
 import { DocumentModelViewer } from "./PSLCArtifactViewer";
+import { CompactDashboard } from "./CompactDashboard";
+import { latestValidatedPlan } from "../../domain/action-plan-catalog/PlanDocument";
 
 /**
  * Plan Local de Salud (CONTRACT-LOCAL-HEALTH-PLAN-DOCUMENT v3.0): síntesis del Perfil,
@@ -35,6 +37,7 @@ export function InitialLocalHealthPlanPanel({ workspace, groupMotor }: {
   {current && <>
    <button type="button" disabled={busy} onClick={() => void download("docx")}>Descargar en Word</button>
    <button type="button" disabled={busy} onClick={() => void download("pdf")}>Descargar en PDF</button>
+   {(() => { const plan = latestValidatedPlan(workspace.validatedActionPlans ?? [],workspace.municipality.identity.id); return plan && <CompactDashboard plan={plan} worksheets={workspace.indicatorWorksheets} rounds={workspace.evaluationRounds} municipalityName={workspace.municipality.identity.name} />; })()}
    <DocumentModelViewer model={current} label="Plan Local de Salud" />
   </>}
   {error && <p role="alert">{error}</p>}

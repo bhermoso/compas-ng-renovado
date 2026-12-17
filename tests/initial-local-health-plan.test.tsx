@@ -493,6 +493,9 @@ describe("Plan Local de Salud v3.0: el documento oficial", () => {
   expect(json).not.toMatch(/Registro restablecido|texto original se perdió|Reunión prevista del Grupo Motor|Guion de 60 minutos/);
   const rows=r.document.sections.filter(s=>s.title.includes("Objetivo general") && s.table).flatMap(s=>s.table!.rows);
   expect(rows).toHaveLength(8);
+  const cmi=r.document.sections.find(s=>s.title==="Cuadro de mando integral");
+  expect(cmi?.table?.rows).toHaveLength(8);
+  expect(cmi?.table?.rows.every(row=>row[2]==="—"&&row[3]==="—")).toBe(true);
   for(const row of rows) {
    expect(row[4]).toBe("Primera medición antes de iniciar las actuaciones, guardada en la ficha");
    expect(row[5]).toBe("Al cierre de cada año del Plan");

@@ -32,6 +32,7 @@ import { RELAS_GOVERNANCE_TITLE, RELAS_GOVERNANCE_SECTIONS, RELAS_MANUAL } from 
 import { currentProfileApproval } from "../action-plan/municipalChoice";
 import { isZagraApprovedPlan } from "../../domain/action-plan-catalog/ZagraApprovedPlan";
 import { sortMilestones } from "../../domain/process/ProcessMilestone";
+import { buildCompactDashboard, DASHBOARD_TITLE, DASHBOARD_NOTE } from "../evaluation/compactDashboard";
 
 export const PLAN_PERIOD = "2027-2030";
 
@@ -222,7 +223,10 @@ export function compileLocalHealthPlan(
 
   // ── 5. El Plan de Acción ──────────────────────────────────────────────────
   const fw = plan.evaluationFramework;
-  sections.push(text("5. Plan de Acción y cuadro de mando integral", [...(planApprovalText ? [planApprovalText] : []), technicalPlanText, `El cuadro de mando integral presenta, para cada objetivo específico, su indicador, procedencia, fuente de medición, punto de partida y periodicidad. Las actuaciones que los desarrollan se recogen cada año en las agendas anuales (anexo A).`]));
+  sections.push(text("5. Plan de Acción y cuadro de mando integral", [...(planApprovalText ? [planApprovalText] : []), technicalPlanText, `El cuadro de mando integral resume todos los indicadores y sus resultados comparables; a continuación se detalla cada objetivo, indicador, procedencia, fuente de medición, punto de partida y periodicidad. Las actuaciones que los desarrollan se recogen cada año en las agendas anuales (anexo A).`]));
+  const dashboard = buildCompactDashboard(plan, workspace.indicatorWorksheets ?? [], workspace.evaluationRounds ?? [], generatedAt);
+  if (dashboard.rows.length) sections.push(table(DASHBOARD_TITLE, ["Línea y bloque", "Indicador", "Base", "Último valor", "Cambio", "Estado"],
+    dashboard.rows.map(r => [`${r.line} · ${r.block}`, `${r.code} · ${r.indicator}`, r.baseline, r.latest, r.change, r.state]), DASHBOARD_NOTE, 2, [dashboard.caption]));
   for (const line of lines) {
     const supports = lineConclusions(plan, line);
     sections.push(text(line.title, [
