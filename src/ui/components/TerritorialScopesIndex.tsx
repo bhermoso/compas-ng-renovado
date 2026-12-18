@@ -6,7 +6,7 @@ import {
 } from "../../domain/territory/granadaMetropolitanoDistrict";
 import {
   ALHAMA_MANCOMUNIDAD_LABEL, ALHAMA_MANCOMUNIDAD_OUTLINE, DISTRICT_MAP_LABEL_SIZE, DISTRICT_MAP_MUNICIPALITIES,
-  DISTRICT_MAP_OUTLINE, DISTRICT_MAP_VIEWBOX,
+  DISTRICT_MAP_OUTLINE, DISTRICT_MAP_VIEWBOX, GRANADA_CITY_DISTRICTS, GRANADA_CITY_DISTRICT_LABEL_SIZE,
 } from "../../domain/territory/granadaMetropolitanoMap";
 
 interface Scope { id: string; name: string }
@@ -105,6 +105,9 @@ export function DistrictMapDialog({ scopes, activeId, onSelect, onClose }: {
         <svg className="tsi__map" viewBox={DISTRICT_MAP_VIEWBOX} onMouseLeave={() => setHover(undefined)}>
           {onMap.map(p => <path key={"a" + p.ineCode} className={`tsi__area${p.mancomunidad ? " is-manc" : ""}${isOn(p) ? " is-on" : ""}`} d={p.d}
             onMouseEnter={() => setHover(p)} onClick={() => choose(p.scopeId)} />)}
+          {/* Distritos municipales de Granada capital (Geogranada): abren el expediente de Granada. */}
+          {available.has("granada") && GRANADA_CITY_DISTRICTS.map(d => <path key={"d" + d.name} className="tsi__distrito" d={d.d}
+            onMouseEnter={() => setHover(onMap.find(p => p.scopeId === "granada"))} onClick={() => choose("granada")}><title>{`Granada · distrito ${d.name}`}</title></path>)}
           <path className="tsi__manc" d={ALHAMA_MANCOMUNIDAD_OUTLINE} />
           <path className="tsi__outline" d={DISTRICT_MAP_OUTLINE} />
           {onMap.filter(p => p.leader).map(p => <line key={"l" + p.ineCode} className="tsi__leader" x1={p.x} y1={p.y} x2={p.lx} y2={p.ly - DISTRICT_MAP_LABEL_SIZE * 0.35} />)}
@@ -119,12 +122,14 @@ export function DistrictMapDialog({ scopes, activeId, onSelect, onClose }: {
               <text x={p.lx} y={p.ly} textAnchor={p.anchor} fontSize={DISTRICT_MAP_LABEL_SIZE}>{p.name}</text>
             </g>
           ))}
+          {available.has("granada") && GRANADA_CITY_DISTRICTS.map(d => <text key={"dt" + d.name} className="tsi__distrito-label" x={d.x} y={d.y + GRANADA_CITY_DISTRICT_LABEL_SIZE * 0.35}
+            textAnchor="middle" fontSize={GRANADA_CITY_DISTRICT_LABEL_SIZE}>{d.name}</text>)}
           <text className="tsi__manc-label" x={ALHAMA_MANCOMUNIDAD_LABEL.x} y={ALHAMA_MANCOMUNIDAD_LABEL.y} textAnchor="middle">Mancomunidad de {ALHAMA_MANCOMUNIDAD.name}</text>
         </svg>
         </div>
         <footer className="tsi__panel-foot">
           <span><span className="tsi__key is-relas" /> RELAS <span className="tsi__key" /> sin adhesión · línea discontinua: mancomunidad ({ALHAMA_MANCOMUNIDAD.members.length} municipios; ELA {ALHAMA_MANCOMUNIDAD.members.flatMap(m => m.localEntities ?? []).join(" y ")})</span>
-          <span>Fuentes: {DISTRICT_SOURCE}; contornos municipales IGN (CC BY 4.0).</span>
+          <span>Fuentes: {DISTRICT_SOURCE}; contornos municipales IGN (CC BY 4.0); distritos municipales de Granada: Ayuntamiento de Granada, IDE Geogranada (2004).</span>
         </footer>
       </div>
     </div>

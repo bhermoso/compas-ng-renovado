@@ -26,8 +26,9 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
   versión TopoJSON de es-atlas 0.6.0, en `granadaMetropolitanoMap.ts`, generado.
 - Segunda rectificación (18/12/2026, tarde): mapa pequeño arriba que abre un mapa grande flotante
   con el nombre de los 81 municipios (rótulos colocados sin solaparse al generar el mapa) y de la
-  mancomunidad; pulsar un municipio abre su expediente. Los distritos municipales de Granada capital
-  no se dibujan: su delimitación está en la IDE del Ayuntamiento (JMD) y no se ha podido descargar.
+  mancomunidad; pulsar un municipio abre su expediente. Granada capital se dibuja con sus 8 distritos
+  municipales: Ayuntamiento de Granada, IDE Geogranada, «Distritos municipales» (Shape de 2004, ED50
+  UTM 30N, pasado a WGS84 con Molodensky y simplificado); al pulsar un distrito se abre Granada.
 - Cuentas (18/12/2026): administradoras de COMPÁS en `compas_admins`: blas.hermoso@gmail.com (ya lo
   era) y blasr.hermoso.sspa@gmail.com (usuario de correo y contraseña, alta en la consola de
   Firebase). claudeps2027@gmail.com es la misma cuenta de Google que blasr.hermoso.sspa, renombrada;

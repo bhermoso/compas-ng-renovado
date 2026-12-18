@@ -68,3 +68,6 @@
 .tsi__place[aria-current="true"] circle { fill: var(--text-h); }
 .tsi__manc-label { font: italic 600 13px var(--sans); fill: var(--accent); paint-order: stroke; stroke: #fff; stroke-width: 3px; pointer-events: none; }
 .tsi__panel-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 6px 18px 10px; border-top: 1px solid var(--border); font-size: var(--fs-xs); color: var(--text); }
+.tsi__distrito { fill: #fff7e6; stroke: #d08a2c; stroke-width: .6; cursor: pointer; }
+.tsi__distrito:hover { fill: #fde7c2; }
+.tsi__distrito-label { font-family: var(--sans); font-style: italic; fill: #8a5a12; paint-order: stroke; stroke: #fff7e6; stroke-width: 2px; pointer-events: none; }

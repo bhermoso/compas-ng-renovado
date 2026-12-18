@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { ALHAMA_MANCOMUNIDAD, GRANADA_METROPOLITANO_MUNICIPALITIES } from "../src/domain/territory/granadaMetropolitanoDistrict";
 import { GRANADA_MUNICIPALITIES } from "../src/domain/territory/granadaMunicipalities";
 import { TerritorialScopesIndex } from "../src/ui/components/TerritorialScopesIndex";
-import { DISTRICT_MAP_MUNICIPALITIES } from "../src/domain/territory/granadaMetropolitanoMap";
+import { DISTRICT_MAP_MUNICIPALITIES, GRANADA_CITY_DISTRICTS } from "../src/domain/territory/granadaMetropolitanoMap";
 
 describe("Distrito Sanitario Granada Metropolitano", () => {
   it("reúne 73 municipios y la mancomunidad de Alhama de Granada con 8, todos con código INE del catálogo", () => {
@@ -40,5 +40,8 @@ describe("Distrito Sanitario Granada Metropolitano", () => {
   it("todo municipio del Distrito tiene contorno en el mapa", () => {
     const codes = new Set(DISTRICT_MAP_MUNICIPALITIES.map(m => m.ineCode));
     expect([...GRANADA_METROPOLITANO_MUNICIPALITIES, ...ALHAMA_MANCOMUNIDAD.members].every(m => codes.has(m.ineCode))).toBe(true);
+  });
+  it("Granada capital se dibuja con sus 8 distritos municipales", () => {
+    expect(GRANADA_CITY_DISTRICTS.map(d => d.name).sort()).toEqual(["Albaicín", "Beiro", "Centro", "Chana", "Genil", "Norte", "Ronda", "Zaidín"]);
   });
 });
