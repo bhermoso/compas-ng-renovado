@@ -10,6 +10,8 @@ import { createRoot } from 'react-dom/client';
 import { parseProfileStructure, prefillFromStructure } from '../../application/health-profile/profileStructure';
 import { profileStructureIssues } from '../../application/health-profile/profileMonitor';
 import { ProfileOriginalPdf, ProfileReader } from './ProfileReader';
+import { ProfileCompactView } from './ProfileCompactView';
+import { ProfileInfographic } from './ProfileInfographic';
 import { discardedPresentation } from '../../application/health-profile/profileChoices';
 import type { ExternalHealthProfile, ExternalProfileLibrary, ProfileAttachment, ProfileResult } from '../../domain/health-profile/ExternalHealthProfile';
 import type { LocalHealthProfileArtifact } from '../../domain/health-profile-artifact';
@@ -58,7 +60,7 @@ function emptyProfile(municipalityId: string): ExternalHealthProfile {
 }
 export function ExternalProfileDashboard({focusRequest,auditWorkspace,compact=false,municipalityId,municipalityName,library,snapshots,archiveRequest,maintenanceRequest,legacyProfiles=[],legacyText,authorName,onSave,onDirtyChange,incomingTerritorialRevision,onIncomingTerritorialRevisionConsumed,updaterMunicipalities,onRunProfileUpdates}: Props) {
  const [selectedId,setSelectedId]=useState(archiveRequest?.profileId ?? library.activeId);
- const [tab,setTab]=useState<'results'|'document'|'versions'|'updater'|null>(maintenanceRequest ? 'updater' : archiveRequest ? 'versions' : compact ? null : 'results');
+ const [tab,setTab]=useState<'results'|'document'|'compact'|'infographic'|'versions'|'updater'|null>(maintenanceRequest ? 'updater' : archiveRequest ? 'versions' : compact ? null : 'results');
  useEffect(()=>{if(maintenanceRequest)setTab('updater');},[maintenanceRequest]);
  // Una mención a C3 o R1 abre el documento vigente situado en esa pieza (CONTRACT-INTERNAL-LINKS).
  // La petición llega de fuera; el cambio de pestaña responde a ella.
@@ -141,6 +143,8 @@ export function ExternalProfileDashboard({focusRequest,auditWorkspace,compact=fa
  const files=library.attachments.filter(f=>selected?.attachmentIds.includes(f.id));
  const versionChecks=useMemo(()=>new Map(library.profiles.map(p=>[p.id,inspectStoredRevision(library,p.id,snapshots)])),[library,snapshots]);
  const selectedText=selected?.text;
+ /** Imprime solo el producto visible (compacto o infográfico). */
+ const printProduct=()=>{document.body.classList.add('pp-printing');const done=()=>{document.body.classList.remove('pp-printing');window.removeEventListener('afterprint',done);};window.addEventListener('afterprint',done);window.print();};
  const structure=useMemo(()=>selectedText ? parseProfileStructure(selectedText) : undefined,[selectedText]);
  // Estructura del Art. 16 quater y 17 ter: sin ella no se valida (15/12/2026).
  const structureIssues=selected?profileStructureIssues(parseProfileStructure(selected.text)):[];
@@ -295,6 +299,8 @@ export function ExternalProfileDashboard({focusRequest,auditWorkspace,compact=fa
  function patch(change:Partial<ExternalHealthProfile>){setDraft(p=>p?{...p,...change}:p);}
  const spaces = selected ? ([
   ['document','Documento completo', structure ? 'Lectura por apartados' : pdf ? 'PDF original adjunto' : 'Sin texto extraíble'],
+  ['compact','Perfil compacto', 'Indicadores, conclusiones y recomendaciones en tablas'],
+  ['infographic','Perfil infográfico', 'Lámina para presentar y difundir'],
   ['results','Perfil en datos', `${selected.results.length} indicadores · ${selected.id===library.activeId?'versión vigente':'revisión no vigente'}`],
   ['versions','Gestión y versiones', `${library.profiles.length} ${library.profiles.length===1?'versión':'versiones'} · ${selected.status==='validated'?'validada':'en revisión'}`],
   ...(onRunProfileUpdates ? [['updater','Actualizador de perfiles','Nuevas fuentes, en una revisión aparte'] as const] : []),
@@ -432,6 +438,8 @@ export function ExternalProfileDashboard({focusRequest,auditWorkspace,compact=fa
      </div>
    </div>}
 
+   {tab==='compact'&&<main className="ep-main ep-main--profile"><ProfileCompactView profile={selected} {...(structure ? {structure} : {})} municipalityName={municipalityName} omitted={omitted} onPrint={printProduct}/></main>}
+   {tab==='infographic'&&<main className="ep-main ep-main--profile"><ProfileInfographic profile={selected} {...(structure ? {structure} : {})} municipalityName={municipalityName} omitted={omitted} onPrint={printProduct}/></main>}
    {tab==='results'&&<main className="ep-main ep-main--profile">
     {custody?.distinctOriginal&&<p className="ep-review-flags" role="note"><strong>Original anterior a esta revisión.</strong> Los archivos adjuntos identifican la versión {custody.attachmentVersions.join(", ")}; la lectura actual corresponde a la revisión {custody.currentVersion}. El original no incorpora las transformaciones posteriores.</p>}
      {numericConflicts.map(c=><p className="ep-review-flags" role="alert" key={c.section}><strong>Incoherencia documental por cotejar.</strong> La tabla de la sección censal {c.section} presenta {c.displayed} como porcentaje exacto, mientras otro pasaje del Perfil dice que ese porcentaje no está publicado. No se modifica ninguna cifra automáticamente.</p>)}
