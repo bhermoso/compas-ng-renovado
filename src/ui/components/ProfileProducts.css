@@ -119,5 +119,6 @@
   .pp-table-wrap { overflow: visible; border: 0; }
   .pp-block, .pi-section { break-inside: avoid-page; }
   .pp-table tr, .pi-conclusions li, .pi-dot { break-inside: avoid; }
-  .pi-hero, .pi-section h3 span, .pp-table thead th, .pi-bars__fill,   @page { size: A4; margin: 12mm; }
+  .pi-hero, .pi-section h3 span, .pp-table thead th, .pi-bars__fill, .pi-dot__own, .pi-dot__gap { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  @page { size: A4; margin: 12mm; }
 }
