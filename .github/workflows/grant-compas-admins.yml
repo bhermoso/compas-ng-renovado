@@ -2,6 +2,7 @@ name: Grant COMPAS administrators
 
 # Alta de administradores generales de COMPÁS con la credencial de servicio del proyecto.
 # Se ejecuta a mano o al cambiar la lista de este archivo (decisión del responsable, 18/12/2026).
+# Administradoras: blas.hermoso, blasr.hermoso.sspa y claudeps2027 (misma cuenta de Google que blasr).
 on:
   workflow_dispatch:
   push:
@@ -13,6 +14,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 concurrency:
   group: compas-admins
@@ -40,12 +42,15 @@ jobs:
 
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v2
+        # Federación de identidad (18/12/2026): sin claves guardadas; solo este repositorio puede
+        # actuar como la cuenta de servicio compas-github-deploy (reglas, Firestore, Authentication).
         with:
-          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_COMPAS_98DD7 }}
+          workload_identity_provider: projects/453759873152/locations/global/workloadIdentityPools/github/providers/compas-repo
+          service_account: compas-github-deploy@compas-98dd7.iam.gserviceaccount.com
 
       - name: Grant administrators
         env:
           # Propietarias de COMPÁS (decisión del responsable, 18/12/2026). claudeps2027@gmail.com es
           # la misma cuenta de Google que blasr.hermoso.sspa@gmail.com, renombrada: un único usuario.
-          COMPAS_ADMINS: blasr.hermoso.sspa@gmail.com|claudeps2027@gmail.com;blas.hermoso@gmail.com
+          COMPAS_ADMINS: blas.hermoso@gmail.com;blasr.hermoso.sspa@gmail.com;claudeps2027@gmail.com
         run: node "$RUNNER_TEMP/admins/grant-compas-admins.mjs"
