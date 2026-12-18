@@ -105,10 +105,12 @@ export function figuresOf(slides: readonly Slide[]): Metric[] {
  * No usa datos de secciones ni comparaciones deducidas. Conserva periodo, unidad, fuente y cautela.
  * Omite lo que ya está en el guion (tarjetas, gráficos y barras de participación). */
 export function liveEvidence(profile: ExternalHealthProfile | undefined, municipalityId: string, municipalityName: string,
-  previous: readonly Slide[], presentedElsewhere: readonly Metric[]): Slide[] {
+  previous: readonly Slide[], presentedElsewhere: readonly Metric[],
+  /** Resultados que ya muestra otra lámina del guion aunque no sea comparable fila a fila (pirámide, Monitor). */
+  shownElsewhere: (r: ProfileResult) => boolean = () => false): Slide[] {
   if (!profile || profile.municipalityId !== municipalityId) return [];
   const earlier = [...previous.flatMap(slide => slide.type === "zagra-evidence" ? slide.metrics : []), ...presentedElsewhere];
-  const candidates = profile.results.filter(r => !alreadyPresented(r, earlier, municipalityName) && !/secci[oó]n|^(provincia|andaluc[ií]a|españa)$/i.test((r.scale ?? "").trim()) &&
+  const candidates = profile.results.filter(r => !shownElsewhere(r) && !alreadyPresented(r, earlier, municipalityName) && !/secci[oó]n|^(provincia|andaluc[ií]a|españa)$/i.test((r.scale ?? "").trim()) &&
     !!r.value && !!r.title && !!r.source && (r.chartValue !== undefined || parseSpanishNumber(r.value) !== undefined));
   const used = new Set<string>();
   const pages: Slide[] = [];
@@ -167,8 +169,8 @@ export function pendingDecisionsSlide(profile: ExternalHealthProfile | undefined
   if (!profile) notes.push("Incorporar el Perfil de Salud Local: sin Perfil vigente no hay priorización ni Plan.");
   else {
     const pending = pendingProposals(profile).length;
-    if (profile.status !== "validated") notes.push(`Validar técnicamente el ${profile.title}${pending ? `: ${pending} conclusiones y recomendaciones pendientes de elección del equipo técnico` : ""}.`);
-    else if (!approvedSessionDate) notes.push(`Aprobar en el Grupo Motor el ${profile.title}, ya validado técnicamente.`);
+    if (profile.status !== "validated") notes.push(`Validar técnicamente el Perfil vigente${pending ? `: quedan ${pending} conclusiones y recomendaciones por elegir el equipo técnico` : ""} (${profile.title}).`);
+    else if (!approvedSessionDate) notes.push(`Aprobar en el Grupo Motor el Perfil vigente, ya validado técnicamente (${profile.title}).`);
   }
   const d = state.groupMotorDecision;
   if (d) notes.push(d.stale

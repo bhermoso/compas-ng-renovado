@@ -14,6 +14,8 @@ const profile = {
     { id: "r1", title: "Renta neta media por persona", value: "11.200", unit: "€/persona/año", period: "2024", source: "INE · ADRH", comparisons: [{ label: "Granada", value: 13509 }] },
     { id: "r2", title: "Prevalencia de diabetes", value: "8,4", unit: "%", period: "2024", source: "BPS" },
     { id: "r3", title: "Población total", value: "20.952", unit: "habitantes", period: "2025", source: "INE", scale: "Atarfe" },
+    { id: "r4", title: "Población", value: "20.952", unit: "habitantes", period: "2025", source: "INE, Padrón municipal" },
+    { id: "r5", title: "IBSE total, 16 años o más", value: "61,0", unit: "puntos (0–100)", period: "2026", source: "Monitor de bienestar socioemocional Atarfe 2026 (REDCap)", topic: "Bienestar socioemocional" },
   ],
 } as never;
 const oldDeck: Slide[] = [
@@ -49,13 +51,15 @@ describe("Presentación del Grupo Motor de Atarfe según el modelo de Zagra", ()
     const evidence = slides.filter((s): s is Extract<Slide, { type: "zagra-evidence" }> => s.type === "zagra-evidence");
     const ids = evidence.flatMap(s => s.metrics.map(m => m.id));
     expect(ids).not.toContain("r3");
+    expect(ids).not.toContain("r4");
+    expect(ids).not.toContain("r5");
     expect(ids).toEqual(expect.arrayContaining(["r1", "r2"]));
     expect(evidence.every(s => s.municipality === "Atarfe")).toBe(true);
   });
   it("cierra con lo pendiente leído del expediente", () => {
     const last = slides.at(-1);
     if (last?.type !== "proposal-review") throw new Error("cierre ausente");
-    expect(last.notes.join(" ")).toContain("Validar técnicamente el Perfil de Salud Local de Atarfe · revisión 0.14.0");
+    expect(last.notes.join(" ")).toContain("Validar técnicamente el Perfil vigente: quedan 3 conclusiones y recomendaciones por elegir el equipo técnico (Perfil de Salud Local de Atarfe · revisión 0.14.0)");
     expect(last.notes.join(" ")).toContain("Confirmar o cambiar la decisión del Grupo Motor del 26/11/2026 (Bienestar emocional y salud mental)");
     expect(last.notes.join(" ")).toContain("tabla de correspondencias");
     expect(slides.some(s => s.type === "zagra-story" && s.title === "2 activos validados en Atarfe")).toBe(true);

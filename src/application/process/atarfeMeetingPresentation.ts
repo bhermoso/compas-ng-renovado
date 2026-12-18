@@ -10,7 +10,8 @@
  * expediente. La sesión no tiene fecha: no se inventa.
  */
 import type { Slide } from "./processPresentation";
-import type { ExternalHealthProfile } from "../../domain/health-profile/ExternalHealthProfile";
+import type { ExternalHealthProfile, ProfileResult } from "../../domain/health-profile/ExternalHealthProfile";
+import { parseSpanishNumber } from "./processPresentation";
 import {
   assetsSlide, figuresOf, liveEvidence, pendingDecisionsSlide, profileCard, profileSynthesis, shortDate, story,
   type MeetingDecisionState, type StoryCard,
@@ -62,9 +63,15 @@ export function atarfeMeetingSlides(slides: Slide[], profile?: ExternalHealthPro
   ];
   const participation: Slide[] = slides.filter(s => ["ibse", "tripyramid", "sample", "youth-coverage", "youth-ibse", "youth-factors"].includes(s.type) ||
     (s.type === "sections" && s.participation));
+  // La pirámide ya da la población total del Padrón 2025 y la lámina del Monitor, sus resultados:
+  // no se repiten como tarjetas del Perfil, aunque lleven otros comparadores.
+  const monitor = participation.some(s => s.type === "ibse");
+  const shownElsewhere = (r: ProfileResult) =>
+    (/^poblaci[oó]n( total)?$/i.test(r.title.trim()) && r.period.includes("2025") && (r.chartValue ?? parseSpanishNumber(r.value)) === ATARFE_POPULATION_2025.populationTotal) ||
+    (monitor && (/bienestar socioemocional/i.test(r.topic ?? "") || /\bIBSE\b|monitor de bienestar/i.test(r.title + " " + r.source)));
   return [
     ...opening,
-    ...liveEvidence(profile, "atarfe", "Atarfe", opening, figuresOf([...opening, ...participation])),
+    ...liveEvidence(profile, "atarfe", "Atarfe", opening, figuresOf([...opening, ...participation]), shownElsewhere),
     ...participation,
     ...assetsSlide("Atarfe", state.assets),
     ...profileSynthesis(profile, "atarfe"),

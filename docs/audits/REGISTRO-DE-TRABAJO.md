@@ -27,9 +27,10 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
   Perfil y elecciones pendientes, decisión del Grupo Motor del 26/11/2026 sobre otra revisión,
   tabla de correspondencias, Plan sin versión validada). La sesión no tiene fecha: «fecha por fijar».
 - La presentación antigua de Atarfe sigue disponible como archivo documental del proceso.
-- Comprobaciones: suite completa en verde (3445 pruebas, 2 omitidas), compilación correcta y lint
-  sin problemas nuevos (6 previos). Comprobación con el expediente real tras la publicación: ver la
-  entrada siguiente si se registra.
+- Comprobaciones: suite completa en verde, compilación correcta y lint sin problemas nuevos (6
+  previos). Comprobado con el expediente real de Atarfe en la versión publicada (72ba6ef): 22
+  diapositivas. La revisión detectó repeticiones (población total del Padrón 2025 y resultados del
+  Monitor proyectados también como tarjetas del Perfil), corregidas en el commit siguiente.
 - Pendiente: adaptar al modelo los demás expedientes; láminas narrativas propias de Atarfe
   («Lectura para la acción»), que redacta el equipo técnico y COMPÁS no genera.
 
