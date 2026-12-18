@@ -88,6 +88,7 @@ export function TerritorialScopesIndex({ scopes, activeId, onSelect }: {
               </div>
               <button type="button" className="tsi__close" onClick={() => setOpen(false)} autoFocus>Cerrar</button>
             </header>
+            <div className="tsi__scroll">
             <svg className="tsi__map" viewBox={DISTRICT_MAP_VIEWBOX} onMouseLeave={() => setHover(undefined)}>
               {onMap.map(p => <path key={"a" + p.ineCode} className={`tsi__area${p.mancomunidad ? " is-manc" : ""}${isOn(p) ? " is-on" : ""}`} d={p.d}
                 onMouseEnter={() => setHover(p)} onClick={() => choose(p.scopeId)} />)}
@@ -107,6 +108,7 @@ export function TerritorialScopesIndex({ scopes, activeId, onSelect }: {
               ))}
               <text className="tsi__manc-label" x={ALHAMA_MANCOMUNIDAD_LABEL.x} y={ALHAMA_MANCOMUNIDAD_LABEL.y} textAnchor="middle">Mancomunidad de {ALHAMA_MANCOMUNIDAD.name}</text>
             </svg>
+            </div>
             <footer className="tsi__panel-foot">
               <span><span className="tsi__key is-relas" /> RELAS <span className="tsi__key" /> sin adhesión · línea discontinua: mancomunidad ({ALHAMA_MANCOMUNIDAD.members.length} municipios; ELA {ALHAMA_MANCOMUNIDAD.members.flatMap(m => m.localEntities ?? []).join(" y ")})</span>
               <span>Fuentes: {DISTRICT_SOURCE}; contornos municipales IGN (CC BY 4.0).</span>
