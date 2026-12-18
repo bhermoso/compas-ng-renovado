@@ -29,7 +29,9 @@ const SHARED_BAND_SCOPE = ["portada", "header", "process-presentation", "municip
 export const LOGO_REGISTRY: LogoEntry[] = [
   {
     id: "consejeria",
-    label: "Consejería de Sanidad, Presidencia y Emergencias",
+    // Denominación vigente desde el Decreto del Presidente 9/2026, de 9 de julio. Imagen compuesta el 18/12/2026
+    // con la marca genérica del logo anterior y Noto Sans Medium, según el Manual de Identidad Corporativa.
+    label: "Consejería de Presidencia, Sanidad y Emergencias",
     owner: "Junta de Andalucía",
     kind: "institutional",
     file: "junta-andalucia-consejeria.jpg",

@@ -7,6 +7,14 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-18 · Logo de la Consejería: «Presidencia, Sanidad y Emergencias»
+
+**Hechos:** el Decreto del Presidente 9/2026, de 9 de julio (BOJA extraordinario 12, 09/07/2026), crea la Consejería de Presidencia, Sanidad y Emergencias; la cenefa mostraba «Sanidad, Presidencia y Emergencias». La web de identidad corporativa de la Junta no publica todavía el logo de la marca genérica con la denominación nueva (el kit de marca genérica es de abril de 2025). Se compone sobre el logo anterior: misma marca genérica y filete, texto en Noto Sans Medium al mismo cuerpo, interlínea y centrado. Rótulo del registro de logos actualizado.
+
+**Hipótesis:** si la Junta publica el archivo oficial, debe sustituir a esta composición. Las citas bibliográficas de documentos publicados con la denominación anterior (ESA 2030, PESMA-A) se conservan tal como se publicaron.
+
+**Lector de documentos (mismo día):** el tab del Informe abre con un acceso directo («Leer el Informe») que muestra el PDF dentro de COMPÁS y, en el Informe, el texto por apartados; en el archivo, «Leer» abre el documento y «Ficha» lleva a sus metadatos.
+
 ## 2026-12-18 · Plan Local de Salud más sintético; objetivo estratégico como meta
 
 **Decisiones del responsable (18/12/2026):** el objetivo estratégico es la meta a largo plazo y tiene que verse; la tabla «Indicadores del Perfil» del Plan Local de Salud sobra («paja»); las conclusiones y recomendaciones tienen que ser más sintéticas y visuales.
