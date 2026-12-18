@@ -424,6 +424,14 @@ metodológicas de cada producto. La fuente literal versionada se conserva en
 
 ## Identidad semántica e interfaz
 
+### CONTRACT-INTERNAL-LINKS
+**Estado:** VIGENTE (18/12/2026)
+
+Interoperabilidad interna: toda mención de un objeto del expediente (documentos, piezas del Perfil, piezas del Plan, ciclo) lleva a ese objeto, en su forma de lectura; todo salto se puede deshacer («Volver a …», volver arriba, cerrar); un objeto ausente lleva a incorporarlo.
+
+**Consumidores:** todo el código de interfaz y los documentos generados en pantalla, Word y PDF.
+**Relacionado con:** `CONTRACT-NAVIGATION`.
+
 ### CONTRACT-NAVIGATION
 **Estado:** VIGENTE
 
