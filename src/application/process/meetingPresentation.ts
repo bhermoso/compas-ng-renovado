@@ -93,6 +93,11 @@ function alreadyPresented(result: ProfileResult, earlier: readonly Metric[], mun
       Math.abs(ref.value - c.value) < 1e-8))
   );
 }
+function sameDatum(a: Metric, b: Metric): boolean {
+  if (a.period !== b.period || a.numeric === undefined || b.numeric === undefined || Math.abs(a.numeric - b.numeric) > 1e-8) return false;
+  const [few, many] = a.comparisons.length <= b.comparisons.length ? [a, b] : [b, a];
+  return few.comparisons.every(c => many.comparisons.some(o => Math.abs(o.value - c.value) < 1e-8));
+}
 /** Cifras de diapositivas que no son tarjetas de evidencia (comparación, pares, barras). */
 export function figuresOf(slides: readonly Slide[]): Metric[] {
   return slides.flatMap(slide =>
@@ -120,7 +125,13 @@ export function liveEvidence(profile: ExternalHealthProfile | undefined, municip
         Number(!!b.supportsConclusions?.length) - Number(!!a.supportsConclusions?.length) ||
         Number(!!(b.comparisons?.length || b.comparison)) - Number(!!(a.comparisons?.length || a.comparison)));
     // El guion proyecta una selección; la tabla completa permanece en el Perfil.
-    const selection = matched.slice(0, 4);
+    // Un mismo dato registrado dos veces en el Perfil (mismo periodo, valor y comparadores
+    // comunes, con otro rótulo o un comparador más) se proyecta una vez.
+    const selection: ProfileResult[] = [];
+    for (const r of matched) {
+      if (selection.length === 4) break;
+      if (![...pages.flatMap(p => p.type === "zagra-evidence" ? p.metrics : []), ...selection.map(fromResult)].some(m => sameDatum(m, fromResult(r)))) selection.push(r);
+    }
     selection.forEach(r => used.add(r.id));
     for (let i=0; i<selection.length; i+=2) pages.push({
       ...evidence("Perfil vigente · " + group.label, group.label + (selection.length > 2 ? " · " + (i/2+1) : ""),

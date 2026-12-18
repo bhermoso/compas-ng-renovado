@@ -83,3 +83,13 @@ describe("Presentación del Grupo Motor de Atarfe según el modelo de Zagra", ()
     expect(markup).not.toContain("Presentar el recorrido y la próxima reunión");
   });
 });
+
+it("proyecta una vez el mismo dato registrado dos veces en el Perfil", async () => {
+  const { liveEvidence } = await import("../src/application/process/meetingPresentation");
+  const twice = { municipalityId: "atarfe", title: "P", status: "review", findings: [], areas: [], results: [
+    { id: "m1", title: "Mediana de renta por unidad de consumo", value: "16.450", unit: "€", period: "2024", source: "INE", comparisons: [{ label: "Granada", value: 17150 }] },
+    { id: "m2", title: "Mediana de la renta por unidad de consumo", value: "16.450", unit: "euros", period: "2024", source: "INE", comparisons: [{ label: "Granada", value: 17150 }, { label: "España", value: 19950 }] },
+  ] } as never;
+  const ids = liveEvidence(twice, "atarfe", "Atarfe", [], []).flatMap(s => s.type === "zagra-evidence" ? s.metrics.map(m => m.id) : []);
+  expect(ids).toHaveLength(1);
+});
