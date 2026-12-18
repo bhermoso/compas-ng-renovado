@@ -22,7 +22,7 @@ import type { IndicatorWorksheet } from "../../domain/action-plan-catalog/Indica
 import { assessProfileValidation, type ProfileValidationCriterion } from "../../domain/quality/ProfileValidationCriterion";
 import type { PSLCDocumentModel, PSLCDocumentSection } from "../psl-c-export";
 import { activeExternalProfile } from "../health-profile/selectExternalProfile";
-import { parseProfileStructure, recommendationParts, type ProfileRecommendation } from "../health-profile/profileStructure";
+import { parseProfileStructure, recommendationParts } from "../health-profile/profileStructure";
 import { discardedPresentation, omitProposals, pendingProposals } from "../health-profile/profileChoices";
 import { profileAssetCapacity } from "../localiza-assets/profileAssetCapacity";
 import { STRATEGIC_REFERENCES } from "../strategic-reference-library";
@@ -47,10 +47,6 @@ const esDate = (iso: string) => {
 };
 const nf = (n: number) => n.toLocaleString("es-ES", { maximumFractionDigits: 2 });
 /** Une un encabezado y su texto con un solo signo de cierre («C1. Título. Texto»). */
-const join = (head: string, body?: string) => {
-  const h = head.trim().replace(/[.:]+$/, "");
-  return body?.trim() ? `${h}. ${body.trim()}` : `${h}.`;
-};
 const text = (title: string, paragraphs: string[], level: 1 | 2 = 1): PSLCDocumentSection => ({ title, level, paragraphs });
 const table = (title: string, headers: string[], rows: string[][], nota?: string, level: 1 | 2 = 2, paragraphs: string[] = []): PSLCDocumentSection =>
   ({ title, level, paragraphs, kind: "table", table: { headers, rows, ...(nota ? { nota } : {}) } });
@@ -133,7 +129,7 @@ export function compileLocalHealthPlan(
   pending.push("Presentación institucional");
 
   // ── 1. El Plan de un vistazo ──────────────────────────────────────────────
-  const glance = [...(zagraApproved ? [{ texto: `Objetivo estratégico. ${ZAGRA_STRATEGIC_OBJECTIVE}`, destacado: true }] : []),
+  const glance = [...(zagraApproved ? [{ texto: `Meta del Plan (objetivo estratégico). ${ZAGRA_STRATEGIC_OBJECTIVE}`, destacado: true }] : []),
     ...lines.map(l => ({ texto: l.strategicObjective ? `${l.title}. ${l.strategicObjective}` : l.title, destacado: true }))];
   sections.push(cards("1. El Plan de un vistazo", [
     ...glance,
@@ -153,21 +149,7 @@ export function compileLocalHealthPlan(
   if (structure.keyFigures.length) {
     sections.push(cards("Cifras clave", structure.keyFigures.map(f => ({ texto: `${f.value}${f.unit ? " " + f.unit : ""} · ${f.sentence}${f.citation ? ` (${f.citation})` : ""}`, destacado: true }))));
   }
-  const results = (profile.results ?? []).filter(r => r.value?.trim() && (!r.scale || /municipio/i.test(r.scale) || r.scale.trim().toLocaleLowerCase("es") === name.trim().toLocaleLowerCase("es")));
-  if (results.length) {
-    const byTopic = new Map<string, typeof results>();
-    for (const r of results) { const t = r.topic?.trim() || "Otros indicadores"; byTopic.set(t, [...(byTopic.get(t) ?? []), r]); }
-    sections.push(table("Indicadores del Perfil", ["Ámbito", "Indicador", "Valor", "Periodo", "Fuente y comparación"],
-      [...byTopic.entries()].flatMap(([topic, rs]) => {
-        // Priorizar los indicadores vinculados expresamente con las conclusiones y los comparables.
-        const ranked = [...rs].sort((a, b) => Number(!!b.supportsConclusions?.length) - Number(!!a.supportsConclusions?.length) ||
-          Number(!!(b.comparisons?.length || b.comparison)) - Number(!!(a.comparisons?.length || a.comparison)));
-        const chosen = ranked.slice(0, 4);
-        return chosen.map((r, i) => [i === 0 ? topic : "", r.title, `${r.value}${r.unit ? " " + r.unit : ""}`, r.period,
-          [r.source, ...(r.comparisons ?? (r.comparison ? [r.comparison] : [])).map(c => `${c.label}: ${nf(c.value)}${r.unit ? " " + r.unit : ""}`), r.caution].filter(Boolean).join(" · ")]);
-      }),
-      "Síntesis de los resultados municipales del Perfil vigente, priorizando sus vínculos explícitos con las conclusiones y sus comparaciones. Se conserva el periodo de cada cifra; datos de distintos años no son intercambiables. El panel íntegro se publica con el Perfil."));
-  }
+  // La tabla «Indicadores del Perfil» se retiró (18/12/2026): repetía las cifras clave y el Perfil, que se publica aparte.
   const assets = profileAssetCapacity(workspace);
   sections.push(text("Activos para la salud", [
     assets.localizaDocuments.length
@@ -184,24 +166,19 @@ export function compileLocalHealthPlan(
   // ── 3. Qué concluye y qué recomienda el Perfil ────────────────────────────
   if (undecided.length) pending.push(`Elección del equipo técnico: ${undecided.length} propuestas del Perfil sin resolver`);
   const mark = (id: string) => labelled.has(id) ? " [Descartada por el equipo técnico]" : "";
+  // Síntesis visual (decisión del responsable, 18/12/2026): solo los enunciados, en tarjetas; el desarrollo está en el Perfil.
   sections.push(text("3. Qué concluye y qué recomienda el Perfil", [
-    ...structure.overallReading.slice(0, 1),
-    ...(undecided.length ? [`El equipo técnico aún no ha resuelto ${undecided.length} propuestas del Perfil: el documento las recoge todas hasta que lo haga.`] : []),
+    `${structure.conclusions.length} conclusiones y ${structure.recommendations.length} recomendaciones, aceptadas con el Perfil validado. Su desarrollo y su evidencia están en el Perfil.`,
   ]));
+  const headline = (id: string, title: string) => `${/^[CR]\d+\b/.test(title) ? title : `${id}. ${title}`}${mark(id)}`;
   if (structure.conclusions.length) {
-    sections.push(text("Conclusiones", structure.conclusions.map(c => {
-      const head = /^[CR]\d+\b/.test(c.title) ? c.title : `${c.id}. ${c.title}`;
-      return join(`${head}${mark(c.id)}`, c.body[0]);
-    }), 2));
+    sections.push(cards("Conclusiones", structure.conclusions.map(c => ({ texto: headline(c.id, c.title), destacado: true }))));
   }
-  const byType = new Map<string, ProfileRecommendation[]>();
-  for (const r of structure.recommendations) byType.set(r.type ?? "Recomendaciones", [...(byType.get(r.type ?? "Recomendaciones") ?? []), r]);
-  for (const [type, recs] of byType) {
-    sections.push(text(type === "Recomendaciones" ? "Recomendaciones" : `Recomendaciones · ${type}`, recs.map(r => {
+  if (structure.recommendations.length) {
+    sections.push(cards("Recomendaciones", structure.recommendations.map(r => {
       const parts = recommendationParts(r);
-      const head = parts.title ? (/^[CR]\d+\b/.test(parts.title) ? parts.title : `${r.id}. ${parts.title}`) : r.id;
-      return join(`${head}${mark(r.id)}`, parts.body);
-    }), 2));
+      return { texto: `${r.type ? `${r.type} · ` : ""}${parts.title ? headline(r.id, parts.title) : r.id}` };
+    })));
   }
 
   // ── 4. Qué hemos priorizado ───────────────────────────────────────────────

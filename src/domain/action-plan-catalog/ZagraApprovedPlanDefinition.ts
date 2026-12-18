@@ -41,7 +41,7 @@ function block(line: string, title: string, generalId: string, basis: string, ob
  * Orienta, no se mide: no tiene indicador propio. Redacción propia de COMPÁS (decisión del responsable, 18/12/2026).
  */
 export const ZAGRA_STRATEGIC_OBJECTIVE = "Mejorar el bienestar emocional, las relaciones sociales y la autonomía de la población de Zagra a lo largo del envejecimiento, apoyándose en los activos para la salud del municipio y en su recomendación desde los servicios sanitarios y comunitarios.";
-export const ZAGRA_STRATEGIC_NOTE = "Objetivo de orientación que cubre las dos líneas; no tiene indicador propio. Se mide a través de los ocho objetivos específicos.";
+export const ZAGRA_STRATEGIC_NOTE = "Meta a largo plazo del Plan: el desafío al que contribuyen las dos líneas. No tiene indicador propio; avanza con el cumplimiento de los ocho objetivos específicos.";
 
 /** Estructura literal aprobada por el Grupo Motor el 17/12/2026. Única definición compartida por presentación, árbol y registro técnico. */
 export const ZAGRA_PROPOSAL_BLOCKS: readonly Block[] = [

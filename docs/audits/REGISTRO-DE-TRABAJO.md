@@ -7,6 +7,17 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-18 · Plan Local de Salud más sintético; objetivo estratégico como meta
+
+**Decisiones del responsable (18/12/2026):** el objetivo estratégico es la meta a largo plazo y tiene que verse; la tabla «Indicadores del Perfil» del Plan Local de Salud sobra («paja»); las conclusiones y recomendaciones tienen que ser más sintéticas y visuales.
+
+**Hechos:**
+- Se retira del Plan Local de Salud la tabla «Indicadores del Perfil» (repetía las cifras clave; el panel completo está en el Perfil).
+- Apartado 3 del Plan Local de Salud: conclusiones y recomendaciones en tarjetas, solo con sus enunciados (el tipo de recomendación delante); una línea remite al Perfil para el desarrollo y la evidencia.
+- Objetivo estratégico de Zagra: «meta del Plan a largo plazo». Encabeza la diapositiva del mapa del Plan como título, en banda propia, y tiene más tamaño en el árbol. En el Plan de un vistazo figura como «Meta del Plan».
+
+**Pendiente:** el tono de los textos del Perfil («menos complacientes») es redacción del Perfil; COMPÁS no la reescribe al mostrarla. Se cambia en una revisión nueva del Perfil (Actualizador).
+
 ## 2026-12-18 · Zagra: objetivo estratégico del Plan de Acción
 
 **Decisión del responsable:** el Plan de Zagra necesita un objetivo estratégico que cubra las dos líneas, sus cuatro objetivos generales y sus ocho específicos. No es un objetivo que haya que cumplir: redacción libre, precisa y que cubra ambas líneas. La estructura aprobada el 17/12 no cambia.

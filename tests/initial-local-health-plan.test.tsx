@@ -488,8 +488,9 @@ describe("Plan Local de Salud v3.0: el documento oficial", () => {
   expect(json).toContain("Plan de Acción aprobado por el Grupo Motor de Zagra en sesión del 17/12/2026");
   expect(json).toContain("Perfil aprobado por el Grupo Motor en sesión del 17/12/2026");
   expect(json).toContain("Acuerdo de colaboración");
-  expect(json).toContain("Indicador epidemiológico");
-  expect(json).toContain("Distrito: 15 %");
+  // La tabla «Indicadores del Perfil» se retiró del PLS (18/12/2026): el panel está en el Perfil.
+  expect(json).not.toContain("Indicadores del Perfil");
+  expect(json).toContain("Meta del Plan (objetivo estratégico)");
   expect(json).not.toMatch(/Registro restablecido|texto original se perdió|Reunión prevista del Grupo Motor|Guion de 60 minutos/);
   const rows=r.document.sections.filter(s=>s.title.includes("Objetivo general") && s.table).flatMap(s=>s.table!.rows);
   expect(rows).toHaveLength(8);

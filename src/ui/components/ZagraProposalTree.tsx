@@ -24,7 +24,7 @@ export function ZagraProposalTree({ selection: draftSelection, onChange, confirm
     </header>
     <div className="zpt__stats" aria-label="Estructura de la propuesta"><span><b>1</b> objetivo estratégico</span><span><b>{ZAGRA_PROPOSAL_LINES.length}</b> líneas</span><span><b>{generals.length}</b> objetivos generales</span><span><b>{specifics.filter(item => selection.has(item.code)).length}/{specifics.length}</b> específicos seleccionados</span><span><b>{specifics.filter(item => item.indicator).length}</b> indicadores oficiales</span></div>
     <p className="zpt__note">{confirmed ? (registered ? "Acuerdo del Grupo Motor del 17/12/2026 registrado y validado técnicamente. Pendiente incorporar el acta. La selección aprobada no se modifica aquí." : "Acuerdo confirmado del Grupo Motor del 17/12/2026. Pendientes el registro formal en COMPÁS y la incorporación del acta. La selección aprobada no se modifica aquí.") : "Propuesta técnica pendiente de acuerdo. Las marcas son de trabajo: no modifican el Plan registrado."} Los enunciados reproducen literalmente sus marcos de procedencia; su aplicación se limita a Zagra.</p>
-    <div className="zpt__strategic"><span className="zpt__level">Objetivo estratégico</span><strong>{ZAGRA_STRATEGIC_OBJECTIVE}</strong><small>{ZAGRA_STRATEGIC_NOTE}</small></div>
+    <div className="zpt__strategic"><span className="zpt__level">Objetivo estratégico · meta del Plan</span><strong>{ZAGRA_STRATEGIC_OBJECTIVE}</strong><small>{ZAGRA_STRATEGIC_NOTE}</small></div>
     {ZAGRA_PROPOSAL_LINES.map((line, li) => <details className="zpt__line" key={line.line} open>
       <summary><span className="zpt__level">Línea {li + 1}</span><strong>{line.line}</strong></summary>
       <div className="zpt__branches">
