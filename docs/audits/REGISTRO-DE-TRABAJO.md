@@ -31,8 +31,8 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 - Cuentas (18/12/2026): administradoras de COMPÁS en `compas_admins`: blas.hermoso@gmail.com (ya lo
   era) y blasr.hermoso.sspa@gmail.com (usuario de correo y contraseña, alta en la consola de
   Firebase). claudeps2027@gmail.com es la misma cuenta de Google que blasr.hermoso.sspa, renombrada;
-  en Authentication es otro usuario (proveedor Google), sin permisos; se conserva por decisión del
-  responsable. El secreto FIREBASE_SERVICE_ACCOUNT_COMPAS_98DD7 no existe en el repositorio: el
+  en Authentication es otro usuario (proveedor Google); por decisión del responsable, también
+  administradora (`compas_admins/NjZCQ9cw…`, mismos permisos). El secreto FIREBASE_SERVICE_ACCOUNT_COMPAS_98DD7 no existe en el repositorio: el
   despliegue automático de `firestore.rules` falla desde el 19/10/2026 (comprobar qué reglas están
   publicadas). `grant-compas-admins.yml` queda sin efecto mientras falte ese secreto.
 - Pendiente: la cobertura ESCA por UGC (`escaCoverage.ts`) solo conoce los ámbitos anteriores.
