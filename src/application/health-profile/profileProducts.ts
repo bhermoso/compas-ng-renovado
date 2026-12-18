@@ -62,7 +62,13 @@ export function shortSource(r: ProfileResult): string {
 /** Filas por dominio, sin duplicados, con las cautelas como notas numeradas. */
 export function productDomains(results: ProfileResult[]): { domains: ProductDomain[]; notes: string[] } {
   const kept: ProfileResult[] = [];
-  for (const r of results) if (r.value?.trim() && !kept.some(k => sameDatum(k, r))) kept.push(r);
+  for (const r of results) {
+    if (!r.value?.trim()) continue;
+    const i = kept.findIndex(k => sameDatum(k, r));
+    // Del mismo dato se conserva el registro con más comparadores publicados.
+    if (i < 0) kept.push(r);
+    else if (comparatorsOf(r).length > comparatorsOf(kept[i]).length) kept[i] = r;
+  }
   const notes: string[] = [];
   const noteOf = (caution: string) => {
     const c = caution.trim();

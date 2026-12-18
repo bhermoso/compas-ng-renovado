@@ -17,17 +17,20 @@ const TYPES = [
 function DotRow({ r, municipalityName }: { r: ProfileResult; municipalityName: string }) {
   const own = plotValue(r)!;
   const comps = comparatorsOf(r).map(c => ({ ...c, mark: GEO_MARK[GEO_COLUMNS.find(g => g.match.test(c.label))?.id ?? ""] ?? "·" }));
-  const max = Math.max(own, ...comps.map(c => c.value)) * 1.12 || 1;
-  const x = (v: number) => 4 + (v / max) * 92;
+  // Escala propia de la fila, ajustada al rango de valores (gráfico de puntos: no exige origen en cero).
+  const values = [own, ...comps.map(c => c.value)];
+  const hi = Math.max(...values), lo0 = Math.min(...values);
+  const span = hi - lo0 || Math.abs(hi) || 1;
+  const lo = Math.max(0, lo0 - span * 0.7), top = hi + span * 0.25;
+  const x = (v: number) => `${6 + ((v - lo) / (top - lo)) * 88}%`;
   return <div className="pi-dot">
     <p className="pi-dot__label">{r.title}<small> · {r.period}</small></p>
-    <svg viewBox="0 0 100 14" preserveAspectRatio="none" className="pi-dot__svg" role="img"
+    <div className="pi-dot__track" role="img"
       aria-label={`${r.title}: ${municipalityName} ${r.value} ${unitOf(r.unit)}; ${comps.map(c => `${c.label} ${formatComparisonValue(c.value)}`).join("; ")}`}>
-      <line x1="4" x2="96" y1="7" y2="7" className="pi-dot__axis" />
-      {comps.map(c => <line key={c.label} x1={x(Math.min(own, c.value))} x2={x(Math.max(own, c.value))} y1="7" y2="7" className="pi-dot__gap" />)}
-      {comps.map(c => <circle key={c.label} cx={x(c.value)} cy="7" r="2.1" className="pi-dot__comp" vectorEffect="non-scaling-stroke" />)}
-      <circle cx={x(own)} cy="7" r="2.8" className="pi-dot__own" />
-    </svg>
+      {comps.map(c => <span key={`g-${c.label}`} className="pi-dot__gap" style={{ left: x(Math.min(own, c.value)), width: `calc(${x(Math.max(own, c.value))} - ${x(Math.min(own, c.value))})` }} />)}
+      {comps.map(c => <span key={c.label} className="pi-dot__comp" style={{ left: x(c.value) }}>{c.mark}</span>)}
+      <span className="pi-dot__own" style={{ left: x(own) }} />
+    </div>
     <p className="pi-dot__values"><b>{r.value} {unitOf(r.unit)}</b>{comps.map(c => <span key={c.label}><i>{c.mark}</i> {formatComparisonValue(c.value)}</span>)}</p>
   </div>;
 }
