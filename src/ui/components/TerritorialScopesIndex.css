@@ -1,40 +1,32 @@
-/* Índice de ámbitos de la portada: discreto, siempre visible, sin ocupar la pantalla. */
+/* Ámbitos en la portada: arriba, sobre el mapa del Distrito, un botón pequeño por municipio (18/12/2026). */
 .tsi {
   box-sizing: border-box;
-  width: 100%;
-  padding: 10px 40px 14px;
-  border-top: 1px solid var(--border);
-  color: var(--text);
-  text-align: left;
-}
-.tsi__head {
-  margin: 0 0 4px;
-  font-size: var(--fs-xs);
-  letter-spacing: .02em;
-}
-.tsi__head strong { color: var(--text-h); font-weight: 600; }
-.tsi__legend { color: var(--accent); }
-.tsi__list {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 2px;
-  margin: 0 0 8px;
-  padding: 0;
-  list-style: none;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 6px 40px;
+  border-bottom: 1px solid var(--border);
 }
-.tsi__list li:not(:last-child)::after { content: "·"; margin-left: 2px; color: var(--border); }
-.tsi__scope {
-  padding: 1px 3px;
-  border: 0;
-  border-radius: 3px;
-  background: none;
-  color: var(--text);
-  font: inherit;
-  font-size: var(--fs-sm);
-  cursor: pointer;
-}
-.tsi__scope.is-relas { color: var(--accent); }
-.tsi__scope small { font-size: var(--fs-xs); color: var(--text); }
-.tsi__scope:hover, .tsi__scope:focus-visible { background: var(--accent-bg); text-decoration: underline; }
-.tsi__scope.is-active { color: var(--text-h); font-weight: 600; background: var(--accent-bg); }
-.tsi__source { margin: 0; font-size: var(--fs-xs); }
+.tsi__map { flex: 0 0 auto; width: 190px; height: auto; overflow: visible; }
+.tsi__area { fill: #f1f5f9; stroke: #d6dee8; stroke-width: .6; cursor: pointer; }
+.tsi__area:hover, .tsi__area.is-active { fill: var(--accent-bg); }
+.tsi__outline { fill: none; stroke: var(--accent-border); stroke-width: 1.2; pointer-events: none; }
+.tsi__manc { fill: none; stroke: var(--accent); stroke-width: 1; stroke-dasharray: 3 2; pointer-events: none; }
+.tsi__dot { cursor: pointer; outline: none; }
+.tsi__dot circle { fill: #94a3b8; stroke: #fff; stroke-width: .8; }
+.tsi__dot.is-relas circle { fill: var(--accent); }
+.tsi__dot circle.tsi__hit { fill: transparent; stroke: none; }
+.tsi__dot:hover circle:not(.tsi__hit), .tsi__dot:focus-visible circle:not(.tsi__hit) { r: 5px; }
+.tsi__dot.is-active circle:not(.tsi__hit) { fill: var(--text-h); r: 4.5px; }
+.tsi__label { font: 600 15px var(--sans); fill: var(--text-h); paint-order: stroke; stroke: #fff; stroke-width: 3px; pointer-events: none; }
+.tsi__side { min-width: 0; font-size: var(--fs-xs); color: var(--text); line-height: 1.4; }
+.tsi__side p { margin: 0 0 2px; }
+.tsi__caption { color: var(--text-h); font-weight: 600; }
+.tsi__info strong { color: var(--text-h); }
+.tsi__key { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; vertical-align: middle; }
+.tsi__key.is-relas { background: var(--accent); }
+.tsi__others { display: flex; flex-wrap: wrap; gap: 3px; }
+.tsi__scope { padding: 0 6px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; cursor: pointer; }
+.tsi__scope.is-active { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+.tsi__source { font-size: var(--fs-2xs); opacity: .8; }

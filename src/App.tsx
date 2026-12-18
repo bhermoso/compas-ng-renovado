@@ -4262,6 +4262,7 @@ export default function App() {
         {/* ── ① Inicio — Portada institucional de COMPÁS, en una sola pantalla */}
         {/* Portada y asistente en una columna: «main» es flexible en fila y los pondría lado a lado (13/12/2026). */}
         {view === "inicio" && <div className="home-inicio">
+        <TerritorialScopesIndex scopes={allMunicipalities} activeId={municipalityChosen ? municipality.id : undefined} onSelect={(id) => { handleChangeMunicipality(id); window.scrollTo({ top: 0, behavior: "auto" }); }} />
         <HomePortada onNavigate={(v) => setView(v)} municipality={{name:municipality.name, province:municipality.province, ineCode:municipality.ineCode}} onChangeMunicipality={() => setShowMunicipalitySelector(v => !v)} />
         {!awaitingSharedWorkspace && (() => {
           // El asistente nunca debe impedir que se abra la aplicación (13/12/2026).
@@ -4339,7 +4340,6 @@ export default function App() {
             }}
           />;
         })()}
-        <TerritorialScopesIndex scopes={allMunicipalities} activeId={municipalityChosen ? municipality.id : undefined} onSelect={(id) => { handleChangeMunicipality(id); window.scrollTo({ top: 0, behavior: "auto" }); }} />
         </div>}
 
         {/* ── ② Repositorio documental ─────────────────────── */}

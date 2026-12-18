@@ -19,8 +19,11 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 - El catálogo común pasa de 10 a 75 ámbitos: 73 municipios y la mancomunidad (los existentes conservan
   su identificador). El expediente de un ámbito nuevo se crea al abrirlo y llega a Firebase con el
   primer contenido guardado, como en el resto del catálogo.
-- Portada: índice de ámbitos al pie de Inicio, con el activo resaltado y los adheridos a RELAS en azul;
-  pulsar un ámbito abre su expediente.
+- Portada (rectificado por el responsable el mismo día): arriba, sobre el mapa del Distrito, un
+  pequeño botón por municipio en su lugar (azul, RELAS; gris, sin adhesión); el nombre y la
+  situación RELAS aparecen al señalarlo; los 8 de la mancomunidad abren su expediente común. Los
+  ámbitos fuera del Distrito (Prueba) van como botones junto al mapa. Contornos: IGN (CC BY 4.0),
+  versión TopoJSON de es-atlas 0.6.0, en `granadaMetropolitanoMap.ts`, generado.
 - Pendiente: la cobertura ESCA por UGC (`escaCoverage.ts`) solo conoce los ámbitos anteriores.
 
 
