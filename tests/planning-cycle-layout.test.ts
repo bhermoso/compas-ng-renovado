@@ -11,11 +11,11 @@ describe("Expediente local: estados compactos y accesibles", () => {
     expect(css).toContain(".lhpc--compact .lhpc__compact-summary");
     expect(css).toContain(".lhpc__compact-track");
   });
-  it("conserva las seis fases y sus notas sin botones de navegación duplicados", () => {
+  it("conserva las seis fases y sus notas; cada fase lleva a lo que resume (CONTRACT-INTERNAL-LINKS, 18/12/2026)", () => {
     expect(component).toContain("phases.map((phase)");
     expect(component).toContain("phase.statusLabel ?? STATUS_LABEL[phase.status]");
     expect(component).toContain("phase.note &&");
-    expect(component).not.toContain("onNavigate!(phase.navigateTo!)");
+    expect(component).toContain("onNavigate!(phase.navigateTo!)");
   });
   it("permite leer las fases completas en móvil", () => {
     expect(css).toContain(".lhpc__compact-phase-note");

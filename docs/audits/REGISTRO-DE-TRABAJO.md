@@ -7,6 +7,16 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-18 · Enlaces internos, primera aplicación (CONTRACT-INTERNAL-LINKS)
+
+**Hechos:**
+- Registro único de destinos (`src/ui/navigation/objectLinks.ts`) y componente `ObjectLink`; `openObject` en App resuelve cada objeto: Informe (lector), documento (lector), Perfil, pieza del Perfil (C*n*, R*n*: abre el documento vigente situado en ella y la resalta), Plan de acción (Plan resultante), decisión del Grupo Motor, Plan Local de Salud, Proceso, agendas y evaluación.
+- «Volver a …» restaura pantalla y posición de lectura; «Volver arriba» aparece cuando el inicio queda fuera de la vista. La pila se vacía al cambiar de ámbito.
+- Las fases del esquema de progreso de Inicio son enlaces: la fase 1 abre el Informe en el lector; la del Plan, el Plan resultante.
+- Las menciones C*n* y R*n* del Plan Local de Salud (pantalla) y del árbol del Plan de Zagra llevan a la pieza del Perfil.
+
+**Pendiente (inventario del §7 del contrato):** resto de menciones en Proceso, Priorización, Implantación y Evaluación; referencias cruzadas en Word y PDF.
+
 ## 2026-12-18 · Logo de la Consejería: «Presidencia, Sanidad y Emergencias»
 
 **Hechos:** el Decreto del Presidente 9/2026, de 9 de julio (BOJA extraordinario 12, 09/07/2026), crea la Consejería de Presidencia, Sanidad y Emergencias; la cenefa mostraba «Sanidad, Presidencia y Emergencias». La web de identidad corporativa de la Junta no publica todavía el logo de la marca genérica con la denominación nueva (el kit de marca genérica es de abril de 2025). Se compone sobre el logo anterior: misma marca genérica y filete, texto en Noto Sans Medium al mismo cuerpo, interlínea y centrado. Rótulo del registro de logos actualizado.

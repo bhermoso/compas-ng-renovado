@@ -1,6 +1,7 @@
 import type { LocalHealthProfileArtifact } from "../../domain/health-profile-artifact";
 import type { PSLCDocumentModel, PSLCDocumentSection } from "../../application/psl-c-export";
 import { buildPSLCDocumentModel } from "../../application/psl-c-export";
+import { LinkedProfileText } from "./ObjectLink";
 
 /**
  * PSLCArtifactViewer — visor institucional de SOLO LECTURA del artefacto
@@ -36,7 +37,7 @@ function StructuredBody({ section }: { section: PSLCDocumentSection }) {
                 (card.destacado ? " pslc-viewer__card--destacado" : "")
               }
             >
-              {card.texto}
+              <LinkedProfileText text={card.texto} />
             </p>
           ))}
         </div>
@@ -58,7 +59,7 @@ function StructuredBody({ section }: { section: PSLCDocumentSection }) {
               {table.rows.map((row, i) => (
                 <tr key={i}>
                   {row.map((cell, j) => (
-                    <td key={j}>{cell}</td>
+                    <td key={j}><LinkedProfileText text={cell} /></td>
                   ))}
                 </tr>
               ))}
@@ -139,7 +140,7 @@ export function DocumentModelViewer({ model, label = "Documento institucional PS
         <p className="panel-note">{model.subtitle}</p>
         <div className="pslc-viewer__meta">
           {model.portada.map((p, i) => (
-            <p key={i}>{p}</p>
+            <p key={i}><LinkedProfileText text={p} /></p>
           ))}
         </div>
       </header>
@@ -170,7 +171,7 @@ export function DocumentModelViewer({ model, label = "Documento institucional PS
           )}
           <StructuredBody section={section} />
           {section.paragraphs.map((p, j) => (
-            <p key={j}>{p}</p>
+            <p key={j}><LinkedProfileText text={p} /></p>
           ))}
         </section>
       ))}

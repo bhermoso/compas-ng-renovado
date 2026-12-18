@@ -238,8 +238,7 @@ export function LocalHealthPlanningCycle(props: LocalHealthPlanningCycleProps) {
   const completed = phases.filter((phase) => phase.status === "completed").length;
   const total = phases.length;
 
-  // Los estados del expediente son información, no una segunda navegación.
-  // La navegación operativa permanece exclusivamente en las pestañas de App.
+  // Cada fase lleva a lo que resume (CONTRACT-INTERNAL-LINKS §2, 18/12/2026).
   return (
     <details className="lhpc lhpc--compact" aria-label="Estado del expediente local de salud">
       <summary className="lhpc__compact-summary">
@@ -256,7 +255,9 @@ export function LocalHealthPlanningCycle(props: LocalHealthPlanningCycleProps) {
         <ol className="lhpc__compact-phases">
           {phases.map((phase) => (
             <li key={phase.id} className={`lhpc__compact-phase lhpc__compact-phase--${phase.status}`}>
-              <span className="lhpc__compact-phase-name">{phase.num}. {phase.label}</span>
+              {phase.navigateTo && props.onNavigate
+                ? <button type="button" className="lhpc__compact-phase-name lhpc__compact-phase-link" onClick={() => props.onNavigate!(phase.navigateTo!)}>{phase.num}. {phase.label}</button>
+                : <span className="lhpc__compact-phase-name">{phase.num}. {phase.label}</span>}
               <span className="lhpc__compact-phase-status">{phase.statusLabel ?? STATUS_LABEL[phase.status]}</span>
               {phase.note && <span className="lhpc__compact-phase-note">{phase.note}</span>}
             </li>

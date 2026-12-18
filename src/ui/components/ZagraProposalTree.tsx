@@ -1,6 +1,7 @@
 import { formatZagraSelection, initialZagraSelection, ZAGRA_PROPOSAL_LINES } from "../../application/process/zagraMeetingPresentation";
 import { ZAGRA_STRATEGIC_NOTE, ZAGRA_STRATEGIC_OBJECTIVE } from "../../domain/action-plan-catalog/ZagraApprovedPlanDefinition";
 import "./ZagraProposalTree.css";
+import { LinkedProfileText } from "./ObjectLink";
 import { ImplementationResources } from "./ImplementationResources";
 
 export function downloadZagraSelection(selection: ReadonlySet<string>, confirmed = false) {
@@ -30,7 +31,7 @@ export function ZagraProposalTree({ selection: draftSelection, onChange, confirm
       <div className="zpt__branches">
         {line.blocks.map((block, gi) => <details className="zpt__general" key={block.title} open>
           <summary><span className="zpt__level">Objetivo general {li + 1}.{gi + 1}</span><strong>{block.generalObjective}</strong></summary>
-          <div className="zpt__general-context"><b>Marco de procedencia:</b> {block.generalSource}<br/><b>Fundamento en el Perfil:</b> {block.basis}</div>
+          <div className="zpt__general-context"><b>Marco de procedencia:</b> {block.generalSource}<br/><b>Fundamento en el Perfil:</b> <LinkedProfileText text={block.basis} /></div>
           {block.title === "Soledad no deseada" && <ImplementationResources theme={block.title} />}
           <div className="zpt__objectives">
             {block.objectives.map((item, si) => <article className={`zpt__objective${selection.has(item.code) ? " is-selected" : ""}`} key={item.code}>

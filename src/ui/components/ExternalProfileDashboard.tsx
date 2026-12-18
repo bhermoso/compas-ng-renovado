@@ -25,6 +25,8 @@ import { validateProfileRevision, withdrawProfileValidation } from '../../applic
 import './ExternalProfileDashboard.css';
 
 interface Props {
+ /** Pieza del Perfil vigente a mostrar (C3, R1…); cada petición lleva un número nuevo. */
+ focusRequest?: { target: string; nonce: number };
  auditWorkspace?: import('../../domain/workspace').MunicipalityWorkspace;
  compact?: boolean;
  municipalityId: string;
@@ -54,10 +56,19 @@ function emptyProfile(municipalityId: string): ExternalHealthProfile {
  return {schema:'compas-external-profile/v1',id:crypto.randomUUID(),municipalityId,title:'',period:'',author:'',createdAt:new Date().toISOString(),
   status:'review',summary:'',text:'',results:[],findings:[],limitations:[],areas:[],attachmentIds:[]};
 }
-export function ExternalProfileDashboard({auditWorkspace,compact=false,municipalityId,municipalityName,library,snapshots,archiveRequest,maintenanceRequest,legacyProfiles=[],legacyText,authorName,onSave,onDirtyChange,incomingTerritorialRevision,onIncomingTerritorialRevisionConsumed,updaterMunicipalities,onRunProfileUpdates}: Props) {
+export function ExternalProfileDashboard({focusRequest,auditWorkspace,compact=false,municipalityId,municipalityName,library,snapshots,archiveRequest,maintenanceRequest,legacyProfiles=[],legacyText,authorName,onSave,onDirtyChange,incomingTerritorialRevision,onIncomingTerritorialRevisionConsumed,updaterMunicipalities,onRunProfileUpdates}: Props) {
  const [selectedId,setSelectedId]=useState(archiveRequest?.profileId ?? library.activeId);
  const [tab,setTab]=useState<'results'|'document'|'versions'|'updater'|null>(maintenanceRequest ? 'updater' : archiveRequest ? 'versions' : compact ? null : 'results');
  useEffect(()=>{if(maintenanceRequest)setTab('updater');},[maintenanceRequest]);
+ // Una mención a C3 o R1 abre el documento vigente situado en esa pieza (CONTRACT-INTERNAL-LINKS).
+ // La petición llega de fuera; el cambio de pestaña responde a ella.
+ // eslint-disable-next-line react-hooks/set-state-in-effect
+ useEffect(()=>{if(!focusRequest)return;setSelectedId(library.activeId);setTab('document');
+  let tries=0;const t=setInterval(()=>{const el=document.getElementById(`epr-${focusRequest.target}`);if(el||++tries>40){clearInterval(t);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('epr-focus');setTimeout(()=>el.classList.remove('epr-focus'),3000);}}},75);
+  return ()=>clearInterval(t);
+ // Cada petición se atiende una vez, por su número; la biblioteca no la repite.
+ // eslint-disable-next-line react-hooks/exhaustive-deps
+ },[focusRequest?.nonce]);
  const [draft,setDraft]=useState<ExternalHealthProfile>();
  const draftText = draft?.text;
  const [traceConclusionId, setTraceConclusionId] = useState('');

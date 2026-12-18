@@ -38,6 +38,8 @@ import { CompasCover, HomePortada, WorkspaceDisclosure } from "./ui/components/H
 import { EscaSupportPanel } from "./ui/components/EscaSupportPanel";
 import { ExpedienteArchive } from "./ui/components/ExpedienteArchive";
 import { DocumentReader } from "./ui/components/DocumentReader";
+import { NavigationReturn } from "./ui/components/NavigationReturn";
+import { ObjectLinkContext, type ObjectTarget } from "./ui/navigation/objectLinks";
 import { institutionalHealthReportTitle } from "./application/health-profile";
 import { StrategicReferenceLibrary } from "./ui/components/StrategicReferenceLibrary";
 import { CommonStrategicFramework } from "./ui/components/CommonStrategicFramework";
@@ -504,6 +506,8 @@ export default function App() {
   }, [view, focusGroupMotorDecision]);
   const [consultationTarget, setConsultationTarget] = useState<(PlanConsultationTarget & {municipalityId: string})>();
   const [profileArchiveRequest, setProfileArchiveRequest] = useState<{ municipalityId: string; profileId?: string }>();
+  /** Pieza del Perfil a la que lleva una mención (C3, R1…). */
+  const [profileFocusRequest, setProfileFocusRequest] = useState<{ target: string; nonce: number }>();
   /** Documento abierto en el lector (su archivo, no su ficha). */
   const [readerDocumentId, setReaderDocumentId] = useState<string>();
   const profileSaveInFlightRef = useRef(false);
@@ -517,10 +521,45 @@ export default function App() {
     if (profileDirtyRef.current && !window.confirm("Hay cambios sin guardar en el Perfil. ¿Descartarlos y continuar?")) return false;
     return !preparationDirtyRef.current || window.confirm("Hay cambios sin guardar en la propuesta de recogida. ¿Quieres descartarlos y continuar?");
   }
-  function setView(next: AppView) {
+  // Pila de vuelta (CONTRACT-INTERNAL-LINKS §3): cada salto guarda pantalla y posición de lectura.
+  const [backStack, setBackStack] = useState<{ view: AppView; scrollY: number }[]>([]);
+  function setView(next: AppView, options: { back?: boolean } = {}) {
     if (next === view || !canLeavePreparation()) return;
     if (next !== "psl") {setProfileArchiveRequest(undefined);setProfileMaintenanceRequest(undefined);}
+    if (!options.back) setBackStack(stack => [...stack.slice(-19), { view, scrollY: window.scrollY }]);
+    if (next !== "repositorio") setReaderDocumentId(undefined);
     setViewState(next);
+  }
+  /** Lleva una mención a su objeto (CONTRACT-INTERNAL-LINKS §2); si falta, a donde se incorpora (§4). */
+  function openObject(target: ObjectTarget) {
+    const go = (next: AppView) => { if (next === view) window.scrollTo({ top: 0, behavior: "auto" }); else { setView(next); window.scrollTo({ top: 0, behavior: "auto" }); } };
+    switch (target.kind) {
+      case "health-report": {
+        const report = workspace.healthReport;
+        if (report) setReaderDocumentId(report.linkedDocumentId);
+        go("repositorio"); return;
+      }
+      case "document": setReaderDocumentId(target.id); go("repositorio"); return;
+      case "profile": go("psl"); return;
+      case "profile-piece": setProfileFocusRequest(previous => ({ target: target.id, nonce: (previous?.nonce ?? 0) + 1 })); go("psl"); return;
+      case "action-plan": setPlanTab("resultante"); go("plan"); return;
+      case "priority-decision": go("priorizacion"); return;
+      case "local-health-plan": go("plan-local"); return;
+      case "process": go("proceso"); return;
+      case "agenda": go("agenda"); return;
+      case "evaluation": go("evaluacion"); return;
+    }
+  }
+  // El contexto recibe una función estable; la vigente se fija después de cada render.
+  const openObjectRef = useRef(openObject);
+  useEffect(() => { openObjectRef.current = openObject; });
+  const openObjectStable = useCallback((target: ObjectTarget) => openObjectRef.current(target), []);
+  function goBack() {
+    const origin = backStack.at(-1);
+    if (!origin || !canLeavePreparation()) return;
+    setBackStack(stack => stack.slice(0, -1));
+    setView(origin.view, { back: true });
+    requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: origin.scrollY, behavior: "auto" })));
   }
   const remoteClient = useMemo(() => createBrowserRelasClient(), []);
   const reviewedRemoteRevisions = useRef(new Map<string, RemoteWorkspaceRevision>());
@@ -3897,6 +3936,7 @@ export default function App() {
   function handleChangeMunicipality(municipalityId: string) {
     const muni = allMunicipalities.find((m) => m.id === municipalityId);
     if (muni === undefined) return;
+    setBackStack([]);
     if (!municipalityChosen && municipalityId === workspace.municipality.identity.id) {
       // El expediente ya está cargado por razones técnicas: basta con registrar la elección.
       saveActiveMunicipalityId(municipalityId);
@@ -4135,12 +4175,20 @@ export default function App() {
           planWorkInProgress={(workspace.actionPlanModuleReviews?.length ?? 0) > 0 || (workspace.planPreparationDrafts?.length ?? 0) > 0}
           evaluationRounds={(workspace.evaluationRounds ?? []).filter((round) => round.municipalityId === municipality.id)}
           currentView={view}
-          onNavigate={(v) => { setAgendaFocusId(undefined); setView(v as AppView); window.scrollTo({ top: 0, behavior: "auto" }); }}
+          onNavigate={(v) => {
+            setAgendaFocusId(undefined);
+            // Lleva a lo que la fase resume, no solo a su pestaña (CONTRACT-INTERNAL-LINKS §2).
+            if (v === "repositorio" && runtime.workspace.healthReport) setReaderDocumentId(runtime.workspace.healthReport.linkedDocumentId);
+            if (v === "plan") setPlanTab("resultante");
+            setView(v as AppView); window.scrollTo({ top: 0, behavior: "auto" });
+          }}
         />
       )}
 
+      <ObjectLinkContext.Provider value={openObjectStable}>
       <AuthorNameContext.Provider value={remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || ""}>
       <main className={`app-shell${view === "inicio" ? " app-shell--home" : " app-shell--workspace"}`}>
+        <NavigationReturn originLabel={(() => { const origin = backStack.at(-1); return origin ? NAV_ITEMS.find(item => item.id === origin.view)?.label : undefined; })()} onBack={() => goBack()} />
         {workspaceConflict && workspaceConflict.municipalityId === workspace.municipality.identity.id && <WorkspaceConflictNotice conflict={workspaceConflict} municipalityName={workspace.municipality.identity.name} onChoose={resolveWorkspaceConflict} />}
         {/* Selector de municipio (se muestra sobre cualquier vista) */}
         {showMunicipalitySelector && (
@@ -4946,6 +4994,7 @@ export default function App() {
                 <button type="button" onClick={() => setView("repositorio")}>Ir a Informe sobre la situación de salud</button>
               </p>}
               {awaitingSharedWorkspace ? <p role="status">{remotePersistenceMessage ?? "Recuperando el expediente…"}</p> : <ExternalProfileDashboard
+                {...(profileFocusRequest ? { focusRequest: profileFocusRequest } : {})}
                 auditWorkspace={workspace}
                 compact
                 key={workspace.municipality.identity.id}
@@ -5294,6 +5343,7 @@ export default function App() {
         )}
       </main>
       </AuthorNameContext.Provider>
+      </ObjectLinkContext.Provider>
 
       <footer className="app-persistence-footer" aria-label="Herramientas de custodia del expediente">
         <WorkspacePersistenceIndicator
