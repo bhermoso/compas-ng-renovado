@@ -14,6 +14,8 @@ const profile = {
     { id: "r1", title: "Renta neta media por persona", value: "11.200", unit: "€/persona/año", period: "2024", source: "INE · ADRH", comparisons: [{ label: "Granada", value: 13509 }] },
     { id: "r2", title: "Prevalencia de diabetes", value: "8,4", unit: "%", period: "2024", source: "BPS" },
     { id: "r3", title: "Población total", value: "20.952", unit: "habitantes", period: "2025", source: "INE", scale: "Atarfe" },
+    { id: "r6", title: "Población de 65 años o más", value: "13,4", unit: "%", period: "2025", source: "INE" },
+    { id: "r7", title: "Recursos registrados en Localiza Salud", value: "20", unit: "recursos", period: "2026", source: "Localiza Salud" },
     { id: "r4", title: "Población", value: "20.952", unit: "habitantes", period: "2025", source: "INE, Padrón municipal" },
     { id: "r5", title: "IBSE total, 16 años o más", value: "61,0", unit: "puntos (0–100)", period: "2026", source: "Monitor de bienestar socioemocional Atarfe 2026 (REDCap)", topic: "Bienestar socioemocional" },
   ],
@@ -53,6 +55,8 @@ describe("Presentación del Grupo Motor de Atarfe según el modelo de Zagra", ()
     expect(ids).not.toContain("r3");
     expect(ids).not.toContain("r4");
     expect(ids).not.toContain("r5");
+    expect(ids).not.toContain("r6");
+    expect(ids).not.toContain("r7");
     expect(ids).toEqual(expect.arrayContaining(["r1", "r2"]));
     expect(evidence.every(s => s.municipality === "Atarfe")).toBe(true);
   });

@@ -30,7 +30,7 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 - Comprobaciones: suite completa en verde, compilación correcta y lint sin problemas nuevos (6
   previos). Comprobado con el expediente real de Atarfe en la versión publicada (72ba6ef): 22
   diapositivas. La revisión detectó repeticiones (población total del Padrón 2025 y resultados del
-  Monitor proyectados también como tarjetas del Perfil), corregidas en el commit siguiente.
+  Monitor, 65 años o más y recuentos de Localiza Salud proyectados también como tarjetas del Perfil), corregidas en los commits siguientes.
 - Pendiente: adaptar al modelo los demás expedientes; láminas narrativas propias de Atarfe
   («Lectura para la acción»), que redacta el equipo técnico y COMPÁS no genera.
 

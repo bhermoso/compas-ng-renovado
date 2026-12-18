@@ -63,17 +63,25 @@ export function atarfeMeetingSlides(slides: Slide[], profile?: ExternalHealthPro
   ];
   const participation: Slide[] = slides.filter(s => ["ibse", "tripyramid", "sample", "youth-coverage", "youth-ibse", "youth-factors"].includes(s.type) ||
     (s.type === "sections" && s.participation));
-  // La pirámide ya da la población total del Padrón 2025 y la lámina del Monitor, sus resultados:
-  // no se repiten como tarjetas del Perfil, aunque lleven otros comparadores.
+  // La pirámide ya da la población del Padrón 2025 (total, 65 y 80 o más) y la lámina del Monitor,
+  // sus resultados: no se repiten como tarjetas del Perfil, aunque lleven otros comparadores.
+  // Los activos validados también tienen su lámina.
   const monitor = participation.some(s => s.type === "ibse");
+  const assets = assetsSlide("Atarfe", state.assets);
+  // Cifras de la comparación territorial y de mujeres y hombres: el mismo valor y periodo con otro rótulo.
+  const panel = figuresOf(opening).filter(f => f.numeric !== undefined);
+  const value = (r: ProfileResult) => r.chartValue ?? parseSpanishNumber(r.value);
   const shownElsewhere = (r: ProfileResult) =>
-    (/^poblaci[oó]n( total)?$/i.test(r.title.trim()) && r.period.includes("2025") && (r.chartValue ?? parseSpanishNumber(r.value)) === ATARFE_POPULATION_2025.populationTotal) ||
-    (monitor && (/bienestar socioemocional/i.test(r.topic ?? "") || /\bIBSE\b|monitor de bienestar/i.test(r.title + " " + r.source)));
+    (/^poblaci[oó]n( total)?$/i.test(r.title.trim()) && r.period.includes("2025") && value(r) === ATARFE_POPULATION_2025.populationTotal) ||
+    (/\b(65|80) (a[nñ]os )?o m[aá]s\b/i.test(r.title) && r.period.includes("2025")) ||
+    (monitor && (/bienestar socioemocional/i.test(r.topic ?? "") || /\bIBSE\b|monitor de bienestar/i.test(r.title + " " + r.source))) ||
+    (assets.length > 0 && /localiza salud/i.test(r.title + " " + r.source)) ||
+    panel.some(f => f.period === r.period && value(r) !== undefined && Math.abs(f.numeric! - value(r)!) < 0.051 && f.unit.trim().charAt(0) === r.unit.trim().charAt(0));
   return [
     ...opening,
     ...liveEvidence(profile, "atarfe", "Atarfe", opening, figuresOf([...opening, ...participation]), shownElsewhere),
     ...participation,
-    ...assetsSlide("Atarfe", state.assets),
+    ...assets,
     ...profileSynthesis(profile, "atarfe"),
     pendingDecisionsSlide(profile, state, approvedSessionDate),
   ];
