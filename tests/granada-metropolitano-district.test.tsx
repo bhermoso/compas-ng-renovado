@@ -23,15 +23,19 @@ describe("Distrito Sanitario Granada Metropolitano", () => {
     const ids = Object.fromEntries(GRANADA_METROPOLITANO_MUNICIPALITIES.map(m => [m.ineCode, m.id]));
     expect([ids["18062"], ids["18193"], ids["18115"], ids["18079"]]).toEqual(["churriana", "la-zubia", "lachar", "fuente-vaqueros"]);
   });
-  it("la portada sitúa cada municipio en el mapa del Distrito y abre el expediente de la mancomunidad desde sus 8 municipios", () => {
+  it("la portada muestra arriba el mapa pequeño del Distrito, con un punto por municipio, y abre el grande", () => {
     const scopes = [{ id: ALHAMA_MANCOMUNIDAD.id, name: ALHAMA_MANCOMUNIDAD.name }, ...GRANADA_METROPOLITANO_MUNICIPALITIES.map(m => ({ id: m.id, name: m.name })), { id: "prueba", name: "Prueba" }];
     const html = renderToStaticMarkup(createElement(TerritorialScopesIndex, { scopes, activeId: "atarfe", onSelect: () => undefined }));
-    expect(html.match(/class="tsi__dot/g)).toHaveLength(81);
-    expect(html.match(/aria-current="true"/g)).toHaveLength(1);
-    expect(html).toMatch(/class="tsi__label"[^>]*>Atarfe</);
-    expect(html).toContain("Alhama de Granada. Mancomunidad de Alhama de Granada · ELA Ventas de Zafarraya");
-    expect(html).toContain("Cacín. Mancomunidad de Alhama de Granada · ELA El Turro");
+    expect(html.match(/class="tsi__pin/g)).toHaveLength(81);
+    expect(html.match(/is-active"/g)?.length).toBeGreaterThanOrEqual(1);
+    expect(html).toContain("<strong>Atarfe</strong>");
+    expect(html).toContain("Ver el mapa con todos los municipios");
     expect(html).toMatch(/class="tsi__scope"[^>]*>Prueba</);
+    const alhama = renderToStaticMarkup(createElement(TerritorialScopesIndex, { scopes, activeId: ALHAMA_MANCOMUNIDAD.id, onSelect: () => undefined }));
+    expect(alhama).toContain("Mancomunidad de Alhama de Granada");
+  });
+  it("cada rótulo del mapa grande tiene su posición calculada", () => {
+    expect(DISTRICT_MAP_MUNICIPALITIES.every(m => Number.isFinite(m.lx) && Number.isFinite(m.ly))).toBe(true);
   });
   it("todo municipio del Distrito tiene contorno en el mapa", () => {
     const codes = new Set(DISTRICT_MAP_MUNICIPALITIES.map(m => m.ineCode));

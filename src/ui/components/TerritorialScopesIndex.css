@@ -1,4 +1,4 @@
-/* Ámbitos en la portada: arriba, sobre el mapa del Distrito, un botón pequeño por municipio (18/12/2026). */
+/* Ámbitos en la portada: mapa pequeño arriba y mapa grande flotante con todos los nombres (18/12/2026). */
 .tsi {
   box-sizing: border-box;
   display: flex;
@@ -8,25 +8,62 @@
   padding: 6px 40px;
   border-bottom: 1px solid var(--border);
 }
-.tsi__map { flex: 0 0 auto; width: 260px; height: auto; overflow: visible; }
-.tsi__area { fill: #f1f5f9; stroke: #d6dee8; stroke-width: .6; cursor: pointer; }
-.tsi__area:hover, .tsi__area.is-active { fill: var(--accent-bg); }
-.tsi__outline { fill: none; stroke: var(--accent-border); stroke-width: 1.2; pointer-events: none; }
-.tsi__manc { fill: none; stroke: var(--accent); stroke-width: 1; stroke-dasharray: 3 2; pointer-events: none; }
-.tsi__dot { cursor: pointer; outline: none; }
-.tsi__dot circle { fill: #94a3b8; stroke: #fff; stroke-width: .8; }
-.tsi__dot.is-relas circle { fill: var(--accent); }
-.tsi__dot circle.tsi__hit { fill: transparent; stroke: none; }
-.tsi__dot:hover circle:not(.tsi__hit), .tsi__dot:focus-visible circle:not(.tsi__hit) { r: 7px; }
-.tsi__dot.is-active circle:not(.tsi__hit) { fill: var(--text-h); r: 6px; }
-.tsi__label { font: 600 21px var(--sans); fill: var(--text-h); paint-order: stroke; stroke: #fff; stroke-width: 4px; pointer-events: none; }
+.tsi__thumb { flex: 0 0 auto; width: 150px; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.tsi__thumb svg { display: block; width: 100%; height: auto; }
+.tsi__thumb:hover .tsi__outline, .tsi__thumb:focus-visible .tsi__outline { stroke: var(--accent); fill: var(--accent-bg); }
+.tsi__outline { fill: #f1f5f9; stroke: var(--accent-border); stroke-width: 2; pointer-events: none; }
+.tsi__manc { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 6 4; pointer-events: none; }
+.tsi__pin { fill: #94a3b8; }
+.tsi__pin.is-relas { fill: var(--accent); }
+.tsi__pin.is-active { fill: var(--text-h); stroke: #fff; stroke-width: 3; }
 .tsi__side { min-width: 0; font-size: var(--fs-xs); color: var(--text); line-height: 1.4; }
 .tsi__side p { margin: 0 0 2px; }
 .tsi__caption { color: var(--text-h); font-weight: 600; }
 .tsi__info strong { color: var(--text-h); }
-.tsi__key { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; vertical-align: middle; }
-.tsi__key.is-relas { background: var(--accent); }
+.tsi__open { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
 .tsi__others { display: flex; flex-wrap: wrap; gap: 3px; }
 .tsi__scope { padding: 0 6px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; cursor: pointer; }
 .tsi__scope.is-active { color: var(--bg); background: var(--accent); border-color: var(--accent); }
-.tsi__source { font-size: var(--fs-2xs); opacity: .8; }
+.tsi__key { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; vertical-align: middle; }
+.tsi__key.is-relas { background: var(--accent); }
+
+/* Mapa grande flotante */
+.tsi__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2vh 2vw;
+  background: rgb(15 23 42 / 0.45);
+}
+.tsi__panel {
+  display: flex;
+  flex-direction: column;
+  width: min(96vw, 1400px);
+  max-height: 96vh;
+  border-radius: 8px;
+  background: var(--bg);
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.3);
+  overflow: hidden;
+}
+.tsi__panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 12px 18px 6px; border-bottom: 1px solid var(--border); }
+.tsi__panel-head h2 { margin: 0 0 2px; font-size: 1.1rem; color: var(--text-h); }
+.tsi__panel-head .tsi__info { margin: 0; min-height: 1.4em; font-size: var(--fs-sm); color: var(--text); }
+.tsi__close { flex: 0 0 auto; padding: 4px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text-h); font: inherit; cursor: pointer; }
+.tsi__map { display: block; flex: 1 1 auto; width: 100%; min-height: 0; max-height: calc(96vh - 110px); padding: 8px; box-sizing: border-box; }
+.tsi__map .tsi__outline { fill: none; }
+.tsi__area { fill: #f3f6f9; stroke: #c9d4e0; stroke-width: .8; cursor: pointer; }
+.tsi__area.is-manc { fill: #e8f1fb; }
+.tsi__area.is-on { fill: #cfe3f7; }
+.tsi__leader { stroke: #9aa9b8; stroke-width: .7; pointer-events: none; }
+.tsi__place { cursor: pointer; outline: none; }
+.tsi__place circle { fill: #94a3b8; stroke: #fff; stroke-width: 1; }
+.tsi__place.is-relas circle { fill: var(--accent); }
+.tsi__place text { font-family: var(--sans); fill: #1e293b; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.tsi__place:hover text, .tsi__place:focus-visible text, .tsi__place.is-on text { font-weight: 700; fill: var(--accent); text-decoration: underline; }
+.tsi__place:hover circle, .tsi__place.is-on circle { r: 5.5px; }
+.tsi__place[aria-current="true"] circle { fill: var(--text-h); }
+.tsi__manc-label { font: italic 600 13px var(--sans); fill: var(--accent); paint-order: stroke; stroke: #fff; stroke-width: 3px; pointer-events: none; }
+.tsi__panel-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 6px 18px 10px; border-top: 1px solid var(--border); font-size: var(--fs-xs); color: var(--text); }
