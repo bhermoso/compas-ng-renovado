@@ -76,7 +76,13 @@ describe("Presentación del Grupo Motor de Atarfe según el modelo de Zagra", ()
   });
   it("Proceso ofrece el guion del modelo y lleva a Priorización", () => {
     expect(meetingPresentation(oldDeck, profile, undefined, state)?.planApproved).toBe(false);
-    expect(meetingPresentation([{ type: "cover", municipality: "Loja" }])).toBeUndefined();
+    const loja = meetingPresentation([{ type: "cover", municipality: "Loja" }], undefined, undefined, {
+      milestones: [{ id: "h1", kind: "impulso", date: "2025-03-04", title: "Taller de impulso", place: "Casa de la Cultura", note: "Asociaciones y centro de salud", createdAt: "2025-03-04" }] });
+    expect(loja?.planApproved).toBe(false);
+    expect(loja?.slides.map(s => s.type)).toEqual(["cover", "zagra-story", "zagra-story", "proposal-review"]);
+    expect(JSON.stringify(loja?.slides)).toContain("Taller de impulso");
+    expect(JSON.stringify(loja?.slides)).toContain("Por incorporar");
+    expect(JSON.stringify(loja?.slides)).not.toMatch(/Zagra|Atarfe|17 de diciembre/);
     const markup = renderToStaticMarkup(createElement(ProcessPanel, { municipalityName: "Atarfe", milestones: [], slides: oldDeck, profile, decisionState: state, authorName: "", onGoToCycle: () => undefined, section: "presentacion" }));
     expect(markup).toContain(`Presentación del Grupo Motor · fecha por fijar · ${slides.length} diapositivas`);
     expect(markup).toContain("Abrir Priorización");

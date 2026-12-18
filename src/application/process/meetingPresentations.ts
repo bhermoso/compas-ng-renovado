@@ -7,6 +7,7 @@ import type { ExternalHealthProfile } from "../../domain/health-profile/External
 import type { MeetingDecisionState } from "./meetingPresentation";
 import { zagraMeetingSlides } from "./zagraMeetingPresentation";
 import { atarfeMeetingSlides } from "./atarfeMeetingPresentation";
+import { genericMeetingSlides } from "./genericMeetingPresentation";
 
 export interface MeetingPresentation {
   slides: Slide[];
@@ -28,5 +29,9 @@ export function meetingPresentation(slides: Slide[], profile?: ExternalHealthPro
   const atarfe = atarfeMeetingSlides(slides, profile, approvedSessionDate, state);
   if (atarfe.length) return { slides: atarfe, session: "fecha por fijar", summary: "Grupo Motor · fecha por fijar · del Perfil al Plan",
     contents: "Recorrido, población, resultados del Perfil, epidemiología, bienestar socioemocional, activos y lo que la sesión tiene que decidir.", planApproved: false };
+  // Resto de expedientes: el guion común del modelo con lo que cada uno tenga.
+  const generic = genericMeetingSlides(slides, profile, approvedSessionDate, state, state.milestones, state.ineCode);
+  if (generic.length) return { slides: generic, session: "fecha por fijar", summary: "Grupo Motor · fecha por fijar · del Perfil al Plan",
+    contents: "Recorrido, resultados del Perfil, participación, activos y lo que la sesión tiene que decidir, con los datos del expediente.", planApproved: false };
   return undefined;
 }

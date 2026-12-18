@@ -95,7 +95,7 @@ export function ProcessPanel({ profile, approvedProfileSessionDate, milestones, 
     }
   }
 
-  const meeting = useMemo(() => meetingPresentation(slides, profile, approvedProfileSessionDate, decisionState), [slides, profile, approvedProfileSessionDate, decisionState]);
+  const meeting = useMemo(() => meetingPresentation(slides, profile, approvedProfileSessionDate, { ...decisionState, milestones }), [slides, profile, approvedProfileSessionDate, decisionState, milestones]);
   const meetingSlides = meeting?.slides ?? [];
   const DeckContainer = meetingSlides.length ? "details" : "div";
   if (section === "presentacion") return (

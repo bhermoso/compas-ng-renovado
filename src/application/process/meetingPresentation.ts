@@ -156,6 +156,7 @@ export function profileSynthesis(profile: ExternalHealthProfile | undefined, mun
 
 /** Tarjeta del Perfil en «Hoy no partimos de cero», según su estado en el expediente. */
 export function profileCard(profile: ExternalHealthProfile | undefined, approvedSessionDate?: string, validatedAtFallback?: string): StoryCard {
+  if (!profile && !validatedAtFallback) return { label: "Perfil local de salud", headline: "Por incorporar", detail: "El expediente aún no tiene Perfil vigente." };
   const validated = profile ? profile.status === "validated" : Boolean(validatedAtFallback);
   const approved = validated && Boolean(approvedSessionDate);
   return {label:"Perfil local de salud",headline:approved ? "Perfil aprobado" : validated ? "Perfil validado" : "Perfil vigente",
@@ -172,6 +173,10 @@ export interface MeetingDecisionState {
   validatedPlans?: number;
   /** Activos validados de Localiza Salud. */
   assets?: ReadonlyArray<{ nombre: string; tematicas: readonly string[] }>;
+  /** Hitos registrados en Proceso (guion común). */
+  milestones?: readonly import("../../domain/process/ProcessMilestone").ProcessMilestone[];
+  /** Código INE del ámbito (pirámide del Padrón, si COMPÁS la conserva). */
+  ineCode?: string;
 }
 
 /** Cierre del modelo sin Plan aprobado: lo que la sesión tiene que resolver, leído del expediente. */

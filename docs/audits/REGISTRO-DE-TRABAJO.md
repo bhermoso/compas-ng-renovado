@@ -69,7 +69,12 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
   previos). Comprobado con el expediente real de Atarfe en la versión publicada (72ba6ef): 22
   diapositivas. La revisión detectó repeticiones (población total del Padrón 2025 y resultados del
   Monitor, 65 años o más y recuentos de Localiza Salud proyectados también como tarjetas del Perfil), corregidas en los commits siguientes.
-- Pendiente: adaptar al modelo los demás expedientes; láminas narrativas propias de Atarfe
+- Todos los expedientes (18/12/2026, tarde): `genericMeetingSlides` aplica el modelo a cualquier
+  expediente sin guion propio, con lo que tenga: hitos registrados como recorrido, pirámide del
+  Padrón si COMPÁS la conserva (Atarfe, Fuente Vaqueros), diapositivas del Perfil, resultados sin
+  repeticiones, Monitor, activos validados, síntesis y lo pendiente. Sin Perfil, la tarjeta dice
+  «Por incorporar». Zagra y Atarfe conservan su guion propio.
+- Pendiente: láminas narrativas propias de Atarfe
   («Lectura para la acción»), que redacta el equipo técnico y COMPÁS no genera.
 
 
