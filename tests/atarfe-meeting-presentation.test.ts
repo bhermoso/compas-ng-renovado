@@ -99,3 +99,10 @@ it("proyecta una vez el mismo dato registrado dos veces en el Perfil", async () 
   const ids = liveEvidence(twice, "atarfe", "Atarfe", [], []).flatMap(s => s.type === "zagra-evidence" ? s.metrics.map(m => m.id) : []);
   expect(ids).toHaveLength(1);
 });
+
+it("reconoce como repetido el mismo dato con unidades equivalentes (€/persona/año y euros/persona)", async () => {
+  const { shownInPanel } = await import("../src/application/process/meetingPresentation");
+  const panel = [{ id: "c", title: "Renta neta media por persona", value: "11.741", unit: "€/persona/año", period: "2024", source: "INE", numeric: 11741, comparisons: [], historical: false }];
+  expect(shownInPanel(panel, { id: "r", title: "Renta neta media por persona", value: "11.741", unit: "euros/persona", period: "2024", source: "INE" } as never)).toBe(true);
+  expect(shownInPanel(panel, { id: "r", title: "Renta", value: "11.741", unit: "euros/persona", period: "2023", source: "INE" } as never)).toBe(false);
+});

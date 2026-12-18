@@ -14,7 +14,7 @@ import type { ExternalHealthProfile, ProfileResult } from "../../domain/health-p
 import type { ProcessMilestone } from "../../domain/process/ProcessMilestone";
 import { sortMilestones } from "../../domain/process/ProcessMilestone";
 import {
-  assetsSlide, figuresOf, liveEvidence, pendingDecisionsSlide, profileCard, profileSynthesis, shortDate, story,
+  assetsSlide, figuresOf, shownInPanel, liveEvidence, pendingDecisionsSlide, profileCard, profileSynthesis, shortDate, story,
   type MeetingDecisionState, type StoryCard,
 } from "./meetingPresentation";
 import { ATARFE_POPULATION_2025 } from "../../../fixtures/population/atarfe-population-2025";
@@ -82,7 +82,7 @@ export function genericMeetingSlides(slides: Slide[], profile?: ExternalHealthPr
     ...of("figures"),
   ];
   const assets = assetsSlide(name, state.assets);
-  const panel = figuresOf(opening).filter(f => f.numeric !== undefined);
+  const panel = figuresOf(opening);
   const value = (r: ProfileResult) => r.chartValue ?? parseSpanishNumber(r.value);
   // La pirámide, la lámina del Monitor y la de activos ya dan esas cifras; no se repiten.
   const shownElsewhere = (r: ProfileResult) =>
@@ -90,7 +90,7 @@ export function genericMeetingSlides(slides: Slide[], profile?: ExternalHealthPr
     (!!population && /\b(65|80) (a[nñ]os )?o m[aá]s\b/i.test(r.title) && r.period.includes("2025")) ||
     (!!monitor && (/bienestar socioemocional/i.test(r.topic ?? "") || /\bIBSE\b|monitor de bienestar/i.test(r.title + " " + r.source))) ||
     (assets.length > 0 && /localiza salud/i.test(r.title + " " + r.source)) ||
-    panel.some(f => f.period === r.period && value(r) !== undefined && Math.abs(f.numeric! - value(r)!) < 0.051 && f.unit.trim().charAt(0) === r.unit.trim().charAt(0));
+    shownInPanel(panel, r);
   return [
     ...opening,
     ...(municipalityId ? liveEvidence(profile, municipalityId, name, opening, figuresOf([...opening, ...participation]), shownElsewhere) : []),

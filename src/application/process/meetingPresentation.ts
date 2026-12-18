@@ -98,6 +98,13 @@ function sameDatum(a: Metric, b: Metric): boolean {
   const [few, many] = a.comparisons.length <= b.comparisons.length ? [a, b] : [b, a];
   return few.comparisons.every(c => many.comparisons.some(o => Math.abs(o.value - c.value) < 1e-8));
 }
+/** El mismo dato ya proyectado en una lámina del Perfil (comparación, mujeres y hombres, barras):
+ * mismo periodo, mismo valor y unidad equivalente («€/persona/año» = «euros/persona»). */
+export function shownInPanel(panel: readonly Metric[], r: ProfileResult): boolean {
+  const value = r.chartValue ?? parseSpanishNumber(r.value);
+  return value !== undefined && panel.some(f => f.numeric !== undefined && f.period === r.period && Math.abs(f.numeric - value) < 0.051 &&
+    (measureUnit(f.unit) === measureUnit(r.unit) || f.unit.trim().charAt(0) === r.unit.trim().charAt(0)));
+}
 /** Cifras de diapositivas que no son tarjetas de evidencia (comparación, pares, barras). */
 export function figuresOf(slides: readonly Slide[]): Metric[] {
   return slides.flatMap(slide =>
