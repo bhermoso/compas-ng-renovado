@@ -1,6 +1,5 @@
 import type { ExternalHealthProfile } from "../../domain/health-profile/ExternalHealthProfile";
 import type { MunicipalityWorkspace } from "../../domain/workspace";
-import { pendingProposals } from "../health-profile/profileChoices";
 
 export interface ProcessMeeting {
   phase: string;
@@ -18,16 +17,12 @@ export function buildProcessMeeting(workspace: MunicipalityWorkspace, profile?: 
     agreement: "Repartir la recogida de materiales y fijar una fecha de revisión.",
   };
   if (profile.status !== "validated") {
-    const pending = pendingProposals(profile);
-    const listed = pending.slice(0, 8).join(", ");
     return {
       phase: "Perfil de Salud Local",
       progress: "La revisión vigente del Perfil está en revisión.",
       work: [
         "Contrastar las conclusiones y recomendaciones con las fuentes del expediente.",
-        pending.length
-          ? `Resolver las propuestas pendientes (${pending.length}): ${listed}${pending.length > 8 ? " y las restantes en el Perfil" : ""}.`
-          : "Revisar las elecciones registradas y acordar si la revisión está lista para validación técnica.",
+        "Acordar si la revisión está lista para validación técnica: sus conclusiones y recomendaciones se aceptan con el Perfil.",
       ],
       agreement: "Dejar por escrito qué cambios se aceptan y qué queda por contrastar antes de validar.",
     };

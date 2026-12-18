@@ -68,8 +68,9 @@ describe("presentación del proceso", () => {
     const slides = buildProcessPresentation(restored!);
     expect(slides[0]).toMatchObject({ type: "cover", inReview: true });
     expect(slides.find(slide => slide.type === "documentary-page")?.page).toEqual(document.pages[0]);
-    expect(slides.some(slide => slide.type === "figures" || slide.type === "recommendations")).toBe(false);
-    expect(slides.at(-1)).toMatchObject({ goToPrioritization: true, pendingChoices: 1 });
+    expect(slides.some(slide => slide.type === "figures")).toBe(false);
+    expect(slides.some(slide => slide.type === "recommendations")).toBe(true); // v3.5.0: se aceptan con el Perfil
+    expect(slides.at(-1)).toMatchObject({ goToPrioritization: true, pendingChoices: 0 });
     expect(buildProcessPresentation({ ...restored!, processPresentation: { ...processPresentation, profileId: "anterior" } })
       .some(slide => slide.type === "documentary-page")).toBe(false);
     expect(buildProcessPresentation({ ...restored!, processPresentation: { ...processPresentation, municipalityId: "otra" } })
@@ -238,7 +239,7 @@ describe("presentación del proceso", () => {
     profile.status = "review";
     profile.choices = [];
     expect(meeting()).toMatchObject({phase: "Perfil de Salud Local"});
-    expect(meeting()?.work.join(" ")).toContain("C1, C2, R1, R2");
+    expect(meeting()?.work.join(" ")).toContain("se aceptan con el Perfil");
     profile.status = "validated";
     ws.deliberativePrioritySelection = {id:"decision", municipalityId:"villa", sourcePSLId:"otra", adoptedModuleIds:["linea"]} as MunicipalityWorkspace["deliberativePrioritySelection"];
     expect(meeting()).toMatchObject({phase: "Priorización"});

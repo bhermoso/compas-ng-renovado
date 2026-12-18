@@ -71,7 +71,7 @@ export function ProfilePlanTracePanel({ options, links, onSave, onRemove }: {
         : "Para vincular, alguna línea adoptada por el Grupo Motor debe citar como apoyo una recomendación del Perfil («Priorización»)."}</p>
       : onSave && <form onSubmit={save}>
         <fieldset disabled={busy}>
-          <legend>Vincular una recomendación elegida</legend>
+          <legend>Vincular una recomendación del Perfil</legend>
           <label>Recomendación del Perfil<select value={recommendationId} onChange={e => {
             setRecommendation(e.target.value); setScenario(""); setIndicator(""); setBaseline(""); setSameMeasure(false);
           }}>

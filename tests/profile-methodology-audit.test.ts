@@ -13,7 +13,7 @@ describe("auditoría contractual",()=>{
   const expected=[...contract.matchAll(/^\*\*(I-LHPM-\d+(?: bis| ter)?) —/gm)].map(m=>m[1]).sort();
   const before=JSON.stringify(library);
   const items=auditMethodology(profile,library);
-  expect(METHODOLOGY_VERSION).toBe("3.4.0");
+  expect(METHODOLOGY_VERSION).toBe("3.5.0");
   expect(contract).toContain("Versión "+METHODOLOGY_VERSION+" —");
   expect(expected.length).toBe(26);
   expect(items.map(x=>x.id).sort()).toEqual(expected);
@@ -27,10 +27,11 @@ describe("auditoría contractual",()=>{
  it("detecta referencias a archivos ausentes",()=>{
   expect(auditMethodology({...profile,attachmentIds:["missing"]},library).find(x=>x.id==="I-LHPM-6")?.state).toBe("issue");
  });
- it("distingue una propuesta pendiente en revisión y en versión validada",()=>{
+ it("acepta las propuestas con el Perfil (v3.5.0) y solo exige autoría de las decisiones históricas",()=>{
   const p={...profile,findings:["C1. Una conclusión de prueba."]};
   expect(auditMethodology(p,library).find(x=>x.id==="I-LHPM-16")?.state).toBe("not-applicable");
-  expect(auditMethodology({...p,status:"validated"},library).find(x=>x.id==="I-LHPM-16")?.state).toBe("issue");
+  expect(auditMethodology({...p,status:"validated"},library).find(x=>x.id==="I-LHPM-16")?.state).toBe("technical");
+  expect(auditMethodology({...p,status:"validated",choices:[{target:"C1",decision:"chosen",by:"",at:"x"}]} as never,library).find(x=>x.id==="I-LHPM-16")?.state).toBe("issue");
  });
 });
 

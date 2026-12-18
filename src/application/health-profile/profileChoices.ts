@@ -70,10 +70,13 @@ export function choicesByTarget(profile: ProposalSource & Pick<ExternalHealthPro
   return map;
 }
 
-/** Identificadores de las propuestas que siguen sin elegir ni descartar. */
-export function pendingProposals(profile: ProposalSource & Pick<ExternalHealthProfile, "choices">): string[] {
-  const chosen = choicesByTarget(profile);
-  return profileProposals(profile).filter(p => !chosen.has(p.id)).map(p => p.id);
+/**
+ * Propuestas pendientes de decisión: ninguna. Desde el 18/12/2026 (contrato metodológico v3.5.0,
+ * Art. 16 ter) las conclusiones y recomendaciones del Perfil se aceptan tal como llegan; el Grupo
+ * Motor las conoce y decide su efecto en el Plan de Acción. Se conserva la firma para quien la usa.
+ */
+export function pendingProposals(_profile: ProposalSource & Pick<ExternalHealthProfile, "choices">): string[] {
+  return [];
 }
 
 /** Identificadores descartados por el equipo técnico en esta revisión. */
@@ -81,9 +84,11 @@ export function discardedProposals(profile: ProposalSource & Pick<ExternalHealth
   return new Set([...choicesByTarget(profile).values()].filter(c => c.decision === "discarded").map(c => c.target));
 }
 
-/** Las propuestas pendientes todavía no constituyen una elección técnica. */
+/** Conclusiones y recomendaciones asumidas: todas, salvo los descartes registrados antes del
+ * 18/12/2026, que se conservan como constan (Art. 16 ter, v3.5.0). */
 export function chosenProposals(profile: ProposalSource & Pick<ExternalHealthProfile, "choices">): Set<string> {
-  return new Set([...choicesByTarget(profile).values()].filter(c => c.decision === "chosen").map(c => c.target));
+  const discarded = discardedProposals(profile);
+  return new Set(profileProposals(profile).map(p => p.id).filter(id => !discarded.has(id)));
 }
 
 /**

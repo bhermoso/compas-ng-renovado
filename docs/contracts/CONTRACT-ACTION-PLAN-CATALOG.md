@@ -631,9 +631,9 @@ COMPÁS ofrece una preselección en cada paso de la cadena que va del Perfil al
 Plan de Acción. Una persona la acepta tal cual o la cambia. Una decisión del
 Grupo Motor la sustituye.
 
-- **Perfil.** El menú de elección ofrece «Aceptar preselección COMPÁS», que
-  registra la preselección del Art. 16 ter.1 ter tal como llega, con autoría y
-  fecha.
+- **Perfil.** Sin paso de elección desde el 18/12/2026: las conclusiones y
+  recomendaciones se aceptan con la validación técnica (metodológico Art. 16 ter,
+  v3.5.0).
 - **Priorización.** Sin decisión vigente del Grupo Motor, COMPÁS preselecciona
   líneas y objetivos. Aplica la tabla de correspondencias validada (§15 bis) a
   las recomendaciones del Perfil vigente que el equipo técnico no ha

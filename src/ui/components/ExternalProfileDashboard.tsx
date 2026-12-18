@@ -10,8 +10,7 @@ import { createRoot } from 'react-dom/client';
 import { parseProfileStructure, prefillFromStructure } from '../../application/health-profile/profileStructure';
 import { profileStructureIssues } from '../../application/health-profile/profileMonitor';
 import { ProfileOriginalPdf, ProfileReader } from './ProfileReader';
-import { ProfileChoiceMenu } from './ProfileChoiceMenu';
-import { discardedPresentation, pendingProposals, profileProposals } from '../../application/health-profile/profileChoices';
+import { discardedPresentation } from '../../application/health-profile/profileChoices';
 import type { ExternalHealthProfile, ExternalProfileLibrary, ProfileAttachment, ProfileResult } from '../../domain/health-profile/ExternalHealthProfile';
 import type { LocalHealthProfileArtifact } from '../../domain/health-profile-artifact';
 import { externalProfilePackage, externalProfileCustodyCopy, appendExternalProfile, archiveExternalProfileVersion, deleteExternalProfileVersion, importProfileFile, prepareImportedProfileRevision, profileAttachmentBlob } from '../../application/health-profile/externalProfiles';
@@ -57,7 +56,7 @@ function emptyProfile(municipalityId: string): ExternalHealthProfile {
 }
 export function ExternalProfileDashboard({auditWorkspace,compact=false,municipalityId,municipalityName,library,snapshots,archiveRequest,maintenanceRequest,legacyProfiles=[],legacyText,authorName,onSave,onDirtyChange,incomingTerritorialRevision,onIncomingTerritorialRevisionConsumed,updaterMunicipalities,onRunProfileUpdates}: Props) {
  const [selectedId,setSelectedId]=useState(archiveRequest?.profileId ?? library.activeId);
- const [tab,setTab]=useState<'results'|'document'|'choice'|'versions'|'updater'|null>(maintenanceRequest ? 'updater' : archiveRequest ? 'versions' : compact ? null : 'results');
+ const [tab,setTab]=useState<'results'|'document'|'versions'|'updater'|null>(maintenanceRequest ? 'updater' : archiveRequest ? 'versions' : compact ? null : 'results');
  useEffect(()=>{if(maintenanceRequest)setTab('updater');},[maintenanceRequest]);
  const [draft,setDraft]=useState<ExternalHealthProfile>();
  const draftText = draft?.text;
@@ -132,13 +131,9 @@ export function ExternalProfileDashboard({auditWorkspace,compact=false,municipal
  const versionChecks=useMemo(()=>new Map(library.profiles.map(p=>[p.id,inspectStoredRevision(library,p.id,snapshots)])),[library,snapshots]);
  const selectedText=selected?.text;
  const structure=useMemo(()=>selectedText ? parseProfileStructure(selectedText) : undefined,[selectedText]);
- const proposalCount=selected ? profileProposals(selected).length : 0;
  // Estructura del Art. 16 quater y 17 ter: sin ella no se valida (15/12/2026).
  const structureIssues=selected?profileStructureIssues(parseProfileStructure(selected.text)):[];
- const pendingChoices=selected ? pendingProposals(selected) : [];
- const activePending=active?.status==='review' ? (selected===active ? pendingChoices : pendingProposals(active)) : [];
  const {labelled:discarded,omitted}=selected ? discardedPresentation(selected) : {labelled:new Set<string>(),omitted:new Set<string>()};
- const previousRevision=selected?.revisionOf ? library.profiles.find(p=>p.id===selected.revisionOf) : undefined;
  const [readerAnchor,setReaderAnchor]=useState<string>();
  useEffect(()=>{
   if(tab!=='document'||!readerAnchor)return;
@@ -290,7 +285,6 @@ export function ExternalProfileDashboard({auditWorkspace,compact=false,municipal
  const spaces = selected ? ([
   ['document','Documento completo', structure ? 'Lectura por apartados' : pdf ? 'PDF original adjunto' : 'Sin texto extraíble'],
   ['results','Perfil en datos', `${selected.results.length} indicadores · ${selected.id===library.activeId?'versión vigente':'revisión no vigente'}`],
-  ['choice','Elección del equipo técnico', proposalCount ? `${proposalCount-pendingChoices.length} de ${proposalCount} resueltas` : 'Sin conclusiones ni recomendaciones reconocibles'],
   ['versions','Gestión y versiones', `${library.profiles.length} ${library.profiles.length===1?'versión':'versiones'} · ${selected.status==='validated'?'validada':'en revisión'}`],
   ...(onRunProfileUpdates ? [['updater','Actualizador de perfiles','Nuevas fuentes, en una revisión aparte'] as const] : []),
  ] as const) : [];
@@ -402,19 +396,11 @@ export function ExternalProfileDashboard({auditWorkspace,compact=false,municipal
       ].join(' · ')}</>}
     </p>
     {selected === active && selected.status === 'review' && <>
-     <p>{pendingChoices.length
-       ? `Conclusiones y recomendaciones pendientes de guardar: ${pendingChoices.length}. Revisa la preselección de Compás y guarda las decisiones antes de registrar la validación.`
-       : 'La validación se registra expresamente para esta revisión y queda asociada a la cuenta que la registra.'}</p>
-     {pendingChoices.length > 0
-       ? tab !== 'choice' && <button type="button" className="ea-act" onClick={()=>setTab('choice')}>Ir a Elección del equipo técnico</button>
-       : tab !== 'versions' && <button type="button" className="ea-act" onClick={()=>setTab('versions')}>Ir a Registrar validación técnica</button>}
+     <p>La validación se registra expresamente para esta revisión y queda asociada a la cuenta que la registra. Sus conclusiones y recomendaciones se aceptan con el Perfil.</p>
+     {tab !== 'versions' && <button type="button" className="ea-act" onClick={()=>setTab('versions')}>Ir a Registrar validación técnica</button>}
     </>}
     {active && selected !== active && <button type="button" className="ea-act" onClick={()=>setSelectedId(active.id)}>Ver el estado de la revisión vigente</button>}
    </section>
-   {active && activePending.length>0 && selected!==active && <p className="ep-help">
-     <strong>Conclusiones y recomendaciones pendientes de seleccionar</strong> · {activePending.length} en el Perfil vigente.{' '}
-     <button type="button" className="ea-act" disabled={busy} onClick={()=>{setSelectedId(active.id);setTab('choice');}}>Revisar selección</button>
-   </p>}
    {compact ? <div className="ep-spaces" role="group" aria-label="Espacios del perfil">{spaces.map(([key,label,detail],index)=><button key={key} type="button" className={`ep-space hp-phase hp-phase--${(index % 6) + 1}`} aria-expanded={tab===key} onClick={()=>setTab(current=>current===key?null:key)}><strong>{label}</strong><span>{detail}</span></button>)}</div>
    : <nav className="ep-tabs ep-tabs--primary" aria-label="Espacios del perfil">{spaces.map(([key,label])=><button key={key} type="button" aria-current={tab===key?'page':undefined} onClick={()=>setTab(key)}>{label}</button>)}</nav>}
    {(!compact || tab!==null) && selected.reviewFlags && selected.reviewFlags.length > 0 && <div className="ep-review-flags" role="note"><strong>Para revisar en esta revisión</strong><ul>{selected.reviewFlags.map((f,i)=><li key={i}><b>{f.target}</b>: {f.reason}</li>)}</ul><small>Marcas del Actualizador de perfiles. No forman parte del texto publicado.</small></div>}
@@ -450,7 +436,6 @@ export function ExternalProfileDashboard({auditWorkspace,compact=false,municipal
      : originalPdf ? <ProfileOriginalPdf pdf={originalPdf}/>
      : <p>No hay texto extraíble. Consulta el archivo original o incorpora una transcripción.</p>}
    </section></main>}
-   {tab==='choice'&&<main className="ep-main ep-main--choice"><ProfileChoiceMenu key={selected.id} profile={selected} previous={previousRevision} authorName={authorName} busy={busy} onSave={next=>commit({...library,profiles:library.profiles.map(p=>p.id===next.id?next:p)},'Elección registrada en Firebase.')}/></main>}
    {tab==='updater'&&onRunProfileUpdates&&<main className="ep-main ep-main--statistics"><ProfileUpdaterPanel key={maintenanceRequest?.nonce} initialKinds={maintenanceRequest?.kinds} municipalities={updaterMunicipalities??[]} currentId={municipalityId} onRun={onRunProfileUpdates}/></main>}
    {tab==='versions'&&<main className="ep-main ep-main--management">
     {traceAudit && <details>
@@ -464,7 +449,7 @@ export function ExternalProfileDashboard({auditWorkspace,compact=false,municipal
     </details>}
 
     <section className="ep-management-upload"><div><p className="ep-eyebrow">ADMINISTRACIÓN DOCUMENTAL</p><h2>Gestionar el perfil de {municipalityName}</h2><p>Para incorporar una revisión, selecciona conjuntamente su PDF original y su paquete JSON de resultados. Se conservará la versión anterior y la nueva quedará en revisión, sin validación automática.</p></div><button type="button" className="ep-primary" disabled={busy} onClick={()=>fileInput.current?.click()}>↑ Incorporar nueva revisión</button></section>
-    {selected.id===library.activeId&&selected.status==='review'&&<section className="ep-validation"><div><h3>Revisión técnica</h3><p>Registra la validación cuando el equipo técnico haya revisado esta versión. Quedará vinculada a tu cuenta y a la fecha del registro.</p>{pendingChoices.length>0&&<p role="note" className="ep-validation__blocked"><strong>No se puede validar todavía.</strong> Antes, revisa y guarda la decisión sobre {pendingChoices.length===1?'la propuesta pendiente':`las ${pendingChoices.length} propuestas pendientes`} ({pendingChoices.join(', ')}) en «Elección del equipo técnico». <button type="button" onClick={()=>setTab('choice')}>Ir a la elección</button></p>}{structureIssues.length>0&&(()=>{const issues=structureIssues;return <p role="note" className="ep-validation__blocked"><strong>No se puede validar todavía: estructura incompleta.</strong> {issues.join(' ')} Lo exigen el Art. 16 quater y el 17 ter de la metodología.</p>;})()}</div><button disabled={busy||pendingChoices.length>0||structureIssues.length>0} onClick={()=>{if(pendingChoices.length){setError('Quedan conclusiones o recomendaciones sin elegir ni descartar.');return;}if(structureIssues.length){setError(structureIssues.join(' '));return;}if(!authorName.trim()){setError('Identifícate para registrar la validación.');return;}if(window.confirm('¿Registrar la validación técnica de esta versión con tu cuenta?'))void commit(validateProfileRevision(library,selected.id,authorName,new Date().toISOString()),'Validación técnica registrada en Firebase.');}}>Registrar validación técnica</button></section>}
+    {selected.id===library.activeId&&selected.status==='review'&&<section className="ep-validation"><div><h3>Revisión técnica</h3><p>Registra la validación cuando el equipo técnico haya revisado esta versión. Quedará vinculada a tu cuenta y a la fecha del registro.</p>{structureIssues.length>0&&(()=>{const issues=structureIssues;return <p role="note" className="ep-validation__blocked"><strong>No se puede validar todavía: estructura incompleta.</strong> {issues.join(' ')} Lo exigen el Art. 16 quater y el 17 ter de la metodología.</p>;})()}</div><button disabled={busy||structureIssues.length>0} onClick={()=>{if(structureIssues.length){setError(structureIssues.join(' '));return;}if(!authorName.trim()){setError('Identifícate para registrar la validación.');return;}if(window.confirm('¿Registrar la validación técnica de esta versión con tu cuenta?'))void commit(validateProfileRevision(library,selected.id,authorName,new Date().toISOString()),'Validación técnica registrada en Firebase.');}}>Registrar validación técnica</button></section>}
     {selected.id===library.activeId&&selected.status==='validated'&&<section className="ep-validation ep-validation--withdraw"><div><h3>Retirar la validación</h3><p>La revisión vuelve a «en revisión», tal como estaba: se conservan el texto y la elección, que se puede cambiar de nuevo. La retirada queda registrada con tu cuenta y la fecha, y la revisión se puede volver a validar. Mientras no se valide de nuevo, la priorización, el Plan y el documento del Plan Local de Salud declaran que el Perfil vigente no está validado.</p>{(selected.validationHistory?.length??0)>0&&<ol className="ep-validation__history">{selected.validationHistory!.map((e,i)=><li key={i}>{e.action==='validated'?'Validada':'Validación retirada'} por {e.by} · {new Date(e.at).toLocaleString('es-ES')}</li>)}</ol>}</div><button type="button" disabled={busy} onClick={()=>{if(!authorName.trim()){setError('Identifícate para retirar la validación.');return;}if(window.confirm(`¿Retirar la validación técnica de «${selected.title}»? Podrás volver a validarla.`))void commit(withdrawProfileValidation(library,selected.id,authorName,new Date().toISOString()),'Validación retirada y registrada en Firebase.');}}>Retirar la validación</button></section>}
     <div className="ep-management-grid"><aside className="ep-document-card"><p className="ep-eyebrow">DOCUMENTO DE REFERENCIA</p>
     <div className="ep-cover"><span>COMPÁS</span><div><small>{municipalityName}</small><h2>{selected.title}</h2><p>{selected.period||'Periodo no declarado'}</p></div><small>PERFIL DE SALUD LOCAL</small></div>

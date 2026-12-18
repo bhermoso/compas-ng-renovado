@@ -7,6 +7,20 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-18 · Conclusiones y recomendaciones aceptadas con el Perfil (metodológico v3.5.0)
+
+**Decisión del responsable:** «las conclusiones y recomendaciones no se discuten. Se aceptan. Luego el grupo motor las conoce y decide qué impacto y efecto tendrán sobre el plan de acción. Y así simplificamos compás.»
+
+**Hechos (cambios):**
+- Doctrina: Art. 16 ter e I-LHPM-16 reescritos (metodológico 3.5.0); custodia §7 (1.5); índice, catálogo del Plan §17 y CLAUDE.md alineados.
+- `profileChoices.ts`: `pendingProposals` devuelve vacío; `chosenProposals` devuelve todas salvo los descartes registrados antes de hoy, que se conservan como historial.
+- Interfaz: se retiran la pestaña «Elección del equipo técnico», el botón «Revisar selección», el bloqueo de validación por propuestas pendientes y el paso de elección del recorrido asistido en Inicio. La auditoría I-LHPM-16 solo exige autoría de las decisiones históricas. La nota de cierre de la reunión ya no dice «quedan N por elegir».
+- `ProfileChoiceMenu.tsx` queda en el código sin uso en pantalla (lo usan las pruebas del historial); retirarlo es una decisión aparte.
+
+**Comprobaciones:** tsc limpio; 3453 pruebas y 2 omitidas; lint en la línea base (6); build correcto.
+
+**No verificado:** comportamiento con los expedientes reales de Firebase en pantalla.
+
 ## 2026-12-18 · Distrito Sanitario Granada Metropolitano: todos sus ámbitos en COMPÁS y en la portada
 
 - Fuente: «Informe Semestral RELAS 2026» (diciembre), hoja del Distrito, entregada por el responsable.

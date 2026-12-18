@@ -1,7 +1,7 @@
 # CONTRACT-LOCAL-HEALTH-PROFILE-METHODOLOGY
 
 > Contrato metodológico canónico del Perfil de Salud Local (PSL) en COMPÁS.
-> Versión 3.4.0 — 2026-12-11 (historial en el registro de revisiones)
+> Versión 3.5.0 — 2026-12-18 (historial en el registro de revisiones)
 > Estado: VIGENTE. Contrato rector del Perfil.
 >
 > Este contrato define qué es metodológicamente un Perfil de Salud Local, qué
@@ -29,7 +29,7 @@ Este contrato rige el Perfil de Salud Local de COMPÁS, lo redacte quien lo reda
 El reparto de papeles es este:
 
 - **Quien redacta propone.** El equipo redactor, persona o equipo identificable, escribe el Perfil completo: páginas de datos, cuerpo, conclusiones, recomendaciones y anexo, conforme a este contrato y a la guía de escritura.
-- **El equipo técnico elige.** Sobre el Perfil cargado, el equipo técnico del municipio elige o descarta cada conclusión y cada recomendación (Art. 16 ter) y valida la revisión (Art. 17).
+- **El equipo técnico valida.** El equipo técnico del municipio valida la revisión (Art. 17); con ella acepta sus conclusiones y recomendaciones (Art. 16 ter).
 - **COMPÁS conserva, muestra y comprueba.** Custodia los originales, presenta el documento y el menú de elección, registra elecciones y validaciones y comprueba lo que puede comprobarse sin interpretar. No completa, no reescribe y no genera afirmaciones del Perfil.
 - **COMPÁS actualiza lo declarado.** La única excepción es el Actualizador de perfiles (`CONTRACT-PROFILE-UPDATER`). Aplica cambios de modelo o de datos con reglas fijas, iguales en todos los expedientes: compila frases descriptivas con valores publicados y citados, sustituye las cifras enlazadas a una conclusión, marca para revisar las conclusiones cuya condición deja de cumplirse e incorpora el texto que llega redactado de fuera. No redacta conclusiones ni recomendaciones. Su resultado es siempre una revisión nueva, que solo pasa a vigente cuando el equipo técnico la valida.
 
@@ -266,7 +266,7 @@ El Perfil puede formular relaciones entre potenciales determinantes y problemas 
 
 ### Art. 8 ter. La afirmación como unidad y la cadena de lectura
 
-Cada afirmación del cuerpo del Perfil tiene tipo (Art. 8), texto, evidencia con localización, afirmaciones de las que deriva, grado de sustento cuando se apoya en una relación (Art. 8 bis) y, si requiere elección, su estado (Art. 16 ter). La evidencia es obligatoria; solo la cautela y la laguna pueden limitarse a remitir a otra afirmación. En el cuerpo, el tipo se nota en cómo se dice; los campos constan en la tabla de trazabilidad del anexo (Art. 16 quater).
+Cada afirmación del cuerpo del Perfil tiene tipo (Art. 8), texto, evidencia con localización, afirmaciones de las que deriva, grado de sustento cuando se apoya en una relación (Art. 8 bis) y su procedencia. La evidencia es obligatoria; solo la cautela y la laguna pueden limitarse a remitir a otra afirmación. En el cuerpo, el tipo se nota en cómo se dice; los campos constan en la tabla de trazabilidad del anexo (Art. 16 quater).
 
 La conclusión no es un tipo más: es el paso en que las afirmaciones de los pasos anteriores se resumen o se interpretan, y sus afirmaciones son de los tipos que ese paso admite. La lectura de cada unidad (Art. 4 bis) recorre cinco pasos. Cada paso admite solo ciertos tipos y tiene una prohibición propia.
 
@@ -299,7 +299,7 @@ Reglas:
 1. **Forma.** Verbo en infinitivo y objeto. Declara la conclusión o la laguna de la que deriva y la decisión del Grupo Motor que habilita.
 2. **Lo que no es.** No incluye responsable, plazo, recurso, indicador de ejecución, prioridad ni línea estratégica. No ordena las recomendaciones entre sí y no compromete a nadie. Esas determinaciones pertenecen a la priorización, al Plan de Acción (líneas, objetivos e indicadores) y a las agendas anuales de implantación (actuaciones con responsable, plazo y recurso).
 3. **Una laguna no es un área de intervención** (Art. 7 ter). Sobre una laguna solo caben recomendaciones de tipo «Conocer» o «Contrastar».
-4. **Autoría y elección.** La recomendación es de autoría humana (Art. 8) y pasa por el menú elegible (Art. 16 ter).
+4. **Autoría y aceptación.** La recomendación es de autoría humana (Art. 8) y se acepta con el Perfil validado (Art. 16 ter).
 5. **Derivación desde el Plan.** Toda línea, objetivo e indicador del Plan de Acción, y toda actuación de las agendas, debe poder derivarse de una recomendación o de una conclusión del Perfil. El elemento que no pueda derivarse declara la fuente en que se apoya.
 6. **Diferencia con el Plan y con la actuación.** La recomendación responde a qué hay que conocer, contrastar o abordar. El Plan de Acción responde a qué se quiere conseguir y cómo se medirá. La actuación de la agenda responde a quién hace qué, cuándo y con qué recursos.
 
@@ -465,7 +465,7 @@ Las líneas estratégicas de la ESCA definen la orientación del sistema sanitar
 El Perfil es de autoría humana en su totalidad. Su autoridad metodológica depende de que pueda reconstruirse la cadena que va desde la fuente hasta la afirmación.
 
 1. **Quien redacta propone.** El equipo redactor escribe el cuerpo, las conclusiones, las recomendaciones, las páginas de datos y el anexo, y declara su autoría y la versión.
-2. **El equipo técnico elige y valida.** Elige o descarta las conclusiones y las recomendaciones (Art. 16 ter) y valida la revisión (Art. 17).
+2. **El equipo técnico valida.** Valida la revisión (Art. 17) y, con ella, acepta sus conclusiones y recomendaciones (Art. 16 ter).
 3. **COMPÁS conserva, muestra y comprueba.** Conserva el original y sus revisiones, presenta el documento y el menú de elección, registra elecciones, descartes y validaciones con autoría y fecha, y comprueba lo verificable (estructura, citas que remiten a fuentes del expediente, relaciones que constan en la tabla declarada). No genera ni completa afirmaciones del Perfil, ni presenta como decisión, prioridad o recomendación nada que no haya escrito y elegido una persona.
 
 ### Art. 16 bis. Cadena del conocimiento
@@ -488,21 +488,16 @@ Al adoptar una línea puede citar, de forma opcional, las recomendaciones del Pe
 
 Las decisiones registradas antes del 08/12/2026 elegían recomendaciones y prioridades propias del Grupo Motor y las vinculaban a líneas. Se conservan tal como se registraron, pero no tienen líneas adoptadas hasta que el Grupo Motor las revise.
 
-### Art. 16 ter. Conclusiones y recomendaciones como menú elegible
+### Art. 16 ter. Conclusiones y recomendaciones aceptadas con el Perfil
 
-Las conclusiones y las recomendaciones del Perfil se presentan al equipo técnico como un menú. El equipo elige cuáles asume y descarta las demás.
+Las conclusiones y las recomendaciones del Perfil no se eligen una a una: se aceptan con el Perfil (decisión del responsable, 18/12/2026).
 
-1. **Propuesta.** Cada conclusión (C1, C2…) y cada recomendación (R1, R2…) del Perfil cargado es una propuesta. El equipo redactor las entrega en el documento y en el paquete estructurado, con su texto, su tipo, la evidencia o la relación de la que derivan y su grado de sustento. Ninguna nace registrada como elegida.
-1 ter. **Preselección.** COMPÁS presenta el menú con una preselección: la decisión que se tomó sobre la propuesta en la revisión anterior, si consta; si no, elegida, porque el Perfil la entrega como propuesta sustentada. La preselección es una propuesta de COMPÁS, se distingue en pantalla y no se registra hasta que una persona la guarda; antes puede desmarcar las preseleccionadas, cambiar cualquiera o quitar la preselección entera (decisión del responsable, 11/12/2026).
-2. **Menú en COMPÁS.** COMPÁS presenta ese menú sobre el Perfil cargado, antes de validarlo, como modo de revisión del mismo documento: junto a cada propuesta, los controles de elegir y descartar. Los controles son interfaz, no contenido.
-3. **Elección.** El equipo técnico elige o descarta cada propuesta, con autoría y fecha. El descarte admite un motivo, que se recomienda registrar. Las elecciones se registran sobre esa revisión exacta.
-4. **Lo que entra en el Perfil.** Solo las propuestas elegidas figuran en la versión institucional. El texto entregado conserva todas las propuestas: el equipo redactor no retira las descartadas en revisiones posteriores, y COMPÁS no suprime texto del original. Mientras la revisión está en borrador, su representación rotula como descartadas las que lo están; validada, la versión institucional las omite. Las descartadas se conservan en el texto y en el registro del expediente.
-4 bis. **Reversibilidad.** Toda elección puede deshacerse. En borrador, el equipo técnico puede cambiar una decisión o dejarla sin resolver, y cada cambio queda en el historial con autoría y fecha. Validada la revisión, su elección queda cerrada; para cambiarla se retira la validación (CONTRACT-PROFILE-PRODUCTION-AND-CUSTODY §8.5) o se abre una revisión nueva, cuyo menú vuelve a presentar todas las propuestas, incluidas las descartadas antes, junto con la decisión que se tomó sobre cada una en la revisión de la que procede.
-5. **Resolución previa a la validación.** Una revisión no puede validarse mientras queden propuestas sin resolver. En borrador, las pendientes se muestran como tales.
-6. **Ajustes de redacción.** El equipo técnico puede pedir al equipo redactor que ajuste la redacción de una propuesta elegida; el ajuste produce una revisión nueva, que conserva el vínculo con la evidencia de origen.
-7. **Coherencia.** Descartar una propuesta no suprime la evidencia de la que deriva. Si dos propuestas elegidas se contradicen, el Perfil lo declara (Art. 14).
-8. **Elegir no es priorizar.** La elección es una validación técnica de lo que el Perfil afirma y orienta. La priorización entre necesidades sigue siendo deliberación del Grupo Motor (Art. 3).
-9. **Ubicación.** Las conclusiones y las recomendaciones ocupan el final del cuerpo del Perfil, en el orden del Art. 16 quater, seguidas de la frontera de decisión (Art. 16 bis). No se intercalan en las unidades ni abren el documento, y el texto es idéntico en todas las representaciones (Art. 17 bis).
+1. **Propuesta y sustento.** Cada conclusión (C1, C2…) y cada recomendación (R1, R2…) llega en el documento y en el paquete estructurado con su texto, su tipo, la evidencia o la relación de la que deriva y su grado de sustento. Su calidad se asegura en la redacción (guía de escritura) y en la validación técnica de la revisión (Art. 17), no en un menú aparte.
+2. **Aceptación.** Validar la revisión es aceptar todas sus conclusiones y recomendaciones. COMPÁS no presenta menú de elección ni pide resolver propuestas antes de validar.
+3. **Corrección.** Si el equipo técnico no puede asumir una conclusión o recomendación, no la descarta: pide al equipo redactor el ajuste, que produce una revisión nueva (Actualizador de perfiles, CONTRACT-PROFILE-UPDATER), o no valida la revisión.
+4. **Lo que hace el Grupo Motor.** El Grupo Motor conoce las conclusiones y recomendaciones y decide qué impacto y qué efecto tienen sobre el Plan de Acción (Art. 16 bis). Aceptarlas no es priorizar.
+5. **Decisiones anteriores.** Las elecciones y descartes registrados antes del 18/12/2026 se conservan como historial. Una propuesta descartada entonces sigue fuera de la versión institucional de esa revisión; una revisión nueva las acepta todas.
+6. **Ubicación.** Las conclusiones y las recomendaciones ocupan el final del cuerpo del Perfil, en el orden del Art. 16 quater, seguidas de la frontera de decisión (Art. 16 bis). No se intercalan en las unidades ni abren el documento, y el texto es idéntico en todas las representaciones (Art. 17 bis).
 
 ### Art. 16 quater. Estructura del Perfil
 
@@ -517,8 +512,8 @@ El Perfil es un argumento: su unidad es la conclusión, y se lee como un texto d
 3. **Convergencias y divergencias.** Las cuestiones que aparecen en dos o más fuentes, según el Art. 14. Si no hay ninguna cuestión compartida, el apartado se omite y el punto de partida lo declara.
 4. **Lo que no sabemos.** Las lagunas que condicionan una conclusión, cada una con el dato que la cerraría.
 5. **Recomendaciones del Perfil.** En el formato del Art. 8 quater.
-6. **Paso al Plan de Acción.** Texto fijo de la frontera de decisión (Art. 16 bis): qué recibe el Plan (las conclusiones, las recomendaciones y las lagunas elegidas), que la priorización corresponde al Grupo Motor, que el Plan de Acción fija las líneas estratégicas, los objetivos y los indicadores, y que las actuaciones, con sus responsables, recursos y plazos, se concretan en las agendas anuales de implantación, fuera del Plan de Acción. El apartado no atribuye al Plan de Acción actuaciones, responsables, recursos ni plazos. Redacción de referencia: «El Grupo Motor recibe las conclusiones y las recomendaciones que el equipo técnico elija y las preguntas abiertas. A partir de aquí decide qué priorizar; el Plan de Acción fija las líneas estratégicas, los objetivos y los indicadores, y las actuaciones, con sus responsables, recursos y plazos, se concretan después en las agendas anuales de implantación.»
-7. **Autoría y validación.** Equipo redactor, responsable técnico, versión, fechas, elecciones y validación (Art. 17).
+6. **Paso al Plan de Acción.** Texto fijo de la frontera de decisión (Art. 16 bis): qué recibe el Plan (las conclusiones, las recomendaciones y las lagunas del Perfil validado), que la priorización corresponde al Grupo Motor, que el Plan de Acción fija las líneas estratégicas, los objetivos y los indicadores, y que las actuaciones, con sus responsables, recursos y plazos, se concretan en las agendas anuales de implantación, fuera del Plan de Acción. El apartado no atribuye al Plan de Acción actuaciones, responsables, recursos ni plazos. Redacción de referencia: «El Grupo Motor recibe las conclusiones, las recomendaciones y las preguntas abiertas del Perfil validado. A partir de aquí decide qué priorizar; el Plan de Acción fija las líneas estratégicas, los objetivos y los indicadores, y las actuaciones, con sus responsables, recursos y plazos, se concretan después en las agendas anuales de implantación.»
+7. **Autoría y validación.** Equipo redactor, responsable técnico, versión, fechas y validación (Art. 17).
 
 **Anexo.** Evidencia por fuente, cifras con procedencia, relaciones declaradas con su grado, unidades de lectura (Art. 4 bis) y tabla de trazabilidad de las conclusiones. Lo prepara el equipo redactor y COMPÁS no lo reescribe al cargarlo. Es parte del mismo documento (Art. 17 bis) y es el único lugar donde figura la evidencia completa.
 
@@ -822,11 +817,11 @@ Toda recomendación del Perfil tiene autoría humana validada, cita las conclusi
 
 *Consecuencia si se viola:* COMPÁS presenta como recomendación del Perfil un texto que nadie ha validado, o el Perfil invade el Plan de Acción o las agendas de implantación.
 
-**I-LHPM-16 — Menú elegible, sin elección por defecto**
+**I-LHPM-16 — Conclusiones y recomendaciones aceptadas con el Perfil**
 
-Toda conclusión y recomendación de la versión institucional del Perfil ha sido elegida por una persona del equipo técnico, con autoría y fecha, en el menú que COMPÁS presenta sobre el Perfil cargado. Ninguna propuesta se considera elegida por omisión, las descartadas se conservan en el texto y en el registro, y toda elección puede deshacerse en una revisión posterior (Art. 16 ter).
+Las conclusiones y recomendaciones de la versión institucional son las de la revisión validada, todas, salvo las descartadas antes del 18/12/2026, que se conservan en el registro. COMPÁS no presenta menú de elección ni bloquea la validación por propuestas pendientes; lo que el equipo técnico no asume se corrige en una revisión nueva (Art. 16 ter).
 
-*Consecuencia si se viola:* COMPÁS publica como conclusión del Perfil lo que nadie ha asumido, se pierde la traza de lo descartado o un descarte se vuelve irreversible.
+*Consecuencia si se viola:* COMPÁS vuelve a interponer una deliberación técnica entre el Perfil validado y el Grupo Motor, o pierde la traza de las decisiones anteriores.
 
 **I-LHPM-17 — Afirmación tipada y con evidencia**
 
@@ -932,6 +927,7 @@ Pasaron a `docs/historico/contratos-perfil/` el 2026-11-23, como historial y sin
 | 2026-11-21 | 2.5.1 | Retirada de Granada-Zaidín de COMPÁS (decisión del responsable, 2026-11-21): deja de ser caso de referencia. La disposición transitoria del Art. 16 quater (incluida la nota sobre `chosenClosing.ts`) y la hipótesis abierta sobre el número de conclusiones se refieren a los expedientes de prueba Zagra, Atarfe y Loja. Sin cambios de doctrina. | COMPÁS |
 | 2026-12-08 | 3.3.0 | Art. 16 bis e I-LHPM-23: la decisión del Grupo Motor adopta líneas del Plan de Acción. Las recomendaciones del Perfil son un resumen informativo previo; citarlas como apoyo de una línea es opcional y no adopta la línea. Se registra la modalidad (soberana del Grupo Motor, o ampliada con profesionales y ciudadanía). Desaparecen la selección de recomendaciones y las prioridades propias; las decisiones anteriores quedan pendientes de revisión. Decisión del responsable del 2026-12-08 | COMPÁS |
 | 2026-12-11 | 3.4.0 | Art. 16 ter.1 ter: COMPÁS presenta una preselección (decisión de la revisión anterior o elegida), que la persona confirma o cambia antes de registrarla; ninguna propuesta nace registrada como elegida. Art. 16 ter.4 bis: la elección validada se reabre retirando la validación. | Responsable |
+| 2026-12-18 | 3.5.0 | Art. 16 ter e I-LHPM-16: se retira el menú elegible. Las conclusiones y recomendaciones se aceptan con el Perfil validado; lo que no se asume se corrige en una revisión nueva; el Grupo Motor las conoce y decide su impacto y efecto sobre el Plan de Acción. Las elecciones anteriores quedan como historial. Decisión del responsable del 2026-12-18 («no se discuten. Se aceptan… Y así simplificamos COMPÁS») | Responsable |
 | 2026-11-29 | 3.2.0 | Art. 16 ter.4 y 4 bis, I-LHPM-16: toda elección es reversible. El texto entregado conserva todas las propuestas; el equipo redactor ya no retira las descartadas. En borrador, COMPÁS las rotula; validada la revisión, la versión institucional las omite. En borrador, cada decisión puede cambiarse o dejarse sin resolver, con historial; tras validar, se cambia en una revisión nueva, cuyo menú presenta todas las propuestas con la decisión anterior. Decisión del responsable del 2026-11-29 | COMPÁS |
 | 2026-11-28 | 3.1.0 | Art. 16 bis e I-LHPM-23: el Grupo Motor puede adoptar prioridades propias que no proceden del Perfil, por priorización ciudadana o por su propia deliberación, registradas con su origen y su motivación y presentadas siempre como tales. Decisión del responsable del 2026-11-28 (casos de Atarfe y Zagra) | COMPÁS |
 | 2026-11-24 | 3.0.1 | Alcance: el Actualizador de perfiles, única excepción regulada a la regla de que COMPÁS no reescribe el Perfil; su resultado es una revisión nueva que valida el equipo técnico. Decisión del responsable del 2026-11-24 («el perfil se genera fuera, pero se actualiza dentro») | COMPÁS |

@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import {
+import { chosenProposals,
   choiceHistoryOf, choicesByTarget, discardedPresentation, discardedProposals, isProfileChoiceHistory, isProfileChoices, omitProposalParagraphs, omitProposals, withoutOmitted, pendingProposals, profileProposals, recordProfileChoices,
 } from "../src/application/health-profile/profileChoices";
 import { appendExternalProfile, EMPTY_PROFILE_LIBRARY, isExternalProfileLibrary, prepareImportedProfileRevision } from "../src/application/health-profile/externalProfiles";
@@ -43,11 +43,11 @@ const profile = (over: Partial<ExternalHealthProfile> = {}): ExternalHealthProfi
 const AT = "2026-11-24T10:00:00.000Z";
 
 describe("Menú de elección del Perfil cargado (Art. 16 ter; custodia §7)", () => {
-  it("presenta las conclusiones y recomendaciones de la revisión y ninguna nace elegida", () => {
+  it("presenta las conclusiones y recomendaciones de la revisión y todas se aceptan (v3.5.0)", () => {
     const p = profile();
     expect(parseProfileStructure(p.text).conclusions.map(c => c.id)).toEqual(["C1", "C2"]);
     expect(profileProposals(p).map(x => `${x.kind}:${x.id}`)).toEqual(["conclusion:C1", "conclusion:C2", "recommendation:R1", "recommendation:R2"]);
-    expect(pendingProposals(p)).toEqual(["C1", "C2", "R1", "R2"]);
+    expect(pendingProposals(p)).toEqual([]); // v3.5.0: se aceptan sin menú
   });
 
   it("registra cada decisión con autoría y fecha; el motivo solo acompaña al descarte", () => {
@@ -58,7 +58,7 @@ describe("Menú de elección del Perfil cargado (Art. 16 ter; custodia §7)", ()
     const m = choicesByTarget(p);
     expect(m.get("C1")).toEqual({ target: "C1", decision: "chosen", by: "Técnico de salud", at: AT });
     expect(m.get("R2")).toEqual({ target: "R2", decision: "discarded", by: "Técnico de salud", at: AT, reason: "Fuera del ciclo" });
-    expect(pendingProposals(p)).toEqual(["C2", "R1"]);
+    expect([...chosenProposals(p)]).toEqual(["C1", "C2", "R1"]);
     expect([...discardedProposals(p)]).toEqual(["R2"]);
     expect(p.text).toBe(TEXT);
   });
@@ -80,7 +80,7 @@ describe("Menú de elección del Perfil cargado (Art. 16 ter; custodia §7)", ()
   it("ignora elecciones de propuestas que ya no figuran en el texto", () => {
     const p = profile({ choices: [{ target: "C7", decision: "chosen", by: "A", at: AT }] });
     expect(choicesByTarget(p).size).toBe(0);
-    expect(pendingProposals(p)).toHaveLength(4);
+    expect(chosenProposals(p).size).toBe(4);
   });
 
   it("si el texto no las estructura, toma las conclusiones y recomendaciones identificadas del paquete", () => {
@@ -134,21 +134,21 @@ describe("Menú de elección del Perfil cargado (Art. 16 ter; custodia §7)", ()
     expect(empty).toContain("No hay nada que elegir");
   });
 
-  it("solo lo elegido pasa a la planificación del Perfil vigente", () => {
+  it("lo descartado antes de v3.5.0 sigue fuera; lo demás se acepta", () => {
     const p = recordProfileChoices(profile(), [{ target: "R1", decision: "chosen" }, { target: "R2", decision: "discarded" }, { target: "C1", decision: "chosen" }], "A", AT);
     const ws = { municipality: { identity: { id: p.municipalityId } }, createdAt: AT, externalProfileLibrary: { profiles: [p], attachments: [], activeId: p.id } } as unknown as MunicipalityWorkspace;
     const psl = selectExternalProfile(ws);
     expect(psl.priorizacion.candidaturasTecnicas.map(c => c.id)).toEqual(["R1"]);
-    expect(psl.qualitativeFindingCount).toBe(1);
+    expect(psl.qualitativeFindingCount).toBe(2);
     expect(psl.conclusiones.content).toContain("C1.");
-    expect(psl.conclusiones.content).not.toContain("C2.");
+    expect(psl.conclusiones.content).toContain("C2.");
   });
 
-  it("la pestaña del Perfil ofrece el espacio de elección con su recuento", () => {
+  it("la pestaña del Perfil ya no ofrece el espacio de elección (v3.5.0)", () => {
     const p = profile();
     const html = renderToStaticMarkup(createElement(ExternalProfileDashboard, { municipalityId: p.municipalityId, municipalityName: "Municipio de pruebas", library: { profiles: [p], attachments: [], activeId: p.id }, authorName: "Pruebas", onSave: async () => {} }));
-    expect(html).toContain("Elección del equipo técnico");
-    expect(html).toContain("Conclusiones y recomendaciones pendientes de guardar");
+    expect(html).not.toContain("Elección del equipo técnico");
+    expect(html).not.toContain("Conclusiones y recomendaciones pendientes de guardar");
   });
 });
 
@@ -160,7 +160,7 @@ describe("Elección reversible (Art. 16 ter.4 bis; custodia §7, v3.2.0)", () =>
     p = recordProfileChoices(p, [{ target: "R2", decision: "chosen" }], "B", LATER);
     expect(choicesByTarget(p).get("R2")?.decision).toBe("chosen");
     p = recordProfileChoices(p, [{ target: "R2", decision: "pending" }], "B", LATER);
-    expect(pendingProposals(p)).toContain("R2");
+    expect(chosenProposals(p).has("R2")).toBe(true);
     expect(choiceHistoryOf(p, "R2").map(e => `${e.decision}:${e.by}`)).toEqual(["discarded:A", "chosen:B", "undone:B"]);
     expect(choiceHistoryOf(p, "R2")[0].reason).toBe("Fuera del ciclo");
     expect(isProfileChoiceHistory(p.choiceHistory)).toBe(true);
@@ -213,7 +213,7 @@ describe("Elección reversible (Art. 16 ter.4 bis; custodia §7, v3.2.0)", () =>
     const next = prepareImportedProfileRevision({ ...before, id: "rev-2", status: "review" }, before);
     expect(next.choices).toBeUndefined();
     expect(next.choiceHistory).toBeUndefined();
-    expect(pendingProposals(next)).toEqual(["C1", "C2", "R1", "R2"]);
+    expect([...chosenProposals(next)]).toEqual(["C1", "C2", "R1", "R2"]);
     const html = renderToStaticMarkup(createElement(ProfileChoiceMenu, { profile: next, previous: before, authorName: "B", busy: false, onSave: () => {} }));
     expect(html).toContain("En la revisión anterior: descartada por A");
     expect(html).toContain("Fuera del ciclo");
@@ -242,7 +242,7 @@ describe("Preselección de COMPÁS (decisión del responsable, 11/12/2026)", () 
     expect([...pre.keys()]).toEqual(["C2", "R1", "R2"]);
     expect(pre.get("C2")?.decision).toBe("chosen");
     expect(pre.get("R2")).toEqual({ decision: "discarded", basis: "como en la revisión anterior (descartada)" });
-    expect(pendingProposals(p)).toEqual(["C2", "R1", "R2"]);
+    expect(pendingProposals(p)).toEqual([]);
   });
   it("el menú llega marcado, se puede quitar y no se ofrece en una revisión validada", () => {
     const html = renderToStaticMarkup(createElement(ProfileChoiceMenu, { profile: profile(), authorName: "Blas", busy: false, onSave: () => {} }));

@@ -63,7 +63,7 @@ describe("Presentación del Grupo Motor de Atarfe según el modelo de Zagra", ()
   it("cierra con lo pendiente leído del expediente", () => {
     const last = slides.at(-1);
     if (last?.type !== "proposal-review") throw new Error("cierre ausente");
-    expect(last.notes.join(" ")).toContain("Validar técnicamente el Perfil vigente: quedan 3 conclusiones y recomendaciones por elegir el equipo técnico (Perfil de Salud Local de Atarfe · revisión 0.14.0)");
+    expect(last.notes.join(" ")).toContain("Validar técnicamente el Perfil vigente (Perfil de Salud Local de Atarfe · revisión 0.14.0)");
     expect(last.notes.join(" ")).toContain("Confirmar o cambiar la decisión del Grupo Motor del 26/11/2026 (Bienestar emocional y salud mental)");
     expect(last.notes.join(" ")).toContain("tabla de correspondencias");
     expect(slides.some(s => s.type === "zagra-story" && s.title === "2 activos validados en Atarfe")).toBe(true);

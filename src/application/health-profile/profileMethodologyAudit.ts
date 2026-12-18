@@ -1,12 +1,12 @@
 import type { ExternalHealthProfile,ExternalProfileLibrary } from "../../domain/health-profile/ExternalHealthProfile";
 import type { MunicipalityWorkspace } from "../../domain/workspace";
 import { parseProfileStructure } from "./profileStructure";
-import { pendingProposals,profileProposals } from "./profileChoices";
+import { profileProposals } from "./profileChoices";
 import { auditProfileCustody } from "./profileCustodyAudit";
 import { profileAssetCapacity } from "../localiza-assets/profileAssetCapacity";
 import { auditAssetCapacity } from "./auditAssetCapacity";
 
-export const METHODOLOGY_VERSION="3.4.0";
+export const METHODOLOGY_VERSION = "3.5.0";
 export type AuditState="checked"|"issue"|"partial"|"not-applicable"|"technical";
 export interface AuditItem {id:string;article:string;title:string;state:AuditState;evidence:string;action:string}
 export function auditMethodology(p:ExternalHealthProfile,library:ExternalProfileLibrary,workspace?:MunicipalityWorkspace):AuditItem[]{
@@ -55,10 +55,10 @@ export function auditMethodology(p:ExternalHealthProfile,library:ExternalProfile
  const ids=new Set(s.conclusions.map(c=>c.id));
  const invalid=s.recommendations.filter(x=>!x.derivesFrom||!(x.derivesFrom.match(/C\d+/g)??[]).length||(x.derivesFrom.match(/C\d+/g)??[]).some(id=>!ids.has(id)));
  add("15","8 quater","Autoría y derivación","partial","Fundamentos ausentes o no reconocidos: "+invalid.map(x=>x.id).join(", ")+". No se verifica sustento científico.","Cotejar fundamentos y autoría en anexo.");
- const pending=pendingProposals(p);
  const proposals=profileProposals(p);
  const undocumented=(p.choices??[]).filter(c=>!c.by?.trim()||!Number.isFinite(Date.parse(c.at)));
- add("16","16 ter","Elección técnica",p.status==="review"?"not-applicable":pending.length||undocumented.length?"issue":proposals.length?"partial":"technical","Propuestas reconocidas: "+proposals.length+"; pendientes: "+pending.length+"; decisiones sin autoría o fecha: "+undocumented.length+". No se coteja publicación ni historial completo.","Resolver menú y comprobar las salidas institucionales.");
+ // v3.5.0: las conclusiones y recomendaciones se aceptan con el Perfil; solo se audita la autoría de las decisiones históricas.
+ add("16","16 ter","Aceptación de conclusiones y recomendaciones",p.status==="review"?"not-applicable":undocumented.length?"issue":proposals.length?"technical":"partial","Propuestas reconocidas y aceptadas con el Perfil: "+proposals.length+"; decisiones históricas sin autoría o fecha: "+undocumented.length+".","Comprobar que la versión institucional reproduce las conclusiones y recomendaciones del Perfil.");
  manual("17","8 ter","Afirmación tipada y con evidencia","Cotejar tabla de trazabilidad.");
  const body=headings.flatMap(h=>{const m=/^([1-7])\.\s/.exec(h);return m?[Number(m[1])]:[]});
  add("18","16 ter","Orden de conclusiones y recomendaciones","partial","Orden de apartados numerados reconocidos: "+body.join(", ")+". Secuencia 1–2–5 reconocida: "+(body.includes(1)&&body.includes(2)&&body.includes(5)&&body.indexOf(1)<body.indexOf(2)&&body.indexOf(2)<body.indexOf(5)?"sí":"no")+".","Cotejar ubicación de conclusiones y recomendaciones.");

@@ -63,7 +63,7 @@ describe("Asistente de propuestas en Inicio", () => {
     const props = { municipalityName: "Loja", profile: { title: "Perfil", pending: 18, total: 18, validated: false },
       planPreview: { applied: ["Tabla de correspondencias propuesta y validada (5 relaciones)."] }, planValidated: 0, onOpen: () => {} };
     const html = renderToStaticMarkup(createElement(CompasAssistantPanel, { ...props, onAcceptProfileChoices: async () => {}, onApplyPlan: async () => {} }));
-    expect(html).toContain("18 de 18 propuestas sin resolver");
+    expect(html).toContain("Listo para validar");
     expect(html).toContain("Aceptar las propuestas de COMPÁS");
     const readOnly = renderToStaticMarkup(createElement(CompasAssistantPanel, props));
     expect(readOnly).not.toContain("Aceptar las propuestas de COMPÁS");
@@ -84,18 +84,11 @@ describe("Asistente de propuestas en Inicio", () => {
     expect(html).toContain("No se puede validar todavía: Falta el apartado «Lo que no sabemos» del cuerpo.");
     expect(html).not.toContain("Registrar validación técnica");
   });
-  it("ofrece en Inicio la elección una a una hasta que el Perfil se valida (13/12/2026)", () => {
-    const props = { municipalityName: "Alfacar", planPreview: { applied: [] }, planValidated: 0, onOpen: () => {},
-      choiceTool: createElement("p", null, "MENÚ DE ELECCIÓN") };
-    const pending = renderToStaticMarkup(createElement(CompasAssistantPanel, { ...props, profile: { title: "Perfil", pending: 21, total: 21, validated: false } }));
-    expect(pending).toContain("Elegir o descartar una a una");
-    expect(pending).toContain("MENÚ DE ELECCIÓN");
-    expect(pending).toContain("<details class=\"compas-assistant__tool\" open");
-    const done = renderToStaticMarkup(createElement(CompasAssistantPanel, { ...props, profile: { title: "Perfil", pending: 0, total: 21, validated: false } }));
-    expect(done).toContain("Elegir o descartar una a una");
-    expect(done).not.toContain("compas-assistant__tool\" open");
-    const validated = renderToStaticMarkup(createElement(CompasAssistantPanel, { ...props, profile: { title: "Perfil", pending: 0, total: 21, validated: true } }));
-    expect(validated).not.toContain("MENÚ DE ELECCIÓN");
+  it("no ofrece elegir una a una: el Perfil se valida con sus conclusiones y recomendaciones (v3.5.0)", () => {
+    const props = { municipalityName: "Alfacar", planPreview: { applied: [] }, planValidated: 0, onOpen: () => {} };
+    const html = renderToStaticMarkup(createElement(CompasAssistantPanel, { ...props, profile: { title: "Perfil", pending: 0, total: 21, validated: false }, onValidateProfile: async () => {} }));
+    expect(html).not.toContain("Elegir o descartar una a una");
+    expect(html).toContain("Listo para validar");
   });
 });
 
@@ -117,7 +110,7 @@ describe("Asistente: revisión nueva del Perfil (13/12/2026)", () => {
     }));
     expect(html).toContain("Revisión nueva del Perfil");
     expect(html).toContain(">Establecer como vigente</button>");
-    expect(html).toContain("la elección de sus propuestas se hace después");
+    expect(html).toContain("después se valida");
     expect(html).toContain("Marcadas para revisar: R3");
   });
 });

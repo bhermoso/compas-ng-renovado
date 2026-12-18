@@ -65,7 +65,6 @@ import { municipalActionPlanModule } from "./domain/action-plan-catalog/Municipa
 import { consultationIsCurrent, planConsultationPriorityKey, prepareConsultationDraft, type ConsultationResult, type PlanConsultation } from "./application/action-plan/planConsultation";
 import { PlanConsultationPanel } from "./ui/components/PlanConsultationPanel";
 import { CorrespondenceTablePanel } from "./ui/components/CorrespondenceTablePanel";
-import { ProfileChoiceMenu } from "./ui/components/ProfileChoiceMenu";
 import { AuthorNameContext } from "./ui/context/AuthorName";
 import { AssetCandidatesPanel } from "./ui/components/AssetCandidatesPanel";
 import type { AssetCandidate } from "./application/localiza-assets/assetCandidates";
@@ -79,7 +78,7 @@ import {
 import { compasPlanDrafts, compasPrioritisation } from "./application/action-plan/compasPrioritisation";
 import { proposeUnaddressedNeeds } from "./application/action-plan/correspondenceProposal";
 import { runCompasAutopilot } from "./application/action-plan/compasAutopilot";
-import { pendingProposals, preselectProfileChoices, profileProposals, recordProfileChoices } from "./application/health-profile/profileChoices";
+import { pendingProposals, profileProposals } from "./application/health-profile/profileChoices";
 import { validateProfileRevision } from "./application/validation/validationWithdrawals";
 import { CompasAssistantPanel } from "./ui/components/CompasAssistantPanel";
 import { choicesByTarget } from "./application/health-profile/profileChoices";
@@ -490,7 +489,6 @@ export default function App() {
     return requested === "eleccion" || requested === "lineas" || requested === "prioridades" ? requested : "resultante";
   });
   const [zagraProposalSelection, setZagraProposalSelection] = useState(initialZagraSelection);
-  const [inicioChoiceBusy, setInicioChoiceBusy] = useState(false);
   // Aviso del recorrido de Inicio tras registrar algo cuya herramienta desaparece al resolverse (14/12/2026).
   const [assistantNotice, setAssistantNotice] = useState<{ municipalityId: string; text: string }>();
   const [processTab, setProcessTab] = useState<ProcessSection | null>(null);
@@ -1790,21 +1788,6 @@ export default function App() {
       profileSaveInFlightRef.current = false;
     }
   }
-
-  /** Asistente: registra la preselección de la elección del equipo técnico del Perfil vigente. */
-  async function handleAssistantAcceptProfileChoices() {
-    const library = workspace.externalProfileLibrary;
-    const profile = choiceExternalProfile;
-    if (!library || !profile) throw new Error("No hay Perfil vigente.");
-    const previous = profile.revisionOf ? library.profiles.find(p => p.id === profile.revisionOf) : undefined;
-    const inputs = [...preselectProfileChoices(profile, previous)].map(([target, p]) => ({ target, decision: p.decision, reason: "" }));
-    const updated = recordProfileChoices(profile, inputs, actorName(), new Date().toISOString());
-    await handleSaveExternalProfiles({ ...library, profiles: library.profiles.map(p => p.id === updated.id ? updated : p) });
-  }
-
-  /** Revisión de la que procede el Perfil vigente: muestra en Inicio la decisión que se tomó allí. */
-  const inicioPreviousProfile = choiceExternalProfile?.revisionOf
-    ? workspace.externalProfileLibrary?.profiles.find(p => p.id === choiceExternalProfile.revisionOf) : undefined;
 
   /** Revisión creada a partir de la vigente (Actualizador), aún no vigente: la más reciente. */
   const newerProfileRevision = (() => {
@@ -4316,24 +4299,10 @@ export default function App() {
             })()}
             {...(newerProfileRevision ? { newerRevision: { title: newerProfileRevision.title, flagged: [...new Set((newerProfileRevision.reviewFlags ?? []).map(f => f.target))] } } : {})}
             {...(documentWriteAllowed && remoteClient.auth.currentUser ? {
-              onAcceptProfileChoices: handleAssistantAcceptProfileChoices,
               onAdoptRevision: handleAssistantAdoptRevision,
               onValidateProfile: handleAssistantValidateProfile,
               ...(!isZagra ? { onApplyPlan: handleAssistantApplyPlan } : {}),
             } : {})}
-            {...(documentWriteAllowed && remoteClient.auth.currentUser && choiceExternalProfile && workspace.externalProfileLibrary ? { choiceTool: <ProfileChoiceMenu
-              key={choiceExternalProfile.id}
-              profile={choiceExternalProfile}
-              {...(inicioPreviousProfile ? { previous: inicioPreviousProfile } : {})}
-              authorName={actorName()}
-              busy={inicioChoiceBusy}
-              onSave={async next => {
-                const library = workspace.externalProfileLibrary!;
-                setInicioChoiceBusy(true);
-                try { await handleSaveExternalProfiles({ ...library, profiles: library.profiles.map(p => p.id === next.id ? next : p) }); return true; }
-                finally { setInicioChoiceBusy(false); }
-              }}
-            /> } : {})}
             onOpen={target => {
               if (target === "plan") setPlanTab("resultante");
               if (target === "agenda") setAgendaFocusId(undefined);

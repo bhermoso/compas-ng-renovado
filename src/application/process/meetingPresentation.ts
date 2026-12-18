@@ -16,7 +16,7 @@
  */
 import { parseSpanishNumber, conclusionHeadline, recommendationLabel, type Figure, type Slide } from "./processPresentation";
 import type { ExternalHealthProfile, ProfileResult } from "../../domain/health-profile/ExternalHealthProfile";
-import { chosenProposals, pendingProposals } from "../health-profile/profileChoices";
+import { chosenProposals } from "../health-profile/profileChoices";
 
 export type Metric = Extract<Slide, { type: "zagra-evidence" }>["metrics"][number];
 export type StoryCard = Extract<Slide, { type: "zagra-story" }>["cards"][number];
@@ -191,8 +191,7 @@ export function pendingDecisionsSlide(profile: ExternalHealthProfile | undefined
   const notes: string[] = [];
   if (!profile) notes.push("Incorporar el Perfil de Salud Local: sin Perfil vigente no hay priorización ni Plan.");
   else {
-    const pending = pendingProposals(profile).length;
-    if (profile.status !== "validated") notes.push(`Validar técnicamente el Perfil vigente${pending ? `: quedan ${pending} conclusiones y recomendaciones por elegir el equipo técnico` : ""} (${profile.title}).`);
+    if (profile.status !== "validated") notes.push(`Validar técnicamente el Perfil vigente (${profile.title}).`);
     else if (!approvedSessionDate) notes.push(`Aprobar en el Grupo Motor el Perfil vigente, ya validado técnicamente (${profile.title}).`);
   }
   const d = state.groupMotorDecision;

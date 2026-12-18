@@ -75,7 +75,7 @@ const PHASE: Record<string, { n: string; verb: string; phase: number | "pls" }> 
  */
 export function CompasAssistantPanel({
   municipalityName, healthReport, profile, planPreview, planValidated, planStale = false, agendaCount = 0, evaluation, newerRevision,
-  onAdoptRevision, onAcceptProfileChoices, onValidateProfile, onApplyPlan, onOpen, onOpenGroupMotor, choiceTool, correspondenceTool, notice,
+  onAdoptRevision, onAcceptProfileChoices, onValidateProfile, onApplyPlan, onOpen, onOpenGroupMotor, correspondenceTool, notice,
 }: CompasAssistantPanelProps) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -90,7 +90,8 @@ export function CompasAssistantPanel({
   }
   const open = (view: AssistantView, label: string) => <button type="button" onClick={() => onOpen(view)}>{label}</button>;
 
-  const profileDone = Boolean(profile && profile.pending === 0);
+  // Las conclusiones y recomendaciones se aceptan con el Perfil: nada que resolver antes de validar (v3.5.0).
+  const profileDone = Boolean(profile);
   const items: RouteItem[] = [];
 
   // 1. Informe sobre la situación de salud.
@@ -105,11 +106,11 @@ export function CompasAssistantPanel({
   if (newerRevision) {
     items.push({
       key: "revision", title: "Revisión nueva del Perfil",
-      state: `«${newerRevision.title}» está creada y en revisión; la vigente sigue siendo la anterior. COMPÁS propone hacerla vigente; la elección de sus propuestas se hace después, en el paso siguiente${newerRevision.flagged.length ? `. Marcadas para revisar: ${newerRevision.flagged.join(", ")}` : ""}.`,
+      state: `«${newerRevision.title}» está creada y en revisión; la vigente sigue siendo la anterior. COMPÁS propone hacerla vigente; después se valida${newerRevision.flagged.length ? `. Marcadas para revisar: ${newerRevision.flagged.join(", ")}` : ""}.`,
       done: false,
       action: onAdoptRevision ? <button type="button" disabled={busy} onClick={() => {
         if (!window.confirm(`¿Establecer «${newerRevision.title}» como vigente? No se registra ninguna elección. La revisión anterior se conserva y se puede volver a ella en «Gestión y versiones».`)) return;
-        void run(onAdoptRevision, "Revisión nueva vigente. Queda elegir sus propuestas y validarla.");
+        void run(onAdoptRevision, "Revisión nueva vigente. Queda validarla.");
       }}>Establecer como vigente</button> : open("perfil", "Abrir Gestión y versiones del Perfil"),
     });
   }
@@ -120,23 +121,12 @@ export function CompasAssistantPanel({
       done: false, action: open("perfil", "Incorporar el Perfil"),
     });
   } else {
-    items.push({
-      key: "eleccion", title: "Elección del equipo técnico",
-      state: profileDone ? `${profile.total} de ${profile.total} propuestas resueltas.` : `${profile.pending} de ${profile.total} propuestas sin resolver; COMPÁS las preselecciona. Elige o descarta una a una, o acepta la preselección.`,
-      done: profileDone,
-      action: !profileDone ? onAcceptProfileChoices
-        ? <button type="button" disabled={busy} onClick={() => void run(onAcceptProfileChoices, "Preselección del Perfil registrada.")}>Aceptar preselección COMPÁS</button>
-        : open("perfil", "Abrir la elección en el Perfil") : undefined,
-      // Elección preceptiva antes de validar: una a una, aquí mismo, mientras el Perfil no esté validado.
-      tool: choiceTool && !profile.validated
-        ? <details className="compas-assistant__tool" open={!profileDone}><summary>Elegir o descartar una a una</summary>{choiceTool}</details>
-        : undefined,
-    });
+    // Sin paso de elección: las conclusiones y recomendaciones se aceptan con el Perfil (Art. 16 ter, v3.5.0).
     items.push({
       key: "validacion", title: "Validación técnica del Perfil",
       state: profile.validated
         ? profile.structureIssues?.length ? `Validado por el equipo técnico, con la estructura incompleta: ${profile.structureIssues.join(" ")}` : "Validado por el equipo técnico."
-        : profileDone ? profile.structureIssues?.length ? `No se puede validar todavía: ${profile.structureIssues.join(" ")} Se completa en una revisión nueva, desde el Actualizador.` : "Listo para validar: revisa el documento y registra la validación." : "Se valida cuando no quedan propuestas sin resolver: resuelve antes la elección del paso anterior.",
+        : profileDone ? profile.structureIssues?.length ? `No se puede validar todavía: ${profile.structureIssues.join(" ")} Se completa en una revisión nueva, desde el Actualizador.` : "Listo para validar: revisa el documento y registra la validación." : "Revisa el documento y registra la validación.",
       done: profile.validated,
       action: profile.validated ? undefined : profileDone && profile.structureIssues?.length ? open("perfil", "Abrir el Perfil") : profileDone && onValidateProfile ? <>
         {open("perfil", "Revisar el documento")}{" "}

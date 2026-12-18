@@ -54,7 +54,7 @@ describe("trazabilidad del Perfil al indicador", () => {
     workspace.profilePlanLinks = [link];
     const recovered = parseWorkspaceJSON(serializeWorkspaceForStorage(workspace))!;
     const options = profilePlanOptions(recovered, lectura, [target]);
-    expect(options.recommendations.map(r => r.id)).toEqual(["R1"]);
+    expect(options.recommendations.map(r => r.id)).toEqual(["R1", "R2"]); // v3.5.0: se aceptan todas
     expect(options.baselines.map(r => r.id)).toEqual(["r1"]);
     const detail = describeProfilePlanLink(options, recovered.profilePlanLinks![0])!;
     expect(detail).toMatchObject({
@@ -65,7 +65,7 @@ describe("trazabilidad del Perfil al indicador", () => {
     const html = renderToStaticMarkup(<ProfilePlanTracePanel options={options} links={[link]} onSave={async () => {}} />);
     expect(html).toContain("Guardar vínculo");
     expect(html).toContain("28,50 %");
-    expect(html).not.toContain("Otra propuesta");
+    expect(html).toContain("Otra propuesta"); // v3.5.0: todas las recomendaciones se aceptan
     const paragraphs = planActionParagraphs({
       schemaVersion: 1, municipalityId: "ensayo", generatedAt: date, status: "draft", paragraphs: [], profilePlanLinks: [detail],
     });
