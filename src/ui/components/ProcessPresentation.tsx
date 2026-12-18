@@ -434,7 +434,7 @@ function SlideView({ slide, onGoToCycle, step }: { slide: Slide; onGoToCycle: ()
           <ol className="pp-conclusions">
             {slide.items.map((c) => <li key={c.id}><span className="pp-badge">{c.id}</span><span>{c.headline}</span></li>)}
           </ol>
-          <Foot>{`${slide.profileTitle}. ${slide.publishedOnly ? "Conclusiones del Perfil validado; sin elección individual registrada" : "Conclusiones elegidas por el equipo técnico"} (${slide.total}); texto completo en el Perfil.`}</Foot>
+          <Foot>{`${slide.profileTitle}. ${slide.publishedOnly ? "Conclusiones del Perfil validado" : "Conclusiones del Perfil"} (${slide.total}); texto completo en el Perfil.`}</Foot>
         </section>
       );
     case "recommendations":

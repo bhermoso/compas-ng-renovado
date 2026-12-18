@@ -74,7 +74,7 @@ export function PrioritizationPanel({
           {candidates.length === 0 ? (
             <p className="empty-state">
               {externalSource
-                ? "El Perfil vigente no tiene recomendaciones elegidas por el equipo técnico. Elígelas en «Perfil de Salud Local» o registra las prioridades propias del Grupo Motor en «Decisión del Grupo Motor»."
+                ? "El Perfil vigente no tiene recomendaciones. Incorpóralas en una revisión del Perfil o registra las prioridades propias del Grupo Motor en «Decisión del Grupo Motor»."
                 : "Sin áreas candidatas. Incorpora documentación territorial para generar candidaturas técnicas de priorización."}
             </p>
           ) : (

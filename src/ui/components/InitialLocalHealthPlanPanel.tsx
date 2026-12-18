@@ -31,7 +31,7 @@ export function InitialLocalHealthPlanPanel({ workspace, groupMotor }: {
  }
  return <section className="workspace-panel" aria-label="Plan Local de Salud">
   <h2>Plan Local de Salud</h2>
-  <p>El documento oficial del municipio. Sintetiza el Perfil vigente, sus conclusiones y recomendaciones elegidas, la priorización del Grupo Motor, el Plan de Acción con su cuadro de mando integral y un capítulo de gobernanza, participación, seguimiento y evaluación. Las agendas anuales se incorporan como anexos.</p>
+  <p>El documento oficial del municipio. Sintetiza el Perfil vigente, sus conclusiones y recomendaciones, la priorización del Grupo Motor, el Plan de Acción con su cuadro de mando integral y un capítulo de gobernanza, participación, seguimiento y evaluación. Las agendas anuales se incorporan como anexos.</p>
   {ready.ok && <p role="status">Perfil: {ready.profileValidation.label}. {ready.pending.length ? `Pendiente para completar el documento: ${ready.pending.join("; ")}.` : "Sin pendientes: listo para aprobación."}</p>}
   {!ready.ok && <ul>{ready.issues.map(issue => <li key={issue}>{issue}</li>)}</ul>}
   {current && <>

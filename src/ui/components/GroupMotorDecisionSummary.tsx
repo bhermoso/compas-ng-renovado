@@ -70,7 +70,7 @@ export function GroupMotorDecisionSummary({ selection, lectura, isStale, registe
       {isStale && (
         <div className="phase-blocked-notice">
           <strong>Decisión pendiente de renovación</strong>
-          <p>El Perfil vigente, sus recomendaciones elegidas o la priorización ciudadana han cambiado desde que se registró.</p>
+          <p>El Perfil vigente o la priorización ciudadana han cambiado desde que se registró.</p>
         </div>
       )}
       {pendingAdoption ? (
@@ -88,7 +88,7 @@ export function GroupMotorDecisionSummary({ selection, lectura, isStale, registe
       )}
       {legacyRecommendations.length > 0 && (
         <div>
-          <p className="deliberative-selection__label">Recomendaciones elegidas en la decisión anterior</p>
+          <p className="deliberative-selection__label">Recomendaciones citadas en la decisión anterior</p>
           <ul>{legacyRecommendations.map((a) => <li key={a.id}>{a.title}{a.lines.length ? ` · relacionada con: ${a.lines.join(", ")}` : " · sin línea relacionada"}</li>)}</ul>
         </div>
       )}

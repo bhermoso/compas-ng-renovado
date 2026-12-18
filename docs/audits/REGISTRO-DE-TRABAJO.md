@@ -17,6 +17,8 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 - `PLAN_STRATEGIC_HEADING`: el lector de estructura (`readPlanStructure`) no lo toma por una línea; `readPlanStrategicObjective` lo devuelve.
 - La diapositiva del mapa ya no dice «propuesta única» ni «propuesta para deliberación»: dice Plan aprobado.
 
+- Revisión en pantalla (Plan, Plan Local de Salud y Perfil de Zagra): quedaban textos de la elección retirada («recomendaciones elegidas») en el Plan Local de Salud, Priorización, decisión del Grupo Motor, trazabilidad, Zagra elige y la diapositiva de conclusiones. Se corrigen. «El Plan de un vistazo» cuenta también el objetivo estratégico.
+
 **Supuesto:** la validación técnica registrada en Firebase se conserva. El objetivo estratégico encabeza el Plan sin cambiar líneas, objetivos ni indicadores.
 
 ## 2026-12-18 · Conclusiones y recomendaciones aceptadas con el Perfil (metodológico v3.5.0)

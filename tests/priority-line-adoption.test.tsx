@@ -76,7 +76,7 @@ describe("el Grupo Motor adopta líneas; las recomendaciones son un resumen prev
     expect(html).toContain("Ninguna línea adoptada.");
     const summary = renderToStaticMarkup(createElement(GroupMotorDecisionSummary, { selection: legacy, lectura: LECTURA_COMPLEJA, isStale: false }));
     expect(summary).toContain("Falta decidir qué líneas adopta el Grupo Motor.");
-    expect(summary).toContain("Recomendaciones elegidas en la decisión anterior");
+    expect(summary).toContain("Recomendaciones citadas en la decisión anterior");
   });
 });
 

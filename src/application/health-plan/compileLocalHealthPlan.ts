@@ -137,7 +137,7 @@ export function compileLocalHealthPlan(
     ...lines.map(l => ({ texto: l.strategicObjective ? `${l.title}. ${l.strategicObjective}` : l.title, destacado: true }))];
   sections.push(cards("1. El Plan de un vistazo", [
     ...glance,
-    { texto: `${lines.length} ${lines.length === 1 ? "línea estratégica" : "líneas estratégicas"} · ${lines.reduce((n, l) => n + l.generals.length, 0)} objetivos generales · ${lines.reduce((n, l) => n + l.generals.reduce((m, g) => m + g.specifics.length, 0), 0)} objetivos específicos · ${indicators.length} indicadores` },
+    { texto: `${zagraApproved ? "1 objetivo estratégico · " : ""}${lines.length} ${lines.length === 1 ? "línea estratégica" : "líneas estratégicas"} · ${lines.reduce((n, l) => n + l.generals.length, 0)} objetivos generales · ${lines.reduce((n, l) => n + l.generals.reduce((m, g) => m + g.specifics.length, 0), 0)} objetivos específicos · ${indicators.length} indicadores` },
     { texto: `Periodo ${PLAN_PERIOD}.${selection ? ` ${selection.modality === "compas" ? `Líneas de la priorización COMPÁS aceptada el ${esDate(selection.decidedAt)}` : `Líneas adoptadas por el Grupo Motor el ${esDate(selection.decidedAt)}${selection.modality ? ` (${PRIORITISATION_MODALITY_LABELS[selection.modality].toLowerCase()})` : ""}`}.` : ""}` },
     ...(approval ? [{ texto: `Perfil aprobado por el Grupo Motor el ${esDate(approval.sessionDate)}.` }] : []),
     ...(planApprovalText ? [{ texto: "Plan de Acción aprobado por el Grupo Motor el 17/12/2026." }] : []),

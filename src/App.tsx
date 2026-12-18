@@ -1316,7 +1316,7 @@ export default function App() {
     .map(id => choiceCatalog.find(m => m.id === id)?.title ?? id);
   const compasUnavailableReason = groupMotorDecision
     ? `El Grupo Motor decidió el ${new Date(groupMotorDecision.decidedAt).toLocaleDateString("es-ES")}${groupMotorLineTitles.length ? `: ${groupMotorLineTitles.join(" · ")}` : ""}. ${runtime.prioritySelectionIsStale
-      ? "Esa decisión se tomó sobre otra revisión del Perfil, otras recomendaciones elegidas u otra priorización ciudadana. Para seguir, registra abajo, en «Decisión del Grupo Motor», la decisión con la que el Grupo Motor la confirma o la cambia: el formulario trae ya sus líneas; indica la fecha de esa sesión."
+      ? "Esa decisión se tomó sobre otra revisión del Perfil u otra priorización ciudadana. Para seguir, registra abajo, en «Decisión del Grupo Motor», la decisión con la que el Grupo Motor la confirma o la cambia: el formulario trae ya sus líneas; indica la fecha de esa sesión."
       : "Su decisión es la vigente y la priorización COMPÁS no la sustituye."}`
     : !choiceExternalProfile
     ? "Para preseleccionar hace falta un Perfil de Salud Local vigente."

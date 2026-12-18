@@ -126,7 +126,7 @@ export function DeliberativePrioritySelectionPanel({
       {isStale && (
         <div className="phase-blocked-notice">
           <strong>Decisión pendiente de renovación</strong>
-          <p>El Perfil vigente, sus recomendaciones elegidas o la priorización ciudadana han cambiado.</p>
+          <p>El Perfil vigente o la priorización ciudadana han cambiado.</p>
         </div>
       )}
       {legacyDecision && (

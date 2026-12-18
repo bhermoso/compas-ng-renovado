@@ -381,7 +381,7 @@ export function MunicipalChoiceSpace({
       <h4 id="mce-preview" className="mce-eyebrow">2 · Vista previa del cuestionario</h4>
       <details className="mce-presentation" open>
         <summary>Primera página: resumen del Perfil de Salud Local</summary>
-        <p className="mce-note">El diccionario lo incluye al principio del cuestionario, con las cifras clave, la lectura de conjunto, las conclusiones y las recomendaciones elegidas del Perfil vigente. En REDCap los logos se cargan desde la web publicada de COMPÁS.</p>
+        <p className="mce-note">El diccionario lo incluye al principio del cuestionario, con las cifras clave, la lectura de conjunto, las conclusiones y las recomendaciones del Perfil vigente. En REDCap los logos se cargan desde la web publicada de COMPÁS.</p>
         <ProfilePresentationFrame municipalityName={municipalityName} profile={profile} />
       </details>
       <MunicipalChoiceBallot key={[...municipalChoiceCodes(selection.lines)].join("|")} lines={selection.lines} askLines={municipalChoiceAsksLines(selection)} useLineTitles={completeCatalog} />
