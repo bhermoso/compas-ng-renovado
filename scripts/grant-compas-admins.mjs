@@ -19,13 +19,20 @@ let failed = false;
 for (const addresses of accounts) {
   const [label] = addresses;
   let user;
+  let lookupError;
   for (const email of addresses) {
-    user = await auth.getUserByEmail(email).catch(() => undefined);
+    user = await auth.getUserByEmail(email).catch(error => {
+      // Solo «no existe» significa que la cuenta no ha entrado nunca; cualquier otro error se informa.
+      if (error.code !== "auth/user-not-found") lookupError = error;
+      return undefined;
+    });
     if (user) break;
   }
   if (!user) {
     failed = true;
-    console.log(`${label}: NO dado de alta · no ha iniciado sesión nunca en COMPÁS con ${addresses.join(" ni ")}`);
+    console.log(lookupError
+      ? `${label}: NO dado de alta · error al consultar Authentication: ${lookupError.code ?? ""} ${lookupError.message}`
+      : `${label}: NO dado de alta · no ha iniciado sesión nunca en COMPÁS con ${addresses.join(" ni ")}`);
     continue;
   }
   try {
