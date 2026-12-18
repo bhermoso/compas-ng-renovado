@@ -1,0 +1,77 @@
+import { describe, expect, it } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { atarfeMeetingSlides, ATARFE_MEETING_LABEL } from "../src/application/process/atarfeMeetingPresentation";
+import { meetingPresentation } from "../src/application/process/meetingPresentations";
+import type { Slide } from "../src/application/process/processPresentation";
+import { ProcessPanel } from "../src/ui/components/ProcessPanel";
+
+const profile = {
+  id: "p14", municipalityId: "atarfe", title: "Perfil de Salud Local de Atarfe · revisión 0.14.0", status: "review",
+  findings: ["C1. Las mujeres concentran más desempleo. Detalle.", "C2. El bienestar es bajo. Detalle."],
+  areas: [{ id: "R1", title: "R1. Bienestar emocional. Tratar…", rationale: "Abordar · C1" }], choices: [],
+  results: [
+    { id: "r1", title: "Renta neta media por persona", value: "11.200", unit: "€/persona/año", period: "2024", source: "INE · ADRH", comparisons: [{ label: "Granada", value: 13509 }] },
+    { id: "r2", title: "Prevalencia de diabetes", value: "8,4", unit: "%", period: "2024", source: "BPS" },
+    { id: "r3", title: "Población total", value: "20.952", unit: "habitantes", period: "2025", source: "INE", scale: "Atarfe" },
+  ],
+} as never;
+const oldDeck: Slide[] = [
+  { type: "cover", municipality: "Atarfe", province: "Granada", profileTitle: "Perfil 0.14.0" },
+  { type: "journey", items: [] },
+  { type: "timeline", items: [
+    { date: "2024-11-28", kind: "otro", kindLabel: "Otro hito", title: "Adhesión" },
+    { date: "2026-11-26", kind: "priorizacion", kindLabel: "Priorización", title: "Grupo Motor" },
+  ] },
+  { type: "comparison", eyebrow: "Perfil", title: "El municipio frente a su provincia y Andalucía", rows: [
+    { id: "r3", title: "Población total", value: "20.952", unit: "habitantes", period: "2025", source: "INE", numeric: 20952, comparisons: [] },
+  ], source: "INE" },
+  { type: "ibse", n: 910, nValid: 880, factors: [], strata: [], highlights: [], source: "Monitor" },
+  { type: "meeting", meeting: {} as never },
+  { type: "closing", municipality: "Atarfe" },
+];
+const state = { groupMotorDecision: { decidedAt: "2026-11-26T10:00:00Z", lines: ["Bienestar emocional y salud mental"], stale: true },
+  correspondenceValidated: false, validatedPlans: 0,
+  assets: [{ nombre: "Centro de Participación Activa de Atarfe", tematicas: ["Envejecimiento activo"] }, { nombre: "Club deportivo", tematicas: ["Actividad física", "Envejecimiento activo"] }] };
+
+describe("Presentación del Grupo Motor de Atarfe según el modelo de Zagra", () => {
+  const slides = atarfeMeetingSlides(oldDeck, profile, undefined, state);
+  it("sigue la secuencia del modelo, sin fecha inventada", () => {
+    expect(slides[0]).toMatchObject({ type: "cover", meetingLabel: ATARFE_MEETING_LABEL });
+    expect(slides[1]).toMatchObject({ type: "zagra-story", title: "Hoy no partimos de cero" });
+    expect(slides.find(s => s.type === "zagra-pyramid")).toMatchObject({ municipality: "Atarfe", year: 2025 });
+    expect(slides.some(s => s.type === "ibse")).toBe(true);
+    expect(slides.some(s => s.type === "meeting" || s.type === "closing" || s.type === "journey")).toBe(false);
+    expect(slides.at(-1)).toMatchObject({ type: "proposal-review", actionLabel: "Abrir Priorización" });
+    expect(JSON.stringify(slides)).not.toMatch(/17 de diciembre|Zagra/);
+  });
+  it("no repite cifras ya proyectadas y rotula la serie propia con el municipio", () => {
+    const evidence = slides.filter((s): s is Extract<Slide, { type: "zagra-evidence" }> => s.type === "zagra-evidence");
+    const ids = evidence.flatMap(s => s.metrics.map(m => m.id));
+    expect(ids).not.toContain("r3");
+    expect(ids).toEqual(expect.arrayContaining(["r1", "r2"]));
+    expect(evidence.every(s => s.municipality === "Atarfe")).toBe(true);
+  });
+  it("cierra con lo pendiente leído del expediente", () => {
+    const last = slides.at(-1);
+    if (last?.type !== "proposal-review") throw new Error("cierre ausente");
+    expect(last.notes.join(" ")).toContain("Validar técnicamente el Perfil de Salud Local de Atarfe · revisión 0.14.0");
+    expect(last.notes.join(" ")).toContain("Confirmar o cambiar la decisión del Grupo Motor del 26/11/2026 (Bienestar emocional y salud mental)");
+    expect(last.notes.join(" ")).toContain("tabla de correspondencias");
+    expect(slides.some(s => s.type === "zagra-story" && s.title === "2 activos validados en Atarfe")).toBe(true);
+  });
+  it("muestra los hitos posteriores al recorrido resumido", () => {
+    const later: Slide = { type: "timeline", items: [{ date: "2027-01-15", kind: "otro", kindLabel: "Otro hito", title: "Validación" }] };
+    const withLater = atarfeMeetingSlides([...oldDeck, later], profile, undefined, state);
+    expect(withLater.filter(s => s.type === "timeline")).toHaveLength(1);
+    expect(slides.filter(s => s.type === "timeline")).toHaveLength(0);
+  });
+  it("Proceso ofrece el guion del modelo y lleva a Priorización", () => {
+    expect(meetingPresentation(oldDeck, profile, undefined, state)?.planApproved).toBe(false);
+    expect(meetingPresentation([{ type: "cover", municipality: "Loja" }])).toBeUndefined();
+    const markup = renderToStaticMarkup(createElement(ProcessPanel, { municipalityName: "Atarfe", milestones: [], slides: oldDeck, profile, decisionState: state, authorName: "", onGoToCycle: () => undefined, section: "presentacion" }));
+    expect(markup).toContain(`Presentación del Grupo Motor · fecha por fijar · ${slides.length} diapositivas`);
+    expect(markup).toContain("Abrir Priorización");
+    expect(markup).not.toContain("Presentar el recorrido y la próxima reunión");
+  });
+});

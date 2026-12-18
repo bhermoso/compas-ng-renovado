@@ -1,13 +1,12 @@
 import { campaignsForTheme } from "../../domain/implementation-resources/campaigns";
 import { ZAGRA_PROPOSAL_BLOCKS, ZAGRA_PROPOSAL_LINES } from "../../domain/action-plan-catalog/ZagraApprovedPlanDefinition";
 export { ZAGRA_PROPOSAL_BLOCKS, ZAGRA_PROPOSAL_LINES, initialZagraSelection } from "../../domain/action-plan-catalog/ZagraApprovedPlanDefinition";
-import { parseSpanishNumber, conclusionHeadline, recommendationLabel, type Figure, type Slide } from "./processPresentation";
-import type { ExternalHealthProfile, ProfileResult } from "../../domain/health-profile/ExternalHealthProfile";
-import { chosenProposals } from "../health-profile/profileChoices";
+import type { Slide } from "./processPresentation";
+import type { ExternalHealthProfile } from "../../domain/health-profile/ExternalHealthProfile";
+import { evidence, liveEvidence, metric, profileCard, profileSynthesis, story, type Metric } from "./meetingPresentation";
 import { ZAGRA_POPULATION_2025 } from "../../../fixtures/population/zagra-population-2025";
 
 
-type Metric = Extract<Slide, { type: "zagra-evidence" }>["metrics"][number];
 const RELAS = "Informe de Salud de Zagra (RELAS, 2017)";
 const DOCUMENTAL = "Expediente RELAS de Zagra · Perfil documental, revisión 0.2 (anexos A, B, E y F)";
 const PRIORIDADES = "Ayuntamiento de Zagra · papeleta de priorización temática, 14–24/05/2026 · 158 completas de 164 registros";
@@ -28,121 +27,18 @@ const citizenVoteSlides: Extract<Slide, {type:"sections"}>[] = [
       {section:"Accidentes",value:16.5,label:"16,5 %"},
     ],source: PRIORIDADES + " · preferencias de participantes, no prevalencias poblacionales (respuesta múltiple)."},
 ];
-function metric(id: string, value: string, unit: string, title: string, period: string, source: string, comparisons: Figure["comparisons"] = [], historical = false): Metric {
-  return { id, value, unit, title, period, source, numeric: parseSpanishNumber(value), comparisons, historical };
-}
-function evidence(eyebrow: string, title: string, metrics: Metric[], note?: string): Extract<Slide, {type:"zagra-evidence"}> {
-  return { type: "zagra-evidence", eyebrow, title, metrics, note, source: "Fuentes y periodos indicados junto a cada resultado." };
-}
-function story(eyebrow: string, title: string, cards: Extract<Slide, { type: "zagra-story" }>["cards"], source: string, note?: string, layout?: "flow" | "grid"): Slide {
-  return { type: "zagra-story", eyebrow, title, cards, source, note, layout };
-}
 const granada = (g: number, a: number) => [{ label: "Granada", value: g }, { label: "Andalucía", value: a }];
 const distrito = (d: number) => [{ label: "Distrito Granada Metropolitano", value: d }];
-function fromResult(r: ProfileResult): Metric {
-  return { id: r.id, title: r.title, value: r.value, unit: r.unit, period: r.period,
-    source: [r.source, r.page].filter(Boolean).join(" · "), numeric: r.chartValue ?? parseSpanishNumber(r.value),
-    comparisons: r.comparisons ?? (r.comparison ? [r.comparison] : []),
-    scope: r.scale, denominator: r.denominator, caution: r.caution, historical: r.temporalContext === "historical" };
-}
-const groups: Array<{ label: string; match: RegExp }> = [
-  { label: "Demografía y convivencia", match: /demograf|hogar|envejec|natalidad|migraci[oó]n|nacionalidad|\bedad\b|poblaci[oó]n total|habitantes|65 a[nñ]os|80 a[nñ]os|soledad residencial/i },
-  { label: "Determinantes y desigualdades", match: /renta|pobreza|ingreso|desempleo|empleo|educaci[oó]n|vivienda|determinante|gini|estudios/i },
-  { label: "Epidemiología · enfermedad y mortalidad", match: /mortalidad|morbilidad|enfermedad|diabetes|hipertensi|epoc|demencia|c[aá]ncer|suicidio|cr[oó]nic|incidencia|prevalencia|vacuna|anticoagulaci[oó]n/i },
-  { label: "Salud, hábitos y bienestar", match: /salud|bienestar|actividad f[ií]sica|alimentaci[oó]n|descanso|sue[nñ]o|dependencia|discapacidad|tabaco|alcohol|soledad/i },
-];
-/** La misma magnitud y el mismo periodo pueden aparecer en el diagnóstico
- * documental y en la tabla estructurada del Perfil. Solo se omite una fila
- * cuando el valor y las referencias comparativas ya están en el guion.
- * No se deduplican por tema: un dato actualizado u otro comparador se conserva.
- */
-function comparableLabel(text: string): string {
-  return text.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-}
-function measureLabel(title: string): string {
-  const name = comparableLabel(title).replace(/^prevalencia (de |del )?/,"");
-  if (name === "defunciones historicas") return "defunciones";
-  if (name === "renta neta por persona") return "renta neta media por persona";
-  if (name === "poblacion bajo el 60 de la mediana de ingresos") return "ingresos por unidad de consumo inferiores al 60 de la mediana";
-  return name;
-}
-function comparisonLabel(label: string): string {
-  return comparableLabel(label).replace(/^provincia (de )?/,"").replace(/^distrito de /,"distrito ");
-}
-function measureUnit(unit: string): string {
-  if (unit.trim().startsWith("%")) return "%";
-  const label = comparableLabel(unit);
-  if (["habitantes","personas","defunciones"].includes(label)) return "personas";
-  // El Atlas de Renta publica el importe anual por persona; el símbolo y
-  // la palabra euros son equivalentes en estos rótulos.
-  if (/^(€|euros?)\s*[/ ]\s*(por )?persona(?:\s*[/ ]\s*a[ñn]o)?$/i.test(unit.trim())) return "euros/persona/año";
-  return label;
-}
-function alreadyPresented(result: ProfileResult, earlier: readonly Metric[]): boolean {
-  const value = result.chartValue ?? parseSpanishNumber(result.value);
-  const scope = comparableLabel(result.scale ?? "");
-  if (scope && !["zagra","municipio","municipal","municipio de zagra"].includes(scope)) return false;
-  const comparisons = result.comparisons ?? (result.comparison ? [result.comparison] : []);
-  return value !== undefined && earlier.some(m =>
-    measureLabel(m.title) === measureLabel(result.title) &&
-    comparableLabel(m.period) === comparableLabel(result.period) &&
-    measureUnit(m.unit) === measureUnit(result.unit) &&
-    m.numeric !== undefined && Math.abs(m.numeric - value) < 1e-8 &&
-    comparisons.every(c => m.comparisons.some(ref =>
-      comparisonLabel(ref.label) === comparisonLabel(c.label) &&
-      Math.abs(ref.value - c.value) < 1e-8))
-  );
-}
-/** Añade resultados del Perfil vigente, incluso si hay una presentación documental guardada.
- * No usa datos de secciones ni comparaciones deducidas. Conserva periodo, unidad, fuente y cautela.
- * Los gráficos documentales siguientes son antecedentes explícitamente fechados, no valores basales del Plan. */
-function liveEvidence(profile: ExternalHealthProfile | undefined, previous: readonly Slide[], presentedElsewhere: readonly Metric[]): Slide[] {
-  if (!profile || profile.municipalityId !== "zagra") return [];
-  const earlier = [...previous.flatMap(slide => slide.type === "zagra-evidence" ? slide.metrics : []), ...presentedElsewhere];
-  const candidates = profile.results.filter(r => !alreadyPresented(r, earlier) && !/secci[oó]n|^(provincia|andaluc[ií]a|españa)$/i.test((r.scale ?? "").trim()) &&
-    !!r.value && !!r.title && !!r.source && (r.chartValue !== undefined || parseSpanishNumber(r.value) !== undefined));
-  const used = new Set<string>();
-  const pages: Slide[] = [];
-  for (const group of groups) {
-    const matched = candidates.filter(r => !used.has(r.id) && group.match.test(r.title + " " + (r.topic ?? "")))
-      .sort((a,b) => Number(a.temporalContext === "historical") - Number(b.temporalContext === "historical") ||
-        Number(!!b.supportsConclusions?.length) - Number(!!a.supportsConclusions?.length) ||
-        Number(!!(b.comparisons?.length || b.comparison)) - Number(!!(a.comparisons?.length || a.comparison)));
-    // El guion proyecta una selección; la tabla completa permanece en el Perfil.
-    const selection = matched.slice(0, 4);
-    selection.forEach(r => used.add(r.id));
-    for (let i=0; i<selection.length; i+=2) pages.push({
-      ...evidence("Perfil vigente · " + group.label, group.label + (selection.length > 2 ? " · " + (i/2+1) : ""),
-        selection.slice(i,i+2).map(fromResult)),
-      source: profile.title,
-    });
-  }
-  return pages;
-}
-function profileSynthesis(profile?: ExternalHealthProfile): Slide[] {
-  if (!profile || profile.municipalityId !== "zagra") return [];
-  const chosen = chosenProposals(profile);
-  const publishedOnly = profile.status === "validated" && !(profile.choices?.length);
-  const items = profile.findings.map(conclusionHeadline).filter(c => publishedOnly || chosen.has(c.id));
-  const recs = profile.areas.map(recommendationLabel).filter(r => publishedOnly || chosen.has(r.id));
-  const pages: Slide[] = [];
-  for (let i=0;i<items.length;i+=3) pages.push({type:"conclusions",items:items.slice(i,i+3),total:items.length,profileTitle:profile.title,publishedOnly});
-  for (let i=0;i<recs.length;i+=4) pages.push({type:"recommendations",items:recs.slice(i,i+4),profileTitle:profile.title,publishedOnly});
-  return pages;
-}
-
 export function zagraMeetingSlides(slides: Slide[], profile?: ExternalHealthProfile, approvedSessionDate?: string): Slide[] {
   const cover = slides.find(slide => slide.type === "cover");
   if (!cover || cover.municipality !== "Zagra") return [];
   const recorded = slides.filter(s => s.type === "timeline");
-  const validated = profile ? profile.status === "validated" : Boolean(cover.validatedAt);
-  const approved = validated && Boolean(approvedSessionDate);
   const opening: Slide[] = [
     { ...cover, meetingLabel: "Grupo Motor · 17 de diciembre de 2026 · Del Perfil al Plan de Acción" },
     story("Proceso local de salud", "Hoy no partimos de cero", [
       {label:"Informe", headline:"Diagnóstico",detail:"Informe de Salud incorporado y antecedentes de RELAS."},
       {label:"Escucha y acuerdo",headline:"Prioridades",detail:"Consulta de mayo y acuerdo del 28 de octubre de 2026."},
-      {label:"Perfil local de salud",headline:approved ? "Perfil aprobado" : validated ? "Perfil validado" : "Perfil vigente",detail:approved ? `Aprobación del Grupo Motor: ${approvedSessionDate!.split("-").reverse().join("/")}. Presentar resultados y conclusiones.` : validated ? "Validación técnica registrada. Presentar resultados y conclusiones." : "Presentar sus resultados; comprobar la validación en el expediente."},
+      profileCard(profile, approvedSessionDate, cover.validatedAt),
       {label:"17/12",headline:"Plan de Acción",detail:"Aprobado por el Grupo Motor; pendiente de incorporar el acta y registrar formalmente."},
     ], "Expediente de Zagra · recorrido de planificación", undefined, "flow"),
     story("Recorrido · 2016–2020", "El primer ciclo: de la adhesión al diagnóstico", [
@@ -213,7 +109,7 @@ export function zagraMeetingSlides(slides: Slide[], profile?: ExternalHealthProf
   ];
   return [
     ...opening,
-    ...liveEvidence(profile, opening, presentedElsewhere),
+    ...liveEvidence(profile, "zagra", "Zagra", opening, presentedElsewhere),
     story("Participación · 2017", "Los problemas que ya preocupaban al Grupo Motor", [
       {label:"1.º y 2.º",headline:"Sedentarismo y desmotivación",detail:"Falta de actividad y de participación."},
       {label:"3.º y 4.º",headline:"Soledad y salud mental",detail:"Soledad de las personas mayores; salud mental y emocional."},
@@ -225,7 +121,7 @@ export function zagraMeetingSlides(slides: Slide[], profile?: ExternalHealthProf
       {label:"Actividad física",headline:"Complejo deportivo municipal",detail:"Instalaciones y actividades de movimiento y encuentro."},
       {label:"Participación",headline:"Punto Vuela Zagra",detail:"Recurso de proximidad para inclusión y participación."},
     ], "Perfil 0.11.0 · C7/R7 · Localiza Salud, registro de 21/10 y búsqueda territorial de 11/12/2026 (3 registros).", "Actualizar el mapa con la UGC y el Grupo Motor; acordar circuitos de recomendación sanitaria y social."),
-    ...profileSynthesis(profile),
+    ...profileSynthesis(profile, "zagra"),
     story("Lectura para la acción", "Qué sabemos y qué hace falta medir", [
       {label:"Estructura demográfica",headline:"Envejecimiento",detail:"Orientar las actuaciones a autonomía, autocuidado y relaciones sociales."},
       {label:"Escucha ciudadana",headline:"Bienestar emocional",detail:"La preferencia expresada no mide la prevalencia de malestar ni de insomnio."},

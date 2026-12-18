@@ -35,13 +35,13 @@ export interface Figure {
 export interface TimelineItem { date: string; kindLabel: string; title: string; kind: ProcessMilestoneKind | "validacion"; }
 
 export type Slide =
-  | { type: "zagra-evidence"; eyebrow: string; title: string; metrics: Array<Figure & { denominator?: string; caution?: string; historical?: boolean; scope?: string }>; source: string; note?: string }
+  | { type: "zagra-evidence"; eyebrow: string; title: string; metrics: Array<Figure & { denominator?: string; caution?: string; historical?: boolean; scope?: string }>; source: string; note?: string; /** Rótulo de la serie propia; por defecto, Zagra. */ municipality?: string }
   | { type: "zagra-story"; eyebrow: string; title: string; cards: Array<{ label: string; headline: string; detail: string }>; source: string; note?: string; layout?: "flow" | "grid" }
-  | { type: "zagra-pyramid"; rows: Array<{ ageBand: string; male: number; female: number }>; source: string }
+  | { type: "zagra-pyramid"; rows: Array<{ ageBand: string; male: number; female: number }>; source: string; municipality?: string; year?: number }
   | { type: "zagra-plan-map"; lines: Array<{ line: string; blocks: Array<{ title: string; count: number }> }> }
   | { type: "cover"; municipality: string; province?: string; profileTitle?: string; meetingLabel?: string; validatedAt?: string; inReview?: boolean; historical?: boolean }
   | { type: "objective-block"; line: string; title: string; generalObjective?: string; generalSource?: string; basis?: string; objectives: Array<{ code: string; title: string; recommended: boolean; source?: string; localScope?: string; indicator?: { title: string; source: string; comparison: string; caution: string }; catalogChange?: boolean }> }
-  | { type: "proposal-review"; title: string; subtitle: string; notes: string[] }
+  | { type: "proposal-review"; title: string; subtitle: string; notes: string[]; /** Sin bloques de objetivos: rótulo del acceso al ciclo. */ actionLabel?: string }
   | { type: "journey"; items: Array<{ label: string; detail: string }> }
   | { type: "meeting"; meeting: ProcessMeeting; historicalSource?: string }
   | { type: "timeline"; items: TimelineItem[]; page?: number; pages?: number }

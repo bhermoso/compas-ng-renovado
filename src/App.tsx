@@ -220,6 +220,8 @@ import { zagraCompleteChoiceOffer } from "./application/action-plan/zagraProposa
 import { LocalHealthPlanningCycle, DocumentIngestionPanel, DocumentRepositoryPanel, EvidenceStorePanel, HealthReportViewer, EstudiosComplementariosPanel, ActivosSaludPanel, ThematicPrioritisationPanel, CitizenParticipationSummary, ThematicPrioritisationModal, PipelineTracePanel, LT1Panel, OITPanel, ReconciliacionPanel, PrioritizationPanel, LecturaEstrategicaView, PAIView, DeliberativePrioritySelectionPanel, ActionPlanCatalogPanel, GESPanel, LocalHealthPlanOutline, AgendaBoard, ProcessPanel, GroupMotorDecisionSummary, type ProcessSection } from "./ui/components";
 import { sortMilestones } from "./domain/process/ProcessMilestone";
 import { pendingZagraConfirmedMilestones } from "./application/process/zagraConfirmedMilestones";
+import { meetingPresentation } from "./application/process/meetingPresentations";
+import type { MeetingDecisionState } from "./application/process/meetingPresentation";
 import type { AgendaActuation } from "./domain/agenda/AgendaActuation";
 import { latestValidatedPlan, removeSupersededValidatedPlan, type PlanDocument } from "./domain/action-plan-catalog/PlanDocument";
 import type { ProfilePlanLink } from "./application/action-plan/profilePlanLinks";
@@ -2013,6 +2015,15 @@ export default function App() {
 
   /** Sin Plan de Acción validado, la vista Evaluación se abre para que el aviso se vea sin desplegarla. */
   const evaluationValidatedPlans = (workspace.validatedActionPlans ?? []).filter((p) => p.municipalityId === workspace.municipality.identity.id && p.status === "validated");
+  /** Cierre del guion del Grupo Motor sin Plan aprobado (modelo de Zagra): lo pendiente, leído del expediente. */
+  const processDecisionState = useMemo<MeetingDecisionState>(() => ({
+    ...(groupMotorDecision ? { groupMotorDecision: { decidedAt: groupMotorDecision.decidedAt, lines: groupMotorLineTitles, stale: Boolean(runtime.prioritySelectionIsStale) } } : {}),
+    correspondenceValidated: Boolean(correspondenceApplied),
+    validatedPlans: evaluationValidatedPlans.length,
+    assets: proposalAssets,
+  // Las entradas se recalculan en cada render; la firma evita recomponer el guion sin cambios.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [JSON.stringify([groupMotorDecision?.decidedAt, groupMotorLineTitles, runtime.prioritySelectionIsStale, correspondenceApplied?.id, evaluationValidatedPlans.length, proposalAssets.map(a => a.nombre + a.tematicas.join())])]);
   const handleEvaluationRoundsChange = useCallback((next: EvaluationRound[]) => {
     setWorkspace((prev) => ({ ...prev, evaluationRounds: next, updatedAt: new Date().toISOString() }));
   }, [setWorkspace]);
@@ -4965,8 +4976,9 @@ export default function App() {
           const pendingConfirmedMilestones = pendingZagraConfirmedMilestones(workspace.municipality.identity.id, milestones);
           const yearSpan = milestones.length ? `${milestones[0].date.slice(0, 4)}${milestones[milestones.length - 1].date.slice(0, 4) !== milestones[0].date.slice(0, 4) ? `–${milestones[milestones.length - 1].date.slice(0, 4)}` : ""}` : "";
           const hasOwnPresentation = processSlides.some(slide => slide.type === "documentary-page" && !slide.historicalSource);
+          const meetingDeck = meetingPresentation(processSlides, activeExternalProfile(workspace), currentProfileApproval(workspace.groupMotorProfileApprovals, activeExternalProfile(workspace)?.id)?.sessionDate, processDecisionState);
           const sections: { id: ProcessSection; title: string; summary: string }[] = [
-            { id: "presentacion", title: "Presentación", summary: municipality.id === "zagra" ? "Grupo Motor · 17 de diciembre · síntesis y acuerdos" : `${processSlides.length} diapositivas · recorrido y próxima reunión` },
+            { id: "presentacion", title: "Presentación", summary: meetingDeck ? meetingDeck.summary : `${processSlides.length} diapositivas · recorrido y próxima reunión` },
             { id: "hitos", title: "Hitos del proceso", summary: `${milestones.length ? `${milestones.length} ${milestones.length === 1 ? "hito" : "hitos"} · ${yearSpan}` : "Sin hitos registrados"}${pendingConfirmedMilestones.length ? ` · ${pendingConfirmedMilestones.length} confirmados por incorporar` : ""}` },
             { id: "registrar", title: "Registrar un hito", summary: documentWriteAllowed ? "Fecha, tipo, título, lugar y nota" : "Requiere permiso de edición" },
           ];
@@ -4984,9 +4996,10 @@ export default function App() {
               onChange={documentWriteAllowed ? handleProcessMilestonesChange : undefined}
               savedPresentation={workspace.processPresentation}
               onSavePresentation={documentWriteAllowed ? handleSaveProcessPresentation : undefined}
-              onGoToCycle={() => { if (municipality.id === "zagra") { setPlanTab("resultante"); setView("plan"); } else setView(hasOwnPresentation ? "priorizacion" : "inicio"); }}
+              onGoToCycle={() => { if (municipality.id === "zagra") { setPlanTab("resultante"); setView("plan"); } else setView(hasOwnPresentation || meetingDeck ? "priorizacion" : "inicio"); }}
               section={section}
               zagraPlanConfirmed={municipality.id === "zagra"}
+              decisionState={processDecisionState}
               zagraSelection={zagraProposalSelection}
               onZagraSelectionChange={setZagraProposalSelection}
             />

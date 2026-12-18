@@ -1,4 +1,5 @@
-import { zagraMeetingSlides } from "../../application/process/zagraMeetingPresentation";
+import { meetingPresentation } from "../../application/process/meetingPresentations";
+import type { MeetingDecisionState } from "../../application/process/meetingPresentation";
 import { useMemo, useState } from "react";
 import type { ConfirmedProcessMilestone } from "../../application/process/zagraConfirmedMilestones";
 import {
@@ -32,6 +33,8 @@ interface ProcessPanelProps {
   section: ProcessSection;
   zagraSelection?: ReadonlySet<string>;
   zagraPlanConfirmed?: boolean;
+  /** Estado del expediente para el cierre del guion del Grupo Motor sin Plan aprobado. */
+  decisionState?: MeetingDecisionState;
   onZagraSelectionChange?: (selection: Set<string>) => void;
 }
 
@@ -44,7 +47,7 @@ function shortDate(iso: string): string {
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric" });
 }
 
-export function ProcessPanel({ profile, approvedProfileSessionDate, milestones, pendingConfirmedMilestones = [], slides, historicalSlides, authorName, onChange, savedPresentation, onSavePresentation, onGoToCycle, section, zagraSelection, onZagraSelectionChange, zagraPlanConfirmed = false }: ProcessPanelProps) {
+export function ProcessPanel({ profile, approvedProfileSessionDate, milestones, pendingConfirmedMilestones = [], slides, historicalSlides, authorName, onChange, savedPresentation, onSavePresentation, onGoToCycle, section, zagraSelection, onZagraSelectionChange, zagraPlanConfirmed = false, decisionState }: ProcessPanelProps) {
   const [draft, setDraft] = useState(EMPTY);
   const [error, setError] = useState<string | null>(null);
   const [presenting, setPresenting] = useState<"historical" | "current" | "meeting" | "zagra-meeting" | null>(null);
@@ -92,14 +95,15 @@ export function ProcessPanel({ profile, approvedProfileSessionDate, milestones, 
     }
   }
 
-  const meetingSlides = useMemo(() => zagraMeetingSlides(slides, profile, approvedProfileSessionDate), [slides, profile, approvedProfileSessionDate]);
+  const meeting = useMemo(() => meetingPresentation(slides, profile, approvedProfileSessionDate, decisionState), [slides, profile, approvedProfileSessionDate, decisionState]);
+  const meetingSlides = meeting?.slides ?? [];
   const DeckContainer = meetingSlides.length ? "details" : "div";
   if (section === "presentacion") return (
     <div className="process-panel process-panel--presentation">
       {meetingSlides.length > 0 ? <>
-        <button type="button" className="primary-button" onClick={() => setPresenting("zagra-meeting")}>Presentación del Grupo Motor · 17 de diciembre · {meetingSlides.length} diapositivas</button>
-        <p className="panel-note">Recorrido, resultados del Perfil, epidemiología con periodos y fuentes, participación, activos y {zagraPlanConfirmed ? "Plan de acción aprobado" : "propuesta única de Plan de Acción"}.</p>
-        <button type="button" className="secondary-button" onClick={onGoToCycle}>{zagraPlanConfirmed ? "Abrir el Plan de acción" : "Abrir la propuesta del Plan de Acción"}</button>
+        <button type="button" className="primary-button" onClick={() => setPresenting("zagra-meeting")}>Presentación del Grupo Motor · {meeting!.session} · {meetingSlides.length} diapositivas</button>
+        <p className="panel-note">{meeting!.planApproved ? `Recorrido, resultados del Perfil, epidemiología con periodos y fuentes, participación, activos y ${zagraPlanConfirmed ? "Plan de acción aprobado" : "propuesta única de Plan de Acción"}.` : meeting!.contents}</p>
+        <button type="button" className="secondary-button" onClick={onGoToCycle}>{!meeting!.planApproved ? "Abrir Priorización" : zagraPlanConfirmed ? "Abrir el Plan de acción" : "Abrir la propuesta del Plan de Acción"}</button>
       </> : <>
         <button type="button" className="primary-button" onClick={() => setPresenting("current")}>Presentar el recorrido y la próxima reunión</button>
         {slides.some(slide => slide.type === "meeting") && <button type="button" className="secondary-button" onClick={() => setPresenting("meeting")}>Ir a la próxima reunión</button>}
@@ -136,9 +140,9 @@ export function ProcessPanel({ profile, approvedProfileSessionDate, milestones, 
       {presenting && (
         <ProcessPresentation
           slides={presenting === "zagra-meeting" ? meetingSlides : presenting === "historical" && historicalSlides ? historicalSlides : slides}
-          confirmedSelection={presenting === "zagra-meeting" && zagraPlanConfirmed}
+          confirmedSelection={presenting === "zagra-meeting" && zagraPlanConfirmed && !!meeting?.planApproved}
           initialIndex={presenting === "meeting" ? slides.findIndex(slide => slide.type === "meeting-page" || slide.type === "meeting") : 0}
-          {...(presenting === "zagra-meeting" && zagraSelection && onZagraSelectionChange ? { controlledSelection: zagraSelection, onSelectionChange: onZagraSelectionChange } : {})}
+          {...(presenting === "zagra-meeting" && meeting?.planApproved && zagraSelection && onZagraSelectionChange ? { controlledSelection: zagraSelection, onSelectionChange: onZagraSelectionChange } : {})}
           onClose={() => setPresenting(null)}
           onGoToCycle={() => { setPresenting(null); onGoToCycle(); }}
         />

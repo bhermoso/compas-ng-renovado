@@ -184,7 +184,7 @@ function ZagraEvidence({ slide }: { slide: Extract<Slide, {type:"zagra-evidence"
     <p className="pp-eyebrow">{slide.eyebrow}</p><h2>{slide.title}</h2>
     <div className={`pp-evidence__grid pp-evidence__grid--${count}${hasComparisons ? " pp-evidence__grid--compare" : ""}`}>
       {slide.metrics.map(m => {
-        const series = [{label:m.scope && !/^municipio$|^municipal$/i.test(m.scope) ? m.scope : "Zagra",value:m.numeric,display:m.value},...m.comparisons.map(c=>({label:c.label,value:c.value,display:nf.format(c.value)}))];
+        const series = [{label:m.scope && !/^municipio$|^municipal$/i.test(m.scope) ? m.scope : slide.municipality ?? "Zagra",value:m.numeric,display:m.value},...m.comparisons.map(c=>({label:c.label,value:c.value,display:nf.format(c.value)}))];
         const max = sameUnit ? groupMax : Math.max(1,...series.map(v=>v.value ?? 0));
         const chart = m.comparisons.length > 0 && series.every(v=>v.value !== undefined && v.value >= 0);
         const dense = (m.caution?.length ?? 0) + m.source.length > 250 || series.length > 2;
@@ -222,7 +222,7 @@ function ZagraPyramid({slide}: {slide:Extract<Slide,{type:"zagra-pyramid"}>}) {
   const over65=rows.filter(r=>parseInt(r.ageBand,10)>=65).reduce((n,r)=>n+r.male+r.female,0);
   const over80=rows.filter(r=>parseInt(r.ageBand,10)>=80).reduce((n,r)=>n+r.male+r.female,0);
   return <section className="pp-slide pp-z pp-z-pyramid">
-    <p className="pp-eyebrow">Diagnóstico · pirámide de población · 2025</p><h2>¿Quién vive en Zagra?</h2>
+    <p className="pp-eyebrow">Diagnóstico · pirámide de población · {slide.year ?? 2025}</p><h2>¿Quién vive en {slide.municipality ?? "Zagra"}?</h2>
     <div className="pp-z-pyramid__body">
       <div className="pp-z-pyramid__chart">
         <div className="pp-z-pyramid__row pp-z-pyramid__head"><span>Hombres</span><span>Edad</span><span>Mujeres</span></div>
@@ -231,7 +231,7 @@ function ZagraPyramid({slide}: {slide:Extract<Slide,{type:"zagra-pyramid"}>}) {
           <div className="pp-z-pyramid__right"><span style={{width:`${r.female/max*100}%`}}/><small>{r.female}</small></div>
         </div>)}
       </div>
-      <aside className="pp-z-pyramid__stats"><div><strong>{total}</strong><span>habitantes</span></div><div><strong>{over65}</strong><span>personas de 65 años o más · {nf.format(over65/total*100)} %</span></div><div><strong>{over80}</strong><span>personas de 80 años o más · {nf.format(over80/total*100)} %</span></div></aside>
+      <aside className="pp-z-pyramid__stats"><div><strong>{nf.format(total)}</strong><span>habitantes</span></div><div><strong>{nf.format(over65)}</strong><span>personas de 65 años o más · {nf.format(over65/total*100)} %</span></div><div><strong>{nf.format(over80)}</strong><span>personas de 80 años o más · {nf.format(over80/total*100)} %</span></div></aside>
     </div><Foot>{slide.source}</Foot>
   </section>;
 }
@@ -262,7 +262,7 @@ function SlideView({ slide, onGoToCycle, step }: { slide: Slide; onGoToCycle: ()
       return <YouthFactorsSlide a={slide.analysis} />;
     case "cover":
       return (
-        <section className={`pp-slide pp-cover${slide.municipality === "Zagra" && slide.meetingLabel ? " pp-z-cover" : ""}`}>
+        <section className={`pp-slide pp-cover${slide.meetingLabel ? " pp-z-cover" : ""}`}>
           <div className="pp-logos"><InstitutionalLogoBand variant="cover" ids={COVER_LOGO_IDS} /></div>
           <p className="pp-chain">{STRATEGIC_IDENTITY_LABEL}</p>
           <p className="pp-wordmark">COMPÁS</p>
@@ -532,6 +532,7 @@ export function ProcessPresentation({ slides, onClose, onGoToCycle, initialIndex
     slide.type === "objective-block" ? slide.objectives.filter(item => item.recommended).map(item => item.code) : [],
   )));
   const selection = confirmedSelection ? new Set(slides.flatMap(slide => slide.type === "objective-block" ? slide.objectives.filter(item => item.recommended).map(item => item.code) : [])) : controlledSelection ?? localSelection;
+  const hasObjectiveBlocks = slides.some(slide => slide.type === "objective-block");
   const changeSelection = (code: string, checked: boolean) => {
     const next = new Set(selection);
     if (checked) next.add(code); else next.delete(code);
@@ -623,17 +624,17 @@ export function ProcessPresentation({ slides, onClose, onGoToCycle, initialIndex
           </section> : current.type === "proposal-review" ? <section className="pp-slide pp-proposal-review">
             <p className="pp-eyebrow">{current.subtitle}</p>
             <h2>{current.title}</h2>
-            <div className="pp-proposal-review__blocks">
+            {hasObjectiveBlocks && <><div className="pp-proposal-review__blocks">
               {slides.filter((s): s is Extract<Slide, { type: "objective-block" }> => s.type === "objective-block").map(block => {
                 const selected = block.objectives.filter(item => selection.has(item.code));
                 return <div className="pp-figure" key={block.title}><small>{block.line}</small><strong>{block.title}</strong><span>{selected.length} de {block.objectives.length} específicos</span></div>;
               })}
             </div>
-            <div className="pp-proposal-review__count">{selection.size} objetivos específicos marcados · {confirmedSelection ? "Selección aprobada" : selection.size === 8 ? "Propuesta completa" : "Selección modificada"}</div>
+            <div className="pp-proposal-review__count">{selection.size} objetivos específicos marcados · {confirmedSelection ? "Selección aprobada" : selection.size === 8 ? "Propuesta completa" : "Selección modificada"}</div></>}
             <ul>{current.notes.map(note => <li key={note}>{note}</li>)}</ul>
             <div className="pp-proposal-review__actions">
-              <button type="button" className="pp-cta" onClick={() => downloadZagraSelection(selection, confirmedSelection)}>{confirmedSelection ? "Descargar estructura aprobada" : "Descargar selección de trabajo"}</button>
-              <button type="button" className="pp-cta" onClick={leaveToCycle}>{confirmedSelection ? "Abrir el Plan de acción" : "Abrir la propuesta del Plan de Acción"}</button>
+              {hasObjectiveBlocks && <button type="button" className="pp-cta" onClick={() => downloadZagraSelection(selection, confirmedSelection)}>{confirmedSelection ? "Descargar estructura aprobada" : "Descargar selección de trabajo"}</button>}
+              <button type="button" className="pp-cta" onClick={leaveToCycle}>{current.actionLabel ?? (confirmedSelection ? "Abrir el Plan de acción" : "Abrir la propuesta del Plan de Acción")}</button>
             </div>
           </section> : <SlideView slide={current} onGoToCycle={leaveToCycle} step={step} />}
         </div>

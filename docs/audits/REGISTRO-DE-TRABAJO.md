@@ -7,6 +7,33 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-18 · Zagra, modelo de referencia de la presentación del Grupo Motor; Atarfe adaptado
+
+- Decisión del responsable (18/12/2026): Zagra es, hasta nuevos cambios, el modelo de referencia al
+  que se adaptan todos los expedientes. Se empieza por la presentación de Proceso de Atarfe, que
+  usaba el modelo antiguo («Presentar el recorrido y la próxima reunión»).
+- Hechos: el guion de Zagra (`zagraMeetingPresentation.ts`) llevaba en su propio archivo las piezas
+  comunes y `ProcessPanel` solo lo activaba para Zagra. Las piezas comunes pasan a
+  `meetingPresentation.ts` (tarjetas de evidencia y relatos, deduplicación, resultados del Perfil
+  vigente, síntesis, tarjeta del Perfil, activos validados y cierre sin Plan); el registro
+  `meetingPresentations.ts` elige el guion de cada expediente. El guion de Zagra sale idéntico
+  (comparación de su salida antes y después del cambio).
+- Atarfe (`atarfeMeetingPresentation.ts`) sigue la secuencia de Zagra con sus datos: hitos
+  registrados (los posteriores al 26/11/2026 se proyectan tal como constan), pirámide del Padrón
+  2025 (INE, tabla 68535), comparación territorial, mujeres y hombres, secciones, epidemiología,
+  resultados del Perfil vigente sin repeticiones, Monitor de bienestar socioemocional, activos
+  validados de Localiza Salud por temática y conclusiones y recomendaciones elegidas. Sin Plan
+  validado, cierra con «Lo que la sesión tiene que decidir», leído del expediente (validación del
+  Perfil y elecciones pendientes, decisión del Grupo Motor del 26/11/2026 sobre otra revisión,
+  tabla de correspondencias, Plan sin versión validada). La sesión no tiene fecha: «fecha por fijar».
+- La presentación antigua de Atarfe sigue disponible como archivo documental del proceso.
+- Comprobaciones: suite completa en verde (3445 pruebas, 2 omitidas), compilación correcta y lint
+  sin problemas nuevos (6 previos). Comprobación con el expediente real tras la publicación: ver la
+  entrada siguiente si se registra.
+- Pendiente: adaptar al modelo los demás expedientes; láminas narrativas propias de Atarfe
+  («Lectura para la acción»), que redacta el equipo técnico y COMPÁS no genera.
+
+
 ## 2026-12-15 · Prueba es el laboratorio: lo consolidado allí pasa a COMPÁS
 
 - Decisión del responsable: Prueba es un laboratorio; lo que se consolida en Prueba forma parte de
