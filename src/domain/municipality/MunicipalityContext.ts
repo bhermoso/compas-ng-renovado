@@ -12,7 +12,7 @@ export interface MunicipalityIdentity {
   ineCode?: string;
   territorialType?: string;
   /** Municipios que forman una mancomunidad, con su código INE. */
-  memberMunicipalities?: readonly { name: string; ineCode: string }[];
+  memberMunicipalities?: readonly { name: string; ineCode: string; /** Entidades locales autónomas del municipio. */ localEntities?: readonly string[] }[];
 }
 
 export interface MunicipalityMetadata {
@@ -36,7 +36,7 @@ export interface CreateMunicipalityContextInput {
   territorialType?: string;
   createdBy?: string;
   /** Municipios que forman una mancomunidad, con su código INE. */
-  memberMunicipalities?: readonly { name: string; ineCode: string }[];
+  memberMunicipalities?: readonly { name: string; ineCode: string; /** Entidades locales autónomas del municipio. */ localEntities?: readonly string[] }[];
 }
 
 export function createMunicipalityContext(

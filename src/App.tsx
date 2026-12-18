@@ -217,9 +217,10 @@ import { ZagraPlanRegistration } from "./ui/components/ZagraPlanRegistration";
 import { ZAGRA_APPROVED_MODULE_IDS, isZagraApprovedPlan, zagraApprovedRows } from "./domain/action-plan-catalog/ZagraApprovedPlan";
 import { initialZagraSelection } from "./application/process/zagraMeetingPresentation";
 import { zagraCompleteChoiceOffer } from "./application/action-plan/zagraProposalChoice";
-import { LocalHealthPlanningCycle, DocumentIngestionPanel, DocumentRepositoryPanel, EvidenceStorePanel, HealthReportViewer, EstudiosComplementariosPanel, ActivosSaludPanel, ThematicPrioritisationPanel, CitizenParticipationSummary, ThematicPrioritisationModal, PipelineTracePanel, LT1Panel, OITPanel, ReconciliacionPanel, PrioritizationPanel, LecturaEstrategicaView, PAIView, DeliberativePrioritySelectionPanel, ActionPlanCatalogPanel, GESPanel, LocalHealthPlanOutline, AgendaBoard, ProcessPanel, GroupMotorDecisionSummary, type ProcessSection } from "./ui/components";
+import { LocalHealthPlanningCycle, DocumentIngestionPanel, DocumentRepositoryPanel, EvidenceStorePanel, HealthReportViewer, EstudiosComplementariosPanel, ActivosSaludPanel, ThematicPrioritisationPanel, CitizenParticipationSummary, ThematicPrioritisationModal, PipelineTracePanel, LT1Panel, OITPanel, ReconciliacionPanel, PrioritizationPanel, LecturaEstrategicaView, PAIView, DeliberativePrioritySelectionPanel, ActionPlanCatalogPanel, GESPanel, LocalHealthPlanOutline, AgendaBoard, ProcessPanel, GroupMotorDecisionSummary, TerritorialScopesIndex, type ProcessSection } from "./ui/components";
 import { sortMilestones } from "./domain/process/ProcessMilestone";
 import { pendingZagraConfirmedMilestones } from "./application/process/zagraConfirmedMilestones";
+import { ALHAMA_MANCOMUNIDAD, GRANADA_METROPOLITANO_MUNICIPALITIES } from "./domain/territory/granadaMetropolitanoDistrict";
 import { meetingPresentation } from "./application/process/meetingPresentations";
 import type { MeetingDecisionState } from "./application/process/meetingPresentation";
 import type { AgendaActuation } from "./domain/agenda/AgendaActuation";
@@ -256,18 +257,19 @@ const DEMO_MUNICIPALITIES: CreateMunicipalityContextInput[] = [
   { id: "loja",            name: "Loja",                  province: "Granada", ineCode: "18122", createdBy: "COMPÁS" },
   { id: "zagra",          name: "Zagra",               province: "Granada", ineCode: "18913", createdBy: "COMPÁS" },
   // Expedientes creados por el responsable e incorporados al catálogo común el 9/12/2026.
-  // Composición declarada por el responsable el 9/12/2026. Ventas de Zafarraya (ELA de Alhama de Granada) y
-  // El Turro (ELA de Cacín) no son municipios: su estadística es la de su municipio.
-  { id: "alhama-de-granada", name: "Alhama de Granada",   province: "Granada", territorialType: "mancomunidad", createdBy: "COMPÁS",
-    memberMunicipalities: [
-      { name: "Alhama de Granada", ineCode: "18013" }, { name: "Arenas del Rey", ineCode: "18020" }, { name: "Cacín", ineCode: "18034" },
-      { name: "Játar", ineCode: "18106" }, { name: "Jayena", ineCode: "18107" }, { name: "Santa Cruz del Comercio", ineCode: "18174" },
-      { name: "Zafarraya", ineCode: "18192" },
-    ] },
+  // Composición de la mancomunidad declarada por el responsable (9/12/2026; Fornes, 18/12/2026).
+  // Ventas de Zafarraya (ELA de Alhama de Granada) y El Turro (ELA de Cacín) no son municipios:
+  // su estadística es la de su municipio.
+  { id: ALHAMA_MANCOMUNIDAD.id, name: ALHAMA_MANCOMUNIDAD.name, province: "Granada", territorialType: "mancomunidad", createdBy: "COMPÁS",
+    memberMunicipalities: ALHAMA_MANCOMUNIDAD.members.map(({ name, ineCode, localEntities }) => ({ name, ineCode, ...(localEntities ? { localEntities } : {}) })) },
   { id: "la-zubia",        name: "La Zubia",              province: "Granada", ineCode: "18193", createdBy: "COMPÁS" },
   { id: "lachar",          name: "Láchar",                province: "Granada", ineCode: "18115", createdBy: "COMPÁS" },
   { id: "padul",           name: "Padul",                 province: "Granada", ineCode: "18150", createdBy: "COMPÁS" },
 ];
+// Resto del Distrito Sanitario Granada Metropolitano (relación del responsable, 18/12/2026).
+DEMO_MUNICIPALITIES.push(...GRANADA_METROPOLITANO_MUNICIPALITIES
+  .filter((m) => !DEMO_MUNICIPALITIES.some((known) => known.id === m.id || known.ineCode === m.ineCode))
+  .map((m) => ({ id: m.id, name: m.name, province: "Granada", ineCode: m.ineCode, createdBy: "COMPÁS" })));
 const DEMO_MUNICIPALITY_IDS = DEMO_MUNICIPALITIES.map((municipality) => municipality.id);
 /** Expedientes retirados de COMPÁS: no se ofrecen ni se abren, aunque quede una copia en el navegador o en Firebase. */
 const RETIRED_MUNICIPALITY_IDS: readonly string[] = ["granada-zaidin"];
@@ -2075,13 +2077,14 @@ export default function App() {
   );
 
   // La identidad guardada en el expediente manda; el catálogo común completa lo que un expediente
-  // creado antes no registró (código INE, composición de una mancomunidad).
+  // creado antes no registró (código INE). La composición de una mancomunidad es la que declara
+  // el responsable en el catálogo común: prevalece sobre la guardada (Fornes, 18/12/2026).
   const identity = runtime.workspace.municipality.identity;
   const catalogEntry = allMunicipalities.find((entry) => entry.id === identity.id);
   const municipality = {
     ...identity,
     ...(identity.ineCode || !catalogEntry?.ineCode ? {} : { ineCode: catalogEntry.ineCode }),
-    ...(identity.memberMunicipalities || !catalogEntry?.memberMunicipalities ? {} : { memberMunicipalities: catalogEntry.memberMunicipalities }),
+    ...(catalogEntry?.memberMunicipalities ? { memberMunicipalities: catalogEntry.memberMunicipalities } : {}),
   };
 
   /**
@@ -4089,7 +4092,7 @@ export default function App() {
             {municipality.memberMunicipalities && municipality.memberMunicipalities.length > 0 && (
               <>
                 <span className="app-nav__municipality-sep">·</span>
-                <span className="app-nav__secondary-context" title={municipality.memberMunicipalities.map((m) => `${m.name} (INE ${m.ineCode})`).join(", ")}>
+                <span className="app-nav__secondary-context" title={municipality.memberMunicipalities.map((m) => `${m.name} (INE ${m.ineCode}${m.localEntities?.length ? `; ELA: ${m.localEntities.join(", ")}` : ""})`).join(", ")}>
                   Mancomunidad de {municipality.memberMunicipalities.length} municipios
                 </span>
               </>
@@ -4336,6 +4339,7 @@ export default function App() {
             }}
           />;
         })()}
+        <TerritorialScopesIndex scopes={allMunicipalities} activeId={municipalityChosen ? municipality.id : undefined} onSelect={(id) => { handleChangeMunicipality(id); window.scrollTo({ top: 0, behavior: "auto" }); }} />
         </div>}
 
         {/* ── ② Repositorio documental ─────────────────────── */}

@@ -39,3 +39,4 @@ export * from "./LocalHealthPlanOutline";
 export * from "./AgendaBoard";
 export * from "./ProcessPanel";
 export * from "./GroupMotorDecisionSummary";
+export * from "./TerritorialScopesIndex";

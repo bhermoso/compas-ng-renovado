@@ -7,6 +7,23 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-18 · Distrito Sanitario Granada Metropolitano: todos sus ámbitos en COMPÁS y en la portada
+
+- Fuente: «Informe Semestral RELAS 2026» (diciembre), hoja del Distrito, entregada por el responsable.
+  `granadaMetropolitanoDistrict.ts` reproduce su relación con el código INE del catálogo provincial
+  y la situación RELAS tal como consta (fase, Plan Local, activo o inactivo y fecha, nota).
+- Decisiones del responsable (18/12/2026): la mancomunidad de Alhama de Granada reúne 8 municipios;
+  Fornes es municipio (INE 18077) y entra en ella. Ventas de Zafarraya (ELA de Alhama de Granada) y El
+  Turro (ELA de Cacín) no son ámbitos propios. La composición declarada en el catálogo común prevalece
+  sobre la guardada en el expediente. Todos los ámbitos se ven en la portada, discretamente.
+- El catálogo común pasa de 10 a 75 ámbitos: 73 municipios y la mancomunidad (los existentes conservan
+  su identificador). El expediente de un ámbito nuevo se crea al abrirlo y llega a Firebase con el
+  primer contenido guardado, como en el resto del catálogo.
+- Portada: índice de ámbitos al pie de Inicio, con el activo resaltado y los adheridos a RELAS en azul;
+  pulsar un ámbito abre su expediente.
+- Pendiente: la cobertura ESCA por UGC (`escaCoverage.ts`) solo conoce los ámbitos anteriores.
+
+
 ## 2026-12-18 · Zagra, modelo de referencia de la presentación del Grupo Motor; Atarfe adaptado
 
 - Decisión del responsable (18/12/2026): Zagra es, hasta nuevos cambios, el modelo de referencia al
