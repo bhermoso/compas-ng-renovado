@@ -530,6 +530,25 @@ export default function App() {
     if (next !== "repositorio") setReaderDocumentId(undefined);
     setViewState(next);
   }
+  /** Fuentes del diagnóstico en una fila: cada una lleva a lo que nombra (CONTRACT-INTERNAL-LINKS). */
+  function diagnosisSourceStrip() {
+    const ws = runtime.workspace;
+    const studies = [ws.ibseStudy, ws.dukeStudy, ws.predimedStudy, ws.sf12Study, ws.suenoStudy, ws.cageStudy, ws.auditcStudy, ws.ipaqStudy, ws.ghq12Study, ws.phq9Study, ws.psqiStudy, ws.fagerstromStudy, ws.sbqStudy].filter(Boolean).length;
+    const localiza = ws.repository.documents.filter(d => d.kind === "localiza-salud" && d.status !== "archived" && d.status !== "rejected");
+    const assets = ws.evidenceStore.atoms.filter(a => a.kind === "asset" && localiza.some(d => d.id === a.provenance?.documentId)).length;
+    const openModule = (id: DiagnosisSectionId) => { openDiagnosisToolbox(); toggleDiagnosisModule(id, true); requestAnimationFrame(() => document.getElementById(`diag-mod-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" })); };
+    const openDetails = (selector: string) => { const el = document.querySelector(selector); if (el instanceof HTMLDetailsElement) { el.open = true; requestAnimationFrame(() => el.scrollIntoView({ behavior: "smooth", block: "start" })); } };
+    const cards: Array<{ label: string; value: string; onClick: () => void }> = [
+      { label: "Estudios complementarios", value: studies ? `${studies} de 13 instrumentos` : "Sin estudios", onClick: () => openModule("studies") },
+      { label: "Activos para la salud", value: assets ? `${assets} en Localiza Salud` : "Sin listado de Localiza Salud", onClick: () => openModule("assets") },
+      { label: "Priorización ciudadana", value: ws.thematicPrioritisation ? "Incorporada" : "Sin priorización", onClick: () => openObjectStable({ kind: "priority-decision" }) },
+      { label: "Estadística oficial", value: "INE e IECA", onClick: () => openDetails('[data-testid="diagnosis-territorial-statistics"]') },
+      { label: "Archivo del expediente", value: `${ws.repository.documents.filter(d => d.status !== "archived" && d.status !== "rejected").length} documentos`, onClick: () => openDetails(".ea-disclosure") },
+    ];
+    return <nav className="diagnosis-sources" aria-label="Fuentes del diagnóstico">
+      {cards.map(c => <button key={c.label} type="button" onClick={c.onClick}><strong>{c.label}</strong><span>{c.value}</span></button>)}
+    </nav>;
+  }
   /** Lleva una mención a su objeto (CONTRACT-INTERNAL-LINKS §2); si falta, a donde se incorpora (§4). */
   function openObject(target: ObjectTarget) {
     const go = (next: AppView) => { if (next === view) window.scrollTo({ top: 0, behavior: "auto" }); else { setView(next); window.scrollTo({ top: 0, behavior: "auto" }); } };
@@ -4368,21 +4387,6 @@ export default function App() {
         {/* ── ② Repositorio documental ─────────────────────── */}
         {view === "repositorio" && (
           <section className="hp diagnosis-page workspace-page" aria-labelledby="workspace-cover-title">
-            {(() => {
-              // El Informe, a un clic: abre el documento, no su ficha.
-              const report = runtime.workspace.healthReport;
-              const reportDoc = report ? runtime.workspace.repository.documents.find(d => d.id === report.linkedDocumentId) : undefined;
-              if (!report || !reportDoc) return null;
-              const sections = report.sections.filter(s => s.bodyText.trim()).length;
-              return <div className="health-report-banner">
-                <div className="health-report-banner__text">
-                  <small>Informe sobre la situación de salud</small>
-                  <strong>{institutionalHealthReportTitle(report.municipalityId, report.title)}</strong>
-                  <span>{[report.reportingPeriod, report.pdfExtraction ? `${report.pdfExtraction.pageCount} páginas` : undefined, sections ? `${sections} apartados` : undefined].filter(Boolean).join(" · ")}</span>
-                </div>
-                <button type="button" onClick={() => setReaderDocumentId(reportDoc.id)}>Leer el Informe</button>
-              </div>;
-            })()}
             {readerDocumentId && (() => {
               const doc = runtime.workspace.repository.documents.find(d => d.id === readerDocumentId);
               return doc ? <DocumentReader workspace={runtime.workspace} document={doc} healthReport={runtime.workspace.healthReport} onClose={() => setReaderDocumentId(undefined)} /> : null;
@@ -4422,6 +4426,22 @@ export default function App() {
               });
               return (
                 <DiagnosisControlRoom
+                  onRead={setReaderDocumentId}
+                  lead={<>{(() => {
+              // El Informe, a un clic: abre el documento, no su ficha.
+              const report = runtime.workspace.healthReport;
+              const reportDoc = report ? runtime.workspace.repository.documents.find(d => d.id === report.linkedDocumentId) : undefined;
+              if (!report || !reportDoc) return null;
+              const sections = report.sections.filter(s => s.bodyText.trim()).length;
+              return <div className="health-report-banner">
+                <div className="health-report-banner__text">
+                  <small>Informe sobre la situación de salud</small>
+                  <strong>{institutionalHealthReportTitle(report.municipalityId, report.title)}</strong>
+                  <span>{[report.reportingPeriod, report.pdfExtraction ? `${report.pdfExtraction.pageCount} páginas` : undefined, sections ? `${sections} apartados` : undefined].filter(Boolean).join(" · ")}</span>
+                </div>
+                <button type="button" onClick={() => setReaderDocumentId(reportDoc.id)}>Leer el Informe</button>
+              </div>;
+            })()}{diagnosisSourceStrip()}</>}
                   municipalityName={municipality.name}
                   province={workspace.municipality.identity.province}
                   ineCode={municipality.ineCode}

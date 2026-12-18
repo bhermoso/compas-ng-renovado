@@ -19,3 +19,9 @@
 .health-report-banner__text span { color: #cfe3ee; font-size: .9rem; }
 .health-report-banner button { background: #fff; color: #0f2540; border: 0; border-radius: 8px; padding: 10px 18px; font: inherit; font-weight: 700; cursor: pointer; }
 .health-report-banner button.secondary { background: transparent; color: #fff; border: 1px solid #5d7d9c; font-weight: 400; }
+
+.diagnosis-sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 0 0 22px; }
+.diagnosis-sources button { display: grid; gap: 3px; text-align: left; padding: 12px 14px; border: 1px solid #d7e4ea; border-radius: 10px; background: #fff; font: inherit; cursor: pointer; }
+.diagnosis-sources button:hover { border-color: #4a8fb3; background: #f5fafc; }
+.diagnosis-sources strong { color: #0f2540; font-size: .95rem; }
+.diagnosis-sources span { color: #5a6b7b; font-size: .85rem; }

@@ -39,10 +39,14 @@ interface DiagnosisControlRoomProps {
   province?: string;
   ineCode?: string;
   summary: DiagnosisControlSummary;
+  /** Accesos directos tras la portada: el Informe y las fuentes del diagnóstico. */
+  lead?: ReactNode;
+  /** Abre un documento en el lector; sin él, la cronología lleva a la ficha. */
+  onRead?: (documentId: string) => void;
 }
 
 /** Portada compacta del diagnóstico: identifica el ámbito y reserva el detalle para quien lo despliega. */
-export function DiagnosisControlRoom({ municipalityName, province, ineCode, summary }: DiagnosisControlRoomProps) {
+export function DiagnosisControlRoom({ municipalityName, province, ineCode, summary, lead, onRead }: DiagnosisControlRoomProps) {
   const [timelineFilter, setTimelineFilter] = useState<TemporalScope | "all">("all");
   const periods = [...new Set(summary.timeline.map(entry => entry.observedPeriod).filter((period): period is string => Boolean(period)))];
   const periodLabel = periods.length === 0
@@ -61,6 +65,7 @@ export function DiagnosisControlRoom({ municipalityName, province, ineCode, summ
         subtitle={<><strong>{municipalityName}</strong>{province && ` · ${province}`}{ineCode && ` · INE ${ineCode}`}</>}
         side={<p className="hp-cover__mission">Períodos: {periodLabel}</p>}
       />
+      {lead}
 
       <details className="diagnosis-home__details hp-phase hp-phase--1">
         <summary>
@@ -91,7 +96,7 @@ export function DiagnosisControlRoom({ municipalityName, province, ineCode, summ
               ? <p className="panel-note">{summary.timeline.length === 0 ? "No constan documentos en el repositorio." : "Ninguna fuente con este alcance temporal."}</p>
               : <ol className="diagnosis-home__sources">{entries.map(entry => <li key={entry.documentId}>
                   <span className="diagnosis-home__date">{entry.dateLabel ?? "Fecha no declarada"}</span>
-                  <DocumentReference documentId={entry.documentId}>{entry.title}</DocumentReference>
+                  {onRead ? <button type="button" className="object-link" onClick={() => onRead(entry.documentId)}>{entry.title}</button> : <DocumentReference documentId={entry.documentId}>{entry.title}</DocumentReference>}
                   <span className="diagnosis-home__kind">{KIND_LABEL[entry.kind] ?? entry.kind} · {SCOPE_LABEL[entry.scope]}{entry.scopeSource === "cycle" ? " (ciclo declarado)" : ""}</span>
                 </li>)}</ol>}
             <p className="panel-note">El alcance procede de una declaración humana; la fecha de carga no se usa como fecha del documento.</p>
