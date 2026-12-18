@@ -32,9 +32,16 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
   era) y blasr.hermoso.sspa@gmail.com (usuario de correo y contraseña, alta en la consola de
   Firebase). claudeps2027@gmail.com es la misma cuenta de Google que blasr.hermoso.sspa, renombrada;
   en Authentication es otro usuario (proveedor Google); por decisión del responsable, también
-  administradora (`compas_admins/NjZCQ9cw…`, mismos permisos). El secreto FIREBASE_SERVICE_ACCOUNT_COMPAS_98DD7 no existe en el repositorio: el
-  despliegue automático de `firestore.rules` falla desde el 19/10/2026 (comprobar qué reglas están
-  publicadas). `grant-compas-admins.yml` queda sin efecto mientras falte ese secreto.
+  administradora (`compas_admins/NjZCQ9cw…`, mismos permisos). El secreto FIREBASE_SERVICE_ACCOUNT_COMPAS_98DD7 no existía: el despliegue
+  automático de `firestore.rules` fallaba desde el 19/10/2026. Las reglas publicadas (01/12/2026)
+  equivalían a las del repositorio salvo la sangría de `compas_deleted_scopes`.
+- Arreglo (18/12/2026, autorizado por el responsable): federación de identidad, sin claves. En
+  compas-98dd7: grupo `github`, proveedor `compas-repo` (solo `bhermoso/compas-ng-renovado`) y
+  cuenta de servicio `compas-github-deploy` con firebaserules.admin, datastore.user,
+  firebaseauth.viewer, firebase.viewer y serviceusage.serviceUsageConsumer. Los flujos
+  `deploy-firestore-rules.yml` y `grant-compas-admins.yml` la usan. Comprobado: despliegue de
+  reglas en verde (run 50328000407) y altas de administradoras en verde (run 50328383216: las tres
+  cuentas activas).
 - Pendiente: la cobertura ESCA por UGC (`escaCoverage.ts`) solo conoce los ámbitos anteriores.
 
 
