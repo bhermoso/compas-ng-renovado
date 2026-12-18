@@ -37,6 +37,8 @@ interface Props {
   /** Declara la fecha del documento («2019», «2019-05» o «2019-05-12»), o la retira con undefined. */
   onSetDocumentDate?: (documentId: string, value: string | undefined) => void;
   onOpenProfile: (profileId?: string) => void;
+  /** Abre el archivo en el lector de COMPÁS. */
+  onRead?: (documentId: string) => void;
   onDeleteProfile?: (profileId: string) => Promise<void>;
   onReplaceAssets?: () => void;
   onOpenTerritorialStatistics: () => void;
@@ -145,7 +147,8 @@ export function ExpedienteArchive(props: Props) {
         </details>}
       </td>
       <td className="ea-actions">
-        <DocumentReference documentId={d.id}>Ver</DocumentReference>
+        {row.file !== "none" && props.onRead ? <button type="button" className="ea-act ea-act--primary" onClick={() => props.onRead!(d.id)}>Leer</button> : null}
+        <DocumentReference documentId={d.id}>Ficha</DocumentReference>
         {row.file !== "none" && <button type="button" className="ea-act" onClick={() => void download(row)}>Descargar</button>}
         {link && <a className="ea-act" href={link} target="_blank" rel="noopener noreferrer">Abrir fuente</a>}
         {canWrite && row.file === "none" && <FileButton label="Adjuntar archivo" disabled={busy} onFile={file => void run(`Guardando «${file.name}» en Firebase…`, () => props.onStoreOriginal(d.id, file), `Archivo adjuntado a «${d.title}».`)} />}

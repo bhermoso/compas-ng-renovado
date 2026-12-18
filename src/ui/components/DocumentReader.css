@@ -1,0 +1,21 @@
+.doc-reader { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; background: #1b2633; }
+.doc-reader__bar { display: flex; align-items: center; gap: 16px; padding: 10px 18px; background: #0f2540; color: #fff; flex-wrap: wrap; }
+.doc-reader__bar h2 { margin: 0; flex: 1 1 280px; font-size: 1.05rem; color: #fff; }
+.doc-reader__modes, .doc-reader__actions { display: flex; gap: 6px; }
+.doc-reader__bar button { border: 1px solid #5d7d9c; background: transparent; color: #fff; border-radius: 6px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: .9rem; }
+.doc-reader__bar button[aria-pressed="true"] { background: #fff; color: #0f2540; }
+.doc-reader__body { flex: 1; min-height: 0; display: flex; justify-content: center; overflow: auto; }
+.doc-reader__pdf { width: 100%; height: 100%; border: 0; background: #fff; }
+.doc-reader__state { margin: auto; color: #e7eef5; text-align: center; max-width: 520px; }
+.doc-reader__state button { margin-left: 6px; }
+.doc-reader__text { background: #fff; max-width: 780px; width: 100%; padding: 40px 56px 80px; line-height: 1.6; font-size: 1.02rem; color: #1d2733; }
+.doc-reader__text h3 { color: #0f2540; margin: 28px 0 8px; font-size: 1.15rem; }
+.doc-reader__text p { margin: 0 0 12px; }
+
+.health-report-banner { display: flex; align-items: center; gap: 18px; margin: 8px 0 18px; padding: 18px 22px; border-radius: 12px; background: #0f2540; color: #fff; flex-wrap: wrap; }
+.health-report-banner__text { flex: 1 1 320px; display: grid; gap: 3px; }
+.health-report-banner__text small { color: #9fd3e6; text-transform: uppercase; letter-spacing: .06em; font-size: .72rem; }
+.health-report-banner__text strong { font-size: 1.3rem; line-height: 1.25; }
+.health-report-banner__text span { color: #cfe3ee; font-size: .9rem; }
+.health-report-banner button { background: #fff; color: #0f2540; border: 0; border-radius: 8px; padding: 10px 18px; font: inherit; font-weight: 700; cursor: pointer; }
+.health-report-banner button.secondary { background: transparent; color: #fff; border: 1px solid #5d7d9c; font-weight: 400; }

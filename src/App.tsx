@@ -37,6 +37,8 @@ import { DeleteWorkspaceDialog } from "./ui/components/DeleteWorkspaceDialog";
 import { CompasCover, HomePortada, WorkspaceDisclosure } from "./ui/components/HomePortada";
 import { EscaSupportPanel } from "./ui/components/EscaSupportPanel";
 import { ExpedienteArchive } from "./ui/components/ExpedienteArchive";
+import { DocumentReader } from "./ui/components/DocumentReader";
+import { institutionalHealthReportTitle } from "./application/health-profile";
 import { StrategicReferenceLibrary } from "./ui/components/StrategicReferenceLibrary";
 import { CommonStrategicFramework } from "./ui/components/CommonStrategicFramework";
 import { STRATEGIC_REFERENCES } from "./application/strategic-reference-library";
@@ -502,6 +504,8 @@ export default function App() {
   }, [view, focusGroupMotorDecision]);
   const [consultationTarget, setConsultationTarget] = useState<(PlanConsultationTarget & {municipalityId: string})>();
   const [profileArchiveRequest, setProfileArchiveRequest] = useState<{ municipalityId: string; profileId?: string }>();
+  /** Documento abierto en el lector (su archivo, no su ficha). */
+  const [readerDocumentId, setReaderDocumentId] = useState<string>();
   const profileSaveInFlightRef = useRef(false);
   // Evita volver a escribir automáticamente el mismo expediente ya confirmado
   // por el guardado manual (incluidos todos los originales en base64).
@@ -4316,6 +4320,25 @@ export default function App() {
         {/* ── ② Repositorio documental ─────────────────────── */}
         {view === "repositorio" && (
           <section className="hp diagnosis-page workspace-page" aria-labelledby="workspace-cover-title">
+            {(() => {
+              // El Informe, a un clic: abre el documento, no su ficha.
+              const report = runtime.workspace.healthReport;
+              const reportDoc = report ? runtime.workspace.repository.documents.find(d => d.id === report.linkedDocumentId) : undefined;
+              if (!report || !reportDoc) return null;
+              const sections = report.sections.filter(s => s.bodyText.trim()).length;
+              return <div className="health-report-banner">
+                <div className="health-report-banner__text">
+                  <small>Informe sobre la situación de salud</small>
+                  <strong>{institutionalHealthReportTitle(report.municipalityId, report.title)}</strong>
+                  <span>{[report.reportingPeriod, report.pdfExtraction ? `${report.pdfExtraction.pageCount} páginas` : undefined, sections ? `${sections} apartados` : undefined].filter(Boolean).join(" · ")}</span>
+                </div>
+                <button type="button" onClick={() => setReaderDocumentId(reportDoc.id)}>Leer el Informe</button>
+              </div>;
+            })()}
+            {readerDocumentId && (() => {
+              const doc = runtime.workspace.repository.documents.find(d => d.id === readerDocumentId);
+              return doc ? <DocumentReader workspace={runtime.workspace} document={doc} healthReport={runtime.workspace.healthReport} onClose={() => setReaderDocumentId(undefined)} /> : null;
+            })()}
             {/* ── Sala de control: cabecera, resumen factual, matriz y línea temporal ── */}
             {(() => {
               const atoms = runtime.workspace.evidenceStore.atoms;
@@ -4374,6 +4397,7 @@ export default function App() {
               onDeleteDocument={handleDeleteDocument}
               onSetDocumentCycle={documentWriteAllowed ? handleSetDocumentCycle : undefined}
               onSetDocumentDate={documentWriteAllowed ? handleSetDocumentDate : undefined}
+              onRead={setReaderDocumentId}
               onOpenProfile={profileId => {
                 setProfileArchiveRequest({ municipalityId: municipality.id, profileId });
                 setView("psl");

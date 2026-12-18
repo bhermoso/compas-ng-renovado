@@ -50,6 +50,12 @@ export function DocumentCollectionReference({ children, kinds, className }: { ch
   return <button type="button" className={className ?? 'document-reference'} onClick={() => open({ kinds })}>{children}</button>;
 }
 const DocumentationContext = createContext<((reference: Reference) => void) | null>(null);
+/** Botón que abre la ficha de un documento (metadatos, versiones y custodia), después de `before`. */
+export function DocumentRecordButton({ documentId, before, children }: { documentId: string; before?: () => void; children: ReactNode }) {
+  const open = useContext(DocumentationContext);
+  if (!open) return null;
+  return <button type="button" onClick={() => { before?.(); open({ documentId }); }}>{children}</button>;
+}
 
 export function DocumentReference({ children, documentId, fileName }: Reference & { children: ReactNode }) {
   const open = useContext(DocumentationContext);
