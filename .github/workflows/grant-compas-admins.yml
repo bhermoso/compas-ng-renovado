@@ -1,0 +1,47 @@
+name: Grant COMPAS administrators
+
+# Alta de administradores generales de COMPÁS con la credencial de servicio del proyecto.
+# Se ejecuta a mano o al cambiar la lista de este archivo (decisión del responsable, 18/12/2026).
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+    paths:
+      - .github/workflows/grant-compas-admins.yml
+      - scripts/grant-compas-admins.mjs
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compas-admins
+  cancel-in-progress: false
+
+jobs:
+  grant:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install firebase-admin
+        run: npm install --no-save --no-package-lock firebase-admin@13
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_COMPAS_98DD7 }}
+
+      - name: Grant administrators
+        env:
+          # Propietarias de COMPÁS (decisión del responsable, 18/12/2026). claudeps2027@gmail.com es
+          # la misma cuenta de Google que blasr.hermoso.sspa@gmail.com, renombrada: un único usuario.
+          COMPAS_ADMINS: blasr.hermoso.sspa@gmail.com|claudeps2027@gmail.com;blas.hermoso@gmail.com
+        run: node scripts/grant-compas-admins.mjs
