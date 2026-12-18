@@ -65,12 +65,12 @@ export function TerritorialScopesIndex({ scopes, activeId, onSelect }: {
             onMouseEnter={() => setHover(p)} onFocus={() => setHover(p)} onBlur={() => setHover(undefined)}
             onClick={() => onSelect(p.scopeId)}
             onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect(p.scopeId); } }}>
-            <circle cx={p.x} cy={p.y} r={7} className="tsi__hit" />
-            <circle cx={p.x} cy={p.y} r={3.2} />
+            <circle cx={p.x} cy={p.y} r={9} className="tsi__hit" />
+            <circle cx={p.x} cy={p.y} r={4.5} />
             <title>{`${p.name} · ${p.detail}`}</title>
           </g>
         ))}
-        {labelled.map(p => <text key={"t" + p.ineCode} className="tsi__label" x={p.x + 6} y={p.y + 4}>{p.name}</text>)}
+        {labelled.map(p => <text key={"t" + p.ineCode} className="tsi__label" x={p.x + 8} y={p.y + 6}>{p.name}</text>)}
       </svg>
       <div className="tsi__side">
         <p className="tsi__caption">{GRANADA_METROPOLITANO_DISTRICT}</p>

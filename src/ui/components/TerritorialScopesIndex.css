@@ -8,7 +8,7 @@
   padding: 6px 40px;
   border-bottom: 1px solid var(--border);
 }
-.tsi__map { flex: 0 0 auto; width: 190px; height: auto; overflow: visible; }
+.tsi__map { flex: 0 0 auto; width: 260px; height: auto; overflow: visible; }
 .tsi__area { fill: #f1f5f9; stroke: #d6dee8; stroke-width: .6; cursor: pointer; }
 .tsi__area:hover, .tsi__area.is-active { fill: var(--accent-bg); }
 .tsi__outline { fill: none; stroke: var(--accent-border); stroke-width: 1.2; pointer-events: none; }
@@ -17,9 +17,9 @@
 .tsi__dot circle { fill: #94a3b8; stroke: #fff; stroke-width: .8; }
 .tsi__dot.is-relas circle { fill: var(--accent); }
 .tsi__dot circle.tsi__hit { fill: transparent; stroke: none; }
-.tsi__dot:hover circle:not(.tsi__hit), .tsi__dot:focus-visible circle:not(.tsi__hit) { r: 5px; }
-.tsi__dot.is-active circle:not(.tsi__hit) { fill: var(--text-h); r: 4.5px; }
-.tsi__label { font: 600 15px var(--sans); fill: var(--text-h); paint-order: stroke; stroke: #fff; stroke-width: 3px; pointer-events: none; }
+.tsi__dot:hover circle:not(.tsi__hit), .tsi__dot:focus-visible circle:not(.tsi__hit) { r: 7px; }
+.tsi__dot.is-active circle:not(.tsi__hit) { fill: var(--text-h); r: 6px; }
+.tsi__label { font: 600 21px var(--sans); fill: var(--text-h); paint-order: stroke; stroke: #fff; stroke-width: 4px; pointer-events: none; }
 .tsi__side { min-width: 0; font-size: var(--fs-xs); color: var(--text); line-height: 1.4; }
 .tsi__side p { margin: 0 0 2px; }
 .tsi__caption { color: var(--text-h); font-weight: 600; }
