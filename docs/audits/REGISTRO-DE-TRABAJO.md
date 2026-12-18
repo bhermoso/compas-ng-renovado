@@ -7,6 +7,19 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-18 · Perfil compacto y Perfil infográfico; tab del Informe más directo
+
+**Decisión del responsable:** «un perfil compacto, y uno infográfico. Profesional, currado, de concurso»; el tab del Informe, menos textual y conectado.
+
+**Hechos:**
+- Dos pestañas nuevas en el Perfil, a partir del mismo Perfil validado (Art. 17 bis), sin cifras, cautelas ni afirmaciones nuevas (`profileProducts.ts`, `ProfileCompactView`, `ProfileInfographic`):
+  - **Perfil compacto:** franja de cifras clave; una tabla de indicadores por ámbito del marco de determinantes (Distrito, provincia, Andalucía y España cuando la fuente los publica), sin duplicados (se conserva el registro con comparadores); conclusiones en tabla (indicadores vinculados expresamente y recomendaciones a las que llevan); recomendaciones por tipo; cautelas del Perfil como notas numeradas. En Zagra la página pasa de unos 18.700 px a unos 9.300 px.
+  - **Perfil infográfico:** cabecera con cifras clave; conclusiones en tarjetas; gráfico de puntos del municipio frente a su entorno, con escala por fila y sin colores de valoración (Art. 17 quater); priorización ciudadana en barras; activos de Localiza Salud; recomendaciones en tres columnas.
+  - Ambos se imprimen o guardan en PDF solos (A4).
+- Tab del Informe: el acceso al Informe va tras la portada; una fila de fuentes (estudios, activos, priorización, estadística, archivo) lleva a cada una; la cronología abre los documentos en el lector.
+
+**No verificado:** impresión en papel; Atarfe y otros expedientes con perfiles de estructura distinta.
+
 ## 2026-12-18 · Enlaces internos, primera aplicación (CONTRACT-INTERNAL-LINKS)
 
 **Hechos:**
