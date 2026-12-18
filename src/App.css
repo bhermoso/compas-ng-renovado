@@ -12348,3 +12348,20 @@ h3 {
 /* Dentro de un desplegable de página, el panel no se dibuja como una tarjeta dentro de otra:
    pierde marco, sombra y márgenes, como los bloques de Inicio (14/12/2026). */
 #root .app-shell:not(.app-shell--home) .workspace-disclosure__body > .workspace-panel { margin: 0; padding: 16px 0 8px; border: 0; border-radius: 0; box-shadow: none; max-width: none; }
+
+/* Selector compacto de ámbitos (18/12/2026): buscador, nombres en columnas y mapa. */
+.scope-picker__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 10px; }
+.scope-picker__lead { margin: 0; font-weight: 600; color: var(--text-h); }
+.scope-picker__search { flex: 1 1 220px; max-width: 320px; padding: 5px 10px; border: 1px solid var(--border); border-radius: 6px; font: inherit; font-size: var(--fs-sm); }
+.scope-picker__map, .scope-picker__close { padding: 4px 12px; border: 1px solid var(--accent-border); border-radius: 6px; background: var(--bg); color: var(--accent); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+.scope-picker__close { border-color: var(--border); color: var(--text); margin-left: auto; }
+.scope-picker__list { columns: 5 150px; column-gap: 18px; margin: 0; padding: 0; list-style: none; }
+.scope-picker__list li { display: flex; align-items: baseline; gap: 4px; break-inside: avoid; }
+.scope-picker__item { padding: 1px 4px; border: 0; border-radius: 4px; background: none; color: var(--text-h); font: inherit; font-size: var(--fs-sm); text-align: left; cursor: pointer; }
+.scope-picker__item small { color: var(--text); font-size: var(--fs-xs); }
+.scope-picker__item:hover, .scope-picker__item:focus-visible { background: var(--accent-bg); color: var(--accent); }
+.scope-picker__item.is-active { background: var(--accent); color: var(--bg); }
+.scope-picker__item.is-active small { color: var(--bg); }
+.scope-picker__delete { padding: 0 4px; border: 0; background: none; color: #b42318; font-size: var(--fs-sm); line-height: 1; cursor: pointer; }
+.scope-picker__foot { margin: 10px 0 0; font-size: var(--fs-xs); color: var(--text); }
+.scope-picker__manage { padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-decoration: underline; cursor: pointer; }

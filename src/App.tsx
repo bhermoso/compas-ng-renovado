@@ -217,7 +217,7 @@ import { ZagraPlanRegistration } from "./ui/components/ZagraPlanRegistration";
 import { ZAGRA_APPROVED_MODULE_IDS, isZagraApprovedPlan, zagraApprovedRows } from "./domain/action-plan-catalog/ZagraApprovedPlan";
 import { initialZagraSelection } from "./application/process/zagraMeetingPresentation";
 import { zagraCompleteChoiceOffer } from "./application/action-plan/zagraProposalChoice";
-import { LocalHealthPlanningCycle, DocumentIngestionPanel, DocumentRepositoryPanel, EvidenceStorePanel, HealthReportViewer, EstudiosComplementariosPanel, ActivosSaludPanel, ThematicPrioritisationPanel, CitizenParticipationSummary, ThematicPrioritisationModal, PipelineTracePanel, LT1Panel, OITPanel, ReconciliacionPanel, PrioritizationPanel, LecturaEstrategicaView, PAIView, DeliberativePrioritySelectionPanel, ActionPlanCatalogPanel, GESPanel, LocalHealthPlanOutline, AgendaBoard, ProcessPanel, GroupMotorDecisionSummary, TerritorialScopesIndex, type ProcessSection } from "./ui/components";
+import { LocalHealthPlanningCycle, DocumentIngestionPanel, DocumentRepositoryPanel, EvidenceStorePanel, HealthReportViewer, EstudiosComplementariosPanel, ActivosSaludPanel, ThematicPrioritisationPanel, CitizenParticipationSummary, ThematicPrioritisationModal, PipelineTracePanel, LT1Panel, OITPanel, ReconciliacionPanel, PrioritizationPanel, LecturaEstrategicaView, PAIView, DeliberativePrioritySelectionPanel, ActionPlanCatalogPanel, GESPanel, LocalHealthPlanOutline, AgendaBoard, ProcessPanel, GroupMotorDecisionSummary, TerritorialScopesIndex, DistrictMapDialog, type ProcessSection } from "./ui/components";
 import { sortMilestones } from "./domain/process/ProcessMilestone";
 import { pendingZagraConfirmedMilestones } from "./application/process/zagraConfirmedMilestones";
 import { ALHAMA_MANCOMUNIDAD, GRANADA_METROPOLITANO_MUNICIPALITIES } from "./domain/territory/granadaMetropolitanoDistrict";
@@ -270,6 +270,12 @@ const DEMO_MUNICIPALITIES: CreateMunicipalityContextInput[] = [
 DEMO_MUNICIPALITIES.push(...GRANADA_METROPOLITANO_MUNICIPALITIES
   .filter((m) => !DEMO_MUNICIPALITIES.some((known) => known.id === m.id || known.ineCode === m.ineCode))
   .map((m) => ({ id: m.id, name: m.name, province: "Granada", ineCode: m.ineCode, createdBy: "COMPÁS" })));
+/** Búsqueda de ámbitos sin tildes ni mayúsculas. */
+function scopeMatches(name: string, query: string): boolean {
+  const norm = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  return !query.trim() || norm(name).includes(norm(query.trim()));
+}
+
 const DEMO_MUNICIPALITY_IDS = DEMO_MUNICIPALITIES.map((municipality) => municipality.id);
 /** Expedientes retirados de COMPÁS: no se ofrecen ni se abren, aunque quede una copia en el navegador o en Firebase. */
 const RETIRED_MUNICIPALITY_IDS: readonly string[] = ["granada-zaidin"];
@@ -550,6 +556,9 @@ export default function App() {
     hasChosenMunicipality(mergeMunicipalityCatalog(DEMO_MUNICIPALITIES, readCustomMunicipalitiesFromLocalStorage())
       .filter((municipality) => !RETIRED_MUNICIPALITY_IDS.includes(municipality.id))));
   const [showMunicipalitySelector, setShowMunicipalitySelector] = useState(() => !municipalityChosen);
+  const [scopeQuery, setScopeQuery] = useState("");
+  const [manageScopes, setManageScopes] = useState(false);
+  const [scopeMapOpen, setScopeMapOpen] = useState(false);
   // La barra de navegación es fija, pero el selector de ámbito se abre al principio
   // de la vista: si la página está desplazada, se lleva el selector a la vista,
   // justo debajo de la barra.
@@ -4148,57 +4157,49 @@ export default function App() {
         {/* Selector de municipio (se muestra sobre cualquier vista) */}
         {showMunicipalitySelector && (
           <section className="municipality-selector">
-            <p className="municipality-selector__warning">
-              {municipalityChosen ? "" : "Elige el ámbito con el que vas a trabajar. "}
-              Cada ámbito conserva su expediente en este navegador. Al cambiar,
-              se carga el ámbito seleccionado. Descarga una copia para conservar
-              el trabajo fuera de este equipo.
-            </p>
-            <div className="municipality-selector__options">
-              {allMunicipalities.map((m) => (
-                <div
-                  key={m.id}
-                  className={
-                    municipalityChosen && municipality.id === m.id
-                      ? "municipality-selector__option municipality-selector__option--active"
-                      : "municipality-selector__option"
-                  }
-                >
-                  <button
-                    type="button"
-                    className="municipality-selector__option-main"
-                    onClick={() => handleChangeMunicipality(m.id)}
-                  >
-                    <span className="municipality-selector__option-name">{m.name}</span>
-                    <span className="municipality-selector__option-meta">
-                      {m.province}
-                      {m.territorialType && m.territorialType !== "municipio"
-                        ? ` · ${TERRITORIAL_TYPE_LABEL[m.territorialType] ?? m.territorialType}`
-                        : ""}
-                      {m.ineCode ? ` · INE ${m.ineCode}` : ""}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    className="municipality-selector__delete"
-                    aria-label={`Eliminar expediente de ${m.name}`}
-                    onClick={() => setMunicipalityToDelete(m)}
-                  >
-                    Eliminar
-                  </button>
-                </div>
-              ))}
-              <button
-                type="button"
-                className="municipality-selector__cancel"
-                onClick={() => setShowMunicipalitySelector(false)}
-              >
-                Cancelar
-              </button>
+            {/* Selector compacto (18/12/2026): buscador, nombres en columnas y mapa; eliminar y
+                añadir ámbitos quedan en «Gestionar ámbitos», que se abre a propósito. */}
+            <div className="scope-picker__head">
+              <p className="scope-picker__lead">{municipalityChosen ? "Cambiar de ámbito" : "Elige el ámbito con el que vas a trabajar"}</p>
+              <input type="search" className="scope-picker__search" placeholder="Buscar municipio…" aria-label="Buscar ámbito"
+                value={scopeQuery} onChange={(e) => setScopeQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  const hits = allMunicipalities.filter((m) => scopeMatches(m.name, scopeQuery));
+                  if (e.key === "Enter" && hits.length === 1) handleChangeMunicipality(hits[0].id);
+                }} />
+              <button type="button" className="scope-picker__map" onClick={() => setScopeMapOpen(true)}>Ver en el mapa</button>
+              <button type="button" className="scope-picker__close" onClick={() => setShowMunicipalitySelector(false)}>Cerrar</button>
             </div>
+            <ul className="scope-picker__list">
+              {allMunicipalities.filter((m) => scopeMatches(m.name, scopeQuery)).map((m) => {
+                const active = municipalityChosen && municipality.id === m.id;
+                const type = m.territorialType && m.territorialType !== "municipio" ? TERRITORIAL_TYPE_LABEL[m.territorialType] ?? m.territorialType : "";
+                return (
+                  <li key={m.id}>
+                    <button type="button" className={`scope-picker__item${active ? " is-active" : ""}`} aria-current={active ? "true" : undefined}
+                      title={[m.province, type, m.ineCode ? `INE ${m.ineCode}` : ""].filter(Boolean).join(" · ")}
+                      onClick={() => handleChangeMunicipality(m.id)}>
+                      {m.name}{type && <small> ({type.toLowerCase()})</small>}
+                    </button>
+                    {manageScopes && (
+                      <button type="button" className="scope-picker__delete" aria-label={`Eliminar expediente de ${m.name}`}
+                        title={`Eliminar expediente de ${m.name}`} onClick={() => setMunicipalityToDelete(m)}>×</button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="scope-picker__foot">
+              Cada ámbito conserva su expediente en este navegador; descarga una copia para conservarlo fuera de este equipo. ·{" "}
+              <button type="button" className="scope-picker__manage" aria-expanded={manageScopes} onClick={() => setManageScopes((v) => !v)}>
+                {manageScopes ? "Terminar de gestionar" : "Gestionar ámbitos"}
+              </button>
+            </p>
+            {scopeMapOpen && <DistrictMapDialog scopes={allMunicipalities} activeId={municipalityChosen ? municipality.id : undefined}
+              onSelect={(id) => handleChangeMunicipality(id)} onClose={() => setScopeMapOpen(false)} />}
 
             {/* Formulario de nuevo ámbito territorial */}
-            <div className="municipality-add">
+            {manageScopes && <div className="municipality-add">
               <p className="municipality-add__label">Añadir ámbito territorial</p>
               <div className="municipality-add__row">
                 <input
@@ -4255,7 +4256,7 @@ export default function App() {
               {newMuniError && (
                 <p className="municipality-add__error">{newMuniError}</p>
               )}
-            </div>
+            </div>}
           </section>
         )}
 
