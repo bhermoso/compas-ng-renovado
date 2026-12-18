@@ -32,7 +32,11 @@ jobs:
           node-version: 22
 
       - name: Install firebase-admin
-        run: npm install --no-save --no-package-lock firebase-admin@13
+        # Carpeta aparte: no se mezcla con las dependencias de la aplicación.
+        run: |
+          mkdir -p "$RUNNER_TEMP/admins"
+          cp scripts/grant-compas-admins.mjs "$RUNNER_TEMP/admins/"
+          cd "$RUNNER_TEMP/admins" && npm init -y >/dev/null && npm install --no-audit --no-fund firebase-admin@13
 
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v2
@@ -44,4 +48,4 @@ jobs:
           # Propietarias de COMPÁS (decisión del responsable, 18/12/2026). claudeps2027@gmail.com es
           # la misma cuenta de Google que blasr.hermoso.sspa@gmail.com, renombrada: un único usuario.
           COMPAS_ADMINS: blasr.hermoso.sspa@gmail.com|claudeps2027@gmail.com;blas.hermoso@gmail.com
-        run: node scripts/grant-compas-admins.mjs
+        run: node "$RUNNER_TEMP/admins/grant-compas-admins.mjs"
