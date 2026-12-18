@@ -1,3 +1,6 @@
+import { ZAGRA_STRATEGIC_OBJECTIVE } from "../src/domain/action-plan-catalog/ZagraApprovedPlanDefinition";
+import { withZagraStrategicObjective } from "../src/domain/action-plan-catalog/ZagraApprovedPlan";
+import { readPlanStrategicObjective } from "../src/application/health-plan/planStructure";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ZAGRA_APPROVED_MODULES, validateZagraApprovedPlan, isZagraApprovedPlan, zagraApprovedRows, zagraWorksheetContext } from "../src/domain/action-plan-catalog/ZagraApprovedPlan";
@@ -30,6 +33,13 @@ describe("registro del acuerdo de Zagra",()=>{
     expect(lines.flatMap(l=>l.generals.map(g=>g.specifics.length))).toEqual([2,2,2,2]);
     expect(lines.flatMap(l=>l.generals.flatMap(g=>g.specifics)).every(s=>s.indicator && s.references && s.measurement)).toBe(true);
     expect(doc.unaddressedNeeds).toBeUndefined();
+    // Objetivo estratégico del Plan (18/12/2026): encabeza el documento, no es una línea y no altera la estructura.
+    expect(doc.paragraphs.slice(0,2)).toEqual([{text:"Objetivo estratégico del Plan",heading:true},{text:ZAGRA_STRATEGIC_OBJECTIVE}]);
+    expect(readPlanStrategicObjective(doc)).toBe(ZAGRA_STRATEGIC_OBJECTIVE);
+    const stored={...doc,paragraphs:doc.paragraphs.slice(3)};
+    expect(readPlanStrategicObjective(stored)).toBeUndefined();
+    expect(withZagraStrategicObjective(stored).paragraphs).toEqual(doc.paragraphs);
+    expect(withZagraStrategicObjective(doc)).toBe(doc);
   });
   it("impide validar sin marco completo y exige decisión vigente",()=>{
     expect(()=>validateZagraApprovedPlan("decision","Blas",date,{})).toThrow(/marco de evaluación/);

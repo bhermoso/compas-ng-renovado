@@ -7,6 +7,18 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-18 · Zagra: objetivo estratégico del Plan de Acción
+
+**Decisión del responsable:** el Plan de Zagra necesita un objetivo estratégico que cubra las dos líneas, sus cuatro objetivos generales y sus ocho específicos. No es un objetivo que haya que cumplir: redacción libre, precisa y que cubra ambas líneas. La estructura aprobada el 17/12 no cambia.
+
+**Hechos:**
+- `ZAGRA_STRATEGIC_OBJECTIVE` (`ZagraApprovedPlanDefinition.ts`): «Mejorar el bienestar emocional, las relaciones sociales y la autonomía de la población de Zagra a lo largo del envejecimiento, apoyándose en los activos para la salud del municipio y en su recomendación desde los servicios sanitarios y comunitarios.» No tiene indicador propio.
+- Lo muestran el árbol del Plan aprobado, la diapositiva del mapa del Plan en Proceso, la descarga en Markdown, el documento del Plan (Word y PDF; también al descargar el Plan ya registrado, sin tocar su validación) y el Plan Local de Salud («El Plan de un vistazo» y el apartado 5).
+- `PLAN_STRATEGIC_HEADING`: el lector de estructura (`readPlanStructure`) no lo toma por una línea; `readPlanStrategicObjective` lo devuelve.
+- La diapositiva del mapa ya no dice «propuesta única» ni «propuesta para deliberación»: dice Plan aprobado.
+
+**Supuesto:** la validación técnica registrada en Firebase se conserva. El objetivo estratégico encabeza el Plan sin cambiar líneas, objetivos ni indicadores.
+
 ## 2026-12-18 · Conclusiones y recomendaciones aceptadas con el Perfil (metodológico v3.5.0)
 
 **Decisión del responsable:** «las conclusiones y recomendaciones no se discuten. Se aceptan. Luego el grupo motor las conoce y decide qué impacto y efecto tendrán sobre el plan de acción. Y así simplificamos compás.»

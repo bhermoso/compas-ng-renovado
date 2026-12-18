@@ -30,6 +30,9 @@ export interface PlanDocumentOptions {
 /** Si cada línea tiene completo su marco de evaluación (preguntas, momentos, responsable, línea base). */
 export interface PlanLineEvaluationFramework { moduleId: string; moduleTitle: string; complete: boolean }
 
+/** Encabezado del objetivo estratégico que cubre todo el Plan (no una línea). Sus párrafos no forman parte de la estructura de líneas. */
+export const PLAN_STRATEGIC_HEADING = "Objetivo estratégico del Plan";
+
 export interface PlanDocument {
  schemaVersion: 1;
  municipalityId: string;

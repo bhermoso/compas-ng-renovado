@@ -31,6 +31,7 @@ import { readPlanStructure, type PlanLine } from "./planStructure";
 import { RELAS_GOVERNANCE_TITLE, RELAS_GOVERNANCE_SECTIONS, RELAS_MANUAL } from "../../domain/health-plan/relasGovernance";
 import { currentProfileApproval } from "../action-plan/municipalChoice";
 import { isZagraApprovedPlan } from "../../domain/action-plan-catalog/ZagraApprovedPlan";
+import { ZAGRA_STRATEGIC_NOTE, ZAGRA_STRATEGIC_OBJECTIVE } from "../../domain/action-plan-catalog/ZagraApprovedPlanDefinition";
 import { sortMilestones } from "../../domain/process/ProcessMilestone";
 import { buildCompactDashboard, DASHBOARD_TITLE, DASHBOARD_NOTE } from "../evaluation/compactDashboard";
 
@@ -132,7 +133,8 @@ export function compileLocalHealthPlan(
   pending.push("Presentación institucional");
 
   // ── 1. El Plan de un vistazo ──────────────────────────────────────────────
-  const glance = lines.map(l => ({ texto: l.strategicObjective ? `${l.title}. ${l.strategicObjective}` : l.title, destacado: true }));
+  const glance = [...(zagraApproved ? [{ texto: `Objetivo estratégico. ${ZAGRA_STRATEGIC_OBJECTIVE}`, destacado: true }] : []),
+    ...lines.map(l => ({ texto: l.strategicObjective ? `${l.title}. ${l.strategicObjective}` : l.title, destacado: true }))];
   sections.push(cards("1. El Plan de un vistazo", [
     ...glance,
     { texto: `${lines.length} ${lines.length === 1 ? "línea estratégica" : "líneas estratégicas"} · ${lines.reduce((n, l) => n + l.generals.length, 0)} objetivos generales · ${lines.reduce((n, l) => n + l.generals.reduce((m, g) => m + g.specifics.length, 0), 0)} objetivos específicos · ${indicators.length} indicadores` },
@@ -223,7 +225,7 @@ export function compileLocalHealthPlan(
 
   // ── 5. El Plan de Acción ──────────────────────────────────────────────────
   const fw = plan.evaluationFramework;
-  sections.push(text("5. Plan de Acción y cuadro de mando integral", [...(planApprovalText ? [planApprovalText] : []), technicalPlanText, `El cuadro de mando integral resume todos los indicadores y sus resultados comparables; a continuación se detalla cada objetivo, indicador, procedencia, fuente de medición, punto de partida y periodicidad. Las actuaciones que los desarrollan se recogen cada año en las agendas anuales (anexo A).`]));
+  sections.push(text("5. Plan de Acción y cuadro de mando integral", [...(planApprovalText ? [planApprovalText] : []), technicalPlanText, ...(zagraApproved ? [`Objetivo estratégico del Plan: ${ZAGRA_STRATEGIC_OBJECTIVE} ${ZAGRA_STRATEGIC_NOTE}`] : []), `El cuadro de mando integral resume todos los indicadores y sus resultados comparables; a continuación se detalla cada objetivo, indicador, procedencia, fuente de medición, punto de partida y periodicidad. Las actuaciones que los desarrollan se recogen cada año en las agendas anuales (anexo A).`]));
   const dashboard = buildCompactDashboard(plan, workspace.indicatorWorksheets ?? [], workspace.evaluationRounds ?? [], generatedAt);
   if (dashboard.rows.length) sections.push(table(DASHBOARD_TITLE, ["Línea y bloque", "Indicador", "Base", "Último valor", "Cambio", "Estado"],
     dashboard.rows.map(r => [`${r.line} · ${r.block}`, `${r.code} · ${r.indicator}`, r.baseline, r.latest, r.change, r.state]), DASHBOARD_NOTE, 2, [dashboard.caption]));

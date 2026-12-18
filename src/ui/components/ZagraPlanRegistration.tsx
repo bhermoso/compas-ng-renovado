@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ZAGRA_APPROVED_MODULES, validateZagraApprovedPlan, zagraApprovedRows, zagraWorksheetContext } from "../../domain/action-plan-catalog/ZagraApprovedPlan";
+import { ZAGRA_APPROVED_MODULES, validateZagraApprovedPlan, withZagraStrategicObjective, zagraApprovedRows, zagraWorksheetContext } from "../../domain/action-plan-catalog/ZagraApprovedPlan";
 import { evaluationChoiceOptions, preselectedChoice, frameworkFromChoices, EVALUATION_RESPONSIBLES, PRESELECTED_RESPONSIBLE } from "../../domain/action-plan-catalog/evaluationChoices";
 import type { EvaluationObjectiveChoice, PLSEvaluationFramework, UnaddressedNeed } from "../../domain/health-plan/LocalHealthPlanDocument";
 import type { PlanDocument } from "../../domain/action-plan-catalog/PlanDocument";
@@ -34,12 +34,12 @@ export function ZagraPlanRegistration({decisionId, authorName, blockedReason, re
   }
   async function download(format: "docx"|"pdf") {
     if (!registered) return;
-    try { setBusy(true);const {downloadPlanDocument}=await import("../../application/action-plan/exportPlanDocument"); await downloadPlanDocument(registered,format); }
+    try { setBusy(true);const {downloadPlanDocument}=await import("../../application/action-plan/exportPlanDocument"); await downloadPlanDocument(withZagraStrategicObjective(registered),format); }
     catch(e){setMessage(e instanceof Error?e.message:String(e));} finally{setBusy(false);}
   }
   return <section className="workspace-panel zagra-plan-registration" aria-label="Validación del Plan de acción de Zagra">
     <h3>Registrar y validar el Plan de acción</h3>
-    <p>Acuerdo del Grupo Motor del 17/12/2026 · 2 líneas, 4 objetivos generales, 8 específicos y 8 indicadores. El acta queda pendiente de incorporar. La validación técnica conserva exactamente esta estructura.</p>
+    <p>Acuerdo del Grupo Motor del 17/12/2026 · 1 objetivo estratégico, 2 líneas, 4 objetivos generales, 8 específicos y 8 indicadores. El acta queda pendiente de incorporar. La validación técnica conserva exactamente esta estructura.</p>
     {registered ? <>
       <p role="status"><strong>Plan vigente validado y registrado.</strong> {new Date(registered.generatedAt).toLocaleString("es-ES")} · {registered.validatedBy}</p>
       <div className="backup-panel__actions"><button type="button" disabled={busy} onClick={()=>download("docx")}>Descargar Plan validado · Word</button><button type="button" disabled={busy} onClick={()=>download("pdf")}>Descargar Plan validado · PDF</button></div>

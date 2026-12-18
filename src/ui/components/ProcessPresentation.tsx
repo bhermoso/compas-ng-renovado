@@ -237,12 +237,13 @@ function ZagraPyramid({slide}: {slide:Extract<Slide,{type:"zagra-pyramid"}>}) {
 }
 function ZagraPlanMap({slide}: {slide: Extract<Slide,{type:"zagra-plan-map"}>}) {
   return <section className="pp-slide pp-z pp-z-map">
-    <p className="pp-eyebrow">Plan de Acción · propuesta única</p><h2>Dos líneas, cuatro objetivos generales, ocho específicos</h2>
+    <p className="pp-eyebrow">Plan de Acción aprobado · Grupo Motor 17/12/2026</p><h2>Un objetivo estratégico, dos líneas, cuatro objetivos generales, ocho específicos</h2>
+    {slide.strategic && <p className="pp-z-map__strategic"><b>Objetivo estratégico.</b> {slide.strategic}</p>}
     <div className="pp-z-map__body">{slide.lines.map(l=><div className="pp-z-map__line" key={l.line}>
       <h3>{l.line}</h3><div className="pp-z-map__branches">{l.blocks.map(b=><article key={b.title}><p>Objetivo general</p><strong>{b.title}</strong><div className="pp-z-map__oes">{Array.from({length:b.count},(_,i)=><span key={i}>OE {i+1}<small>+ indicador</small></span>)}</div></article>)}</div>
     </div>)}</div>
     <p className="pp-z__note">Las cuatro diapositivas siguientes muestran los ocho objetivos específicos con el indicador, marco de procedencia, ámbito y condiciones de comparación.</p>
-    <Foot>Propuesta acordada para deliberación · repertorio estratégico de COMPÁS. Las denominaciones de los bloques son temáticas; los enunciados literales se muestran en las fichas.</Foot>
+    <Foot>Plan aprobado por el Grupo Motor · repertorio estratégico de COMPÁS. El objetivo estratégico orienta y no tiene indicador propio. Las denominaciones de los bloques son temáticas; los enunciados literales se muestran en las fichas.</Foot>
   </section>;
 }
 

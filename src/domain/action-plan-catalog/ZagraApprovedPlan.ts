@@ -1,8 +1,8 @@
 import type { ActionPlanCatalogModule, CatalogIndicatorTemplate } from "./ActionPlanCatalog";
-import { ZAGRA_PROPOSAL_LINES, type ZagraApprovedPair } from "./ZagraApprovedPlanDefinition";
+import { ZAGRA_PROPOSAL_LINES, ZAGRA_STRATEGIC_NOTE, ZAGRA_STRATEGIC_OBJECTIVE, type ZagraApprovedPair } from "./ZagraApprovedPlanDefinition";
 import { createIncludedActionPlanDraft } from "./PlanPreparationDraft";
 import { buildDefinitiveActionPlanProjection } from "./DefinitiveActionPlanProjection";
-import { validatePlanDocument, type PlanDocument, type PlanDocumentOptions } from "./PlanDocument";
+import { PLAN_STRATEGIC_HEADING, validatePlanDocument, type PlanDocument, type PlanDocumentOptions } from "./PlanDocument";
 import type { PLSEvaluationFramework } from "../health-plan";
 import type { WorksheetContext } from "./IndicatorWorksheet";
 
@@ -69,5 +69,11 @@ export function validateZagraApprovedPlan(decisionId: string, author: string, at
   if (!decisionId.trim()) throw new Error("Hace falta la decisión vigente del Grupo Motor de Zagra.");
   const drafts = ZAGRA_APPROVED_MODULES.map(module => ({...createIncludedActionPlanDraft(module,"zagra",undefined,at), evaluationFramework: frameworks[module.id]}));
   const projection = buildDefinitiveActionPlanProjection("zagra", ZAGRA_APPROVED_MODULES, drafts);
-  return {...validatePlanDocument("zagra", projection, author, at, options), prioritySelectionId: decisionId};
+  return withZagraStrategicObjective({...validatePlanDocument("zagra", projection, author, at, options), prioritySelectionId: decisionId});
+}
+
+/** Encabeza el documento con el objetivo estratégico; también el Plan ya registrado al descargarlo. No altera la estructura validada. */
+export function withZagraStrategicObjective(plan: PlanDocument): PlanDocument {
+  if (plan.municipalityId !== "zagra" || plan.paragraphs.some(p => p.heading && p.text === PLAN_STRATEGIC_HEADING)) return plan;
+  return {...plan, paragraphs: [{text: PLAN_STRATEGIC_HEADING, heading: true}, {text: ZAGRA_STRATEGIC_OBJECTIVE}, {text: ZAGRA_STRATEGIC_NOTE}, ...plan.paragraphs]};
 }

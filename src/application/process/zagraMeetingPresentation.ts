@@ -1,5 +1,5 @@
 import { campaignsForTheme } from "../../domain/implementation-resources/campaigns";
-import { ZAGRA_PROPOSAL_BLOCKS, ZAGRA_PROPOSAL_LINES } from "../../domain/action-plan-catalog/ZagraApprovedPlanDefinition";
+import { ZAGRA_PROPOSAL_BLOCKS, ZAGRA_PROPOSAL_LINES, ZAGRA_STRATEGIC_NOTE, ZAGRA_STRATEGIC_OBJECTIVE } from "../../domain/action-plan-catalog/ZagraApprovedPlanDefinition";
 export { ZAGRA_PROPOSAL_BLOCKS, ZAGRA_PROPOSAL_LINES, initialZagraSelection } from "../../domain/action-plan-catalog/ZagraApprovedPlanDefinition";
 import type { Slide } from "./processPresentation";
 import type { ExternalHealthProfile } from "../../domain/health-profile/ExternalHealthProfile";
@@ -127,10 +127,10 @@ export function zagraMeetingSlides(slides: Slide[], profile?: ExternalHealthProf
       {label:"Escucha ciudadana",headline:"Bienestar emocional",detail:"La preferencia expresada no mide la prevalencia de malestar ni de insomnio."},
       {label:"Información necesaria",headline:"Datos basales comparables",detail:"Comprobar soledad no deseada, hábitos y datos asistenciales actualizados; no inventar valores."},
     ], "Perfil 0.11.0 · C1–C3 y C7 · R1–R3 y R7. Los antecedentes epidemiológicos tienen su periodo explícito."),
-    { type:"zagra-plan-map", lines: ZAGRA_PROPOSAL_LINES.map(l=>({line:l.line,blocks:l.blocks.map(b=>({title:b.title,count:b.objectives.length}))})) },
+    { type:"zagra-plan-map", strategic: ZAGRA_STRATEGIC_OBJECTIVE, lines: ZAGRA_PROPOSAL_LINES.map(l=>({line:l.line,blocks:l.blocks.map(b=>({title:b.title,count:b.objectives.length}))})) },
     ...ZAGRA_PROPOSAL_BLOCKS,
     { type: "proposal-review", title: "Plan de acción aprobado por el Grupo Motor", subtitle: "Grupo Motor · 17 de diciembre de 2026", notes: [
-      "Acuerdo confirmado: dos líneas, dos objetivos generales por línea y dos específicos por general.",
+      "Acuerdo confirmado: un objetivo estratégico que encabeza dos líneas, dos objetivos generales por línea y dos específicos por general.",
       "Registrar el acuerdo del Grupo Motor del 17/12/2026. No se realizará Zagra elige.",
       "Incorporar las parejas revisadas y registrar formalmente el Plan; mantener la trazabilidad de las versiones anteriores.",
       "Acordar actuaciones realizables y responsables locales; confirmar los compromisos de Atención Primaria. Los resultados se evalúan, no se garantizan. No inventar valores basales.",
@@ -143,6 +143,7 @@ export function formatZagraSelection(selection: ReadonlySet<string>, confirmed =
   return [
     confirmed ? "# Zagra · Plan de acción aprobado por el Grupo Motor · 17/12/2026" : "# Zagra · propuesta técnica del Grupo Motor · 17/12/2026",
     confirmed ? "Acuerdo confirmado. Pendientes el registro formal en COMPÁS y el acta. No se realizará Zagra elige. Los enunciados son literales de sus marcos; toda la aplicación del Plan se limita a Zagra." : "Selección de trabajo. No constituye acta ni modifica el Plan registrado. Los enunciados son literales de sus marcos; toda la aplicación del Plan se limita a Zagra.",
+    `\n## Objetivo estratégico\n${ZAGRA_STRATEGIC_OBJECTIVE}\n${ZAGRA_STRATEGIC_NOTE}`,
     ...ZAGRA_PROPOSAL_LINES.flatMap((line, li) => [
       `\n## Línea ${li + 1}. ${line.line}`,
       ...line.blocks.flatMap((block, gi) => [

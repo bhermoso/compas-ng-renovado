@@ -5,7 +5,7 @@
  * prefijos fijos; así sirve también para las versiones validadas antes de que
  * el Plan Local de Salud la necesitara. No interpreta ni completa.
  */
-import type { PlanDocument } from "../../domain/action-plan-catalog/PlanDocument";
+import { PLAN_STRATEGIC_HEADING, type PlanDocument } from "../../domain/action-plan-catalog/PlanDocument";
 
 export interface PlanIndicator { code: string; title: string }
 export interface PlanSpecificObjective { code: string; title: string; indicator?: PlanIndicator; references?: string; measurement?: string }
@@ -29,8 +29,13 @@ export function readPlanStructure(plan: Pick<PlanDocument, "paragraphs">): PlanL
   let specific: PlanSpecificObjective | undefined;
   let block: string | undefined;
   let last: "line" | "general" | "specific" | undefined;
+  let planStrategic = false;
   for (const { text, heading } of plan.paragraphs) {
     let m: RegExpMatchArray | null;
+    // El objetivo estratégico del Plan encabeza todas las líneas: no es una línea.
+    if (heading && text === PLAN_STRATEGIC_HEADING) { planStrategic = true; continue; }
+    if (planStrategic && !heading) continue;
+    planStrategic = false;
     if (heading && (m = text.match(BLOCK))) { block = m[1]; continue; }
     if ((m = text.match(GENERAL))) {
       if (!line) continue;
@@ -59,4 +64,11 @@ export function readPlanStructure(plan: Pick<PlanDocument, "paragraphs">): PlanL
     else (line.other ??= []).push(text);
   }
   return lines;
+}
+
+/** Objetivo estratégico que cubre todo el Plan, si el documento lo declara. */
+export function readPlanStrategicObjective(plan: Pick<PlanDocument, "paragraphs">): string | undefined {
+  const i = plan.paragraphs.findIndex(p => p.heading && p.text === PLAN_STRATEGIC_HEADING);
+  const next = i >= 0 ? plan.paragraphs[i + 1] : undefined;
+  return next && !next.heading ? next.text : undefined;
 }

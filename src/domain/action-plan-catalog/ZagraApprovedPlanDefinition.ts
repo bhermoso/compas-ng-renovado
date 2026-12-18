@@ -36,6 +36,13 @@ function block(line: string, title: string, generalId: string, basis: string, ob
   return { type: "objective-block", line, title, generalId, generalObjective: general.text, generalSource: general.source, basis, objectives };
 }
 
+/**
+ * Objetivo estratégico del Plan de Zagra: encabeza las dos líneas y sus cuatro objetivos generales.
+ * Orienta, no se mide: no tiene indicador propio. Redacción propia de COMPÁS (decisión del responsable, 18/12/2026).
+ */
+export const ZAGRA_STRATEGIC_OBJECTIVE = "Mejorar el bienestar emocional, las relaciones sociales y la autonomía de la población de Zagra a lo largo del envejecimiento, apoyándose en los activos para la salud del municipio y en su recomendación desde los servicios sanitarios y comunitarios.";
+export const ZAGRA_STRATEGIC_NOTE = "Objetivo de orientación que cubre las dos líneas; no tiene indicador propio. Se mide a través de los ocho objetivos específicos.";
+
 /** Estructura literal aprobada por el Grupo Motor el 17/12/2026. Única definición compartida por presentación, árbol y registro técnico. */
 export const ZAGRA_PROPOSAL_BLOCKS: readonly Block[] = [
   block("Envejecimiento saludable", "Soledad no deseada", "mayores:P5.1.OG4", "C1 · R3: envejecimiento y necesidades de apoyo; vivir solo no equivale a sentirse solo.", [
