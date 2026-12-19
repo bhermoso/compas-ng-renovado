@@ -19,7 +19,9 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 **Leído para redactar:** cuerpo del Perfil 0.12.0, Informe de Salud de 2026 completo y «Series comparadas entre ciclos, 2003-2026». **No leído:** los otros 55 documentos del expediente.
 
-**Pendiente:** la 0.13.0 no es vigente ni está validada; validar es decisión del responsable.
+**Revisión 0.14.0 (mismo día, decisión del responsable):** C4 incorpora el índice de envejecimiento de 2022 (117,2 por cada 100 [B51744]), enlazado a la estadística y al resultado `ts-ieca-indice-envejecimiento`; el dato entró en la 0.12.0 con la descarga del 16/12 y el recuento inicial, hecho sobre la 0.11.0, no lo contaba. 0.14.0 establecida como vigente. Del núcleo solo queda sin conclusión la tuberculosis.
+
+**Pendiente:** la 0.14.0 está vigente y en revisión; validarla es decisión del responsable.
 
 ## 2026-12-19 · Núcleo del Perfil y aviso de datos sin conclusión
 
