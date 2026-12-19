@@ -199,7 +199,9 @@ export interface MeetingDecisionState {
   correspondenceValidated?: boolean;
   /** Versiones validadas del Plan de Acción del municipio. */
   validatedPlans?: number;
-  /** Activos validados de Localiza Salud. */
+  /** Recursos de Localiza Salud sin identificación participativa. */
+  resourceCount?: number;
+  /** Activos de Localiza Salud: recursos y actividades identificados de forma participativa. */
   assets?: ReadonlyArray<{ nombre: string; tematicas: readonly string[] }>;
   /** Hitos registrados en Proceso (guion común). */
   milestones?: readonly import("../../domain/process/ProcessMilestone").ProcessMilestone[];
@@ -276,8 +278,15 @@ export function proposalSlides(municipalityName: string, state: MeetingDecisionS
 }
 
 /** Activos validados agrupados por temática de Localiza Salud, como tarjetas del modelo. */
-export function assetsSlide(municipalityName: string, assets: MeetingDecisionState["assets"]): Slide[] {
-  if (!assets?.length) return [];
+export function assetsSlide(municipalityName: string, assets: MeetingDecisionState["assets"], resourceCount = 0): Slide[] {
+  const gap: Slide[] = resourceCount > 0 || assets?.length ? [story("Activos y recursos · Localiza Salud",
+    `${assets?.length ?? 0} ${assets?.length === 1 ? "activo" : "activos"} y ${resourceCount} ${resourceCount === 1 ? "recurso" : "recursos"} en ${municipalityName}`, [
+      { label: "Activos", headline: String(assets?.length ?? 0), detail: "Recursos y actividades identificados de forma participativa en Localiza Salud." },
+      { label: "Recursos", headline: String(resourceCount), detail: "Registrados en Localiza Salud sin identificación participativa." },
+      { label: "Trabajo por hacer", headline: "Mapear y recomendar activos", detail: resourceCount > (assets?.length ?? 0)
+        ? "La diferencia entre recursos y activos es tarea del Plan de Acción: identificarlos de forma participativa y recomendarlos." : "Mantener el mapa de activos y su recomendación." },
+    ], "Localiza Salud · casilla «Ha sido identificado de forma participativa» de cada ficha. Con ella, activo; sin ella, recurso.", undefined, "grid")] : [];
+  if (!assets?.length) return gap;
   const byTheme = new Map<string, string[]>();
   for (const a of assets) for (const t of a.tematicas.length ? a.tematicas : ["Sin temática declarada"]) {
     const theme = t.trim();
@@ -285,12 +294,12 @@ export function assetsSlide(municipalityName: string, assets: MeetingDecisionSta
   }
   const themes = [...byTheme.entries()].sort((a,b) => b[1].length - a[1].length || a[0].localeCompare(b[0], "es")).slice(0, 4);
   const shown = themes.length < byTheme.size ? ` Se muestran las ${themes.length} temáticas con más activos de ${byTheme.size}.` : "";
-  return [story("Activos para la salud · Localiza Salud", `${assets.length} activos validados en ${municipalityName}`,
+  return [...gap, story("Activos para la salud · Localiza Salud", `Los ${assets.length} activos de ${municipalityName}, por temática`,
     themes.map(([theme, names]) => {
       const unique = [...new Set(names)];
       return { label: theme, headline: `${unique.length} ${unique.length === 1 ? "activo" : "activos"}`,
         detail: unique.slice(0, 3).join(" · ") + (unique.length > 3 ? ` y ${unique.length - 3} más` : "") + "." };
     }),
-    "Localiza Salud · activos con validación declarada en el expediente. Un activo cuenta en cada una de sus temáticas.",
+    "Localiza Salud · recursos y actividades identificados de forma participativa. Un activo cuenta en cada una de sus temáticas.",
     "El registro completo está en el expediente." + shown, "grid")];
 }

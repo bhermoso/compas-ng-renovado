@@ -6,6 +6,8 @@ import { applyTerritorialSearch } from "./application/localiza-assets/localizaTe
 import { localizaTerritoryScope } from "./application/localiza-assets/localizaTerritoryScope";
 import { readLocalizaAssets, recordParticipationCheck } from "./application/localiza-assets";
 import { LocalizaParticipationBatchPanel } from "./ui/components/LocalizaParticipationBatchPanel";
+import { LocalizaDistrictReadingPanel, type DistrictReadingRow } from "./ui/components/LocalizaDistrictReadingPanel";
+import { applyDistrictReading, parseDistrictReading } from "./application/localiza-assets/localizaDistrictReading";
 import { applyParticipationBatch } from "./application/localiza-assets/localizaParticipationBatch";
 import { inspectProfileFreshness } from "./application/health-profile/profileFreshness";
 import { buildProfileUpdate, type ProfileUpdateKind } from "./application/health-profile/profileUpdater";
@@ -1364,12 +1366,17 @@ export default function App() {
     return (choiceProfile?.recommendations ?? []).map(r => r.id).filter(id => !discarded.has(id));
   })();
   // Activos validados de Localiza Salud: información junto a cada línea de la tabla de correspondencias (§19).
-  const proposalAssets = readLocalizaAssets(
+  const localizaRecords = readLocalizaAssets(
     runtime.workspace.evidenceStore.atoms.filter((a) => runtime.workspace.repository.documents.some((d) =>
       d.kind === "localiza-salud" && d.status !== "archived" && d.status !== "rejected" && d.id === a.provenance?.documentId)),
     runtime.workspace.repository.assetValidations, runtime.workspace.repository.assetParticipationChecks,
-  ).records.filter((r) => r.estado === "validado")
-    .map((r) => ({ nombre: r.nombre, tematicas: r.tematicas, descripcion: r.descripcion, poblacionDestinataria: r.poblacionDestinataria }));
+  ).records;
+  // Activo = recurso o actividad identificado de forma participativa en su ficha (19/12/2026).
+  const proposalAssets = localizaRecords.filter((r) => r.identificacionParticipativa === "si")
+    .map((r) => ({ nombre: r.nombre, tematicas: r.tematicas, descripcion: r.descripcion, poblacionDestinataria: r.poblacionDestinataria }))
+    .concat(localizaRecords.flatMap((r) => (r.actividadesCotejadas?.actividades ?? []).filter(a => a.identificacion_participativa === "si")
+      .map(a => ({ nombre: `${a.nombre} (${r.nombre})`, tematicas: r.tematicas, descripcion: r.descripcion, poblacionDestinataria: r.poblacionDestinataria }))));
+  const localizaResourceCount = localizaRecords.filter((r) => r.identificacionParticipativa !== "si").length;
   // La tabla la declara COMPÁS cuando la revisión no tiene otra; la del responsable la corrige (19/12/2026, §22).
   const effectiveTables = effectiveCorrespondences(workspace.recommendationLineCorrespondences, consultationMunicipalityId, choiceExternalProfile);
   const compasTable = compasCorrespondence(consultationMunicipalityId, choiceExternalProfile, choiceCatalogLines);
@@ -2088,6 +2095,7 @@ export default function App() {
     correspondenceValidated: Boolean(correspondenceApplied),
     validatedPlans: evaluationValidatedPlans.length,
     assets: proposalAssets,
+    resourceCount: localizaResourceCount,
     ineCode: workspace.municipality.identity.ineCode,
     territorialStatistics: latestSnapshot(workspace.territorialStatistics),
     ...(compasProposal ? { proposedPriorities: {
@@ -2101,7 +2109,7 @@ export default function App() {
       }) } } : {}),
   // Las entradas se recalculan en cada render; la firma evita recomponer el guion sin cambios.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [JSON.stringify([groupMotorDecision?.decidedAt, groupMotorLineTitles, runtime.prioritySelectionIsStale, correspondenceApplied?.id, evaluationValidatedPlans.length, proposalAssets.map(a => a.nombre + a.tematicas.join()), workspace.municipality.identity.ineCode, latestSnapshot(workspace.territorialStatistics)?.id, compasProposal?.codes, compasProposal?.lines.map(l => l.moduleId + l.recommendationIds.join()), compasTable?.table.id])]);
+  }), [JSON.stringify([groupMotorDecision?.decidedAt, groupMotorLineTitles, runtime.prioritySelectionIsStale, correspondenceApplied?.id, evaluationValidatedPlans.length, proposalAssets.map(a => a.nombre + a.tematicas.join()), localizaResourceCount, workspace.municipality.identity.ineCode, latestSnapshot(workspace.territorialStatistics)?.id, compasProposal?.codes, compasProposal?.lines.map(l => l.moduleId + l.recommendationIds.join()), compasTable?.table.id])]);
   const handleEvaluationRoundsChange = useCallback((next: EvaluationRound[]) => {
     setWorkspace((prev) => ({ ...prev, evaluationRounds: next, updatedAt: new Date().toISOString() }));
   }, [setWorkspace]);
@@ -2220,6 +2228,43 @@ export default function App() {
       return out;
     } finally {
       if (apply) profileSaveInFlightRef.current = false;
+    }
+  }, [workspace, remoteClient, allMunicipalities, saveReviewedWorkspace, setWorkspace]);
+
+  /** Lectura de Localiza Salud aplicada a todos los expedientes con ámbito municipal o mancomunado (19/12/2026). */
+  const handleDistrictLocalizaReading = useCallback(async (raw: unknown, onProgress: (text: string) => void): Promise<DistrictReadingRow[]> => {
+    const user = remoteClient.auth.currentUser;
+    if (!user) throw new Error("Inicia sesión para leer y guardar los expedientes compartidos.");
+    if (profileSaveInFlightRef.current) throw new Error("Hay otra operación documental en curso.");
+    const reading = parseDistrictReading(raw);
+    const author = user.displayName || user.email || user.uid;
+    const out: DistrictReadingRow[] = [];
+    const currentId = workspace.municipality.identity.id;
+    profileSaveInFlightRef.current = true;
+    try {
+      for (const m of allMunicipalities) {
+        try {
+          onProgress(`${m.name}: leyendo el expediente…`);
+          const reviewed = m.id === currentId ? undefined : await readRemoteWorkspaceVersion(remoteClient, m.id);
+          const ws = m.id === currentId ? workspace : reviewed?.workspace;
+          if (!ws) { out.push({ id: m.id, name: m.name, ok: false, text: "No hay expediente en Firebase." }); continue; }
+          const r = applyDistrictReading(ws, reading, author);
+          const summary = `${r.activos} activos · ${r.recursos} recursos · ${r.added} fichas nuevas · ${r.checked} casillas registradas${r.unmatched.length ? ` · sin identificar: ${r.unmatched.join(", ")}` : ""}${r.absent ? ` · ${r.absent} ya no listadas (se conservan)` : ""}`;
+          if (r.added || r.checked) {
+            onProgress(`${m.name}: guardando…`);
+            if (reviewed) await saveRemoteWorkspace(remoteClient, r.workspace, () => undefined, reviewed.revision);
+            else await saveReviewedWorkspace(r.workspace, () => undefined, ws);
+            if (m.id === currentId) setWorkspace(prev => prev.municipality.identity.id !== m.id ? prev : r.workspace);
+          }
+          out.push({ id: m.id, name: m.name, ok: true, text: summary });
+        } catch (error) {
+          out.push({ id: m.id, name: m.name, ok: false, text: error instanceof Error ? error.message : String(error) });
+        }
+      }
+      onProgress("Lectura aplicada.");
+      return out;
+    } finally {
+      profileSaveInFlightRef.current = false;
     }
   }, [workspace, remoteClient, allMunicipalities, saveReviewedWorkspace, setWorkspace]);
 
@@ -4715,6 +4760,7 @@ export default function App() {
                   setWorkspace(next);
                 } } : {})}
               />
+              <LocalizaDistrictReadingPanel {...(documentWriteAllowed ? { onApply: handleDistrictLocalizaReading } : {})} />
               <LocalizaParticipationBatchPanel key={municipality.id} workspace={workspace} identity={municipality}
                 author={remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || ""}
                 {...(documentWriteAllowed ? {onRenew: async (raw: unknown, reviewedIds: string[]) => {

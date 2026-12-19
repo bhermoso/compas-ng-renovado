@@ -1,3 +1,4 @@
+import "./ActivosSaludPanel.css";
 import { useState } from "react";
 import { DocumentReference } from "./Documentation";
 import { AssetParticipationCheckForm, type ParticipationCheckInput } from "./AssetParticipationCheckForm";
@@ -86,6 +87,39 @@ export function ActivosSaludPanel({ repository, onDeleteDocument, onRenameDocume
             </ul>
           )}
 
+          {reading.records.length > 0 && (() => {
+            // Dos registros (decisión del responsable, 19/12/2026): activo es el recurso o la actividad
+            // con la casilla «identificado de forma participativa»; sin ella, es un recurso.
+            const activeResources = reading.records.filter(r => r.identificacionParticipativa === "si");
+            const activeActivities = reading.records.flatMap(r => (r.actividadesCotejadas?.actividades ?? [])
+              .filter(a => a.identificacion_participativa === "si").map(a => ({ record: r, nombre: a.nombre })));
+            const resources = reading.records.filter(r => r.identificacionParticipativa !== "si");
+            const pending = resources.filter(r => !r.cotejoParticipativo).length;
+            const link = (r: typeof reading.records[number]) => {
+              const url = r.cotejoParticipativo?.sourceUrl ?? r.enlace;
+              return url && /^https:\/\//.test(url) ? <> · <a href={url} target="_blank" rel="noreferrer">ficha</a></> : null;
+            };
+            return <div className="activos-split">
+              <div className="activos-split__figures" role="group" aria-label="Activos y recursos">
+                <p className="activos-split__figure activos-split__figure--asset"><strong>{activeResources.length + activeActivities.length}</strong> activos<span>identificados de forma participativa</span></p>
+                <p className="activos-split__figure"><strong>{resources.length}</strong> recursos<span>sin la marca participativa{pending ? ` · ${pending} sin cotejar` : ""}</span></p>
+              </div>
+              {resources.length > 0 && <p className="activos-split__gap">Por cada activo hay {((resources.length) / Math.max(1, activeResources.length + activeActivities.length)).toFixed(1).replace(".", ",")} recursos sin identificar de forma participativa: el mapeo y la recomendación de activos es trabajo del Plan de Acción.</p>}
+              <details className="activos-split__list" open>
+                <summary>Activos ({activeResources.length + activeActivities.length})</summary>
+                {activeResources.length + activeActivities.length === 0 ? <p className="empty-state">Ningún recurso ni actividad consta identificado de forma participativa.</p> : <ul className="activos-list">
+                  {activeResources.map(r => <li key={r.atomId} className="activos-list__item"><strong>{r.nombre}</strong>{r.tematicas.length > 0 && <> · {r.tematicas.join(", ")}</>}{link(r)}</li>)}
+                  {activeActivities.map(a => <li key={a.record.atomId + a.nombre} className="activos-list__item"><strong>{a.nombre}</strong> · actividad de {a.record.nombre}{link(a.record)}</li>)}
+                </ul>}
+              </details>
+              <details className="activos-split__list">
+                <summary>Recursos ({resources.length})</summary>
+                <ul className="activos-list">{resources.map(r => <li key={r.atomId} className="activos-list__item">{r.nombre} · {PARTICIPATION_LABELS[r.identificacionParticipativa]}{link(r)}</li>)}</ul>
+              </details>
+            </div>;
+          })()}
+
+          <details className="activos-split__detail"><summary>Fichas, cotejos y fuentes</summary>
           {assetDocs.map((doc) => {
             const structured = doc.kind === "localiza-salud" ? readLocalizaAssets(
               atoms.filter((a) => a.provenance?.documentId === doc.id),
@@ -166,6 +200,7 @@ export function ActivosSaludPanel({ repository, onDeleteDocument, onRenameDocume
             </div>
             );
           })}
+          </details>
         </div>
       )}
     </section>

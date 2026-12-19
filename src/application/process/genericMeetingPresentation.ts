@@ -81,7 +81,7 @@ export function genericMeetingSlides(slides: Slide[], profile?: ExternalHealthPr
     ...of("sections").filter(s => !s.participation),
     ...of("figures"),
   ];
-  const assets = assetsSlide(name, state.assets);
+  const assets = assetsSlide(name, state.assets, state.resourceCount);
   const panel = figuresOf(opening);
   const value = (r: ProfileResult) => r.chartValue ?? parseSpanishNumber(r.value);
   // La pirámide, la lámina del Monitor y la de activos ya dan esas cifras; no se repiten.

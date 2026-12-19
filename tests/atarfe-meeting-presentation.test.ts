@@ -69,7 +69,8 @@ describe("Presentación del Grupo Motor de Atarfe según el modelo de Zagra", ()
     expect(last.notes.join(" ")).toContain("1. Validar el Perfil (Perfil de Salud Local de Atarfe · revisión 0.14.0): falta la validación técnica");
     expect(last.notes.join(" ")).toContain("Confirmar o cambiar la decisión del Grupo Motor del 26/11/2026 (Bienestar emocional y salud mental)");
     expect(last.notes.join(" ")).toContain("tabla de correspondencias");
-    expect(slides.some(s => s.type === "zagra-story" && s.title === "2 activos validados en Atarfe")).toBe(true);
+    expect(slides.some(s => s.type === "zagra-story" && s.title === "Los 2 activos de Atarfe, por temática")).toBe(true);
+    expect(slides.some(s => s.type === "zagra-story" && s.title === "2 activos y 0 recursos en Atarfe")).toBe(true);
   });
   it("muestra los hitos posteriores al recorrido resumido", () => {
     const later: Slide = { type: "timeline", items: [{ date: "2027-01-15", kind: "otro", kindLabel: "Otro hito", title: "Validación" }] };

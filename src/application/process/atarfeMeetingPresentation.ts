@@ -67,7 +67,7 @@ export function atarfeMeetingSlides(slides: Slide[], profile?: ExternalHealthPro
   // sus resultados: no se repiten como tarjetas del Perfil, aunque lleven otros comparadores.
   // Los activos validados también tienen su lámina.
   const monitor = participation.some(s => s.type === "ibse");
-  const assets = assetsSlide("Atarfe", state.assets);
+  const assets = assetsSlide("Atarfe", state.assets, state.resourceCount);
   // Cifras de la comparación territorial y de mujeres y hombres: el mismo valor y periodo con otro rótulo.
   const panel = figuresOf(opening);
   const value = (r: ProfileResult) => r.chartValue ?? parseSpanishNumber(r.value);
