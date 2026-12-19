@@ -88,9 +88,9 @@ export function GroupMotorPlanNotice({ groupMotor, adoptedTitles }: { groupMotor
   if (state === "current" && groupMotor?.compas) {
     const date = groupMotor.decidedAt ? new Date(groupMotor.decidedAt).toLocaleDateString("es-ES") : undefined;
     return <p className="pcm-group-motor-notice" data-state="current">
-      <strong>Plan de Acción preseleccionado por COMPÁS</strong>, desde la priorización aceptada{groupMotor.decidedBy ? ` por ${groupMotor.decidedBy}` : ""}{date ? ` el ${date}` : ""}: {adoptedTitles.join(" · ")}.
-      {" "}Incluye los objetivos preseleccionados, sus indicadores y la herramienta de medición de cada indicador. Revísalo, inclúyelo o exclúyelo donde haga falta y valídalo. Una decisión del Grupo Motor la sustituye.
-      {groupMotor.onOpenPrioritization && <> <button className="accion accion--consulta" type="button" onClick={groupMotor.onOpenPrioritization}>Abrir Priorización</button></>}
+      <strong>Propuesta de Plan de Acción de COMPÁS</strong>, derivada de las recomendaciones del Perfil y aceptada{groupMotor.decidedBy ? ` por ${groupMotor.decidedBy}` : ""}{date ? ` el ${date}` : ""}: {adoptedTitles.join(" · ")}.
+      {" "}Incluye los objetivos propuestos, sus indicadores y la herramienta de medición de cada indicador. Revísala, incluye o excluye lo que haga falta; el Grupo Motor la aprueba o la cambia al priorizar.
+      {groupMotor.onOpenPrioritization && <> <button className="accion accion--consulta" type="button" onClick={groupMotor.onOpenPrioritization}>Ir a la decisión del Grupo Motor</button></>}
     </p>;
   }
   if (state === "current") {

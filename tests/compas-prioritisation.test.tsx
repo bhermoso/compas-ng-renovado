@@ -85,7 +85,7 @@ describe("Priorización COMPÁS", () => {
     const html = renderToStaticMarkup(createElement(GroupMotorPlanNotice, {
       groupMotor: { state: "current", decidedAt: AT, decidedBy: "Blas", compas: true }, adoptedTitles: [emotional.title],
     }));
-    expect(html).toContain("Plan de Acción preseleccionado por COMPÁS");
+    expect(html).toContain("Propuesta de Plan de Acción de COMPÁS");
     expect(html).toContain("herramienta de medición");
   });
 });
