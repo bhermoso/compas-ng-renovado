@@ -123,6 +123,26 @@ export const DECLARED_CORRESPONDENCES: readonly (DeclaredCorrespondence & { omit
       R7: "Recomendación de método (incorporar voces poco representadas a la deliberación); no es un objetivo del Plan.",
     },
   },
+  // 0.15.0: misma redacción que la 0.14.0 salvo los nombres de las dimensiones del IBSE (Bericat, 2014).
+  {
+    municipalityId: "atarfe",
+    revision: "0.15.0",
+    profileTitle: "Perfil de Salud Local de Atarfe · revisión 0.15.0 · 19/12/2026 · cotejo de trazabilidad",
+    declaredAt: "2026-12-19T09:00:00.000Z",
+    rows: [
+      { recommendationId: "R1", moduleId: BEM, specificCodes: ["BEM-OE1.1"], motivo: "Sitúa el bienestar emocional como asunto del Plan; el objetivo y su indicador (IBSE) miden exactamente eso." },
+      { recommendationId: "R2", moduleId: BEM, specificCodes: ["BEM-OE1.1"], motivo: "Precisa la población (mujeres y personas de 25 a 64 años) dentro del mismo resultado de bienestar emocional." },
+      { recommendationId: "R2", moduleId: EQ, specificCodes: ["EQ-OE1.1"], motivo: "Pide comprobar las diferencias con las mujeres: estudio de necesidades con perspectiva de género." },
+      { recommendationId: "R3", moduleId: BEM, specificCodes: ["BEM-L-OE2.1", "BEM-OE2.2"], motivo: "Relaciones y apoyo social: espacios de encuentro y redes de apoyo mutuo, sin limitarlo a las personas mayores." },
+      { recommendationId: "R4", moduleId: HAB, specificCodes: [], motivo: "La obesidad corresponde a hábitos saludables; asma y litiasis no tienen línea en el catálogo. Es una recomendación de conocer: solo la línea." },
+      { recommendationId: "R6", moduleId: EQ, specificCodes: [], motivo: "Equidad territorial como criterio común (barreras de coste, horario, distancia y comprensión): línea de Equidad sin objetivo propio." },
+      { recommendationId: "R8", moduleId: BEM, specificCodes: ["BEM-L-OE4.1", "BEM-L-OE4.2"], motivo: "Colaboración con los activos de Localiza Salud: mantener el mapa de activos y recomendarlos desde Atención Primaria." },
+    ],
+    omitted: {
+      R5: "Cribados de cáncer de colon y mama: el catálogo no tiene línea de programas preventivos sanitarios.",
+      R7: "Recomendación de método (incorporar voces poco representadas a la deliberación); no es un objetivo del Plan.",
+    },
+  },
   {
     municipalityId: "zagra", revision: "0.11.0", declaredAt: "2026-12-19T09:40:00.000Z",
     profileTitle: "Perfil de Salud Local de Zagra · revisión 0.11.0 · 16/12/2026",
