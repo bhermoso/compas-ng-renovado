@@ -7,6 +7,17 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-19 · Términos de COMPÁS explicados en la aplicación
+
+**Decisión del responsable (15/12/2026, punto 5, segunda parte):** las explicaciones de los términos propios forman parte de la aplicación, no solo de la conversación.
+
+**Hechos (código):**
+- Diccionario único `src/domain/glossary/compasTerms.ts`: 21 términos (Informe, Perfil, regla N+1, revisión, Perfil vigente, Actualizador, validación técnica, conclusiones, recomendaciones, versión institucional, activo, Grupo Motor, priorización, «Municipio elige», tabla de correspondencias, propuesta de Plan de Acción de COMPÁS, Plan de Acción, Plan Local de Salud, agenda anual, actuaciones-tipo, evaluación). Cada definición resume un contrato vigente y cita su procedencia.
+- En Inicio, cada paso del recorrido asistido tiene un «¿Qué significa?» plegable con sus términos, y al final del recorrido está la lista completa («Términos de COMPÁS»). Componentes `TermHint` y `CompasGlossary`, reutilizables en otras pantallas.
+- `tests/compas-terms.test.tsx`.
+
+**No verificado:** con un expediente real. «Grupo Motor» no tiene definición propia en los contratos; la del diccionario solo recoge su función en la cadena (Art. 16 bis).
+
 ## 2026-12-19 · Botones por tipo de acción (VISUAL-CONTRACT §17)
 
 **Decisión del responsable (19/12/2026):** distinguir a simple vista los botones que deciden o borran de los que consultan (punto 5 del plan del 15/12, primera parte).

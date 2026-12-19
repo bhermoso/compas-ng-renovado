@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from "react";
 import "./CompasAssistantPanel.css";
 import { PLANNING_CYCLE_STEPS } from "./planningCycleSteps";
+import { CompasGlossary, TermHint } from "./CompasTerms";
+import type { CompasTermId } from "../../domain/glossary/compasTerms";
 
 export interface AssistantProfileStep {
   title: string;
@@ -55,6 +57,18 @@ interface RouteItem { key: string; title: string; state: string; done: boolean; 
 
 /** Fase del ciclo de Inicio a la que pertenece cada paso: número, verbo y color de la portada. */
 const cyclePhase = (phase: number) => ({ n: PLANNING_CYCLE_STEPS[phase - 1].n, verb: PLANNING_CYCLE_STEPS[phase - 1].verb, phase });
+/** Términos que explica cada paso del recorrido (punto 5 del plan del 15/12/2026). */
+const STEP_TERMS: Record<string, readonly CompasTermId[]> = {
+  informe: ["informe"],
+  revision: ["revision", "perfil-vigente", "actualizador"],
+  perfil: ["perfil", "regla-n1"],
+  validacion: ["validacion-tecnica", "conclusiones", "recomendaciones", "version-institucional"],
+  plan: ["tabla-correspondencias", "propuesta-compas", "grupo-motor", "priorizacion", "municipio-elige"],
+  "validar-plan": ["plan-accion"],
+  pls: ["plan-local"],
+  implantacion: ["agenda", "actuaciones-tipo"],
+  evaluacion: ["evaluacion"],
+};
 const PHASE: Record<string, { n: string; verb: string; phase: number | "pls" }> = {
   informe: cyclePhase(1),
   revision: cyclePhase(2),
@@ -245,6 +259,7 @@ export function CompasAssistantPanel({
               <div className="compas-assistant__body">
                 <p className="compas-assistant__step-title"><strong>{item.title}</strong></p>
                 <p className="compas-assistant__state">{item.state}</p>
+                <TermHint ids={STEP_TERMS[item.key] ?? []} />
                 {item.action && <div className="compas-assistant__actions">{item.action}</div>}
                 {item.tool}
               </div>
@@ -253,6 +268,7 @@ export function CompasAssistantPanel({
           );
         })}
       </ol>
+      <CompasGlossary />
       {error && <p className="ep-error" role="alert">{error}</p>}
       {message && <p className="compas-assistant__message" role="status">{message}</p>}
     </section>

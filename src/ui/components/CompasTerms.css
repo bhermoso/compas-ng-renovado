@@ -1,0 +1,17 @@
+.compas-term { margin: 0.35rem 0 0; font-size: var(--fs-sm); }
+.compas-term > summary {
+  display: inline; cursor: pointer; color: var(--azul, #0074c8);
+  text-decoration: underline; text-underline-offset: 2px; list-style: none;
+}
+.compas-term > summary::-webkit-details-marker { display: none; }
+.compas-term[open] > summary { font-weight: 600; }
+.compas-term dl {
+  margin: 0.4rem 0 0; padding: 0.55rem 0.8rem;
+  background: var(--fondo-principal, #f8fafc); border-left: 3px solid var(--azul, #0074c8);
+}
+.compas-term dl > div + div { margin-top: 0.45rem; }
+.compas-term dt { font-weight: 600; color: var(--texto-principal, #1e293b); }
+.compas-term dd { margin: 0.1rem 0 0; color: var(--texto-principal, #1e293b); line-height: 1.45; }
+.compas-term__source { color: var(--texto-secundario, #526070); font-size: 0.92em; }
+.compas-term--all { margin-top: 1rem; }
+.compas-term--all > summary { font-weight: 600; }
