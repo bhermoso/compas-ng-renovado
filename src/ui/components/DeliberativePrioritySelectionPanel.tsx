@@ -114,7 +114,7 @@ export function DeliberativePrioritySelectionPanel({
       <p className="panel-note">
         El Grupo Motor decide qué líneas del catálogo trabaja el Plan de Acción. Las recomendaciones del Perfil
         están resumidas más arriba, en «Recomendaciones del Perfil vigente»; al adoptar una línea se pueden citar las
-        que la apoyan. Una decisión del Grupo Motor sustituye a la priorización COMPÁS.
+        que la apoyan. Una decisión del Grupo Motor sustituye a la propuesta de Plan de Acción de COMPÁS.
       </p>
 
       {selection != null && !isStale && (

@@ -148,16 +148,16 @@ export function CompasAssistantPanel({
       ? { action: <>
         {onApplyPlan
           ? <button type="button" className="tp-panel__open-btn" disabled={busy} onClick={() => void run(onApplyPlan, "Propuestas de COMPÁS aceptadas y guardadas en Firebase.")}>Aceptar las propuestas de COMPÁS</button>
-          : null}{" "}{open("priorizacion", "Ver la propuesta en Priorización")}
+          : null}{" "}{open("plan", "Ver la propuesta en Plan de acción")}
       </>, ...(proposal?.length ? { tool: <details className="compas-assistant__tool">
-        <summary>Ver la priorización que propone COMPÁS ({proposal.length} {proposal.length === 1 ? "línea" : "líneas"})</summary>
+        <summary>Ver la propuesta de Plan de Acción de COMPÁS ({proposal.length} {proposal.length === 1 ? "línea" : "líneas"})</summary>
         <ol className="compas-assistant__proposal">{proposal.map(line => <li key={line.title}>
           <strong>{line.title}</strong>{line.recommendationIds.length > 0 && <> · desde {line.recommendationIds.join(", ")}</>}
           {line.motive && <p>{line.motive}</p>}
           <ul>{line.generals.map(g => <li key={g.label}>{g.label}{g.specifics.length > 0 && <ul>{g.specifics.map(sp => <li key={sp.code}>{sp.code} · {sp.label}</li>)}</ul>}</li>)}</ul>
           {line.wholeLine && <p className="compas-assistant__note">La recomendación apunta a la línea sin precisar objetivos: entran todos los del catálogo.</p>}
         </li>)}</ol>
-        <p>Es una propuesta: aceptarla la registra como priorización COMPÁS y genera el Plan de Acción. La decisión es del Grupo Motor, que puede confirmarla o cambiarla en Priorización.</p>
+        <p>Es un borrador del Plan de Acción que COMPÁS deriva de las recomendaciones del Perfil. Aceptarlo genera el Plan con sus objetivos, indicadores y herramientas de medición. Priorizar sigue siendo del Grupo Motor: puede adoptar estas líneas u otras en Priorización.</p>
       </details> } : {}) }
       : {};
     switch (planPreview.resolve) {

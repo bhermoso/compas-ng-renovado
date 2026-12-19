@@ -666,6 +666,13 @@ Grupo Motor la sustituye.
 - **Validación.** El Plan preseleccionado se revisa y se valida por el
   procedimiento ordinario. La preselección no valida nada.
 
+## 17 bis. La propuesta de COMPÁS es parte del Plan de Acción, no priorización — decisión del responsable de 2026-12-19
+
+- **Cadena.** Conclusiones del Perfil → recomendaciones del Perfil (que parten de las conclusiones) → priorización → Plan de Acción. Las recomendaciones no se presentan como «priorización técnica» ni como «propuestas»: son lo que recomienda el Perfil.
+- **Priorización** es del Grupo Motor: elección soberana de las líneas del Plan (Bienestar emocional y salud mental en Atarfe), o ampliada con una consulta popular, que puede ser temática (Zagra) o sobre el catálogo («<Municipio> elige»).
+- **Propuesta de COMPÁS.** Lo que el §17 llamaba «priorización COMPÁS» es un borrador del Plan de Acción que COMPÁS deriva de las recomendaciones mediante la tabla de correspondencias; si el Grupo Motor ya ha priorizado, parte de sus líneas. Se muestra y se acepta en Plan de acción («Propuesta de COMPÁS»), y Priorización solo remite a ella. Al aceptarla, el expediente conserva el registro técnico que genera el Plan (modalidad «compas»), rotulado «Propuesta de Plan de Acción de COMPÁS aceptada», y una decisión del Grupo Motor lo sustituye.
+- **Presentación de Proceso.** Tras conclusiones y recomendaciones: la propuesta de Plan de COMPÁS (de las recomendaciones a las líneas y su mapa de objetivos), los dos caminos para validar el Plan (soberano o «<Municipio> elige») y las decisiones de la sesión.
+
 ## 18. Una propuesta de COMPÁS para seleccionar en cada paso — decisión del responsable de 2026-12-12
 
 En todos los expedientes, cada paso de la cadena del Perfil al Plan de Acción

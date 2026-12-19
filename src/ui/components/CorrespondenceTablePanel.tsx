@@ -70,7 +70,7 @@ export function CorrespondenceTablePanel({ municipalityId, profileId, profileVal
     try {
       const table = createCorrespondence({ municipalityId, profileId, rows, lines, recordedBy: author, validate });
       const done = validate
-        ? `Tabla validada por ${author}. Se aplica a la priorización COMPÁS y a la propuesta de partida de las consultas nuevas.`
+        ? `Tabla validada por ${author}. Se aplica a la propuesta de Plan de Acción de COMPÁS y a la propuesta de partida de las consultas nuevas.`
         : "Borrador guardado. No se aplica hasta que se valide.";
       lastSaved = { key: `${municipalityId}:${profileId}`, message: done, at: Date.now() };
       await onSave(table);
@@ -84,7 +84,7 @@ export function CorrespondenceTablePanel({ municipalityId, profileId, profileVal
   }
 
   return <div className="mce-correspondence">
-    <p>COMPÁS declara la tabla para cada revisión del Perfil: relaciona cada recomendación con las líneas del catálogo que justifica y, si procede, con sus objetivos específicos, y se aplica directamente. Puedes corregirla marcando o desmarcando y validando: tu tabla sustituye a la de COMPÁS para esta revisión. Sirve de partida a la priorización COMPÁS, a los objetivos de las líneas adoptadas y a la consulta «elige».</p>
+    <p>COMPÁS declara la tabla para cada revisión del Perfil: relaciona cada recomendación con las líneas del catálogo que justifica y, si procede, con sus objetivos específicos, y se aplica directamente. Puedes corregirla marcando o desmarcando y validando: tu tabla sustituye a la de COMPÁS para esta revisión. Sirve de partida a la propuesta de Plan de Acción de COMPÁS, a los objetivos de las líneas adoptadas y a la consulta «elige».</p>
     {compasNote && latest?.recordedBy.startsWith("COMPÁS") && <details className="mce-help" open>
       <summary>{compasNote.method === "razonada" ? "Declarada por COMPÁS, razonada recomendación por recomendación y comprobada con el diccionario" : "Declarada por COMPÁS con el diccionario versionado"}</summary>
       <ul>{[...compasNote.reasons].map(([k, v]) => { const [rec, moduleId] = k.split("·"); return <li key={k}><b>{rec} → {lines.find(l => l.moduleId === moduleId)?.title ?? moduleId}</b>: {v}</li>; })}</ul>

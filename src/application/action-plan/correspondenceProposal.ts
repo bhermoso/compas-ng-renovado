@@ -26,7 +26,7 @@ export function proposeUnaddressedNeeds(input: {
   const title = (id: string) => input.lines.find(l => l.moduleId === id)?.title ?? id;
   const adopted = input.adoptedModuleIds.map(title);
   const date = new Date(input.decision.decidedAt).toLocaleDateString("es-ES");
-  const who = input.decision.compas ? `La priorización COMPÁS aceptada el ${date}` : `El Grupo Motor, en su decisión del ${date},`;
+  const who = input.decision.compas ? `La propuesta de Plan de Acción de COMPÁS aceptada el ${date}` : `El Grupo Motor, en su decisión del ${date},`;
   return input.recommendations.flatMap(recommendation => {
     const mapped = input.rows.filter(r => r.recommendationId === recommendation.id).map(r => r.moduleId);
     if (mapped.some(id => input.adoptedModuleIds.includes(id))) return [];

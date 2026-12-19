@@ -193,7 +193,7 @@ export function profileCard(profile: ExternalHealthProfile | undefined, approved
 
 /** Estado del expediente que decide el cierre cuando no hay Plan aprobado. */
 export interface MeetingDecisionState {
-  /** Última decisión del Grupo Motor (no la priorización COMPÁS). */
+  /** Última decisión del Grupo Motor (no la propuesta de Plan de Acción de COMPÁS). */
   groupMotorDecision?: { decidedAt: string; lines: readonly string[]; stale: boolean };
   /** Tabla de correspondencias validada para la revisión vigente del Perfil. */
   correspondenceValidated?: boolean;
@@ -205,7 +205,7 @@ export interface MeetingDecisionState {
   milestones?: readonly import("../../domain/process/ProcessMilestone").ProcessMilestone[];
   /** Código INE del ámbito (pirámide del Padrón, si COMPÁS la conserva). */
   ineCode?: string;
-  /** Priorización propuesta por COMPÁS desde la tabla de correspondencias (sin decisión vigente del Grupo Motor). */
+  /** Propuesta de Plan de Acción de COMPÁS desde la tabla de correspondencias (sin decisión vigente del Grupo Motor). */
   proposedPriorities?: {
     tableBy: string;
     lines: ReadonlyArray<{ title: string; recommendationIds: readonly string[]; motive?: string; wholeLine: boolean;
@@ -230,7 +230,7 @@ export function pendingDecisionsSlide(profile: ExternalHealthProfile | undefined
     : `Decisión del Grupo Motor vigente (${shortDate(d.decidedAt)})${d.lines.length ? `: ${d.lines.join(" · ")}` : ""}.`);
   if (!state.validatedPlans) {
     decisions.push(state.proposedPriorities && !(d && !d.stale)
-      ? "Aprobar o no la propuesta de COMPÁS: priorización y Plan de Acción derivados de la tabla de correspondencias, con los cambios que acuerde el Grupo Motor."
+      ? "Aprobar o no la propuesta de Plan de Acción de COMPÁS, derivada de las recomendaciones del Perfil, con los cambios que acuerde el Grupo Motor."
       : "Acordar las líneas, objetivos e indicadores del Plan de Acción. No inventar valores basales.");
     if (municipalityName) decisions.push(`Decidir si se despliega «${municipalityName} elige» antes de validar el Plan, o si lo valida el Grupo Motor de forma soberana.`);
   }
@@ -240,20 +240,20 @@ export function pendingDecisionsSlide(profile: ExternalHealthProfile | undefined
 }
 
 /**
- * Del Perfil al Plan (decisión del responsable, 19/12/2026): tras las conclusiones y recomendaciones,
- * la priorización propuesta por COMPÁS, el Plan que de ella resulta y las dos formas de cerrarlo.
- * La priorización y el Plan son propuestas: deciden el Grupo Motor y, si se convoca, la ciudadanía.
+ * Del Perfil al Plan (decisión del responsable, 19/12/2026): tras las conclusiones y las recomendaciones,
+ * la propuesta de Plan de Acción de COMPÁS (parte del Plan, no priorización) y las dos formas de cerrarlo.
+ * Priorizan el Grupo Motor y, si se convoca, la ciudadanía.
  */
 export function proposalSlides(municipalityName: string, state: MeetingDecisionState): Slide[] {
   const out: Slide[] = [];
   const p = state.proposedPriorities;
   const decided = state.groupMotorDecision && !state.groupMotorDecision.stale;
   if (p && !decided && !state.validatedPlans) {
-    for (let i = 0; i < p.lines.length; i += 3) out.push(story("Priorización propuesta · COMPÁS",
-      i ? "Lo que COMPÁS propone priorizar (cont.)" : "Lo que COMPÁS propone priorizar",
+    for (let i = 0; i < p.lines.length; i += 3) out.push(story("Plan de Acción propuesto · COMPÁS",
+      i ? "De las recomendaciones a las líneas del Plan (cont.)" : "De las recomendaciones a las líneas del Plan",
       p.lines.slice(i, i + 3).map(l => ({ label: l.recommendationIds.join(" · ") || "Recomendación del Perfil", headline: l.title,
         detail: l.motive || (l.wholeLine ? "La recomendación apunta a la línea sin precisar objetivos: entran todos los del catálogo." : "Objetivos señalados por la tabla de correspondencias.") })),
-      `Tabla de correspondencias recomendación → línea · ${p.tableBy}. Es una propuesta: prioriza el Grupo Motor.`,
+      `Tabla de correspondencias recomendación → línea · ${p.tableBy}. Propuesta de Plan: la prioridad la decide el Grupo Motor.`,
       "Cada recomendación del Perfil se lleva a la línea del catálogo que la recoge; el motivo consta en la tabla.", "grid"));
     const generals = p.lines.reduce((n, l) => n + l.generals.length, 0);
     const specifics = p.lines.reduce((n, l) => n + l.generals.reduce((m, g) => m + g.specifics, 0), 0);
@@ -261,7 +261,7 @@ export function proposalSlides(municipalityName: string, state: MeetingDecisionS
     out.push({ type: "zagra-plan-map", lines: p.lines.map(l => ({ line: l.title, blocks: l.generals.map(g => ({ title: g.label, count: g.specifics })) })),
       proposed: { eyebrow: "Plan de Acción propuesto · COMPÁS",
         title: `${plural(p.lines.length, "línea", "líneas")}, ${plural(generals, "objetivo general", "objetivos generales")}, ${plural(specifics, "específico", "específicos")}`,
-        note: "Borrador que se deriva de la priorización propuesta: cada objetivo específico llega con su indicador y su herramienta de medición. El Grupo Motor lo confirma, lo cambia o lo amplía.",
+        note: "Borrador que COMPÁS deriva de las recomendaciones del Perfil: cada objetivo específico llega con su indicador y su herramienta de medición. El Grupo Motor lo confirma, lo cambia o lo amplía.",
         source: "Repertorio estratégico de COMPÁS · Plan propuesto, no aprobado. Los enunciados literales están en Plan de acción." } });
   }
   if (!state.validatedPlans) out.push(story("Cómo se cierra el Plan", "Dos caminos para validar el Plan de Acción", [
@@ -270,7 +270,7 @@ export function proposalSlides(municipalityName: string, state: MeetingDecisionS
     { label: `Camino 2 · «${municipalityName} elige»`, headline: "Consulta pública antes de validar",
       detail: `La ciudadanía marca líneas y objetivos de todo el catálogo en un cuestionario REDCap con el Perfil a la vista. El Grupo Motor contrasta el resultado con la propuesta y valida el Plan enriquecido.` },
     { label: "En los dos", headline: "Decide el Grupo Motor",
-      detail: "El Perfil concluye y recomienda; la priorización y el Plan los decide y valida el Grupo Motor. Ninguna propuesta de COMPÁS es una decisión." },
+      detail: "El Perfil concluye y recomienda; el Grupo Motor prioriza y valida el Plan. La propuesta de COMPÁS es un borrador del Plan, no una decisión." },
   ], "CONTRACT-ACTION-PLAN-CATALOG §15–§18 · modalidad soberana o ampliada con la ciudadanía.", undefined, "grid"));
   return out;
 }

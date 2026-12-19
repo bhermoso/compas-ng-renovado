@@ -10,7 +10,7 @@ import { compasPlanDrafts, compasPrioritisation } from "./compasPrioritisation";
 import { proposeUnaddressedNeeds } from "./correspondenceProposal";
 
 /** Justificación tal como la redacta proposeUnaddressedNeeds. */
-const GENERATED_NEED = /^El Perfil vigente formula la recomendación R\d+\. (La priorización COMPÁS aceptada el|El Grupo Motor, en su decisión del) [\d/]+,? adoptó .+(no está entre ellas|con ninguna línea del catálogo)\.$/;
+const GENERATED_NEED = /^El Perfil vigente formula la recomendación R\d+\. (La (?:priorización COMPÁS|propuesta de Plan de Acción de COMPÁS) aceptada el|El Grupo Motor, en su decisión del) [\d/]+,? adoptó .+(no está entre ellas|con ninguna línea del catálogo)\.$/;
 import type { MunicipalChoiceLine } from "./municipalChoice";
 import { appliedCorrespondence, latestCorrespondence } from "./recommendationLineCorrespondence";
 import { effectiveCorrespondences } from "./compasCorrespondence";
@@ -24,7 +24,7 @@ import { activeExternalProfile } from "../health-profile/selectExternalProfile";
  *
  * 1. tabla de correspondencias: no la propone; sin tabla validada por el
  *    responsable, el asistente se detiene aquí;
- * 2. priorización COMPÁS aceptada, solo si no hay ninguna decisión registrada;
+ * 2. propuesta de Plan de Acción de COMPÁS aceptada, solo si no hay ninguna decisión registrada;
  * 3. objetivos preseleccionados en las líneas adoptadas sin decisiones;
  * 4. marco de evaluación preseleccionado donde falte;
  * 5. necesidades no priorizadas propuestas, si no están documentadas.
@@ -100,8 +100,8 @@ export function runCompasAutopilot(ctx: AutopilotContext): AutopilotResult {
       lectura: ctx.lectura, citizenPrioritisation: ws.thematicPrioritisation, selectedScenarioIds: [], catalogModuleLinks: [],
       adoptedModuleIds: proposal.lines.map(l => l.moduleId), modality: "compas",
       compasProposal: { correspondenceId: proposal.correspondenceId, codes: proposal.codes },
-      deliberationRationale: `Priorización COMPÁS aceptada sin decisión del Grupo Motor: tabla de correspondencias validada aplicada a las recomendaciones ${ctx.recommendations.map(r => r.id).join(", ")} del Perfil vigente.`,
-      citizenInfluenceStatement: "La priorización COMPÁS no incorpora aportaciones de profesionales ni de la ciudadanía.",
+      deliberationRationale: `Propuesta de Plan de Acción de COMPÁS aceptada sin decisión del Grupo Motor: tabla de correspondencias validada aplicada a las recomendaciones ${ctx.recommendations.map(r => r.id).join(", ")} del Perfil vigente.`,
+      citizenInfluenceStatement: "La propuesta de Plan de Acción de COMPÁS no incorpora aportaciones de profesionales ni de la ciudadanía.",
       decidedBy: author, decisionDate: ctx.now.slice(0, 10), now: ctx.now,
     });
     if (!result.ok) {
@@ -109,9 +109,9 @@ export function runCompasAutopilot(ctx: AutopilotContext): AutopilotResult {
       return { next: ws, applied, steps };
     }
     ws = { ...ws, deliberativePrioritySelection: result.selection };
-    applied.push(`Priorización COMPÁS aceptada: ${proposal.lines.map(l => l.title).join(" · ")}.`);
+    applied.push(`Propuesta de Plan de Acción de COMPÁS aceptada: ${proposal.lines.map(l => l.title).join(" · ")}.`);
   }
-  steps.push({ id: "priorizacion", label: ws.deliberativePrioritySelection!.modality === "compas" ? "Priorización COMPÁS" : "Decisión del Grupo Motor", done: true });
+  steps.push({ id: "priorizacion", label: ws.deliberativePrioritySelection!.modality === "compas" ? "Propuesta de Plan de Acción de COMPÁS" : "Decisión del Grupo Motor", done: true });
   const selection = ws.deliberativePrioritySelection!;
   const adopted = selection.adoptedModuleIds ?? [];
 

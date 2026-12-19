@@ -67,14 +67,14 @@ describe("Priorización COMPÁS", () => {
   });
 
   it("la modalidad COMPÁS no se ofrece como decisión del Grupo Motor", () => {
-    expect(PRIORITISATION_MODALITY_LABELS.compas).toBe("Priorización COMPÁS aceptada");
+    expect(PRIORITISATION_MODALITY_LABELS.compas).toBe("Propuesta de Plan de Acción de COMPÁS aceptada");
     expect(GROUP_MOTOR_MODALITIES).not.toContain("compas");
   });
 
   it("el panel muestra la preselección y el botón, o el motivo si no la hay", () => {
     const proposal = compasPrioritisation(lines, table(true), ["R1"])!;
     const html = renderToStaticMarkup(createElement(CompasPrioritisationPanel, { proposal, authorName: "Blas", onAccept: () => {} }));
-    expect(html).toContain("Aceptar la priorización COMPÁS y generar Plan de acción");
+    expect(html).toContain("Aceptar la propuesta de Plan de Acción de COMPÁS");
     expect(html).toContain(firstSpecific.title);
     const none = renderToStaticMarkup(createElement(CompasPrioritisationPanel, { unavailableReason: "Falta la tabla.", authorName: "Blas" }));
     expect(none).toContain("Falta la tabla.");

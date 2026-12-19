@@ -69,7 +69,7 @@ export interface GroupMotorPlanState {
   decidedAt?: string;
   /** La decisión es anterior a la separación entre relacionar y adoptar líneas. */
   pendingAdoption?: boolean;
-  /** La decisión vigente es la priorización COMPÁS aceptada, no una decisión del Grupo Motor. */
+  /** La decisión vigente es la propuesta de Plan de Acción de COMPÁS aceptada, no una decisión del Grupo Motor. */
   compas?: boolean;
   onOpenPrioritization?: () => void;
 }

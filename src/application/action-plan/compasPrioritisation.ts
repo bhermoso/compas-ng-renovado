@@ -4,7 +4,7 @@ import type { MunicipalChoiceLine } from "./municipalChoice";
 import { proposedMarks, type RecommendationLineCorrespondence } from "./recommendationLineCorrespondence";
 
 /**
- * Priorización COMPÁS (decisión del responsable, 12/12/2026).
+ * Propuesta de Plan de Acción de COMPÁS (decisión del responsable, 12/12/2026).
  *
  * Sin decisión vigente del Grupo Motor, Priorización presenta una preselección
  * de líneas y objetivos. COMPÁS no la infiere: aplica la tabla de
@@ -112,7 +112,7 @@ export interface CompasPlanDraftsResult {
 }
 
 /**
- * Borradores del Plan tras aceptar la priorización COMPÁS. Un borrador de la
+ * Borradores del Plan tras aceptar la propuesta de Plan de Acción de COMPÁS. Un borrador de la
  * misma versión del catálogo es trabajo vigente y se conserva. Uno de otra
  * versión no se puede editar: pasa al historial y lo sustituye el
  * preseleccionado (decisión del responsable, 12/12/2026).

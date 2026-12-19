@@ -36,7 +36,7 @@ export function generatePrioritization(
       "Necesidad de validación técnica, política y comunitaria antes de decidir.",
     ],
     cautions: [
-      "Esta propuesta no constituye priorización automática.",
+      "Las recomendaciones del Perfil no son una priorización: prioriza el Grupo Motor.",
       "No ordena prioridades por importancia sin deliberación humana.",
       "No traduce todavía a líneas EPVSA.",
       "No establece causalidad entre evidencia, área de intervención y resultado esperado.",

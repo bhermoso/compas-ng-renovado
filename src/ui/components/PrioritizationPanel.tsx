@@ -32,12 +32,12 @@ export function PrioritizationPanel({
     <section className="workspace-panel">
       <div className="panel-header">
         <div>
-          <p className="eyebrow">Priorización técnica</p>
-          <h2>Propuestas del Perfil para examinar en la deliberación</h2>
+          <p className="eyebrow">Recomendaciones del Perfil</p>
+          <h2>Lo que recomienda el Perfil vigente</h2>
         </div>
         <p className="panel-note">
-          Las recomendaciones del Perfil se muestran aquí como resumen informativo previo al Plan de Acción.
-          No se seleccionan: el Grupo Motor decide qué líneas adopta y puede citar en cuáles se apoya cada una.
+          Las recomendaciones siguen a las conclusiones del Perfil y se aceptan con su validación. No son prioridades:
+          prioriza el Grupo Motor, que decide qué líneas del Plan de Acción adopta y puede citar en qué recomendaciones se apoya.
         </p>
       </div>
 
@@ -56,8 +56,7 @@ export function PrioritizationPanel({
             <p className="panel-note">
               Documento de procedencia: «{externalSource.title}» · ID de revisión {externalSource.id}
               {" "}· {externalSource.status === "validated" ? "Validado técnicamente" : "En revisión técnica"}.
-              Las propuestas siguientes conservan el identificador de recomendación del Perfil.
-              No equivalen a prioridades adoptadas.
+              Cada recomendación conserva su identificador en el Perfil.
             </p>
           )}
           {needsValidationWarning && (
@@ -81,18 +80,16 @@ export function PrioritizationPanel({
             <div className="document-list">
               {candidates.map((priority) => {
                 const adopted = groupMotorDecision?.adoptedAreaIds.includes(priority.sourceAreaId);
-                const state = groupMotorDecision == null ? "Pendiente de la decisión del Grupo Motor" : adopted ? "Citada como apoyo de una línea adoptada" : "No citada en la decisión";
+                const state = groupMotorDecision == null ? undefined : adopted ? "Citada como apoyo de una línea adoptada" : "No citada en la decisión";
                 return (
                 <article className="document-row" key={priority.id}>
                   <div>
-                    <p className="document-kind">{externalSource ? `Recomendación del Perfil · ${state.toLowerCase()}` : "Área candidata para deliberación"}</p>
+                    <p className="document-kind">{externalSource ? `Recomendación del Perfil${state ? ` · ${state.toLowerCase()}` : ""}` : "Área candidata para deliberación"}</p>
                     <h3>{priority.title}</h3>
-                    <p>{externalSource
-                      ? "El Perfil formula esta recomendación. La decisión del Grupo Motor adopta líneas del Plan de Acción y puede citarla como apoyo."
-                      : priority.rationale}</p>
+                    {!externalSource && <p>{priority.rationale}</p>}
                     <p className="panel-note">
                       {externalSource
-                        ? "Vínculos con evidencias del expediente: no estructurados en esta proyección. Consulte el fundamento de la recomendación en el Perfil; no significa ausencia de evidencias."
+                        ? "Su fundamento está en el Perfil."
                         : priority.relatedEvidenceIds.length > 0
                           ? `Vínculos documentados con evidencias: ${priority.relatedEvidenceIds.length}`
                           : "Vínculos con evidencias: no documentados en esta proyección; no significa ausencia de evidencias."}
@@ -103,7 +100,7 @@ export function PrioritizationPanel({
                       ))}
                     </ul>
                   </div>
-                  <span className="status-pill">{state}</span>
+                  {state && <span className="status-pill">{state}</span>}
                 </article>
                 );
               })}

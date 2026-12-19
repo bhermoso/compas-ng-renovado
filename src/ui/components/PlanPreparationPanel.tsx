@@ -73,7 +73,7 @@ function SavedDraftReadOnly({draft}: {draft: PlanPreparationDraft}) {
 export function PlanPreparationPanel({module, municipalityId, municipalityName, draft, onChange, review, onReviewChange, canEditProposal=true, canReview=false, reviewIsCurrent=true, renderWorksheet, worksheets, persistenceMessage, adoption, adoptedByCompas = false, compasObjectiveCodes, priorityTitles = []}: {
  /** Relación de la línea con la decisión del Grupo Motor; sin valor, no se muestra. */
  adoption?: "adopted" | "consultation";
- /** La adopción procede de la priorización COMPÁS aceptada, no de una decisión del Grupo Motor. */
+ /** La adopción procede de la propuesta de Plan de Acción de COMPÁS aceptada, no de una decisión del Grupo Motor. */
  adoptedByCompas?: boolean;
  /** Preselección COMPÁS de objetivos (tabla de correspondencias validada); se ofrece mientras la línea no tenga decisiones. */
  compasObjectiveCodes?: readonly string[];
@@ -332,7 +332,7 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
    <span className="eyebrow">Línea estratégica</span>
    <strong>{module.title}</strong>
    <small>{module.generalObjectives.length} objetivos generales · {specificCount} objetivos específicos e indicadores</small>
-   {adoption && <span className="pcm-line-fold__adoption" data-adoption={adoption}>{consultation ? "Solo consulta" : adoptedByCompas ? "Priorización COMPÁS aceptada" : "Adoptada por el Grupo Motor"}</span>}
+   {adoption && <span className="pcm-line-fold__adoption" data-adoption={adoption}>{consultation ? "Solo consulta" : adoptedByCompas ? "Propuesta de Plan de Acción de COMPÁS aceptada" : "Adoptada por el Grupo Motor"}</span>}
    {!consultation && <span className={`pcm-framework-state pcm-framework-state--${frameworkStateKey}`}>Marco de evaluación: {frameworkLabel}</span>}
   </summary>
   <header className="pcm-editorial-header">

@@ -30,6 +30,8 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 **«<Municipio> elige» lista antes de la aprobación (mismo día):** si lo único que falta para generar el diccionario es la aprobación del Perfil por el Grupo Motor, se puede descargar un borrador del diccionario REDCap (`<Municipio>-elige_BORRADOR_DataDictionary.csv`) para crear y probar el proyecto. No se guarda en el expediente ni se publica; el definitivo se genera tras la aprobación.
 
+**Recomendaciones, priorización y propuesta de COMPÁS (mismo día, decisión del responsable; contrato §17 bis):** Priorización ya no llama «Priorización técnica» ni «propuestas» a las recomendaciones del Perfil. La antigua «priorización COMPÁS» es la «Propuesta de COMPÁS» del Plan de Acción: se ve y se acepta en Plan de acción (primera sección), Priorización remite a ella e Inicio la muestra antes de aceptarla. El registro interno (modalidad «compas») se conserva con el rótulo «Propuesta de Plan de Acción de COMPÁS aceptada»; los textos generados antes («La priorización COMPÁS aceptada el…») se siguen reconociendo.
+
 **Otros cambios (mismo día):** al recargar, COMPÁS abre Inicio (el parámetro `fase` de un enlace se usa una vez y se quita de la dirección). El mapa del distrito muestra las dos entidades locales autónomas, Ventas de Zafarraya (Alhama de Granada) y El Turro (Cacín), con su posición del IGN y enlace al expediente de su municipio.
 
 ## 2026-12-18 · Perfil compacto y Perfil infográfico; tab del Informe más directo

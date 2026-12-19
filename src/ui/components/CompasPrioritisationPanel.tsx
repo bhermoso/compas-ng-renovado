@@ -17,7 +17,7 @@ const refs = (ids: string[]) => ids.length ? ` · ${ids.join(", ")}` : "";
 const date = (iso: string) => new Date(iso).toLocaleDateString("es-ES");
 
 /**
- * Priorización COMPÁS (12/12/2026): sin decisión vigente del Grupo Motor,
+ * Propuesta de Plan de Acción de COMPÁS (12/12/2026): sin decisión vigente del Grupo Motor,
  * preselección de líneas y objetivos según la tabla de correspondencias
  * validada. Aceptarla registra la priorización y genera el Plan de Acción.
  */
@@ -35,8 +35,8 @@ export function CompasPrioritisationPanel({ proposal, unavailableReason, authorN
   }
 
   return (
-    <section className="workspace-panel compas-prioritisation" aria-label="Priorización COMPÁS">
-      <p className="eyebrow">Priorización COMPÁS</p>
+    <section className="workspace-panel compas-prioritisation" aria-label="Propuesta de Plan de Acción de COMPÁS">
+      <p className="eyebrow">Propuesta de Plan de Acción de COMPÁS</p>
       <h2>Líneas y objetivos preseleccionados</h2>
       {proposal && <p className="panel-note">
         No consta una decisión vigente del Grupo Motor. COMPÁS preselecciona las líneas y los objetivos que la tabla de
@@ -76,7 +76,7 @@ export function CompasPrioritisationPanel({ proposal, unavailableReason, authorN
           {onAccept ? (
             <p>
               <button type="button" className="tp-panel__open-btn" disabled={busy || !authorName.trim()} onClick={() => void accept()}>
-                {busy ? "Registrando…" : "Aceptar la priorización COMPÁS y generar Plan de acción"}
+                {busy ? "Registrando…" : "Aceptar la propuesta de Plan de Acción de COMPÁS"}
               </button>
               {!authorName.trim() && <span className="panel-note"> Identifícate para registrarla.</span>}
             </p>
@@ -84,7 +84,7 @@ export function CompasPrioritisationPanel({ proposal, unavailableReason, authorN
             <p className="panel-note">Recupera el expediente compartido con permiso de edición para aceptarla.</p>
           )}
           <p className="panel-note">
-            Se registra como «Priorización COMPÁS aceptada», con tu nombre y la fecha de hoy. El Plan de Acción recibe las
+            Se registra como «Propuesta de Plan de Acción de COMPÁS aceptada», con tu nombre y la fecha de hoy. El Plan de Acción recibe las
             líneas con los objetivos preseleccionados, sus indicadores y la herramienta de medición de cada indicador. Lo
             no preseleccionado queda excluido y se puede incluir después. Las líneas que ya tenían borrador en la versión vigente del catálogo lo conservan; un borrador de una versión anterior pasa al historial del expediente.
           </p>

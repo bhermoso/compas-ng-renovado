@@ -39,7 +39,7 @@ export type PrioritisationModality = "grupo-motor" | "ampliada" | "compas";
 export const PRIORITISATION_MODALITY_LABELS: Record<PrioritisationModality, string> = {
   "grupo-motor": "Priorización soberana del Grupo Motor",
   ampliada: "Priorización ampliada con profesionales y ciudadanía",
-  compas: "Priorización COMPÁS aceptada",
+  compas: "Propuesta de Plan de Acción de COMPÁS aceptada",
 };
 
 /** Modalidades que registra el Grupo Motor en su decisión. La de COMPÁS se acepta con su propio botón. */
@@ -77,7 +77,7 @@ export interface DeliberativePrioritySelection {
   deliberationRationale: string;
   citizenInfluenceStatement: string;
   decidedBy: string;
-  /** «technical-team»: la persona que acepta la priorización COMPÁS. */
+  /** «technical-team»: la persona que acepta la propuesta de Plan de Acción de COMPÁS. */
   decidedByRole: "group-motor" | "technical-team";
   /** Preselección aceptada: tabla de correspondencias aplicada y códigos de línea y objetivos. */
   compasProposal?: { correspondenceId: string; codes: string[] };
