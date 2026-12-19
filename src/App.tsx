@@ -7,6 +7,8 @@ import { localizaTerritoryScope } from "./application/localiza-assets/localizaTe
 import { readLocalizaAssets, recordParticipationCheck } from "./application/localiza-assets";
 import { LocalizaParticipationBatchPanel } from "./ui/components/LocalizaParticipationBatchPanel";
 import { LocalizaDistrictReadingPanel, type DistrictReadingRow } from "./ui/components/LocalizaDistrictReadingPanel";
+import { proposeAssetConnections } from "./application/localiza-assets/assetConnectionProposal";
+import { conclusionHeadline } from "./application/process/processPresentation";
 import { applyDistrictReading, parseDistrictReading } from "./application/localiza-assets/localizaDistrictReading";
 import { applyParticipationBatch } from "./application/localiza-assets/localizaParticipationBatch";
 import { inspectProfileFreshness } from "./application/health-profile/profileFreshness";
@@ -4796,7 +4798,7 @@ export default function App() {
                   runtime.workspace.evidenceStore.atoms.filter((a) => runtime.workspace.repository.documents.some((d) =>
                     d.kind === "localiza-salud" && d.status !== "archived" && d.status !== "rejected" && d.id === a.provenance?.documentId)),
                   runtime.workspace.repository.assetValidations, runtime.workspace.repository.assetParticipationChecks,
-                ).records.map((r) => ({ atomId: r.atomId, nombre: r.nombre, identificacionParticipativa: r.identificacionParticipativa }));
+                ).records.map((r) => ({ atomId: r.atomId, nombre: r.nombre, identificacionParticipativa: r.identificacionParticipativa, tematicas: r.tematicas }));
                 const author = remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || "";
                 return <>
               <AssetCandidatesPanel
@@ -4816,6 +4818,23 @@ export default function App() {
                 connections={workspace.assetConnections ?? []}
                 localizaRecords={localizaRecords}
                 authorName={author}
+                {...(() => {
+                  // Propuesta de COMPÁS de conexiones de los activos (19/12/2026).
+                  const profile = activeExternalProfile(workspace);
+                  const current = profile && profile.municipalityId === municipality.id ? profile : undefined;
+                  const conclusions = (current?.findings ?? []).map((f, i) => ({ id: conclusionHeadline(f).id || `C${i + 1}`, text: f.replace(/^C\d+\.\s*/, "") }));
+                  const recommendations = (current?.areas ?? []).map(a => ({ id: a.id, text: `${a.title.replace(/^R\d+\.\s*/, "")} ${a.rationale}` }));
+                  const lines = choiceCatalogLines.map(l => ({ moduleId: l.moduleId, title: l.title }));
+                  const activos = localizaRecords.filter(r => r.identificacionParticipativa === "si").map(r => ({ atomId: r.atomId, nombre: r.nombre, tematicas: r.tematicas }));
+                  return {
+                    proposals: proposeAssetConnections(activos, conclusions, recommendations, lines),
+                    profileTargets: [
+                      ...conclusions.map(c => ({ kind: "conclusion" as const, id: c.id, label: `${c.id} · ${c.text.slice(0, 90)}` })),
+                      ...recommendations.map(r => ({ kind: "recomendacion" as const, id: r.id, label: `${r.id} · ${r.text.slice(0, 90)}` })),
+                      ...lines.map(l => ({ kind: "linea" as const, id: l.moduleId, label: l.title })),
+                    ],
+                  };
+                })()}
                 {...(documentWriteAllowed ? { onChange: (next: AssetConnection[]) => setWorkspace((prev) => ({
                   ...prev, assetConnections: next, updatedAt: new Date().toISOString(),
                 })) } : {})}

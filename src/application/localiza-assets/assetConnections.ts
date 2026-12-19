@@ -9,7 +9,8 @@
  */
 import { THEMATIC_TOPICS } from "../../domain/thematic-prioritisation";
 
-export type ConnectionTargetKind = "determinante" | "tema";
+/** Determinante o tema; y, desde el 19/12/2026, conclusión, recomendación del Perfil o línea del Plan. */
+export type ConnectionTargetKind = "determinante" | "tema" | "conclusion" | "recomendacion" | "linea";
 
 export interface ConnectionTarget {
   kind: ConnectionTargetKind;
@@ -67,6 +68,8 @@ export function createConnection(input: {
   municipalityId: string;
   asset: { atomId: string; nombre: string };
   targetId: string;
+  /** Destino fuera del marco común (conclusión, recomendación o línea), ya resuelto. */
+  target?: ConnectionTarget;
   justification: string;
   population?: string;
   gender?: string;
@@ -78,14 +81,14 @@ export function createConnection(input: {
   const by = input.by.trim();
   if (!by) throw new Error("Indica quién declara la conexión.");
   if (!input.asset.atomId) throw new Error("Elige el recurso de Localiza Salud.");
-  const target = CONNECTION_TARGETS.find(t => `${t.kind}:${t.id}` === input.targetId);
+  const target = input.target ?? CONNECTION_TARGETS.find(t => `${t.kind}:${t.id}` === input.targetId);
   if (!target) throw new Error("Elige el determinante o el tema.");
   const justification = input.justification.trim();
   if (!justification) throw new Error("La conexión necesita su justificación.");
   const now = input.now ?? new Date().toISOString();
   const optional = (key: "population" | "gender" | "evidence") => input[key]?.trim() ? { [key]: input[key]!.trim() } : {};
   return {
-    id: `conexion-${input.municipalityId}-${now}`,
+    id: `conexion-${input.municipalityId}-${now}-${input.asset.atomId}-${target.kind}-${target.id}`,
     municipalityId: input.municipalityId,
     asset: input.asset,
     target,

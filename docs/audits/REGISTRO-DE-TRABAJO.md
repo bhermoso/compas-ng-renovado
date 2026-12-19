@@ -60,6 +60,8 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 **Activos en todo Plan (mismo día, decisión del responsable; §17 bis):** la propuesta de Plan de COMPÁS incluye siempre BEM-L-OG4 (OE4.1 mapeo, OE4.2 recomendación de activos). Lectura de Localiza aplicada a los 19 ámbitos con expediente (84 municipios, 773 fichas; Loja 6 activos/157 recursos, Armilla 7/121, Maracena 11/31, Padul 14/25; Granada 134 fichas, todas con la casilla). Sin enlazar por nombre y descripción repetidos: GRAFA ×2 en Padul; Carril Bici ×3 y Escuelas Deportivas ×2 en Armilla. **Pendiente:** con decisión del Grupo Motor que no adopte Bienestar emocional, decidir cómo entra el objetivo de activos.
 
+**Conexiones de los activos (mismo día, decisión del responsable; CONTRACT-ASSET-CAPACITY §4 bis):** el panel de conexiones trae siempre una propuesta de COMPÁS para los activos (temas, conclusiones y recomendaciones del Perfil vigente, líneas del Plan), con su motivo, aceptable en bloque o una a una; se puede retirar y declarar a mano también contra conclusiones, recomendaciones y líneas.
+
 **Otros cambios (mismo día):** al recargar, COMPÁS abre Inicio (el parámetro `fase` de un enlace se usa una vez y se quita de la dirección). El mapa del distrito muestra las dos entidades locales autónomas, Ventas de Zafarraya (Alhama de Granada) y El Turro (Cacín), con su posición del IGN y enlace al expediente de su municipio.
 
 ## 2026-12-18 · Perfil compacto y Perfil infográfico; tab del Informe más directo

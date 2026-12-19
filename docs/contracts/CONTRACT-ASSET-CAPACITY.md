@@ -78,6 +78,17 @@ declarado.
    determinante sin activo conectado, activo conectado a un determinante sin
    problema documentado.
 
+
+### 4 bis. Propuesta de COMPÁS — decisión del responsable de 2026-12-19
+
+Sustituye, en lo que lo contradiga, a «COMPÁS no deduce ninguna conexión». La declaración de conexiones de los activos llega siempre con una propuesta de COMPÁS, en cualquier expediente:
+
+- Se propone solo para **activos**: recursos y actividades identificados de forma participativa en su ficha de Localiza Salud.
+- Destinos: temas de la priorización, **conclusiones y recomendaciones del Perfil vigente** y **líneas del Plan de Acción** (además de los determinantes, que se siguen declarando a mano).
+- La propuesta parte de las temáticas que declara la ficha y las relaciona, por términos explícitos, con cada destino; cada propuesta lleva su motivo escrito.
+- El equipo técnico la acepta (en bloque o una a una: queda validada con su nombre), la retira o declara las suyas. Lo ya declarado, también lo retirado, no se vuelve a proponer: la decisión de la persona prevalece.
+- La conexión sigue siendo una hipótesis de capacidad salvo que cite evidencia.
+
 ## 5. Encargo externo del Perfil y comprobación
 
 1. El encargo externo (`profileExternalBrief.ts`) incluye las conexiones validadas,
