@@ -20,7 +20,7 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 - Glosario: término «Núcleo del Perfil», también en el paso de validación del recorrido asistido.
 - Contrato metodológico 3.6.0 (Art. 17 quater, lista del núcleo); contrato de custodia 1.6 (§8.6). `tests/profile-core.test.ts`.
 
-**No verificado:** el aviso en la web con un expediente real (pendiente de publicar). El reconocimiento de los indicadores de salud por el título puede cambiar en uno o dos por expediente cuando tengan identificador propio en el paquete del Perfil.
+**Comprobado (web publicada, 19/12/2026):** en Loja, «Gestión y versiones» muestra el aviso con 12 indicadores. **No verificado:** los otros seis expedientes en pantalla. El reconocimiento de los indicadores de salud por el título puede cambiar en uno o dos por expediente cuando tengan identificador propio en el paquete del Perfil.
 
 ## 2026-12-19 · Términos de COMPÁS explicados en la aplicación
 
