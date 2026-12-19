@@ -21,7 +21,7 @@ export function CompactDashboard({plan, worksheets = [], rounds = [], municipali
   useEffect(() => {setPage(0)},[plan.generatedAt]);
   if(!dashboard.rows.length) return null;
   return <div className="compact-cmi-launch">
-    <button className="primary-button" type="button" onClick={()=>dialog.current?.showModal()}>Ver cuadro de mando · {dashboard.rows.length} indicadores</button>
+    <button className="primary-button accion accion--consulta" type="button" onClick={()=>dialog.current?.showModal()}>Ver cuadro de mando · {dashboard.rows.length} indicadores</button>
     <dialog ref={dialog} className="compact-cmi" aria-labelledby={titleId}>
       <header className="compact-cmi__header">
         <div><h2 id={titleId}>{DASHBOARD_TITLE} · {municipalityName}</h2><p>{dashboard.caption} · {dashboard.rows.length} indicadores</p></div>

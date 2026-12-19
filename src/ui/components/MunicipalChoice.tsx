@@ -331,12 +331,12 @@ export function MunicipalChoiceSpace({
   const generateControls = (where: "top" | "bottom") => offer && <div className={`mce-generate mce-generate--${where}`}>
     <p>{selection?.lines.length ? <>{completeCatalog ? "Se ofrecerán todas las opciones: " : "Se preguntará por "}<strong>{selectionCounts(selection.lines)}</strong>.</> : "No hay nada marcado."}</p>
     {current && <p>Diccionario generado el {day(current.createdAt)}{sameAsCurrent ? completeCatalog ? " con todo el catálogo vigente" : " con esta misma selección" : ""}.{" "}
-      <button type="button" onClick={() => downloadDictionary(current)}>Descargar de nuevo</button></p>}
-    <button type="button" className="tp-panel__open-btn" disabled={busy || Boolean(cannotGenerate)} onClick={() => void generate()}>
+      <button className="accion accion--consulta" type="button" onClick={() => downloadDictionary(current)}>Descargar de nuevo</button></p>}
+    <button type="button" className="tp-panel__open-btn accion accion--edicion" disabled={busy || Boolean(cannotGenerate)} onClick={() => void generate()}>
       {current && !sameAsCurrent ? completeCatalog ? "Generar un diccionario nuevo del catálogo completo" : "Generar un diccionario nuevo con esta selección" : "Generar el diccionario REDCap"}
     </button>
     {cannotGenerate && <p className="mce-note">{cannotGenerate}</p>}
-    {onlyApprovalMissing && <p><button type="button" onClick={downloadDraft}>Descargar borrador del diccionario REDCap (para preparar el proyecto; no publicable)</button></p>}
+    {onlyApprovalMissing && <p><button className="accion accion--consulta" type="button" onClick={downloadDraft}>Descargar borrador del diccionario REDCap (para preparar el proyecto; no publicable)</button></p>}
     {where === "bottom" && message && <p role="status">{message}</p>}
   </div>;
   return <article className="hp mce" aria-labelledby="mce-title">
@@ -372,7 +372,7 @@ export function MunicipalChoiceSpace({
             <p role="status">{profile && !profile.validated
               ? "Primero, el equipo técnico debe validar el Perfil vigente en «Perfil de Salud Local → Gestión y versiones». Después se puede registrar la aprobación del Grupo Motor."
               : "Para generar el diccionario falta registrar que el Grupo Motor aprobó el Perfil vigente."}</p>
-            {approvalSlot ?? (onOpenGroupMotorDecision && <p><button type="button" onClick={onOpenGroupMotorDecision}>Registrar la aprobación del Perfil por el Grupo Motor</button></p>)}
+            {approvalSlot ?? (onOpenGroupMotorDecision && <p><button className="accion accion--decision" type="button" onClick={onOpenGroupMotorDecision}>Registrar la aprobación del Perfil por el Grupo Motor</button></p>)}
           </div>}
           {offer.lines.length > 0 && <>
             <p>{completeCatalog ? "El cuestionario incluye todo el catálogo. Cada participante elige libremente las líneas y objetivos. Los indicadores acompañan a los específicos como referencia técnica; no se preguntan." : "Marca lo que quieres preguntar. Elegir un objetivo específico incluye su objetivo general y su línea. Los indicadores acompañan a cada objetivo específico; no se preguntan."}</p>
@@ -413,7 +413,7 @@ export function MunicipalChoiceSpace({
             ? <MunicipalChoiceResults consultation={current} result={current.result} />
             : <p>Todavía no se ha leído ninguna exportación de respuestas.</p>}
         </>}
-      <p><button type="button" className="tp-panel__open-btn" onClick={onOpenManager}>Abrir en el Gestor de Encuestas</button></p>
+      <p><button type="button" className="tp-panel__open-btn accion accion--consulta" onClick={onOpenManager}>Abrir en el Gestor de Encuestas</button></p>
     </section>
   </article>;
 }
@@ -484,7 +484,7 @@ function ConsultationEntry({ consultation, current, profileChanged, busy, onSave
       <p className="mce-note">El diccionario la incluye como campo descriptivo al principio del instrumento. En REDCap los logos se cargan desde la web publicada de COMPÁS.</p>
       <RedcapPresentationPreview consultation={consultation} />
     </details>
-    <button type="button" onClick={() => downloadDictionary(consultation)}>{current
+    <button className="accion accion--consulta" type="button" onClick={() => downloadDictionary(consultation)}>{current
       ? "Descargar diccionario REDCap"
       : `Descargar el diccionario de esta consulta anterior (${day(consultation.createdAt)})`}</button>
     {onSave && current && <form onSubmit={async event => {
@@ -499,7 +499,7 @@ function ConsultationEntry({ consultation, current, profileChanged, busy, onSave
       }
     }}>
       <label>Enlace público de la encuesta REDCap <input name="redcap-url" type="url" required defaultValue={consultation.url} disabled={busy} /></label>
-      <button type="submit" disabled={busy}>Guardar enlace</button>
+      <button className="accion accion--edicion" type="submit" disabled={busy}>Guardar enlace</button>
     </form>}
     {onSave && <RedcapExportHelp consultationId={consultation.id} />}
     {onSave && <label className="pcm-consultation-rule">
@@ -587,20 +587,20 @@ export function MunicipalChoicePanel({ municipalityId, municipalityName, profile
     {blockedReason || !offer
       ? <>
         <p role="status">{blockedReason ?? "No hay líneas que ofrecer."}</p>
-        {onOpenPrioritization && <p><button type="button" onClick={onOpenPrioritization}>{offer?.basis === "catalogo" && !offer.profileApproval
+        {onOpenPrioritization && <p><button className="accion accion--decision" type="button" onClick={onOpenPrioritization}>{offer?.basis === "catalogo" && !offer.profileApproval
           ? "Registrar la aprobación del Perfil por el Grupo Motor"
           : "Revisar la decisión del Grupo Motor"}</button></p>}
       </>
       : <>
         <p>{basisText(offer)}</p>
-        <p><button type="button" className="tp-panel__open-btn" onClick={onOpenPlan}>{offer.catalogScope === "catalogo-completo" ? "Consultar catálogo completo y generar el diccionario" : "Elegir qué se pregunta y generar el diccionario"}</button></p>
+        <p><button type="button" className="tp-panel__open-btn accion accion--consulta" onClick={onOpenPlan}>{offer.catalogScope === "catalogo-completo" ? "Consultar catálogo completo y generar el diccionario" : "Elegir qué se pregunta y generar el diccionario"}</button></p>
       </>}
     <h4 className="mce-eyebrow">Consulta vigente</h4>
     {latest
       ? <>
         <p className="mce-ready">
           {currentConsultation ? "Diccionario vigente" : "Diccionario"} generado el {day(latest.createdAt)} · {summaryOf(latest)}.{" "}
-          {currentConsultation && <button type="button" onClick={() => downloadDictionary(currentConsultation)}>Descargar diccionario · {municipalityName} elige</button>}
+          {currentConsultation && <button className="accion accion--consulta" type="button" onClick={() => downloadDictionary(currentConsultation)}>Descargar diccionario · {municipalityName} elige</button>}
         </p>
         <ConsultationEntry consultation={latest} current profileChanged={profileChanged(latest)} busy={busy} onSave={onSave && save} />
       </>

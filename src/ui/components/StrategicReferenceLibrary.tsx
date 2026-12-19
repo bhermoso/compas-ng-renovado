@@ -118,7 +118,7 @@ export function StrategicReferenceLibrary({workspace,onNormalizeLojaRemote}: Str
             <td>{item.originalRegistered ? "Original registrado (sin cotejo remoto)" : "Sin original registrado"}<small>{item.evidenceLinks} evidencias · {item.conciliationLinks} conciliaciones · {item.assetValidationLinks} validaciones · {item.revisionLinks} vínculos de revisión</small><small>{item.sha256 ? "SHA-256 declarado: "+item.sha256.slice(0,12)+"…" : "Sin huella declarada"}</small></td>
           </tr>)}</tbody>
         </table></div>}
-      <button type="button" onClick={downloadAudit}>Descargar inventario para revisión (JSON)</button>
+      <button className="accion accion--consulta" type="button" onClick={downloadAudit}>Descargar inventario para revisión (JSON)</button>
       <p className="srl__warning">No se ha modificado ni movido ningún archivo. La clasificación es orientativa; los marcos territoriales y locales requieren revisión humana.</p>
     </details>
     {canNormalizeLoja && <details className="srl__references srl__repair" data-testid="loja-metadata-normalization">
@@ -126,7 +126,7 @@ export function StrategicReferenceLibrary({workspace,onNormalizeLojaRemote}: Str
       <p>El documento de 2022 está registrado como «marco estratégico» pese a ser un Plan de Acción municipal. La operación propuesta corrige exclusivamente su tipo a «documentación territorial», y mantiene su clasificación como Plan de Acción, sus originales y todos los vínculos.</p>
       <p><strong>Documento:</strong> {normalization.changes[0]?.documentId} · <strong>Revisión:</strong> {workspace.updatedAt}</p>
       <p><strong>1.</strong> Preparar copia de recuperación y comprobar su integridad. Incluye los expedientes disponibles en este navegador y los originales accesibles, con avisos sobre posibles ausencias.</p>
-      <button type="button" disabled={repairBusy} onClick={()=>void prepareLojaBackup()}>Descargar y comprobar copia previa</button>
+      <button className="accion accion--consulta" type="button" disabled={repairBusy} onClick={()=>void prepareLojaBackup()}>Descargar y comprobar copia previa</button>
       {backupCurrent && <>
         {backupNotices.length>0 && <details><summary>Limitaciones de originales en la copia · {backupNotices.length}</summary><ul>{backupNotices.map((notice,i)=><li key={i}>{notice}</li>)}</ul></details>}
         <label className="srl__ack"><input type="checkbox" checked={backupConfirmed} onChange={e=>setBackupConfirmed(e.target.checked)}/> He comprobado que la copia se ha descargado y he revisado sus limitaciones.</label>
@@ -145,7 +145,7 @@ export function StrategicReferenceLibrary({workspace,onNormalizeLojaRemote}: Str
         <p><strong>{summary.evidenceAtoms}</strong> evidencias · <strong>{summary.originals}</strong> originales registrados · <strong>{summary.profiles}</strong> versiones de Perfil · <strong>{summary.validatedPlans}</strong> planes validados.</p>
         {summary.strategicTitles.length>0 && <details><summary>Marcos estratégicos registrados en este municipio ({summary.strategicCopies})</summary><ul>{summary.strategicTitles.map((title,i)=><li key={i}>{title}</li>)}</ul></details>}
         <p>El ejemplo crea un ámbito independiente («ensayo-» + identificador municipal), con el mismo código INE y sin documentos, evidencias, versiones ni planes. El expediente real permanece intacto; no se escribe en Firebase.</p>
-        <button type="button" onClick={downloadClean}>Descargar expediente de ensayo limpio</button>
+        <button className="accion accion--consulta" type="button" onClick={downloadClean}>Descargar expediente de ensayo limpio</button>
         <p className="srl__warning">El JSON puede importarse desde «Conservar y recuperar el trabajo» como otro ámbito, sin sustituir Atarfe o Loja. Es una simulación, no un expediente observado. Antes de limpiar documentos reales, descarga una copia de recuperación con originales y compruébala.</p>
       </div>}
     </details>

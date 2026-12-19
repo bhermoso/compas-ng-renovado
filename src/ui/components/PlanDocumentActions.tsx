@@ -113,15 +113,15 @@ export function PlanDocumentActions({municipalityId,municipalityName,active,vers
       Se completa en «Líneas e indicadores» con el botón «Aceptar preselección COMPÁS del marco» de cada línea, o desde Inicio con «Aceptar las propuestas de COMPÁS».</p>}
     </div>}
     <label>Persona que valida técnicamente<input value={name} onChange={e=>setName(e.target.value)}/></label>
-    <button type="button" disabled={busy||!onValidate||!active.length||pending.length>0} onClick={validate}>Validar y guardar versión actual</button>
+    <button className="accion accion--decision" type="button" disabled={busy||!onValidate||!active.length||pending.length>0} onClick={validate}>Validar y guardar versión actual</button>
    </>;
   })()}
   <div className="backup-panel__actions">
-   <button type="button" disabled={busy||!active.some(x=>x.rows.length)} onClick={()=>download("docx",undefined)}>Descargar borrador actual · Word</button>
-   <button type="button" disabled={busy||!active.some(x=>x.rows.length)} onClick={()=>download("pdf",undefined)}>Descargar borrador actual · PDF</button>
+   <button className="accion accion--consulta" type="button" disabled={busy||!active.some(x=>x.rows.length)} onClick={()=>download("docx",undefined)}>Descargar borrador actual · Word</button>
+   <button className="accion accion--consulta" type="button" disabled={busy||!active.some(x=>x.rows.length)} onClick={()=>download("pdf",undefined)}>Descargar borrador actual · PDF</button>
    {latest&&<>
-    <button type="button" disabled={busy} onClick={()=>download("docx",latest)}>Descargar última versión validada · Word</button>
-    <button type="button" disabled={busy} onClick={()=>download("pdf",latest)}>Descargar última versión validada · PDF</button>
+    <button className="accion accion--consulta" type="button" disabled={busy} onClick={()=>download("docx",latest)}>Descargar última versión validada · Word</button>
+    <button className="accion accion--consulta" type="button" disabled={busy} onClick={()=>download("pdf",latest)}>Descargar última versión validada · PDF</button>
    </>}
   </div>
   {shown&&<article className="plan-document-view" aria-label="Plan de Acción en pantalla">
@@ -152,11 +152,11 @@ export function PlanDocumentActions({municipalityId,municipalityName,active,vers
        : !canRemoveValidatedPlan(versions,municipalityId,version,evaluationRounds)
         ? <small>Versión duplicada o ambigua: requiere revisión</small>
        : onDeleteVersion
-        ? <button type="button" disabled={busy} className="plan-document-versions__delete"
+        ? <button type="button" disabled={busy} className="plan-document-versions__delete accion accion--borrado"
            aria-label={`Eliminar versión validada de ${when(version.generatedAt)}`}
            onClick={()=>void remove(version)}>Eliminar versión</button>
         : <small>Solo lectura</small>}
-      {onWithdrawVersion&&!planHasEvaluation(version,evaluationRounds)&&<button type="button" disabled={busy}
+      {onWithdrawVersion&&!planHasEvaluation(version,evaluationRounds)&&<button className="accion accion--borrado" type="button" disabled={busy}
         aria-label={`Retirar la validación de la versión de ${when(version.generatedAt)}`}
         onClick={()=>void change(()=>onWithdrawVersion(version),
          `¿Retirar la validación de la versión de ${when(version.generatedAt)}, validada por ${version.validatedBy??"autoría no indicada"}?\n\nDeja de contar como versión validada y se conserva entre las retiradas, desde donde se puede restaurar tal como estaba.`,
@@ -172,7 +172,7 @@ export function PlanDocumentActions({municipalityId,municipalityName,active,vers
        <span> · validada por {w.plan.validatedBy??"autoría no indicada"}; retirada por {w.withdrawnBy} el {new Date(w.withdrawnAt).toLocaleString("es-ES")}</span></div>
       <div className="backup-panel__actions">
        <button type="button" disabled={busy} onClick={()=>download("pdf",w.plan)} aria-label={`Descargar PDF de versión retirada ${when(w.plan.generatedAt)}`}>PDF</button>
-       {onRestoreVersion&&<button type="button" disabled={busy}
+       {onRestoreVersion&&<button className="accion accion--decision" type="button" disabled={busy}
          aria-label={`Restaurar la versión de ${when(w.plan.generatedAt)}`}
          onClick={()=>void change(()=>onRestoreVersion(w.id),`¿Restaurar la validación de la versión de ${when(w.plan.generatedAt)}? Vuelve tal como estaba.`,
           "Restaurando la versión…","Versión restaurada y confirmada en Firebase.")}>Restaurar</button>}

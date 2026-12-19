@@ -122,7 +122,7 @@ export function ProfileUpdaterPanel({ municipalities, currentId, onRun, initialK
         {municipalities.map(m => <label key={m.id}><input type="checkbox" checked={ids.includes(m.id)} disabled={busy} onChange={() => { setIds(toggle(ids, m.id)); setPreview(undefined); }}/> {m.name}</label>)}
       </fieldset>
       <div className="tsp-run">
-        <button type="button" className="ep-primary" disabled={busy || !ids.length || !kinds.length} onClick={() => void run(false)}>Ver la vista previa</button>
+        <button type="button" className="ep-primary accion accion--consulta" disabled={busy || !ids.length || !kinds.length} onClick={() => void run(false)}>Ver la vista previa</button>
         <button type="button" className="ep-primary" disabled={busy || !ready.length || applied} onClick={() => void run(true)}>Crear las revisiones ({ready.length})</button>
       </div>
       {busy && <p className="ep-help" role="status">{progress}</p>}

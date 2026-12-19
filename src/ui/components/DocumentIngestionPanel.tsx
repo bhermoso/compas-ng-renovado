@@ -165,7 +165,7 @@ export function DocumentIngestionPanel({
               onChange={(event) => onTitleChange(event.target.value)}
               placeholder="Título del marco (ej. EPVSA 2024–2030, Guías RELAS, En Buena Edad…)"
             />
-            <button
+            <button className="accion accion--edicion"
               type="button"
               onClick={onProcessDocument}
               disabled={!canSubmit}
@@ -176,7 +176,7 @@ export function DocumentIngestionPanel({
             {canRegisterReference && (
               <button
                 type="button"
-                className="document-form__reference"
+                className="document-form__reference accion accion--edicion"
                 onClick={onRegisterReference}
                 disabled={!hasTitle}
                 title="Registra el documento sin texto: no genera evidencia."
@@ -235,7 +235,7 @@ export function DocumentIngestionPanel({
               onChange={(event) => onTitleChange(event.target.value)}
               placeholder="Título del documento o fuente (obligatorio)"
             />
-            <button
+            <button className="accion accion--edicion"
               type="button"
               onClick={onProcessDocument}
               disabled={!canSubmit}
@@ -246,7 +246,7 @@ export function DocumentIngestionPanel({
             {canRegisterReference && (
               <button
                 type="button"
-                className="document-form__reference"
+                className="document-form__reference accion accion--edicion"
                 onClick={onRegisterReference}
                 disabled={!hasTitle}
                 title="Registra el documento sin texto: no genera evidencia."
@@ -314,7 +314,7 @@ export function DocumentIngestionPanel({
               onChange={(event) => onTitleChange(event.target.value)}
               placeholder="Título del listado (ej. Localiza Salud — municipio 2023)"
             />
-            <button
+            <button className="accion accion--edicion"
               type="button"
               onClick={onProcessDocument}
               disabled={!canSubmit}
@@ -325,7 +325,7 @@ export function DocumentIngestionPanel({
             {canRegisterReference && (
               <button
                 type="button"
-                className="document-form__reference"
+                className="document-form__reference accion accion--edicion"
                 onClick={onRegisterReference}
                 disabled={!hasTitle}
                 title="Registra el documento sin texto: no genera evidencia."
@@ -405,7 +405,7 @@ export function DocumentIngestionPanel({
               onChange={(event) => onTitleChange(event.target.value)}
               placeholder="Título y fuente (ej. Informe de la zona básica de salud — 2023)"
             />
-            <button
+            <button className="accion accion--edicion"
               type="button"
               onClick={onProcessDocument}
               disabled={!canSubmit}
@@ -416,7 +416,7 @@ export function DocumentIngestionPanel({
             {canRegisterReference && (
               <button
                 type="button"
-                className="document-form__reference"
+                className="document-form__reference accion accion--edicion"
                 onClick={onRegisterReference}
                 disabled={!hasTitle}
                 title="Registra el documento sin texto: no genera evidencia."
@@ -497,7 +497,7 @@ export function DocumentIngestionPanel({
               onChange={(event) => onTitleChange(event.target.value)}
               placeholder="Título y fuente (ej. Acta 1 del Grupo Motor — marzo 2024)"
             />
-            <button
+            <button className="accion accion--edicion"
               type="button"
               onClick={onProcessDocument}
               disabled={!canSubmit}
@@ -508,7 +508,7 @@ export function DocumentIngestionPanel({
             {canRegisterReference && (
               <button
                 type="button"
-                className="document-form__reference"
+                className="document-form__reference accion accion--edicion"
                 onClick={onRegisterReference}
                 disabled={!hasTitle}
                 title="Registra el documento sin texto: no genera evidencia."
@@ -569,7 +569,7 @@ export function DocumentIngestionPanel({
               onChange={(event) => onTitleChange(event.target.value)}
               placeholder="Título y período (ej. Evolución de indicadores de salud 2018–2023)"
             />
-            <button
+            <button className="accion accion--edicion"
               type="button"
               onClick={onProcessDocument}
               disabled={!canSubmit}
@@ -580,7 +580,7 @@ export function DocumentIngestionPanel({
             {canRegisterReference && (
               <button
                 type="button"
-                className="document-form__reference"
+                className="document-form__reference accion accion--edicion"
                 onClick={onRegisterReference}
                 disabled={!hasTitle}
                 title="Registra el documento sin texto: no genera evidencia."
@@ -630,7 +630,7 @@ export function DocumentIngestionPanel({
               placeholder="Título del documento o fuente (obligatorio)"
             />
 
-            <button
+            <button className="accion accion--edicion"
               type="button"
               onClick={onProcessDocument}
               disabled={!canSubmit}
@@ -641,7 +641,7 @@ export function DocumentIngestionPanel({
             {canRegisterReference && (
               <button
                 type="button"
-                className="document-form__reference"
+                className="document-form__reference accion accion--edicion"
                 onClick={onRegisterReference}
                 disabled={!hasTitle}
                 title="Registra el documento sin texto: no genera evidencia."

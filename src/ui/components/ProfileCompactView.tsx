@@ -32,7 +32,7 @@ export function ProfileCompactView({ profile, structure, municipalityName, omitt
         <h2>{municipalityName}</h2>
         <p className="pp-meta">{profile.title}{validated ? ` · validado${profile.validatedBy ? ` por ${profile.validatedBy}` : ""}` : " · en revisión"}</p>
       </div>
-      {onPrint && <button type="button" className="pp-print" onClick={onPrint}>Imprimir o guardar en PDF</button>}
+      {onPrint && <button type="button" className="pp-print accion accion--consulta" onClick={onPrint}>Imprimir o guardar en PDF</button>}
     </header>
 
     {headlines.length > 0 && <dl className="pp-strip">

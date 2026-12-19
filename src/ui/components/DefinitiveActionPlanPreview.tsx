@@ -131,7 +131,7 @@ function UnaddressedNeedsEditor({
                   {need.justification}
                 </p>
               </div>
-              <button
+              <button className="accion accion--borrado"
                 type="button"
                 onClick={() => handleRemoveNeed(need.id)}
                 style={{ fontSize: "var(--fs-sm)", flexShrink: 0 }}
@@ -162,7 +162,7 @@ function UnaddressedNeedsEditor({
               </li>
             ))}
           </ul>
-          <button type="button" className="tp-panel__open-btn" disabled={!selectedProposals.length} onClick={acceptProposals}>Aceptar preselección COMPÁS</button>
+          <button type="button" className="tp-panel__open-btn accion accion--decision" disabled={!selectedProposals.length} onClick={acceptProposals}>Aceptar preselección COMPÁS</button>
         </div>
       )}
 
@@ -333,7 +333,7 @@ export function DefinitiveActionPlanPreview({municipalityId, municipalityName: v
                     {link?.monitoring?.target && <><dt>Meta</dt><dd>{link.monitoring.target}</dd></>}
                     {link?.monitoring?.latest && <><dt>Última medición revisada</dt><dd>{link.monitoring.latest}</dd></>}
                   </dl>
-                  <button type="button" className="pcm-preview-ficha__open" onClick={() => (onOpenIndicatorFicha ?? openIndicatorFicha)(indicator.code)}>Abrir ficha del indicador</button>
+                  <button type="button" className="pcm-preview-ficha__open accion accion--consulta" onClick={() => (onOpenIndicatorFicha ?? openIndicatorFicha)(indicator.code)}>Abrir ficha del indicador</button>
                 </details> : <p className="pcm-tree-empty">Indicador por seleccionar.</p>}
               </article>;
             })}
@@ -472,7 +472,7 @@ export function DefinitiveActionPlanPreview({municipalityId, municipalityName: v
                         const link = traceability.find((item) => item.indicatorCode === row.specific.indicator.code);
                         return link ? <p className="panel-note pcm-preview-ficha">
                           Ficha del indicador: {fichaStatusLabel(link.indicatorFichaStatus)} · {countLabel(link.actionCards.length, "actuación", "actuaciones")}.{" "}
-                          <button type="button" className="pcm-preview-ficha__open" onClick={() => (onOpenIndicatorFicha ?? openIndicatorFicha)(row.specific.indicator.code)}>Abrir ficha</button>
+                          <button type="button" className="pcm-preview-ficha__open accion accion--consulta" onClick={() => (onOpenIndicatorFicha ?? openIndicatorFicha)(row.specific.indicator.code)}>Abrir ficha</button>
                         </p> : null;
                       })()}
                     </li>;

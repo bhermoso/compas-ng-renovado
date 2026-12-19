@@ -29,7 +29,7 @@ export default function BrowserRelasAccess(){
   <h1>COMPAS · {profile?.administrator?'Panel de administración':adminEntry?'Administración general':'Acceso'}</h1>
   {!profile?<RelasLoginForm client={client} adminEntry={adminEntry} appEntry={appEntry} onProfile={next=>{setProfile(next);if(next.administrator&&appEntry)setFullApp(true);}}/>:scope?<TerritorialWorkspace key={scope} client={client} scope={scope} role={profile.administrator?'administrator':profile.scopes.find(s=>s.id===scope)?.role??'reader'} onBack={()=>setScope(undefined)}/>:<>
    <p>Sesión: {client.auth.currentUser?.email}</p>
-   {profile.administrator?<AdministrationPanel client={client} onOpenApp={openFullApp} onOpenScope={setScope}/>:<section><h2>Mis ámbitos</h2>{profile.scopes.map(s=><p key={s.id}><button onClick={()=>setScope(s.id)}>Abrir {s.id}</button> · {s.role==='reader'?'Consulta':'Coordinación'}</p>)}</section>}
+   {profile.administrator?<AdministrationPanel client={client} onOpenApp={openFullApp} onOpenScope={setScope}/>:<section><h2>Mis ámbitos</h2>{profile.scopes.map(s=><p key={s.id}><button className="accion accion--consulta" onClick={()=>setScope(s.id)}>Abrir {s.id}</button> · {s.role==='reader'?'Consulta':'Coordinación'}</p>)}</section>}
    <button onClick={()=>void logoutRelas(client)}>Cerrar sesión</button>
   </>}
  </section></main>;

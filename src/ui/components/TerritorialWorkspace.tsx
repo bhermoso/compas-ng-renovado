@@ -108,7 +108,7 @@ export default function TerritorialWorkspace({client,scope,role,onBack}:{client:
  }
 
  const actionBar=<div className="backup-panel__actions" aria-label="Acciones de guardado">
-  {isCoordinator&&<button disabled={!ready||busy||!dirty||!draft} onClick={saveCoordinatorProposal}>Guardar propuesta territorial</button>}
+  {isCoordinator&&<button className="accion accion--edicion" disabled={!ready||busy||!dirty||!draft} onClick={saveCoordinatorProposal}>Guardar propuesta territorial</button>}
   {isAdministrator&&<button disabled={!ready||busy||migrationPending||!reviewDirty||!review} onClick={saveAdministrativeReview}>Consolidar cambios administrativos</button>}
   <button disabled={busy} onClick={async()=>{if(hasUnsaved&&!window.confirm('¿Descartar cambios y recuperar el servidor?'))return;setBusy(true);try{await load();}catch(e){setMessage((e as Error).message);}finally{setBusy(false);}}}>Recuperar versión del servidor</button>
  </div>;
@@ -144,7 +144,7 @@ export default function TerritorialWorkspace({client,scope,role,onBack}:{client:
      <p><strong>Texto vigente:</strong> {source}</p>
      <p><strong>Propuesta territorial:</strong> {proposed}</p>
      <div className="backup-panel__actions">
-      <button onClick={()=>setAdministrativeDecision(id,'accepted')}>Aceptar propuesta</button>
+      <button className="accion accion--decision" onClick={()=>setAdministrativeDecision(id,'accepted')}>Aceptar propuesta</button>
       <button onClick={()=>setAdministrativeDecision(id,'rejected')}>Rechazar y mantener vigente</button>
       <button onClick={()=>setAdministrativeDecision(id,'reformulated',proposed)}>Editar antes de aceptar</button>
      </div>

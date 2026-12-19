@@ -113,7 +113,7 @@ export function IndicatorWorksheetEditor({ context, sheet, reviewNotice, onChang
         <Fields fields={indicatorReturnFields} values={delivery.values} onChange={(values) => update({ ...draft,
           returns: returns.map((record) => record.id === delivery.id ? { ...record, values } : record),
         })} />
-        <button type="button" onClick={() => {
+        <button className="accion accion--borrado" type="button" onClick={() => {
           if (window.confirm("¿Eliminar esta entrega de datos?")) update({ ...draft, returns: returns.filter((record) => record.id !== delivery.id) });
         }}>Eliminar entrega</button>
       </fieldset>)}
@@ -148,7 +148,7 @@ export function IndicatorWorksheetEditor({ context, sheet, reviewNotice, onChang
           onChange={(measuredValues) => update({ ...draft,
             consolidations: draft.consolidations.map((item) => item.id === record.id ? { ...item, measuredValues } : item),
           })} />
-        <button type="button" onClick={() => {
+        <button className="accion accion--borrado" type="button" onClick={() => {
           if (window.confirm("¿Eliminar este periodo de consolidación?")) update({ ...draft,
             consolidations: draft.consolidations.filter((item) => item.id !== record.id),
           });

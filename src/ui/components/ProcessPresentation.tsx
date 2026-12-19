@@ -647,8 +647,8 @@ export function ProcessPresentation({ slides, onClose, onGoToCycle, initialIndex
             <div className="pp-proposal-review__count">{selection.size} objetivos específicos marcados · {confirmedSelection ? "Selección aprobada" : selection.size === 8 ? "Propuesta completa" : "Selección modificada"}</div></>}
             <ul>{current.notes.map(note => <li key={note}>{note}</li>)}</ul>
             <div className="pp-proposal-review__actions">
-              {hasObjectiveBlocks && <button type="button" className="pp-cta" onClick={() => downloadZagraSelection(selection, confirmedSelection)}>{confirmedSelection ? "Descargar estructura aprobada" : "Descargar selección de trabajo"}</button>}
-              <button type="button" className="pp-cta" onClick={leaveToCycle}>{current.actionLabel ?? (confirmedSelection ? "Abrir el Plan de acción" : "Abrir la propuesta del Plan de Acción")}</button>
+              {hasObjectiveBlocks && <button type="button" className="pp-cta accion accion--consulta" onClick={() => downloadZagraSelection(selection, confirmedSelection)}>{confirmedSelection ? "Descargar estructura aprobada" : "Descargar selección de trabajo"}</button>}
+              <button type="button" className="pp-cta accion accion--consulta" onClick={leaveToCycle}>{current.actionLabel ?? (confirmedSelection ? "Abrir el Plan de acción" : "Abrir la propuesta del Plan de Acción")}</button>
             </div>
           </section> : <SlideView slide={current} onGoToCycle={leaveToCycle} step={step} />}
         </div>

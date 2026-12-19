@@ -128,7 +128,7 @@ export function CorrespondenceTablePanel({ municipalityId, profileId, profileVal
       ? <div className="mce-generate">
         <label>Quién registra <input value={author} disabled={busy} onChange={event => setAuthor(event.currentTarget.value)} /></label>
         <p>
-          <button type="button" disabled={busy || (!changed && latest?.status === "draft")} onClick={() => void save(false)}>Guardar borrador</button>{" "}
+          <button className="accion accion--edicion" type="button" disabled={busy || (!changed && latest?.status === "draft")} onClick={() => void save(false)}>Guardar borrador</button>{" "}
           <button type="button" className="tp-panel__open-btn" disabled={busy || (!changed && latest?.status === "validated")} onClick={() => void save(true)}>{busy ? "Registrando…" : "Validar la tabla"}</button>
         </p>
         {!busy && !changed && latest?.status === "validated" && <p className="mce-note">La tabla está validada tal como se ve. Para registrar otra versión, marca o desmarca alguna correspondencia.</p>}

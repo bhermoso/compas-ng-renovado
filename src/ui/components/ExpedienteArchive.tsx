@@ -68,8 +68,8 @@ function DocumentDateControl({ value, onChange }: { value?: string; onChange: (v
   const parsed = parseDeclaredDate(draft);
   return <span className="ea-date-edit">
     <input aria-label="Fecha del documento" value={draft} onChange={e => setDraft(e.target.value)} placeholder="2019, 2019-05 o 2019-05-12" />
-    <button type="button" className="ea-act" disabled={!parsed} onClick={() => parsed && onChange(parsed.value)}>Guardar</button>
-    {value && <button type="button" className="ea-act" onClick={() => { setDraft(""); onChange(undefined); }}>Quitar</button>}
+    <button type="button" className="ea-act accion accion--edicion" disabled={!parsed} onClick={() => parsed && onChange(parsed.value)}>Guardar</button>
+    {value && <button type="button" className="ea-act accion accion--borrado" onClick={() => { setDraft(""); onChange(undefined); }}>Quitar</button>}
   </span>;
 }
 
@@ -137,8 +137,8 @@ export function ExpedienteArchive(props: Props) {
         {row.file === "none" && <span className="ea-none">Sin archivo</span>}
         {copies.length > 0 && <details><summary>Copias · {copies.length}</summary>
           <ul>{copies.map(copy => <li key={copy.id}>
-            {copy.name}{" "}<button type="button" className="ea-act" onClick={() => void downloadAttachment(copy)}>Descargar</button>
-            {canWrite && props.onDeleteCopy && <button type="button" className="ea-act ea-act--danger" disabled={busy} onClick={() => {
+            {copy.name}{" "}<button type="button" className="ea-act accion accion--consulta" onClick={() => void downloadAttachment(copy)}>Descargar</button>
+            {canWrite && props.onDeleteCopy && <button type="button" className="ea-act ea-act--danger accion accion--borrado" disabled={busy} onClick={() => {
               if (window.confirm(`¿Eliminar la copia «${copy.name}»? Se conservan la ficha y su original.`)) {
                 void run("Eliminando copia…", () => props.onDeleteCopy!(copy.id), "Copia eliminada en Firebase.");
               }
@@ -149,7 +149,7 @@ export function ExpedienteArchive(props: Props) {
       <td className="ea-actions">
         {row.file !== "none" && props.onRead ? <button type="button" className="ea-act ea-act--primary" onClick={() => props.onRead!(d.id)}>Leer</button> : null}
         <DocumentReference documentId={d.id}>Ficha</DocumentReference>
-        {row.file !== "none" && <button type="button" className="ea-act" onClick={() => void download(row)}>Descargar</button>}
+        {row.file !== "none" && <button type="button" className="ea-act accion accion--consulta" onClick={() => void download(row)}>Descargar</button>}
         {link && <a className="ea-act" href={link} target="_blank" rel="noopener noreferrer">Abrir fuente</a>}
         {canWrite && row.file === "none" && <FileButton label="Adjuntar archivo" disabled={busy} onFile={file => void run(`Guardando «${file.name}» en Firebase…`, () => props.onStoreOriginal(d.id, file), `Archivo adjuntado a «${d.title}».`)} />}
         {canWrite && row.active && d.kind === "localiza-salud" && props.onReplaceAssets &&
@@ -158,7 +158,7 @@ export function ExpedienteArchive(props: Props) {
           if (!confirmChange(row, `¿Cargar «${file.name}» como nueva versión de «${d.title}»? La versión actual se conserva hasta que revises la nueva.`)) return;
           void run("Guardando la nueva versión en Firebase…", () => props.onCreateRevision(d.id, file), "Nueva versión guardada; queda pendiente de revisión.");
         }} />}
-        {canWrite && <button type="button" className="ea-act ea-act--danger" disabled={busy} onClick={() => {
+        {canWrite && <button type="button" className="ea-act ea-act--danger accion accion--borrado" disabled={busy} onClick={() => {
           const retained = row.hasLaterVersions ? " Las versiones posteriores se conservan." : "";
           if (!confirmChange(row, `¿Eliminar «${d.title}»${row.file === "stored" ? " y su archivo" : ""} del expediente?${retained} No se puede deshacer.`)) return;
           void run("Eliminando en Firebase…", () => props.onDeleteDocument(d.id), `«${d.title}» eliminado.`);
@@ -203,14 +203,14 @@ export function ExpedienteArchive(props: Props) {
         {retired.length > 0 && <details className="ea-retired"><summary>Archivados o rechazados · {retired.length}</summary>{table(retired)}</details>}
 
         <h3 className="ea-h">Estadística territorial</h3>
-        {snapshots.length === 0 ? <p className="ea-note">No hay ninguna descarga guardada. <button type="button" className="ea-act" onClick={props.onOpenTerritorialStatistics}>Descargar del INE y el IECA</button></p> : <>
+        {snapshots.length === 0 ? <p className="ea-note">No hay ninguna descarga guardada. <button type="button" className="ea-act accion accion--consulta" onClick={props.onOpenTerritorialStatistics}>Descargar del INE y el IECA</button></p> : <>
           <div className="ea-scroll"><table className="ea-table"><thead><tr><th>Descarga</th><th>Contenido</th><th>Acciones</th></tr></thead><tbody>
             {snapshots.map((s, i) => <tr key={s.id}>
                 <th scope="row"><strong>{when(s.retrievedAt)}</strong><small>{i === 0 ? "En uso" : "Anterior: se retira al guardar la próxima"}{s.retrievedBy ? ` · ${s.retrievedBy}` : ""}</small></th>
                 <td className="ea-file">{s.observations.length} valores de {s.sources.length} tablas<small>INE {s.ineCode} · catálogo {s.catalogVersion}</small></td>
                 <td className="ea-actions">
-                  <button type="button" className="ea-act" onClick={props.onOpenTerritorialStatistics}>Ver</button>
-                  <button type="button" className="ea-act" onClick={() => saveBlob(new Blob([provenanceCsv(s)], { type: "text/csv;charset=utf-8" }), `estadistica-territorial-${s.ineCode}-${s.retrievedAt.slice(0, 10)}.csv`)}>Descargar CSV</button>
+                  <button type="button" className="ea-act accion accion--consulta" onClick={props.onOpenTerritorialStatistics}>Ver</button>
+                  <button type="button" className="ea-act accion accion--consulta" onClick={() => saveBlob(new Blob([provenanceCsv(s)], { type: "text/csv;charset=utf-8" }), `estadistica-territorial-${s.ineCode}-${s.retrievedAt.slice(0, 10)}.csv`)}>Descargar CSV</button>
                 </td>
               </tr>)}
           </tbody></table></div>
@@ -222,10 +222,10 @@ export function ExpedienteArchive(props: Props) {
           <div className="ea-scroll"><table className="ea-table"><thead><tr><th>Perfil</th><th>Archivos</th><th>Acciones</th></tr></thead><tbody>
             {profiles.map(p => <tr key={p.id}>
               <th scope="row"><strong>{p.title}</strong><small>{p.id === library?.activeId ? "Vigente" : p.archivedAt ? "Archivada" : "Otra revisión"} · {p.status === "validated" ? "validado" : "en revisión"}{p.period ? ` · ${p.period}` : ""}</small></th>
-              <td className="ea-file">{p.attachmentIds.length ? (library?.attachments ?? []).filter(a => p.attachmentIds.includes(a.id)).map(a => <span key={a.id} className="ea-attachment">{a.name} <button type="button" className="ea-act" onClick={() => void downloadAttachment(a)}>Descargar</button></span>) : <span className="ea-none">Sin archivo</span>}</td>
+              <td className="ea-file">{p.attachmentIds.length ? (library?.attachments ?? []).filter(a => p.attachmentIds.includes(a.id)).map(a => <span key={a.id} className="ea-attachment">{a.name} <button type="button" className="ea-act accion accion--consulta" onClick={() => void downloadAttachment(a)}>Descargar</button></span>) : <span className="ea-none">Sin archivo</span>}</td>
               <td className="ea-actions">
                 <button type="button" className="ea-act" onClick={() => props.onOpenProfile(p.id)}>Gestionar versión</button>
-                {canWrite && props.onDeleteProfile && <button type="button" className="ea-act ea-act--danger" disabled={busy} onClick={() => {
+                {canWrite && props.onDeleteProfile && <button type="button" className="ea-act ea-act--danger accion accion--borrado" disabled={busy} onClick={() => {
                   const consequence = p.id === library?.activeId ? " Es la revisión vigente y cambiará la referencia de la planificación." : "";
                   if (!window.confirm(`¿Eliminar «${p.title}» del expediente?${consequence} Se eliminarán los adjuntos que ninguna otra revisión conserve. No se puede deshacer.`)) return;
                   void run("Eliminando la revisión en Firebase…", () => props.onDeleteProfile!(p.id), "Revisión eliminada.");

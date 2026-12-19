@@ -117,7 +117,7 @@ export function ProfileChoiceMenu({ profile, previous, authorName, busy, onSave 
     {!locked && preselection.size > 0 && <p className="ep-choice__bulk" role="note">
       <strong>Preselección de COMPÁS.</strong> {preselection.size === 1 ? "Una propuesta sin decisión llega marcada" : `${preselection.size} propuestas sin decisión llegan marcadas`}: como en la revisión anterior, si se decidió allí; si no, elegidas. Acéptala tal cual o desmarca y cambia las que quieras; nada queda registrado hasta guardar.
       {" "}<button type="button" className="ep-primary" disabled={busy || !authorName.trim()} onClick={() => void acceptPreselection()}>{busy ? "Guardando en Firebase…" : "Aceptar preselección COMPÁS"}</button>
-      {" "}<button type="button" disabled={busy} onClick={() => setDraft(d => Object.fromEntries(Object.entries(d).filter(([id]) => !preselection.has(id))))}>Quitar la preselección</button>
+      {" "}<button className="accion accion--borrado" type="button" disabled={busy} onClick={() => setDraft(d => Object.fromEntries(Object.entries(d).filter(([id]) => !preselection.has(id))))}>Quitar la preselección</button>
     </p>}
     {!locked && <div className="ep-editor__footer">
       <p>{changes.length ? `${changes.length} ${changes.length === 1 ? "decisión" : "decisiones"} sin guardar.` : "Sin cambios pendientes."} Se registran con tu cuenta y la fecha.</p>

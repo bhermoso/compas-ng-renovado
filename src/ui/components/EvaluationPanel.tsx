@@ -235,8 +235,8 @@ export function EvaluationPanel({ municipalityId, municipalityName, validatedPla
           {p.choice
             ? <span className="panel-note"> · {p.choice.decision === "chosen" ? "Elegida" : "Descartada"} por {p.choice.by} el {esDate(p.choice.at)}</span>
             : !locked && <> <button type="button" onClick={() => decide(p.id, "chosen")}>Elegir</button>
-              <button type="button" onClick={() => decide(p.id, "discarded")}>Descartar</button>
-              <button type="button" onClick={() => edit(d => ({ ...d, proposals: (d.proposals ?? []).filter(x => x.id !== p.id) }))}>Quitar</button></>}
+              <button className="accion accion--borrado" type="button" onClick={() => decide(p.id, "discarded")}>Descartar</button>
+              <button className="accion accion--borrado" type="button" onClick={() => edit(d => ({ ...d, proposals: (d.proposals ?? []).filter(x => x.id !== p.id) }))}>Quitar</button></>}
         </li>)}</ul>}
         {!locked && <div className="evaluation-panel__form">
           <label>Tipo<select value={proposal.kind} onChange={e => setProposal({ ...proposal, kind: e.target.value as EvaluationProposal["kind"] })}>
@@ -253,7 +253,7 @@ export function EvaluationPanel({ municipalityId, municipalityName, validatedPla
         <h4>Informe de Evaluación</h4>
         <p className="panel-note">Pantalla, Word y PDF son el mismo documento. {active.status === "validated" ? "" : "Mientras no se valide, se rotula como borrador."}</p>
         <button type="button" onClick={() => setShowReport(v => !v)}>{showReport ? "Ocultar el informe" : "Ver el informe"}</button>
-        {(["docx", "pdf"] as const).map(format => <button key={format} type="button" disabled={downloading} onClick={() => {
+        {(["docx", "pdf"] as const).map(format => <button className="accion accion--consulta" key={format} type="button" disabled={downloading} onClick={() => {
           setDownloading(true);
           void downloadInitialLocalHealthPlan(report, format).catch(() => setMessage("No se pudo descargar el informe; vuelve a intentarlo.")).finally(() => setDownloading(false));
         }}>Descargar {format === "docx" ? "Word" : "PDF"}</button>)}
@@ -271,7 +271,7 @@ export function EvaluationPanel({ municipalityId, municipalityName, validatedPla
               <table className="evaluation-series"><thead><tr><th>Indicador</th><th>Serie</th><th>Línea base</th><th>Valor final</th><th>Cambio</th><th>Estado</th></tr></thead>
                 <tbody>{evidence.map(e => <tr key={`${e.indicatorCode}-${e.series}`}><td>{e.indicatorCode}</td><td>{e.series}</td>
                   <td>{num(e.baselineValue)} ({e.baselinePeriod})</td><td>{num(e.periodValue)} ({e.period})</td><td>{signed(e.change)}</td><td>{e.status}</td></tr>)}</tbody></table>
-              <button type="button" onClick={() => {
+              <button className="accion accion--consulta" type="button" onClick={() => {
                 const url = URL.createObjectURL(new Blob(["\ufeff" + nextProfileEvidenceCsv(evidence)], { type: "text/csv;charset=utf-8" }));
                 const link = document.createElement("a"); link.href = url; link.download = `evidencia-evaluacion-${municipalityId}.csv`;
                 document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -286,7 +286,7 @@ export function EvaluationPanel({ municipalityId, municipalityName, validatedPla
           ? <><p>Antes de validar falta:</p><ul>{problems.map((p, k) => <li key={k}>{p.message}</li>)}</ul></>
           : <p>No falta nada. La validación la hace una persona y queda registrada con su nombre y la fecha.</p>}
         {!person.trim() && <p className="panel-note">Escribe arriba quién valida.</p>}
-        <button type="button" disabled={problems.length > 0 || !person.trim()} onClick={() => {
+        <button className="accion accion--decision" type="button" disabled={problems.length > 0 || !person.trim()} onClick={() => {
           const result = validateRound(active, comparisons, person, new Date().toISOString(), questions, planIndicators);
           if (result.ok) { save(result.round); setMessage(""); } else setMessage(result.message);
         }}>Validar la evaluación</button>

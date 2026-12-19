@@ -133,9 +133,9 @@ export function TerritorialStatisticsPanel({ municipalityId, municipalityName, i
         <label>Código INE del municipio
           <input value={code} onChange={e => setCode(e.target.value)} inputMode="numeric" maxLength={5} disabled={busy} placeholder="18011"/>
         </label>
-        <button type="button" className="ep-primary" disabled={busy || !/^\d{5}$/.test(code.trim())} onClick={() => void run()}>Descargar indicadores</button>
-        {fresh && onSave && <button type="button" className="ep-primary" disabled={busy || !canSave} onClick={() => void save()}>{saved.length ? 'Guardar y sustituir la anterior' : 'Guardar en el expediente'}</button>}
-        {fresh && <button type="button" disabled={busy} onClick={() => { setFresh(undefined); setMessage(''); }}>Descartar descarga</button>}
+        <button type="button" className="ep-primary accion accion--consulta" disabled={busy || !/^\d{5}$/.test(code.trim())} onClick={() => void run()}>Descargar indicadores</button>
+        {fresh && onSave && <button type="button" className="ep-primary accion accion--edicion" disabled={busy || !canSave} onClick={() => void save()}>{saved.length ? 'Guardar y sustituir la anterior' : 'Guardar en el expediente'}</button>}
+        {fresh && <button className="accion accion--borrado" type="button" disabled={busy} onClick={() => { setFresh(undefined); setMessage(''); }}>Descartar descarga</button>}
       </div>
       {fresh && consolidated && consolidated.carried.length > 0 && <p className="ep-help" role="status">Al guardar se conservan {consolidated.carried.length} {consolidated.carried.length === 1 ? 'fuente que hoy no ha respondido' : 'fuentes que hoy no han respondido'}, con los datos y la fecha de la descarga anterior: {consolidated.carried.map(c => `${c.title} (${c.retrievedAt.slice(0, 10).split('-').reverse().join('/')})`).join('; ')}.</p>}
       {fresh && loss && <p className="tsp-save-warning" role="alert">{loss}</p>}

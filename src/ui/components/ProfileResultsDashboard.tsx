@@ -204,7 +204,7 @@ export function ProfileResultsDashboard({ profile, municipalityName, onAddResult
                 <div className="epd-trace__print-indicators"><h4>Indicadores vinculados</h4>
                   {linkedResults.length?<ul>{linkedResults.map(r=><li key={r.id}><strong>{r.title}</strong><span>{r.value}{displayUnit(r.unit)} · {r.period}</span><small>{[r.source,r.page].filter(Boolean).join(" · ")}</small></li>)}</ul>:<p className="epd-trace__missing">No consta relación explícita con un indicador identificado.</p>}
                 </div>
-                <div><h4>Conclusión documental</h4>{c.body.map((p,i)=><p key={i}>{p}</p>)}{onOpenReader&&<button type="button" onClick={()=>onOpenReader(`epr-${c.id}`)}>Consultar {c.id} en el documento</button>}</div>
+                <div><h4>Conclusión documental</h4>{c.body.map((p,i)=><p key={i}>{p}</p>)}{onOpenReader&&<button className="accion accion--consulta" type="button" onClick={()=>onOpenReader(`epr-${c.id}`)}>Consultar {c.id} en el documento</button>}</div>
                 <div><h4>Recomendaciones relacionadas</h4>
                   {direct.length?<ul>{direct.map(r=><li key={r.id}><strong>{r.id} · {r.type??"Sin tipo declarado"}</strong><span>{r.text}</span></li>)}</ul>:<p className="epd-trace__missing">No consta recomendación vinculada expresamente.</p>}
                 </div>

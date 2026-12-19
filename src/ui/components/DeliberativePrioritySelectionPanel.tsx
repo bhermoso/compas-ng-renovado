@@ -240,7 +240,7 @@ export function DeliberativePrioritySelectionPanel({
             {violations.map((violation) => <li key={violation}>{violation}</li>)}
           </ul>
         )}
-        <button type="submit" className="tp-panel__open-btn">
+        <button type="submit" className="tp-panel__open-btn accion accion--decision">
           {selection == null || isStale || legacyDecision ? "Registrar la decisión del Grupo Motor" : "Actualizar la decisión"}
         </button>
       </form>

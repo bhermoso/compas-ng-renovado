@@ -108,7 +108,7 @@ export function AssetCandidatesPanel({ municipalityId, candidates, documents, lo
                 return declareMatch(candidate, record ?? { atomId: "", nombre: "" }, author);
               })}>Declarar coincidencia</button>{" "}
               <label>Motivo <input value={reason[candidate.id] ?? ""} onChange={event => setReason({ ...reason, [candidate.id]: event.currentTarget.value })} /></label>{" "}
-              <button type="button" disabled={!reason[candidate.id]?.trim()} onClick={() => act(() => discardCandidate(candidate, reason[candidate.id] ?? "", author))}>Descartar</button>
+              <button className="accion accion--borrado" type="button" disabled={!reason[candidate.id]?.trim()} onClick={() => act(() => discardCandidate(candidate, reason[candidate.id] ?? "", author))}>Descartar</button>
             </div>
             : <button type="button" onClick={() => act(() => reopenCandidate(candidate, author))}>Volver a pendiente</button>)}
         </li>;

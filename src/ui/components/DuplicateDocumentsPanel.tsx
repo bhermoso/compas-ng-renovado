@@ -56,7 +56,7 @@ export function DuplicateDocumentsPanel({ groups, kindLabels = [], atomCountByDo
                     ) : (
                       <span className="duplicate-documents__actions">
                         {!lockedInGroup && <button type="button" className="duplicate-documents__secondary" onClick={() => setKeepOverride((prev) => ({ ...prev, [groupKey]: d.id }))}>Conservar esta</button>}
-                        <button type="button" onClick={() => onRetire(d.id, keepId)}>Retirar copia</button>
+                        <button className="accion accion--borrado" type="button" onClick={() => onRetire(d.id, keepId)}>Retirar copia</button>
                       </span>
                     )}
                   </li>

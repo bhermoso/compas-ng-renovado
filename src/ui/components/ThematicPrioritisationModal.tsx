@@ -265,7 +265,7 @@ export function ThematicPrioritisationModal({
           </button>
           <button
             type="button"
-            className="tp-modal__btn-save"
+            className="tp-modal__btn-save accion accion--edicion"
             onClick={onSave}
             disabled={!hasChanges}
           >

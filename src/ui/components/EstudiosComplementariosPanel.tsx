@@ -133,7 +133,7 @@ function StudyRow({
           {loaded && onDelete && (
             <button
               type="button"
-              className="ec-study-row__delete"
+              className="ec-study-row__delete accion accion--borrado"
               onClick={() => {
                 if (window.confirm(`¿Eliminar ${name}?\nSe borrarán también sus evidencias derivadas.`)) {
                   onDelete();

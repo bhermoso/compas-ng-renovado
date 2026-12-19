@@ -95,7 +95,7 @@ export function CycleConciliationPanel({ repository, onAdd, onRemove }: CycleCon
                 {c.note !== undefined && <p>Nota: {c.note}</p>}
               </div>
               <div className="doc-repo__actions">
-                <button type="button" onClick={() => onRemove(c.id)}>
+                <button className="accion accion--borrado" type="button" onClick={() => onRemove(c.id)}>
                   Retirar
                 </button>
               </div>
@@ -147,7 +147,7 @@ export function CycleConciliationPanel({ repository, onAdd, onRemove }: CycleCon
         Nota del equipo técnico (opcional)
         <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} />
       </label>
-      <button type="button" onClick={submit} disabled={!canAdd}>
+      <button className="accion accion--decision" type="button" onClick={submit} disabled={!canAdd}>
         Registrar conciliación
       </button>
     </section>

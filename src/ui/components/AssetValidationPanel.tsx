@@ -94,7 +94,7 @@ export function AssetValidationPanel({ repository, resources = [], onAdd, onRemo
                 {v.note !== undefined && <p>Nota: {v.note}</p>}
               </div>
               <div className="doc-repo__actions">
-                <button type="button" onClick={() => onRemove(v.id)}>
+                <button className="accion accion--borrado" type="button" onClick={() => onRemove(v.id)}>
                   Retirar
                 </button>
               </div>

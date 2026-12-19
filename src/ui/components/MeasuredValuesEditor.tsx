@@ -18,7 +18,7 @@ function Row({ value, periodLabel, onCommit, onRemove }: {
     <td><input aria-label="Intervalo: límite inferior" inputMode="decimal" value={row.low} onChange={set("low")} onBlur={commit} />
       {" – "}
       <input aria-label="Intervalo: límite superior" inputMode="decimal" value={row.high} onChange={set("high")} onBlur={commit} /></td>
-    <td><button type="button" onClick={onRemove}>Quitar</button></td>
+    <td><button className="accion accion--borrado" type="button" onClick={onRemove}>Quitar</button></td>
   </tr>
   <tr className="measured-values__sample"><td colSpan={7}>
     <details open={row.sample !== ""}>

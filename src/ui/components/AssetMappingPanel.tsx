@@ -75,13 +75,13 @@ export function AssetMappingPanel({ workspace, decisionCurrent, authorName, onRe
             <label>Nombre <input value={r.name} onChange={e => { const name=e.currentTarget.value; setIdentified(prev => prev.map((v,j) => i===j?{...v,name}:v)); }} /></label>
             <label>Descripción <input value={r.description ?? ""} onChange={e => { const description=e.currentTarget.value; setIdentified(prev => prev.map((v,j) => i===j?{...v,description}:v)); }} /></label>
             <label>Localizador <input value={r.locator ?? ""} onChange={e => { const locator=e.currentTarget.value; setIdentified(prev => prev.map((v,j) => i===j?{...v,locator}:v)); }} /></label>
-            <button type="button" onClick={() => setIdentified(prev => prev.filter((_,j) => i!==j))}>Quitar fila</button>
+            <button className="accion accion--borrado" type="button" onClick={() => setIdentified(prev => prev.filter((_,j) => i!==j))}>Quitar fila</button>
           </div>)}
           <button type="button" onClick={() => setIdentified(prev => [...prev,{name:"",locator:""}])}>Añadir candidato</button>
         </fieldset>
         <label>Resultado y observaciones de la sesión <textarea rows={3} value={note} onChange={e => setNote(e.currentTarget.value)} /></label>
         <p className="panel-note">No incluyas datos personales de participantes. Documenta el alcance, la participación y las limitaciones cuando proceda.</p>
-        <button type="button" className="tp-panel__open-btn" onClick={save}>Registrar mapeo</button>
+        <button type="button" className="tp-panel__open-btn accion accion--edicion" onClick={save}>Registrar mapeo</button>
         {message && <p role="status">{message}</p>}
       </details>}
     <h4>Historial de mapeos ({history.length})</h4>

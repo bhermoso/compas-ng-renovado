@@ -252,7 +252,7 @@ export function ProfileReader({ structure: stored, pdf, title, statusLabel, disc
               <span className="ep-sr-only">Buscar en el perfil</span>
               <input type="search" placeholder="Buscar en el perfil" value={query} onChange={(e) => setQuery(e.target.value)} />
             </label>
-            {onExport && <button type="button" className="ep-primary" onClick={onExport}>Exportar Perfil a PDF</button>}
+            {onExport && <button type="button" className="ep-primary accion accion--consulta" onClick={onExport}>Exportar Perfil a PDF</button>}
           </>
         )}
       </div>

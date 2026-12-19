@@ -46,7 +46,7 @@ export function ActionPlanProposalPanel({ presentation, profile, onOpenProcess }
           })}
         </ul>
       )}
-      <button type="button" className="secondary-button" onClick={onOpenProcess}>Ver la presentación en Proceso</button>
+      <button type="button" className="secondary-button accion accion--consulta" onClick={onOpenProcess}>Ver la presentación en Proceso</button>
     </details>
   );
 }

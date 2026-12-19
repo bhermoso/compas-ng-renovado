@@ -557,3 +557,21 @@ la franja de sus secciones desplegables, en sus rótulos en versalitas y en el r
 portada («03 · Priorizar», «PLS · Compilar»). Las secuencias de color de Diagnóstico y Perfil, que
 recorren el ciclo, se conservan. El catálogo de acciones-tipo usa el mismo lenguaje: cifra grande,
 rótulo en versalitas y franja de color de cada entorno.
+
+## 17. Botones por tipo de acción — 2026-12-19
+
+Decisión del responsable: distinguir a simple vista los botones que deciden o borran de los que
+solo consultan. Cada botón de acción lleva uno de tres tipos (`src/ui/actionKinds.css`):
+
+- **Consulta** (Ver, Abrir, Descargar, Consultar, Exportar, Imprimir): botón secundario del §2,
+  blanco con filete izquierdo azul.
+- **Decisión** (Validar, Aceptar, Confirmar, Restaurar, y registrar una validación, una aprobación
+  o la decisión del Grupo Motor): azul institucional con texto blanco.
+- **Borrado** (Eliminar, Quitar, Retirar, Descartar): blanco con texto y borde rojos, sin filete;
+  va al final de su grupo y separado de las demás acciones.
+
+Guardar, registrar o generar un dato (un documento, un extracto, un enlace) no es una decisión
+institucional: lleva el tipo **edición**, con el mismo aspecto que la consulta. Todos los botones con
+tipo comparten forma (esquinas rectas, mismo relleno y cuerpo de letra); solo la decisión y el
+borrado cambian de color. Una prueba (`tests/action-kinds.test.ts`) comprueba que todo botón que empieza
+por uno de esos verbos lleva su tipo.

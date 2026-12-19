@@ -68,7 +68,7 @@ export function DocumentReader({ workspace, document: doc, healthReport, onClose
         <button type="button" aria-pressed={mode === "sections"} onClick={() => setMode("sections")}>Por apartados</button>
       </div>}
       <div className="doc-reader__actions">
-        {file && <button type="button" onClick={download}>Descargar</button>}
+        {file && <button className="accion accion--consulta" type="button" onClick={download}>Descargar</button>}
         <DocumentRecordButton documentId={doc.id} before={onClose}>Ficha</DocumentRecordButton>
         <button type="button" ref={closeRef} onClick={onClose}>Cerrar</button>
       </div>

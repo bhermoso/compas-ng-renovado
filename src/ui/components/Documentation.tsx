@@ -109,7 +109,7 @@ export function DocumentationProvider({ workspace, children, canWrite = false, o
   const indexGroups = organizeMunicipalDocuments(indexDocs).filter(section => section.documents.length > 0 && (!sectionFilter || section.id === sectionFilter));
   return <DocumentOriginalManagementContext.Provider value={{ municipalityId: workspace.municipality.identity.id, originals: workspace.documentOriginals ?? [], derivatives: workspace.documentDerivedFiles ?? [], storeDerivative: canWrite ? onStoreDerivative : undefined, storeOriginal: canWrite ? onStoreOriginal : undefined, createRevision: canWrite ? onCreateRevision : undefined, archiveDocument: canWrite ? onArchiveDocument : undefined, deleteDocument: canWrite ? onDeleteDocument : undefined }}><DocumentationContext.Provider value={open}>
     {children}
-    <button type="button" className="documentation-launcher" onClick={() => open(null)}>
+    <button type="button" className="documentation-launcher accion accion--consulta" onClick={() => open(null)}>
       <span>Consultar documentación</span><span className="documentation-launcher__count">{documents.length}</span>
     </button>
     <dialog ref={dialog} className="documentation-dialog docp" aria-labelledby="documentation-title">
@@ -125,8 +125,8 @@ export function DocumentationProvider({ workspace, children, canWrite = false, o
       <div className={selected ? 'docp__body docp__body--detail' : 'docp__body'}>
         <nav className="docp__index" aria-label="Índice documental del expediente">
           <label className="docp__search">Buscar por título, archivo, procedencia, tipo o fecha<input type="search" value={query} onChange={e => setQuery(e.target.value)} /></label>
-          {reference?.kinds?.length ? <p className="docp__filter" role="status">{matches.length} documentos de esta categoría, incluidos los archivados. <button type="button" onClick={() => open(null)}>Ver todo el expediente</button></p> : null}
-          {sectionFilter && <p className="docp__filter" role="status">Mostrando una sola función documental. <button type="button" onClick={() => setSectionFilter(null)}>Ver todo el índice</button></p>}
+          {reference?.kinds?.length ? <p className="docp__filter" role="status">{matches.length} documentos de esta categoría, incluidos los archivados. <button className="accion accion--consulta" type="button" onClick={() => open(null)}>Ver todo el expediente</button></p> : null}
+          {sectionFilter && <p className="docp__filter" role="status">Mostrando una sola función documental. <button className="accion accion--consulta" type="button" onClick={() => setSectionFilter(null)}>Ver todo el índice</button></p>}
           {indexGroups.map(section => <section key={section.id} className="docp__group">
             <h3>{section.label}</h3>
             <ul>{section.documents.map(d => <li key={d.id} className={d.id === selected?.id ? 'docp__item docp__item--current' : 'docp__item'}>
@@ -198,7 +198,7 @@ export function DocumentationProvider({ workspace, children, canWrite = false, o
               try { setOperationMessage('Archivando en Firebase…'); await onArchiveDocument(selected.id); setOperationMessage('Documento archivado.'); }
               catch(error) { setOperationMessage((error as Error).message); }
             }}>Archivar</button>}
-            <button type="button" onClick={async()=>{
+            <button className="accion accion--borrado" type="button" onClick={async()=>{
               const copies = (workspace.documentDerivedFiles ?? []).filter(file => file.derivedFromDocumentId === selected.id).length;
               if(!onDeleteDocument || !window.confirm(`¿Eliminar «${selected.title}» de Firebase y del navegador? Original compartido: ${original ? 'sí' : 'no'}. Derivados: ${copies}. Evidencias vinculadas: ${dependencyCount}. Las evidencias respaldadas por otra ficha se conservarán cuando corresponda. Los perfiles pueden requerir revisión.`)) return;
               try {setOperationMessage('Eliminando en Firebase…'); const deleted=await onDeleteDocument(selected.id); if(deleted) {setReference(null); setOperationMessage('Documento eliminado.');} else setOperationMessage('No se ha confirmado la eliminación en Firebase.');}

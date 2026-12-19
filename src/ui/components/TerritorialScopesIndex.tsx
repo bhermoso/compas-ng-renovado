@@ -64,7 +64,7 @@ export function TerritorialScopesIndex({ scopes, activeId, onSelect }: {
       <div className="tsi__side">
         <p className="tsi__caption">{GRANADA_METROPOLITANO_DISTRICT}</p>
         <p className="tsi__info">{active ? <><strong>{active.name}</strong> · {active.detail}</> : "Elige un municipio en el mapa."}</p>
-        <p><button type="button" className="tsi__open" onClick={() => setOpen(true)}>Ver el mapa con todos los municipios</button></p>
+        <p><button type="button" className="tsi__open accion accion--consulta" onClick={() => setOpen(true)}>Ver el mapa con todos los municipios</button></p>
         {others.length > 0 && <p className="tsi__others">{others.map(s =>
           <button key={s.id} type="button" className={`tsi__scope${s.id === activeId ? " is-active" : ""}`} onClick={() => onSelect(s.id)}>{s.name}</button>)}</p>}
       </div>

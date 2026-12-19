@@ -7,6 +7,19 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-19 · Botones por tipo de acción (VISUAL-CONTRACT §17)
+
+**Decisión del responsable (19/12/2026):** distinguir a simple vista los botones que deciden o borran de los que consultan (punto 5 del plan del 15/12, primera parte).
+
+**Hechos (código):**
+- 181 botones de la interfaz llevan uno de cuatro tipos (`src/ui/actionKinds.css`): consulta 79 (Ver, Abrir, Descargar, Consultar, Exportar, Imprimir), edición 34 (Guardar, Registrar o Generar un dato), decisión 22 (Validar, Aceptar, Confirmar, Restaurar, y registrar una validación, una aprobación o la decisión del Grupo Motor) y borrado 46 (Eliminar, Quitar, Retirar, Descartar).
+- Consulta y edición: botón secundario del §2. Decisión: azul institucional. Borrado: texto y borde rojos, al final de su grupo y separado.
+- `tests/action-kinds.test.ts` comprueba que todo botón que empieza por esos verbos lleva su tipo.
+
+**Comprobado:** aspecto en una muestra con los estilos compilados de la aplicación y las clases reales de cinco componentes. **No verificado:** las pantallas de un expediente real; el orden «al final del grupo» solo actúa donde los botones están en una fila flexible.
+
+**Pendiente:** la segunda parte del punto 5, explicar dentro de la aplicación los términos propios de COMPÁS.
+
 ## 2026-12-19 · Atarfe al día; «elige» incluye todo; la tabla de correspondencias la declara COMPÁS
 
 **Decisiones del responsable (19/12/2026):** validar el Perfil 0.14.0 de Atarfe y volver a registrar sobre él la decisión del Grupo Motor del 26/11; añadir a la propuesta de Plan y a «Atarfe elige» objetivos e indicadores de mapeo y recomendación de activos; «Municipio elige siempre incluye todo»; la tabla de correspondencias la declara COMPÁS, razonada y con diccionario, se aplica directamente y es pertinente con revisión nueva, sin decisión del Grupo Motor y al preparar «elige».
