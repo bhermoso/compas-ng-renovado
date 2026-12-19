@@ -7,6 +7,23 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-19 · Atarfe al día; «elige» incluye todo; la tabla de correspondencias la declara COMPÁS
+
+**Decisiones del responsable (19/12/2026):** validar el Perfil 0.14.0 de Atarfe y volver a registrar sobre él la decisión del Grupo Motor del 26/11; añadir a la propuesta de Plan y a «Atarfe elige» objetivos e indicadores de mapeo y recomendación de activos; «Municipio elige siempre incluye todo»; la tabla de correspondencias la declara COMPÁS, razonada y con diccionario, se aplica directamente y es pertinente con revisión nueva, sin decisión del Grupo Motor y al preparar «elige».
+
+**Hechos (expediente de Atarfe, en la web, con la cuenta del responsable):**
+- Perfil 0.14.0 validado técnicamente el 19/12/2026.
+- Decisión del Grupo Motor del 26/11/2026 registrada de nuevo sobre la 0.14.0: modalidad soberana, línea Bienestar emocional y salud mental, misma motivación literal (cita la revisión 0.10.0 sobre la que se decidió).
+- Borrador del Plan: se incluyen BEM-OG4 (EPVSA OE 1.7), BEM-OE4.1 (ESCA LA 2.1.2, mapa de activos; indicador EPVSA P04.I2) y BEM-OE4.2 (ESCA LA 2.2.3, recomendación de activos; indicador EPVSA 1.7.1.a). Marco de evaluación completado con la preselección de COMPÁS. Plan sin validar: su aprobación queda para 2027, con modalidad por decidir (Grupo Motor o tras «Atarfe elige»).
+- La aprobación del Perfil por el Grupo Motor sigue registrada sobre la 0.12.0.
+
+**Hechos (código y contratos):**
+- `municipalChoiceCompleteOffer`: «elige» ofrece siempre todo el catálogo; con priorización vigente del Grupo Motor no exige la aprobación del Perfil.
+- `compasCorrespondence.ts`: diccionario 1.0.0 por objetivo del catálogo y tablas razonadas (`DECLARED_CORRESPONDENCES`; primera: Atarfe 0.14.0, R1, R2, R3, R4, R6 y R8 con motivo; R5 y R7 sin línea, con motivo). Se aplica directamente en Priorización, en el asistente de Inicio, en «elige» y en las páginas de reunión; una tabla del responsable para la misma revisión prevalece. El panel muestra autoría, motivos y discrepancias.
+- CONTRACT-ACTION-PLAN-CATALOG: §15 (oferta completa), §15 bis, §19 (1 y 2 sustituidos) y §22 nuevo. CLAUDE.md alineado.
+
+**Pendiente:** tablas razonadas para Zagra (revisión 0.11.0) y el resto de expedientes con Perfil; hasta entonces se aplica el diccionario.
+
 ## 2026-12-18 · Perfil compacto y Perfil infográfico; tab del Informe más directo
 
 **Decisión del responsable:** «un perfil compacto, y uno infográfico. Profesional, currado, de concurso»; el tab del Informe, menos textual y conectado.

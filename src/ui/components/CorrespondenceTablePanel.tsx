@@ -19,7 +19,9 @@ const day = (iso: string) => new Date(iso).toLocaleDateString("es-ES");
 /** Último guardado, para mantener la confirmación cuando el expediente vuelve a montar la tabla. */
 let lastSaved: { key: string; message: string; at: number } | undefined;
 
-export function CorrespondenceTablePanel({ municipalityId, profileId, profileValidated, recommendations, lines, latest, authorName, onSave, assets = [] }: {
+export function CorrespondenceTablePanel({ municipalityId, profileId, profileValidated, recommendations, lines, latest, authorName, onSave, assets = [], compasNote }: {
+  /** Tabla declarada por COMPÁS (§22): motivo de cada fila y discrepancias entre la razonada y el diccionario. */
+  compasNote?: { method: "razonada" | "diccionario"; reasons: ReadonlyMap<string, string>; discrepancies: readonly string[]; omitted?: Readonly<Record<string, string>> };
   /** Activos validados del expediente, que se muestran junto a cada línea (§19). */
   assets?: readonly ProposalAsset[];
   municipalityId: string;
@@ -82,7 +84,13 @@ export function CorrespondenceTablePanel({ municipalityId, profileId, profileVal
   }
 
   return <div className="mce-correspondence">
-    <p>Relaciona cada recomendación del Perfil vigente con las líneas del catálogo que justifica y, si procede, con sus objetivos específicos. Una línea sin objetivos marcados entra en la propuesta solo como línea. Una recomendación sin ninguna línea marcada no se relaciona con el catálogo. La tabla validada sirve de partida a la priorización COMPÁS, a los objetivos de las líneas adoptadas y a la consulta «elige».</p>
+    <p>COMPÁS declara la tabla para cada revisión del Perfil: relaciona cada recomendación con las líneas del catálogo que justifica y, si procede, con sus objetivos específicos, y se aplica directamente. Puedes corregirla marcando o desmarcando y validando: tu tabla sustituye a la de COMPÁS para esta revisión. Sirve de partida a la priorización COMPÁS, a los objetivos de las líneas adoptadas y a la consulta «elige».</p>
+    {compasNote && latest?.recordedBy.startsWith("COMPÁS") && <details className="mce-help" open>
+      <summary>{compasNote.method === "razonada" ? "Declarada por COMPÁS, razonada recomendación por recomendación y comprobada con el diccionario" : "Declarada por COMPÁS con el diccionario versionado"}</summary>
+      <ul>{[...compasNote.reasons].map(([k, v]) => <li key={k}><b>{k.replace("·", " → ")}</b>: {v}</li>)}</ul>
+      {compasNote.omitted && Object.keys(compasNote.omitted).length > 0 && <><p><b>Sin línea</b></p><ul>{Object.entries(compasNote.omitted).map(([id, why]) => <li key={id}><b>{id}</b>: {why}</li>)}</ul></>}
+      {compasNote.discrepancies.length > 0 && <><p><b>Diferencias entre la razonada y el diccionario</b> (se aplica la razonada)</p><ul>{compasNote.discrepancies.map(d => <li key={d}>{d}</li>)}</ul></>}
+    </details>}
     <p role="status">{latest
       ? latest.status === "validated"
         ? `Tabla vigente validada por ${latest.validatedBy} el ${day(latest.validatedAt ?? latest.recordedAt)}.`

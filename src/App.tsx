@@ -38,6 +38,7 @@ import { CompasCover, HomePortada, WorkspaceDisclosure } from "./ui/components/H
 import { EscaSupportPanel } from "./ui/components/EscaSupportPanel";
 import { ExpedienteArchive } from "./ui/components/ExpedienteArchive";
 import { DocumentReader } from "./ui/components/DocumentReader";
+import { compasCorrespondence, effectiveCorrespondences } from "./application/action-plan/compasCorrespondence";
 import { NavigationReturn } from "./ui/components/NavigationReturn";
 import { ObjectLinkContext, type ObjectTarget } from "./ui/navigation/objectLinks";
 import { institutionalHealthReportTitle } from "./application/health-profile";
@@ -88,7 +89,7 @@ import { CompasAssistantPanel } from "./ui/components/CompasAssistantPanel";
 import { choicesByTarget } from "./application/health-profile/profileChoices";
 import { CompasPrioritisationPanel } from "./ui/components/CompasPrioritisationPanel";
 import { MunicipalChoicePanel, MunicipalChoiceSpace } from "./ui/components/MunicipalChoice";
-import { currentProfileApproval, currentMunicipalChoice, municipalChoiceBlockedReason, municipalChoiceIsCurrent, municipalChoiceLine, municipalChoiceOffer, municipalChoiceProfile, type GroupMotorProfileApproval, type MunicipalChoiceConsultation } from "./application/action-plan/municipalChoice";
+import { currentProfileApproval, currentMunicipalChoice, municipalChoiceBlockedReason, municipalChoiceIsCurrent, municipalChoiceLine, municipalChoiceCompleteOffer, municipalChoiceProfile, type GroupMotorProfileApproval, type MunicipalChoiceConsultation } from "./application/action-plan/municipalChoice";
 import { GroupMotorProfileApprovalPanel } from "./ui/components/GroupMotorProfileApprovalPanel";
 import { AppVersionLabel, AppVersionNotice } from "./ui/components/AppVersionNotice";
 import { PlanConsultationPreview, type PlanConsultationTarget } from "./ui/components/PlanConsultationPreview";
@@ -1343,8 +1344,9 @@ export default function App() {
   const choiceApproval = currentProfileApproval(workspace.groupMotorProfileApprovals, choiceExternalProfile?.id);
   // Zagra elige abre todo el catálogo (incluidas las líneas no priorizadas); la propuesta técnica de ocho objetivos sigue independiente.
   const zagraOffer = consultationMunicipalityId === "zagra" ? zagraCompleteChoiceOffer(choiceCatalog, choiceApproval) : undefined;
+  // «<Municipio> elige» incluye siempre todo el catálogo (19/12/2026).
   const choiceOffer = zagraOffer ? zagraOffer
-    : choiceStale ? undefined : municipalChoiceOffer(choiceCatalog, consultationModules, consultationPriorityId, choiceApproval);
+    : choiceStale ? undefined : municipalChoiceCompleteOffer(choiceCatalog, consultationPriorityId, choiceApproval);
   // Tabla de correspondencias recomendación → línea (§15 bis): la declara y valida una persona; COMPÁS solo la aplica.
   const choiceCatalogLines = useMemo(() => choiceCatalog.map(municipalChoiceLine), [choiceCatalog]);
   // Priorización COMPÁS (12/12/2026): sin decisión vigente del Grupo Motor, la tabla validada aplicada a
@@ -1361,9 +1363,11 @@ export default function App() {
     runtime.workspace.repository.assetValidations, runtime.workspace.repository.assetParticipationChecks,
   ).records.filter((r) => r.estado === "validado")
     .map((r) => ({ nombre: r.nombre, tematicas: r.tematicas, descripcion: r.descripcion, poblacionDestinataria: r.poblacionDestinataria }));
-  const correspondenceLatest = latestCorrespondence(workspace.recommendationLineCorrespondences, consultationMunicipalityId, choiceExternalProfile?.id);
-  // La tabla la declara y valida el responsable; sin ella COMPÁS no preselecciona (13/12/2026).
-  const correspondenceApplied = appliedCorrespondence(workspace.recommendationLineCorrespondences, consultationMunicipalityId, choiceExternalProfile?.id);
+  // La tabla la declara COMPÁS cuando la revisión no tiene otra; la del responsable la corrige (19/12/2026, §22).
+  const effectiveTables = effectiveCorrespondences(workspace.recommendationLineCorrespondences, consultationMunicipalityId, choiceExternalProfile);
+  const compasTable = compasCorrespondence(consultationMunicipalityId, choiceExternalProfile, choiceCatalogLines);
+  const correspondenceLatest = latestCorrespondence(effectiveTables, consultationMunicipalityId, choiceExternalProfile?.id);
+  const correspondenceApplied = appliedCorrespondence(effectiveTables, consultationMunicipalityId, choiceExternalProfile?.id);
   const choiceProposal = !zagraOffer && choiceOffer && correspondenceApplied
     ? proposedMarks(choiceOffer.lines, correspondenceApplied, (choiceProfile?.recommendations ?? []).map(r => r.id))
     : undefined;
@@ -4354,6 +4358,7 @@ export default function App() {
               lines={choiceCatalogLines}
               assets={proposalAssets}
               {...(correspondenceLatest ? { latest: correspondenceLatest } : {})}
+              {...(compasTable ? { compasNote: compasTable } : {})}
               authorName={actorName()}
               {...(canWriteConsultations ? { onSave: (table: RecommendationLineCorrespondence) => { setAssistantNotice({ municipalityId: consultationMunicipalityId, text: table.status === "validated" ? `Tabla de correspondencias validada por ${table.validatedBy ?? table.recordedBy}.` : "Borrador de la tabla de correspondencias guardado." }); setWorkspace((prev) => ({
                 ...prev,
@@ -4952,6 +4957,7 @@ export default function App() {
                   lines={choiceCatalogLines}
                   assets={proposalAssets}
                   {...(correspondenceLatest ? { latest: correspondenceLatest } : {})}
+                  {...(compasTable ? { compasNote: compasTable } : {})}
                   authorName={remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || ""}
                   {...(canWriteConsultations ? { onSave: (table: RecommendationLineCorrespondence) => setWorkspace((prev) => ({
                     ...prev,
@@ -5158,6 +5164,7 @@ export default function App() {
                     lines={choiceCatalogLines}
                     assets={proposalAssets}
                     {...(correspondenceLatest ? { latest: correspondenceLatest } : {})}
+                    {...(compasTable ? { compasNote: compasTable } : {})}
                     authorName={remoteClient.auth.currentUser?.displayName || remoteClient.auth.currentUser?.email || ""}
                     {...(canWriteConsultations ? { onSave: (table: RecommendationLineCorrespondence) => setWorkspace((prev) => ({
                       ...prev,

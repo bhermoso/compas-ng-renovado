@@ -13,6 +13,8 @@ import { proposeUnaddressedNeeds } from "./correspondenceProposal";
 const GENERATED_NEED = /^El Perfil vigente formula la recomendación R\d+\. (La priorización COMPÁS aceptada el|El Grupo Motor, en su decisión del) [\d/]+,? adoptó .+(no está entre ellas|con ninguna línea del catálogo)\.$/;
 import type { MunicipalChoiceLine } from "./municipalChoice";
 import { appliedCorrespondence, latestCorrespondence } from "./recommendationLineCorrespondence";
+import { effectiveCorrespondences } from "./compasCorrespondence";
+import { activeExternalProfile } from "../health-profile/selectExternalProfile";
 
 /**
  * Asistente de propuestas de COMPÁS (decisión del responsable, 12/12/2026;
@@ -69,9 +71,12 @@ export function runCompasAutopilot(ctx: AutopilotContext): AutopilotResult {
   }
 
   // 1. Tabla de correspondencias: la declara y valida el responsable en Priorización (13/12/2026).
-  const table = appliedCorrespondence(ws.recommendationLineCorrespondences, ctx.municipalityId, ctx.profileId);
+  // La declara COMPÁS si la revisión no tiene otra (19/12/2026, §22).
+  const profileForTable = activeExternalProfile(ws);
+  const tables = profileForTable?.id === ctx.profileId ? effectiveCorrespondences(ws.recommendationLineCorrespondences, ctx.municipalityId, profileForTable) : ws.recommendationLineCorrespondences;
+  const table = appliedCorrespondence(tables, ctx.municipalityId, ctx.profileId);
   if (table?.status !== "validated") {
-    const draft = latestCorrespondence(ws.recommendationLineCorrespondences, ctx.municipalityId, ctx.profileId);
+    const draft = latestCorrespondence(tables, ctx.municipalityId, ctx.profileId);
     steps.push({ id: "tabla", label: "Tabla de correspondencias", done: false, blocked: draft
       ? "La tabla de correspondencias de este Perfil está en borrador: revísala y valídala."
       : "Falta la tabla de correspondencias: declárala y valídala, recomendación por recomendación.", resolve: "tabla" });

@@ -192,11 +192,26 @@ export function municipalChoiceOffer(
   };
 }
 
+/**
+ * «<Municipio> elige» incluye siempre todo el catálogo, con todos sus objetivos
+ * generales y específicos (decisión del responsable, 19/12/2026). Una
+ * priorización vigente del Grupo Motor se cita; sin ella, la consulta exige
+ * la aprobación del Perfil vigente por el Grupo Motor.
+ */
+export function municipalChoiceCompleteOffer(
+  catalog: readonly ActionPlanCatalogModule[],
+  priorityId: string | undefined,
+  profileApproval?: GroupMotorProfileApproval,
+): MunicipalChoiceOffer {
+  const full = municipalChoiceOffer(catalog, [], undefined, profileApproval);
+  return { ...full, ...(priorityId ? { basis: "grupo-motor" as const, priorityId } : {}), catalogScope: "catalogo-completo" };
+}
+
 /** Motivo por el que no se puede preparar la consulta con esta oferta, si lo hay. */
 export function municipalChoiceBlockedReason(offer: MunicipalChoiceOffer): string | undefined {
   if (offer.proposalVersion && !offer.priorityId) return "Para generar el diccionario, confirma la priorización vigente de las dos líneas del Grupo Motor. La propuesta se puede revisar entretanto.";
   if (offer.basis === "grupo-motor" && !offer.lines.length) return "La priorización vigente del Grupo Motor no adopta líneas del catálogo del Plan de Acción.";
-  if (offer.catalogScope === "catalogo-completo" && !offer.profileApproval) return "Para publicar la consulta sobre todo el catálogo, registra primero la aprobación del Perfil vigente por el Grupo Motor en Priorización.";
+  if (offer.catalogScope === "catalogo-completo" && !offer.profileApproval && !offer.priorityId) return "Para publicar la consulta sobre todo el catálogo, registra primero la aprobación del Perfil vigente por el Grupo Motor en Priorización.";
   if (offer.basis === "catalogo" && !offer.profileApproval) {
     return "Sin priorización del Grupo Motor, la consulta es de elección popular: ofrece todas las líneas del Plan con sus objetivos generales y específicos, y requiere que el Grupo Motor haya aprobado antes el Perfil vigente. La aprobación se registra en «Priorización → Decisión del Grupo Motor».";
   }

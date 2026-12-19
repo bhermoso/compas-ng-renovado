@@ -559,7 +559,7 @@ export function MunicipalChoicePanel({ municipalityId, municipalityName, profile
         {profile ? `${profile.title} · ${profile.validated ? "validado por el equipo técnico" : "pendiente de validación técnica"}.` : "No hay Perfil vigente."}{" "}
         {link("Ver el Perfil", onOpenProfile)}</li>
       <li><strong>Decisión del Grupo Motor.</strong>{" "}
-        {offer?.catalogScope === "catalogo-completo" ? offer.profileApproval ? `Perfil aprobado en la sesión del ${day(offer.profileApproval.sessionDate)}. La consulta abierta es independiente de las líneas adoptadas.` : "Para la consulta abierta falta registrar la aprobación del Perfil. La priorización del Grupo Motor se conserva." : offer?.proposalVersion && !offer.priorityId ? "Propuesta técnica pendiente de confirmar la priorización registrada." : offer?.basis === "grupo-motor"
+        {offer?.catalogScope === "catalogo-completo" ? offer.profileApproval ? `Perfil aprobado en la sesión del ${day(offer.profileApproval.sessionDate)}. La consulta abierta es independiente de las líneas adoptadas.` : offer.priorityId ? "La consulta cita la priorización vigente del Grupo Motor y pregunta por todo el catálogo." : "Para la consulta abierta falta registrar la aprobación del Perfil. La priorización del Grupo Motor se conserva." : offer?.proposalVersion && !offer.priorityId ? "Propuesta técnica pendiente de confirmar la priorización registrada." : offer?.basis === "grupo-motor"
           ? `Priorización vigente${decisionDate ? ` (sesión del ${day(decisionDate)})` : ""}: ${offer.lines.length ? offer.lines.map(l => l.title).join(", ") : "sin líneas del catálogo"}.`
           : offer?.basis === "catalogo"
             ? offer.profileApproval

@@ -477,11 +477,13 @@ Grupo Motor.
   omiten las propuestas que el equipo técnico descartó (Art. 16 ter). Si la
   revisión no está validada, el espacio lo dice. COMPÁS no resume ni completa
   el Perfil.
-- **Oferta.** Con una priorización vigente del Grupo Motor, la consulta ofrece
-  solo las líneas que adoptó. Sin priorización, ofrece todas las líneas del
-  catálogo; es una consulta ciudadana y no selecciona módulos para el Plan, por
-  lo que no contradice el §1. Con una priorización que ya no está vigente, o
-  vigente pero sin líneas del catálogo, no se prepara la consulta. Los textos
+- **Oferta.** La consulta incluye siempre todo el catálogo: todas las líneas,
+  con todos sus objetivos generales y específicos (decisión del responsable de
+  2026-12-19, que sustituye a la oferta de solo las líneas adoptadas). Es una
+  consulta ciudadana y no selecciona módulos para el Plan, por lo que no
+  contradice el §1. Con una priorización vigente del Grupo Motor, la consulta
+  la cita y no exige más; sin ella, exige la aprobación del Perfil vigente por
+  el Grupo Motor. Con una priorización que ya no está vigente no se prepara. Los textos
   son los del catálogo en su versión municipal.
 - **Implicación.** Elegir un objetivo específico implica elegir su objetivo
   general y la línea; elegir un general implica la línea. Quitar una línea o un
@@ -562,9 +564,8 @@ la nueva oferta se utiliza en Elige, REDCap y Gestor de Encuestas.
 ## 15 bis. Tabla de correspondencias entre recomendaciones y líneas — decisión del responsable de 2026-12-09
 
 La propuesta de partida de «<Municipio> elige» se apoya en una tabla de
-correspondencias declarada por una persona. COMPÁS no infiere emparejamientos
-entre recomendaciones y líneas (CONTRACT-LOCAL-HEALTH-PROFILE-METHODOLOGY,
-Art. 4 bis.4): aplica la tabla.
+correspondencias. Desde el 19/12/2026 la declara COMPÁS (§22); el responsable
+puede corregirla.
 
 - **Qué relaciona.** Cada fila une una recomendación del Perfil vigente con una
   línea del catálogo y, si procede, con objetivos específicos de esa línea.
@@ -700,7 +701,7 @@ Todo se registra con autoría y fecha y se puede deshacer.
   ni el Plan; ofrece sus botones de validación por separado. Sin tabla validada
   se detiene en ese paso y remite a Priorización (13/12/2026).
 
-## 19. La tabla de correspondencias la declara el responsable — decisión del responsable de 2026-12-13
+## 19. La tabla de correspondencias la declara el responsable — decisión del responsable de 2026-12-13 (§19.1 y §19.2 sustituidos por el §22 el 2026-12-19)
 
 Sustituye la preselección de líneas y objetivos del 12/12/2026 y la tabla
 general de correspondencias (§20). Rige para cualquier expediente.
@@ -790,6 +791,42 @@ sustituye una decisión del Grupo Motor y no valida el Perfil ni el Plan.
   15/12/2026: el primer criterio, seis rótulos y siete números, avisaba de Perfiles bien construidos).
 - Origen: revisión crítica de Prueba del 15/12/2026, que encontró Inicio «8 de 8» con el Plan
   pendiente de revalidar y un Perfil de cinco apartados validado sin aviso.
+
+## 22. La tabla de correspondencias la declara COMPÁS — decisión del responsable de 2026-12-19
+
+Sustituye el §19.1 y el §19.2. Rige para cualquier expediente.
+
+22.1 Quién la declara. COMPÁS declara la tabla de correspondencias (§15 bis)
+de cada revisión del Perfil: relaciona cada recomendación con las líneas del
+catálogo que justifica y, si procede, con sus objetivos específicos.
+
+22.2 Dos vías, comparadas.
+- **Razonada.** Claude lee cada recomendación de la revisión y la relaciona
+  con líneas y objetivos, con el motivo escrito; las recomendaciones que deja
+  sin línea llevan también su motivo. Se conserva versionada en el código
+  (`compasCorrespondence.ts`, `DECLARED_CORRESPONDENCES`), por municipio y
+  revisión del Perfil.
+- **Diccionario versionado.** Términos declarados por objetivo del catálogo
+  (versión 1.0.0), aplicados al texto completo de cada recomendación. Cada fila
+  muestra el término que la justifica. No usa palabras sueltas de uso general.
+- Con razonada, se aplica la razonada y se muestran sus diferencias con el
+  diccionario. Sin razonada, se aplica la del diccionario.
+
+22.3 Aplicación directa. La tabla de COMPÁS se aplica como validada, firmada
+«COMPÁS (razonada)» o «COMPÁS (diccionario 1.0.0)». No espera validación.
+
+22.4 Corrección. El responsable puede corregirla en la propia tabla: marca o
+desmarca y valida. Su tabla para esa revisión sustituye a la de COMPÁS y se
+conserva con historial.
+
+22.5 Cuándo es pertinente. COMPÁS la declara cuando hay una revisión vigente
+del Perfil sin tabla propia, cuando no hay decisión vigente del Grupo Motor
+(priorización COMPÁS, §17) y al preparar «<Municipio> elige» (marcas de
+partida).
+
+22.6 Límites. Se mantienen el §19.3 a §19.5: la tabla muestra los activos de
+Localiza Salud junto a cada línea, no sustituye una decisión del Grupo Motor y
+es un criterio de planificación que no acredita efecto alguno.
 
 ## Acuerdo municipal de Zagra (17/12/2026)
 

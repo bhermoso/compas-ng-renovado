@@ -8,6 +8,7 @@ import type { ExternalHealthProfile } from "../../domain/health-profile/External
 import type { ProcessPresentationPage, StoredProcessPresentation } from "../../domain/process/ProcessPresentationPackage";
 import type { MunicipalityWorkspace } from "../../domain/workspace";
 import { latestCorrespondence } from "../action-plan/recommendationLineCorrespondence";
+import { effectiveCorrespondences } from "../action-plan/compasCorrespondence";
 import { choicesByTarget, profileProposals } from "../health-profile/profileChoices";
 
 const meetingMunicipalities = new Set(["alfacar", "atarfe", "churriana", "loja", "padul", "zagra"]);
@@ -66,7 +67,7 @@ export function municipalMeetingPages(workspace: MunicipalityWorkspace, profile?
   const localPages = localMeetingProposals(id, proposals, source);
   const decision = workspace.deliberativePrioritySelection;
   const adopted = decision?.municipalityId === id && decision.sourcePSLId === profile.id ? decision.adoptedModuleIds ?? [] : [];
-  const correspondence = latestCorrespondence(workspace.recommendationLineCorrespondences, id, profile.id);
+  const correspondence = latestCorrespondence(effectiveCorrespondences(workspace.recommendationLineCorrespondences, id, profile), id, profile.id);
   const lines = ACTION_PLAN_CATALOG.flatMap(template => {
     const module = municipalActionPlanModule(id, template);
     const rows = correspondence?.rows.filter(row => row.moduleId === module.id && proposals.some(item => item.id === row.recommendationId)) ?? [];
