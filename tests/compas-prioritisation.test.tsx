@@ -28,7 +28,9 @@ describe("Priorización COMPÁS", () => {
     expect([...p.lines.map(l => l.moduleId)].sort()).toEqual([emotional.id, HEALTHY_AGING_MODULE.id].sort());
     const em = p.lines.find(l => l.moduleId === emotional.id)!;
     expect(em.wholeLine).toBe(false);
-    expect(em.generals.map(g => g.code)).toEqual([firstGeneral.code]);
+    // Mapeo y recomendación de activos entran siempre (19/12/2026).
+    expect(em.generals.map(g => g.code)).toEqual([firstGeneral.code, "BEM-L-OG4"]);
+    expect(em.generals[1].specifics.map(s => s.code)).toEqual(["BEM-L-OE4.1", "BEM-L-OE4.2"]);
     expect(em.generals[0].specifics.map(s => s.code)).toEqual([firstSpecific.code]);
     expect(em.recommendationIds).toEqual(["R1"]);
     expect(p.lines.find(l => l.moduleId === HEALTHY_AGING_MODULE.id)!.wholeLine).toBe(true);
@@ -49,7 +51,9 @@ describe("Priorización COMPÁS", () => {
     expect(draft.decisions[firstGeneral.code].status).toBe("included");
     expect(draft.decisions[firstSpecific.code].status).toBe("included");
     expect(draft.decisions[firstSpecific.indicator.code].status).toBe("included");
-    const others = emotional.generalObjectives.flatMap(g => g.specificObjectives).filter(s => s.code !== firstSpecific.code);
+    const others = emotional.generalObjectives.flatMap(g => g.specificObjectives)
+      .filter(s => s.code !== firstSpecific.code && !["BEM-L-OE4.1", "BEM-L-OE4.2"].includes(s.code));
+    for (const code of ["BEM-L-OE4.1", "BEM-L-OE4.2"]) expect(draft.decisions[code].status).toBe("included");
     expect(others.length).toBeGreaterThan(0);
     for (const s of others) {
       expect(draft.decisions[s.code].status).toBe("excluded");

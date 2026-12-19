@@ -12,6 +12,10 @@ import { proposedMarks, type RecommendationLineCorrespondence } from "./recommen
  * (CONTRACT-ACTION-PLAN-CATALOG §15 bis) a las recomendaciones del Perfil
  * vigente que el equipo técnico no ha descartado.
  */
+const ASSETS_LINE = "bem-2027-2030";
+const ASSETS_GENERAL = "BEM-L-OG4";
+const ASSETS_SPECIFICS = ["BEM-L-OE4.1", "BEM-L-OE4.2"];
+
 export interface CompasPrioritisationLine {
   moduleId: string;
   title: string;
@@ -44,6 +48,14 @@ export function compasPrioritisation(
 ): CompasPrioritisation | undefined {
   if (!table || table.status !== "validated") return undefined;
   const { marked, reasons } = proposedMarks(lines, table, recommendationIds);
+  // Mapeo y recomendación de activos, siempre (decisión del responsable, 19/12/2026): la distancia
+  // entre recursos y activos de Localiza Salud es trabajo de todo Plan de Acción. Si la línea de
+  // Bienestar emocional ya entra entera, ya los incluye.
+  const bem = lines.find(line => line.moduleId === ASSETS_LINE);
+  const bemWhole = !!bem && marked.has(bem.moduleId) && !bem.generals.some(g => marked.has(g.code));
+  if (marked.size > 0 && bem && !bemWhole && bem.generals.some(g => g.code === ASSETS_GENERAL)) {
+    for (const code of [bem.moduleId, ASSETS_GENERAL, ...ASSETS_SPECIFICS]) marked.add(code);
+  }
   const out: CompasPrioritisationLine[] = [];
   for (const line of lines) {
     if (!marked.has(line.moduleId)) continue;
