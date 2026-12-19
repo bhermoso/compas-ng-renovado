@@ -26,6 +26,14 @@ export const GRANADA_CITY_DISTRICTS: readonly { name: string; d: string; x: numb
   { name: "Zaidín", d: "M661.1,538.7L666.3,532.1L669.6,529.4L672.1,525.7L673.5,527.8L673.5,528.7L675.9,527.1L677.4,529.6L676.7,533.8L674.9,533.5L674.7,535.5L677.5,540.8L677.1,544.3L678.2,545.8L678,547.9L678.6,550L678.5,552.2L680,556.9L676.3,558.3L668.3,557.7L668.2,560.3L661.7,560L661.8,558.5L660.6,558.4L661.1,555.5L663.6,549.9L664.2,544.3L665.8,542.2L662.9,541.1Z", x: 670.4, y: 545.1 },
 ];
 export const GRANADA_CITY_DISTRICT_LABEL_SIZE = 7.5;
+/**
+ * Entidades locales autónomas, con la misma proyección del mapa (IGN; 19/12/2026).
+ * Ventas de Zafarraya (Alhama de Granada): 36,9574 N, 4,1206 O. El Turro (Cacín): 37,0572 N, 3,9202 O.
+ */
+export const DISTRICT_MAP_LOCAL_ENTITIES: readonly { name: string; parentIneCode: string; x: number; y: number; lx: number; ly: number; anchor: "start" | "middle" | "end" }[] = [
+  { name: "Ventas de Zafarraya", parentIneCode: "18013", x: 198.9, y: 763.1, lx: 206, ly: 760, anchor: "start" },
+  { name: "El Turro", parentIneCode: "18034", x: 380.4, y: 649.9, lx: 387, ly: 664, anchor: "start" },
+];
 export const DISTRICT_MAP_MUNICIPALITIES: readonly { ineCode: string; d: string; x: number; y: number; lx: number; ly: number; anchor: "start" | "middle" | "end"; leader?: boolean }[] = [
   { ineCode: "18001", d: "M421.6,676L441.9,668.7L462.3,674.2L472.5,698L521.4,696.2L515.3,727.3L478.6,721.8L470.5,712.7L437.9,705.3L423.6,687Z", x: 470.3, y: 699.1, lx: 475.3, ly: 702.9, anchor: "start" },
   { ineCode: "18003", d: "M574.4,367.4L574.4,354.6L602.9,350.9L594.7,323.3L611,279.1L627.3,260.7L639.6,268L635.5,282.8L651.8,308.5L643.6,332.5L645.7,354.6L635.5,373L627.3,395L633.5,415.3L627.3,444.7L635.5,464.9L615.1,475.9L592.7,439.2L578.4,437.3L604.9,398.7L592.7,367.4Z", x: 617.2, y: 365.6, lx: 622.2, ly: 369.4, anchor: "start" },

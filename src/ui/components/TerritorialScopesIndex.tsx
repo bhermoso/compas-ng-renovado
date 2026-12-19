@@ -6,7 +6,7 @@ import {
 } from "../../domain/territory/granadaMetropolitanoDistrict";
 import {
   ALHAMA_MANCOMUNIDAD_LABEL, ALHAMA_MANCOMUNIDAD_OUTLINE, DISTRICT_MAP_LABEL_SIZE, DISTRICT_MAP_MUNICIPALITIES,
-  DISTRICT_MAP_OUTLINE, DISTRICT_MAP_VIEWBOX, GRANADA_CITY_DISTRICTS, GRANADA_CITY_DISTRICT_LABEL_SIZE,
+  DISTRICT_MAP_LOCAL_ENTITIES, DISTRICT_MAP_OUTLINE, DISTRICT_MAP_VIEWBOX, GRANADA_CITY_DISTRICTS, GRANADA_CITY_DISTRICT_LABEL_SIZE,
 } from "../../domain/territory/granadaMetropolitanoMap";
 
 interface Scope { id: string; name: string }
@@ -124,6 +124,13 @@ export function DistrictMapDialog({ scopes, activeId, onSelect, onClose }: {
           ))}
           {available.has("granada") && GRANADA_CITY_DISTRICTS.map(d => <text key={"dt" + d.name} className="tsi__distrito-label" x={d.x} y={d.y + GRANADA_CITY_DISTRICT_LABEL_SIZE * 0.35}
             textAnchor="middle" fontSize={GRANADA_CITY_DISTRICT_LABEL_SIZE}>{d.name}</text>)}
+          {DISTRICT_MAP_LOCAL_ENTITIES.map(e => { const parent = onMap.find(p => p.ineCode === e.parentIneCode); return (
+            <g key={e.name} className="tsi__ela" role="button" tabIndex={0} aria-label={`${e.name}, entidad local autónoma de ${parent?.name ?? ""}`}
+              onClick={() => parent && choose(parent.scopeId)}
+              onKeyDown={ev => { if (parent && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); choose(parent.scopeId); } }}>
+              <rect x={e.x - 3} y={e.y - 3} width={6} height={6} transform={`rotate(45 ${e.x} ${e.y})`} />
+              <text x={e.lx} y={e.ly} textAnchor={e.anchor} fontSize={DISTRICT_MAP_LABEL_SIZE - 1}>{e.name} (ELA)</text>
+            </g>); })}
           <text className="tsi__manc-label" x={ALHAMA_MANCOMUNIDAD_LABEL.x} y={ALHAMA_MANCOMUNIDAD_LABEL.y} textAnchor="middle">Mancomunidad de {ALHAMA_MANCOMUNIDAD.name}</text>
         </svg>
         </div>

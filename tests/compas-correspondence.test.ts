@@ -47,3 +47,26 @@ describe("«<Municipio> elige» incluye siempre todo (19/12/2026)", () => {
     expect(municipalChoiceBlockedReason(municipalChoiceCompleteOffer(ACTION_PLAN_CATALOG, undefined))).toMatch(/aprobación del Perfil/);
   });
 });
+
+describe("Tablas razonadas declaradas (19/12/2026)", () => {
+  it("cada fila nombra una línea y objetivos que existen en el catálogo", async () => {
+    const { DECLARED_CORRESPONDENCES } = await import("../src/application/action-plan/compasCorrespondence");
+    for (const d of DECLARED_CORRESPONDENCES) {
+      const own = ACTION_PLAN_CATALOG.map(m => municipalChoiceLine(municipalActionPlanModule(d.municipalityId, m)));
+      for (const row of d.rows) {
+        const line = own.find(l => l.moduleId === row.moduleId);
+        expect(line, `${d.municipalityId} ${row.recommendationId} ${row.moduleId}`).toBeDefined();
+        const codes = line!.generals.flatMap(g => g.specifics.map(s => s.code));
+        for (const code of row.specificCodes) expect(codes, `${d.municipalityId} ${row.recommendationId} ${code}`).toContain(code);
+        expect(row.motivo.length).toBeGreaterThan(20);
+      }
+    }
+  });
+  it("reconoce la revisión por su título cuando no hay identificador", () => {
+    const profile = { id: "zz", title: "Perfil de Salud Local de Zagra · revisión 0.11.0 · 16/12/2026", createdAt: "2026-12-16T00:00:00.000Z",
+      text: text(["R7. Colaboración con los activos. Concretar con la Asociación de Mujeres ZAHRA qué pueden aportar y proponer su registro en Localiza Salud."]) };
+    const zagra = compasCorrespondence("zagra", profile, ACTION_PLAN_CATALOG.map(m => municipalChoiceLine(municipalActionPlanModule("zagra", m))))!;
+    expect(zagra.method).toBe("razonada");
+    expect(compasCorrespondence("zagra", { ...profile, title: "Perfil de Salud Local de Zagra · revisión 0.12.0" }, lines)!.method).toBe("diccionario");
+  });
+});

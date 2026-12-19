@@ -71,3 +71,7 @@
 .tsi__distrito { fill: #fff7e6; stroke: #d08a2c; stroke-width: .6; cursor: pointer; }
 .tsi__distrito:hover { fill: #fde7c2; }
 .tsi__distrito-label { font-family: var(--sans); font-style: italic; fill: #8a5a12; paint-order: stroke; stroke: #fff7e6; stroke-width: 2px; pointer-events: none; }
+.tsi__ela { cursor: pointer; }
+.tsi__ela rect { fill: #fff; stroke: var(--accent, #1d5f8a); stroke-width: 1.6px; }
+.tsi__ela text { font-family: var(--sans); font-style: italic; fill: #334155; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.tsi__ela:hover rect, .tsi__ela:focus rect { fill: var(--accent, #1d5f8a); }

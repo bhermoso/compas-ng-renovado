@@ -22,7 +22,9 @@ recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 - `compasCorrespondence.ts`: diccionario 1.0.0 por objetivo del catálogo y tablas razonadas (`DECLARED_CORRESPONDENCES`; primera: Atarfe 0.14.0, R1, R2, R3, R4, R6 y R8 con motivo; R5 y R7 sin línea, con motivo). Se aplica directamente en Priorización, en el asistente de Inicio, en «elige» y en las páginas de reunión; una tabla del responsable para la misma revisión prevalece. El panel muestra autoría, motivos y discrepancias.
 - CONTRACT-ACTION-PLAN-CATALOG: §15 (oferta completa), §15 bis, §19 (1 y 2 sustituidos) y §22 nuevo. CLAUDE.md alineado.
 
-**Pendiente:** tablas razonadas para Zagra (revisión 0.11.0) y el resto de expedientes con Perfil; hasta entonces se aplica el diccionario.
+**Tablas razonadas (mismo día):** declaradas para Zagra 0.11.0, Loja 0.11.0, Alfacar 0.14.0, Padul 0.2.0, Fuente Vaqueros 0.2.0, Churriana de la Vega 0.2.0 y Prueba 0.6.0, además de Atarfe 0.14.0, a partir de las recomendaciones que muestra cada Perfil vigente en la web. Se reconocen por la revisión en el título. La Zubia y Láchar no tienen Perfil. Cada fila lleva su motivo; las recomendaciones sin línea (cribados, salud sexual, violencia de género, método, requisitos de datos) llevan el suyo. Una prueba comprueba que todas las líneas y objetivos citados existen en el catálogo.
+
+**Otros cambios (mismo día):** al recargar, COMPÁS abre Inicio (el parámetro `fase` de un enlace se usa una vez y se quita de la dirección). El mapa del distrito muestra las dos entidades locales autónomas, Ventas de Zafarraya (Alhama de Granada) y El Turro (Cacín), con su posición del IGN y enlace al expediente de su municipio.
 
 ## 2026-12-18 · Perfil compacto y Perfil infográfico; tab del Informe más directo
 

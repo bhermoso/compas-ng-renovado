@@ -481,7 +481,14 @@ export default function App() {
   const [view, setViewState] = useState<AppView>(() => {
     // Enlaces desde el Aula: abrir sólo una fase existente, sin seleccionar
     // ni reemplazar automáticamente el expediente municipal del usuario.
-    const requested = new URLSearchParams(window.location.search).get("fase");
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get("fase");
+    // El enlace abre su fase una vez; al recargar, COMPÁS vuelve a Inicio (19/12/2026).
+    if (requested) {
+      params.delete("fase");
+      const query = params.toString();
+      window.history.replaceState(window.history.state, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
+    }
     return NAV_ITEMS.some(item => item.id === requested)
       ? requested as AppView
       : "inicio";

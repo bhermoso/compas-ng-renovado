@@ -87,7 +87,16 @@ export function dictionaryRows(rec: Pick<ProfileRecommendation, "id" | "title" |
 }
 
 export interface DeclaredRow extends CorrespondenceRow { motivo: string }
-export interface DeclaredCorrespondence { municipalityId: string; profileId: string; profileTitle: string; declaredAt: string; rows: DeclaredRow[] }
+export interface DeclaredCorrespondence {
+  municipalityId: string;
+  /** Revisión del Perfil («0.11.0»): se reconoce en el título de la revisión vigente. */
+  revision: string;
+  /** Identificador de la revisión, si se conoce; prevalece sobre la revisión. */
+  profileId?: string;
+  profileTitle: string;
+  declaredAt: string;
+  rows: DeclaredRow[];
+}
 
 /**
  * Tablas razonadas por Claude, recomendación por recomendación. Una
@@ -96,6 +105,7 @@ export interface DeclaredCorrespondence { municipalityId: string; profileId: str
 export const DECLARED_CORRESPONDENCES: readonly (DeclaredCorrespondence & { omitted: Record<string, string> })[] = [
   {
     municipalityId: "atarfe",
+    revision: "0.14.0",
     profileId: "b4bb726e-85e8-4b1a-877a-fd978b17dc36",
     profileTitle: "Perfil de Salud Local de Atarfe · revisión 0.14.0 · 17/12/2026 · cotejo de trazabilidad",
     declaredAt: "2026-12-19T09:00:00.000Z",
@@ -112,6 +122,107 @@ export const DECLARED_CORRESPONDENCES: readonly (DeclaredCorrespondence & { omit
       R5: "Cribados de cáncer de colon y mama: el catálogo no tiene línea de programas preventivos sanitarios.",
       R7: "Recomendación de método (incorporar voces poco representadas a la deliberación); no es un objetivo del Plan.",
     },
+  },
+  {
+    municipalityId: "zagra", revision: "0.11.0", declaredAt: "2026-12-19T09:40:00.000Z",
+    profileTitle: "Perfil de Salud Local de Zagra · revisión 0.11.0 · 16/12/2026",
+    rows: [
+      { recommendationId: "R1", moduleId: BEM, specificCodes: ["BEM-OE1.1", "BEM-L-OE2.1", "BEM-OE2.2"], motivo: "Bienestar emocional, soledad y apoyos existentes: resultado de bienestar (IBSE), espacios de encuentro y redes de apoyo." },
+      { recommendationId: "R2", moduleId: HAB, specificCodes: ["HAB-OE1.1", "HAB-OE2.1", "HAB-OE3.2"], motivo: "Actividad física, alimentación y descanso practicables para residentes: un objetivo de hábitos por cada asunto." },
+      { recommendationId: "R3", moduleId: ENV, specificCodes: ["ENV-L-OE2.1"], motivo: "Necesidades de cuidado y compañía de las personas mayores: soledad no deseada en la línea de envejecimiento." },
+      { recommendationId: "R3", moduleId: BEM, specificCodes: ["BEM-OE2.2"], motivo: "Apoyo a quienes cuidan: redes de apoyo mutuo." },
+      { recommendationId: "R6", moduleId: EQ, specificCodes: [], motivo: "Barreras de coste, horario, desplazamiento y comprensión como criterio común: línea de Equidad sin objetivo propio." },
+      { recommendationId: "R7", moduleId: BEM, specificCodes: ["BEM-L-OE4.1", "BEM-L-OE4.2"], motivo: "Colaboración con ZAHRA, el complejo deportivo y el Punto Vuela y registro de otros recursos en Localiza Salud: mapa de activos y recomendación." },
+      { recommendationId: "R9", moduleId: ADI, specificCodes: [], motivo: "Conocer el consumo de tabaco, alcohol y otras drogas: solo la línea, hasta tener datos locales." },
+      { recommendationId: "R9", moduleId: BEM, specificCodes: ["BEM-OE3.3"], motivo: "Uso de pantallas: el objetivo y su indicador miden el tiempo ante aparatos electrónicos." },
+    ],
+    omitted: {
+      R5: "Recomendación de método: comprobar la representatividad de la consulta antes de priorizar.",
+      R8: "Actualización de indicadores sanitarios: es un requisito de datos, no un objetivo del catálogo.",
+    },
+  },
+  {
+    municipalityId: "loja", revision: "0.11.0", declaredAt: "2026-12-19T09:40:00.000Z",
+    profileTitle: "Perfil de Salud Local de Loja · revisión 0.11.0 · 13/12/2026",
+    rows: [
+      { recommendationId: "R1", moduleId: HAB, specificCodes: ["HAB-OE1.1", "HAB-OE2.1"], motivo: "Prevención cardiometabólica desde el municipio: alimentación y actividad física. El catálogo no tiene objetivos clínicos de dislipemia, hipertensión o diabetes." },
+      { recommendationId: "R2", moduleId: HAB, specificCodes: ["HAB-OE1.1", "HAB-OE2.1", "HAB-OE3.2"], motivo: "Medir alimentación, actividad física y descanso: los indicadores de estos objetivos son la medición que pide." },
+      { recommendationId: "R2", moduleId: ADI, specificCodes: [], motivo: "Consumo de tabaco: solo la línea, hasta tener medición actual." },
+      { recommendationId: "R3", moduleId: BEM, specificCodes: ["BEM-OE1.1"], motivo: "Bienestar emocional como asunto del Plan: resultado medido con el IBSE." },
+      { recommendationId: "R3", moduleId: EQ, specificCodes: ["EQ-OE1.1"], motivo: "Trabajo con perspectiva de género (mujeres, ansiedad): estudio de necesidades con perspectiva de género." },
+      { recommendationId: "R4", moduleId: ENV, specificCodes: ["ENV-L-OE2.1"], motivo: "Cuidado y compañía de las personas mayores en cada núcleo: soledad no deseada." },
+      { recommendationId: "R7", moduleId: EQ, specificCodes: [], motivo: "Equidad entre zonas y grupos como criterio común: línea de Equidad sin objetivo propio." },
+      { recommendationId: "R9", moduleId: BEM, specificCodes: ["BEM-L-OE4.1", "BEM-L-OE4.2"], motivo: "Colaboración con los cinco activos y vigencia del catálogo anterior: mapa de activos y recomendación." },
+    ],
+    omitted: {
+      R5: "Salud sexual: el catálogo no tiene línea de salud sexual.",
+      R6: "Cribado de mama: el catálogo no tiene línea de programas preventivos sanitarios.",
+      R8: "Recomendación de método: revisar la priorización de 2022 antes de priorizar.",
+    },
+  },
+  {
+    municipalityId: "alfacar", revision: "0.14.0", declaredAt: "2026-12-19T09:40:00.000Z",
+    profileTitle: "Perfil de Salud Local de Alfacar · revisión 0.14.0 · 17/12/2026",
+    rows: [
+      { recommendationId: "R1", moduleId: BEM, specificCodes: ["BEM-OE1.1"], motivo: "Bienestar emocional y salud mental como asunto del Plan: resultado medido con el IBSE." },
+      { recommendationId: "R1", moduleId: EQ, specificCodes: ["EQ-OE1.1"], motivo: "Perspectiva de género (mujeres, ansiedad): estudio de necesidades con perspectiva de género." },
+      { recommendationId: "R2", moduleId: HAB, specificCodes: ["HAB-OE1.1", "HAB-OE2.1", "HAB-OE3.2"], motivo: "Actividad física, alimentación y descanso practicables: un objetivo de hábitos por cada asunto." },
+      { recommendationId: "R3", moduleId: ADI, specificCodes: [], motivo: "Exposición al tabaco y a los vapeadores: solo la línea; el asma no tiene línea en el catálogo." },
+      { recommendationId: "R4", moduleId: BEM, specificCodes: [], motivo: "Escucha de jóvenes sobre bienestar emocional, relaciones y pantallas: solo la línea hasta concretar con ellos." },
+      { recommendationId: "R4", moduleId: ADI, specificCodes: [], motivo: "Tabaco, vapeadores, alcohol y otras drogas en jóvenes: solo la línea hasta tener medición local." },
+      { recommendationId: "R7", moduleId: EQ, specificCodes: [], motivo: "Barreras de coste, horario, distancia y comprensión como criterio común: línea de Equidad sin objetivo propio." },
+      { recommendationId: "R8", moduleId: ENV, specificCodes: ["ENV-L-OE2.1"], motivo: "Personas mayores que viven solas: comprobar si hay soledad no deseada." },
+      { recommendationId: "R9", moduleId: BEM, specificCodes: ["BEM-L-OE4.1", "BEM-L-OE4.2"], motivo: "Colaboración con los once activos: mapa de activos y recomendación." },
+    ],
+    omitted: {
+      R5: "Cribado de mama: el catálogo no tiene línea de programas preventivos sanitarios.",
+      R10: "Violencia de género: el catálogo no tiene línea propia.",
+    },
+  },
+  {
+    municipalityId: "padul", revision: "0.2.0", declaredAt: "2026-12-19T09:40:00.000Z",
+    profileTitle: "Perfil de Salud Local de Padul · revisión 0.2.0 · 13/12/2026",
+    rows: [
+      { recommendationId: "R1", moduleId: BEM, specificCodes: ["BEM-L-OE4.2"], motivo: "Cómo se informa y orienta hacia los apoyos de bienestar emocional que existen: recomendación de activos." },
+      { recommendationId: "R2", moduleId: HAB, specificCodes: [], motivo: "Prevención cardiovascular desde el municipio: solo la línea de hábitos; el catálogo no tiene objetivos clínicos." },
+      { recommendationId: "R3", moduleId: EQ, specificCodes: [], motivo: "Información y orientación ante el desempleo en la sección 01-001: línea de Equidad sin objetivo propio." },
+    ],
+    omitted: {},
+  },
+  {
+    municipalityId: "fuente-vaqueros", revision: "0.2.0", declaredAt: "2026-12-19T09:40:00.000Z",
+    profileTitle: "Perfil de Salud Local de Fuente Vaqueros · revisión 0.2.0 · 13/12/2026",
+    rows: [
+      { recommendationId: "R2", moduleId: EQ, specificCodes: [], motivo: "Barreras de acceso y apoyos en distintas condiciones de vida: línea de Equidad sin objetivo propio." },
+    ],
+    omitted: {
+      R1: "Contrastar series de población: es un requisito de datos, no un objetivo del catálogo.",
+      R3: "Acceso a cribados: el catálogo no tiene línea de programas preventivos sanitarios.",
+    },
+  },
+  {
+    municipalityId: "churriana", revision: "0.2.0", declaredAt: "2026-12-19T09:40:00.000Z",
+    profileTitle: "Perfil de Salud Local de Churriana de la Vega · revisión 0.2.0 · 13/12/2026",
+    rows: [
+      { recommendationId: "R1", moduleId: BEM, specificCodes: ["BEM-L-OE2.1"], motivo: "Uso de espacios de ocio, cultura y actividad por edades: la comunidad como espacio de encuentro." },
+      { recommendationId: "R1", moduleId: HAB, specificCodes: ["HAB-OE2.1"], motivo: "Acceso a espacios de actividad: uso de instalaciones y equipamientos." },
+      { recommendationId: "R2", moduleId: HAB, specificCodes: ["HAB-OE2.1"], motivo: "Accesibilidad de la actividad física: instalaciones y equipamientos para la población." },
+      { recommendationId: "R2", moduleId: EQ, specificCodes: [], motivo: "Barreras económicas, de movilidad o de conciliación: línea de Equidad sin objetivo propio." },
+    ],
+    omitted: {
+      R3: "Cribados: el catálogo no tiene línea de programas preventivos sanitarios.",
+    },
+  },
+  {
+    municipalityId: "prueba", revision: "0.6.0", declaredAt: "2026-12-19T09:40:00.000Z",
+    profileTitle: "Perfil de Salud Local de Prueba · revisión 0.6.0 · 15/12/2026",
+    rows: [
+      { recommendationId: "R1", moduleId: ENV, specificCodes: ["ENV-L-OE2.1", "ENV-L-OE3.1"], motivo: "Autonomía y soledad no deseada de las personas mayores: soledad y autocuidado en la línea de envejecimiento." },
+      { recommendationId: "R2", moduleId: BEM, specificCodes: ["BEM-OE1.1", "BEM-OE2.2"], motivo: "Bienestar emocional y apoyo social: IBSE y redes de apoyo." },
+      { recommendationId: "R3", moduleId: HAB, specificCodes: ["HAB-OE2.1"], motivo: "Medición municipal de la actividad física." },
+      { recommendationId: "R3", moduleId: ADI, specificCodes: [], motivo: "Consumo de tabaco: solo la línea hasta tener la medición." },
+    ],
+    omitted: {},
   },
 ];
 
@@ -131,14 +242,15 @@ const key = (r: CorrespondenceRow) => `${r.recommendationId}·${r.moduleId}`;
 /** Tabla declarada por COMPÁS para la revisión del Perfil, o nada si el Perfil no trae recomendaciones. */
 export function compasCorrespondence(
   municipalityId: string,
-  profile: Pick<ExternalHealthProfile, "id" | "text" | "validatedAt" | "createdAt"> | undefined,
+  profile: Pick<ExternalHealthProfile, "id" | "text" | "validatedAt" | "createdAt"> & { title?: string } | undefined,
   lines: readonly MunicipalChoiceLine[],
 ): CompasCorrespondence | undefined {
   if (!profile?.text) return undefined;
   const recommendations = parseProfileStructure(profile.text).recommendations;
   if (!recommendations.length) return undefined;
   const dictionary = recommendations.flatMap(dictionaryRows);
-  const declared = DECLARED_CORRESPONDENCES.find(d => d.municipalityId === municipalityId && d.profileId === profile.id);
+  const declared = DECLARED_CORRESPONDENCES.find(d => d.municipalityId === municipalityId &&
+    (d.profileId ? d.profileId === profile.id : new RegExp(`revisi[oó]n ${d.revision.replace(/\./g, "\\.")}\\b`).test(profile.title ?? "")));
   const reasons = new Map<string, string>();
   const discrepancies: string[] = [];
   let rows: CorrespondenceRow[];
@@ -199,7 +311,7 @@ export function withCompasCorrespondence(
 export function effectiveCorrespondences(
   tables: readonly RecommendationLineCorrespondence[] | undefined,
   municipalityId: string,
-  profile: Pick<ExternalHealthProfile, "id" | "text" | "validatedAt" | "createdAt"> | undefined,
+  profile: Pick<ExternalHealthProfile, "id" | "text" | "validatedAt" | "createdAt"> & { title?: string } | undefined,
 ): RecommendationLineCorrespondence[] {
   const lines = ACTION_PLAN_CATALOG.map(m => municipalChoiceLine(municipalActionPlanModule(municipalityId, m)));
   return withCompasCorrespondence(tables, compasCorrespondence(municipalityId, profile, lines));
