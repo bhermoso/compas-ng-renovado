@@ -113,7 +113,9 @@ function isDifferentBreakdown(ficha: IndicatorFicha, result: ProfileResult): boo
     if (/\b(?:mujeres|hombres|femenin[oa]|masculin[oa]|varones)\b/.test(title)) return true;
   }
   if (ficha.id === "ieca-paro-registrado" && (/\b(?:tasa|larga duracion|mas de un ano)\b/.test(title) || /%/.test(result.unit))) return true;
-  if (ficha.id === "ieca-tasa-desempleo-registrado" && (/\b(?:larga duracion|mas de un ano)\b/.test(title) || !/%/.test(result.unit))) return true;
+  // Una fila total con otra unidad no es un desglose: se coteja y queda como
+  // «otra medida» (§10), que conserva el dato del Perfil.
+  if (ficha.id === "ieca-tasa-desempleo-registrado" && /\b(?:larga duracion|mas de un ano)\b/.test(title)) return true;
   return false;
 }
 
