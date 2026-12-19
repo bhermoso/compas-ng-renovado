@@ -58,7 +58,7 @@ export function ProfileInfographic({ profile, structure, municipalityName, omitt
         <h2>{municipalityName}</h2>
         <p>{profile.title}{profile.status === "validated" ? " · validado por el equipo técnico" : " · en revisión"}</p>
       </div>
-      {onPrint && <button type="button" className="pp-print pp-print--light" onClick={onPrint}>Imprimir o guardar en PDF</button>}
+      {onPrint && <button type="button" className="pp-print pp-print--light accion accion--consulta" onClick={onPrint}>Imprimir o guardar en PDF</button>}
       {heads.length > 0 && <dl className="pi-hero__figures">
         {heads.map(r => <div key={r.id}><dd>{r.value}<small> {unitOf(r.unit)}</small></dd><dt>{r.title}</dt><dd className="pi-hero__period">{r.period}</dd></div>)}
       </dl>}

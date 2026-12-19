@@ -41,7 +41,7 @@ export function QuestionnaireBuilderPanel() {
         </div>
       </div>
 
-      <button
+      <button className="accion accion--consulta"
         type="button"
         onClick={() => {
           const blob = new Blob([artifact.content], { type: artifact.mimeType });

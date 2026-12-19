@@ -193,7 +193,7 @@ describe('Perfil externo: documentos, versiones y presentación',()=>{
  });
  it('el historial ofrece Eliminar sin condición por versión activa y solo Archivar en no vigentes',()=>{
   const code=readFileSync(resolve(__dirname,'../src/ui/components/ExternalProfileDashboard.tsx'),'utf8');
-  expect(code).toContain('className="ep-delete-version"');
+  expect(code).toContain('className="ep-delete-version accion accion--borrado"');
   expect(code).toContain('onClick={()=>void deleteVersion(p)}>Eliminar versión');
   expect(code).toContain('p.id!==library.activeId&&!p.archivedAt&&<button disabled={busy} onClick={()=>void archiveVersion(p)}');
   expect(code).toContain('versiones · {library.activeId?1:0} vigente');

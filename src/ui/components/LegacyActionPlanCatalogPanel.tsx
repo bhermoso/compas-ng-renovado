@@ -82,7 +82,7 @@ export function GroupMotorPlanNotice({ groupMotor, adoptedTitles }: { groupMotor
     return <p className="pcm-group-motor-notice" data-state="stale">
       <strong>Falta decidir qué líneas adopta el Grupo Motor.</strong>
       {" "}La decisión{date ? ` del ${date}` : ""} relaciona recomendaciones con líneas, pero se registró cuando relacionar equivalía a adoptar. Hasta que se marquen en «Priorización» las líneas adoptadas, las líneas quedan para consulta. El trabajo guardado se conserva.
-      {groupMotor.onOpenPrioritization && <> <button type="button" onClick={groupMotor.onOpenPrioritization}>Abrir decisión en Priorización</button></>}
+      {groupMotor.onOpenPrioritization && <> <button className="accion accion--consulta" type="button" onClick={groupMotor.onOpenPrioritization}>Abrir decisión en Priorización</button></>}
     </p>;
   }
   if (state === "current" && groupMotor?.compas) {
@@ -90,7 +90,7 @@ export function GroupMotorPlanNotice({ groupMotor, adoptedTitles }: { groupMotor
     return <p className="pcm-group-motor-notice" data-state="current">
       <strong>Plan de Acción preseleccionado por COMPÁS</strong>, desde la priorización aceptada{groupMotor.decidedBy ? ` por ${groupMotor.decidedBy}` : ""}{date ? ` el ${date}` : ""}: {adoptedTitles.join(" · ")}.
       {" "}Incluye los objetivos preseleccionados, sus indicadores y la herramienta de medición de cada indicador. Revísalo, inclúyelo o exclúyelo donde haga falta y valídalo. Una decisión del Grupo Motor la sustituye.
-      {groupMotor.onOpenPrioritization && <> <button type="button" onClick={groupMotor.onOpenPrioritization}>Abrir Priorización</button></>}
+      {groupMotor.onOpenPrioritization && <> <button className="accion accion--consulta" type="button" onClick={groupMotor.onOpenPrioritization}>Abrir Priorización</button></>}
     </p>;
   }
   if (state === "current") {
@@ -98,13 +98,13 @@ export function GroupMotorPlanNotice({ groupMotor, adoptedTitles }: { groupMotor
     return <p className="pcm-group-motor-notice" data-state="current">
       <strong>Líneas adoptadas por el Grupo Motor{date ? ` el ${date}` : ""}:</strong> {adoptedTitles.length > 0 ? adoptedTitles.join(" · ") : "ninguna línea del catálogo"}.
       {" "}{adoptedTitles.length > 0 ? "Las líneas adoptadas se pueden editar." : "Las prioridades sin línea vinculada siguen registradas en Priorización."}
-      {groupMotor?.onOpenPrioritization && <> <button type="button" onClick={groupMotor.onOpenPrioritization}>Abrir decisión en Priorización</button></>}
+      {groupMotor?.onOpenPrioritization && <> <button className="accion accion--consulta" type="button" onClick={groupMotor.onOpenPrioritization}>Abrir decisión en Priorización</button></>}
     </p>;
   }
   return <p className="pcm-group-motor-notice" data-state={state}>
     <strong>{state === "stale" ? "La decisión registrada del Grupo Motor no corresponde al Perfil vigente." : "El Grupo Motor no ha registrado su decisión."}</strong>
     {" "}Las líneas quedan para consulta. El trabajo guardado se conserva.
-    {groupMotor?.onOpenPrioritization && <> <button type="button" onClick={groupMotor.onOpenPrioritization}>Abrir decisión en Priorización</button></>}
+    {groupMotor?.onOpenPrioritization && <> <button className="accion accion--consulta" type="button" onClick={groupMotor.onOpenPrioritization}>Abrir decisión en Priorización</button></>}
   </p>;
 }
 
@@ -231,7 +231,7 @@ function ModuleReview({
       )}
       <div className="pcm-bulk-actions" aria-label="Decisión sobre el módulo completo">
         <span>Aplicar al módulo completo:</span>
-        <button type="button" onClick={() => setAll("accepted")}>Aceptar todo</button>
+        <button className="accion accion--decision" type="button" onClick={() => setAll("accepted")}>Aceptar todo</button>
         <button type="button" onClick={() => setAll("rejected")}>Rechazar todo</button>
         <button type="button" onClick={() => setAll("pending")}>Dejar todo pendiente</button>
       </div>
@@ -283,7 +283,7 @@ function ModuleReview({
           <input value={reviewedBy} onChange={(event) => setReviewedBy(event.target.value)} />
         </label>
         {violations.length > 0 && <ul className="deliberative-selection__violations">{violations.map((v) => <li key={v}>{v}</li>)}</ul>}
-        <button type="button" className="tp-panel__open-btn" onClick={save}>Guardar revisión del módulo</button>
+        <button type="button" className="tp-panel__open-btn accion accion--edicion" onClick={save}>Guardar revisión del módulo</button>
       </div>
 
       <div className="pcm-cautions">

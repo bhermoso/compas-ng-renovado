@@ -31,7 +31,7 @@ export function AssetParticipationCheckForm({ record, documentId, authorName, on
     </select></label>
     <label>Fecha real de consulta <input type="date" value={date} onChange={e=>setDate(e.currentTarget.value)} /></label>
     <p>Registra: {authorName || "No hay autoría identificada"}</p>
-    <button type="button" disabled={!value || !date || !authorName.trim()} onClick={save}>Guardar cotejo</button>
+    <button className="accion accion--edicion" type="button" disabled={!value || !date || !authorName.trim()} onClick={save}>Guardar cotejo</button>
     {message && <p role="status">{message}</p>}
   </details>;
 }

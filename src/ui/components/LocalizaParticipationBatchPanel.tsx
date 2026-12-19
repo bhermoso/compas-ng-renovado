@@ -59,7 +59,7 @@ export function LocalizaParticipationBatchPanel({workspace,identity,author,onApp
  return <details className="activos-source">
   <summary>Cotejo masivo de identificación participativa</summary>
   <p>Ámbito de búsqueda territorial: {scope?scope.members.map(m=>`${m.name} (${m.ineCode})`).join("; "):scopeError}. Todos los recursos, sin filtrar identificación participativa.</p>
-  {scope&&<button type="button" onClick={()=>downloadJson(scope,"localiza-ambito.json")}>Exportar ámbito territorial</button>}
+  {scope&&<button className="accion accion--consulta" type="button" onClick={()=>downloadJson(scope,"localiza-ambito.json")}>Exportar ámbito territorial</button>}
   <label>Resultado de búsqueda territorial (.json) <input type="file" accept=".json,application/json" onChange={e=>{const f=e.currentTarget.files?.[0];e.currentTarget.value="";void loadTerritorial(f);}} /></label>
   {territorialMessage&&<p role="status">{territorialMessage}</p>}
   {territorialError&&<p role="alert">{territorialError}</p>}
@@ -72,10 +72,10 @@ export function LocalizaParticipationBatchPanel({workspace,identity,author,onApp
    {onRenew && additions.length > 0 && <button type="button" disabled={renewing || !author.trim()} onClick={() => void renewTerritorialInventory()}>
     {renewing ? "Guardando inventario…" : `Incorporar ${additions.length} fichas nuevas`}
    </button>}
-   <button type="button" disabled={!territorialPreview.rows.length} onClick={()=>downloadJson({schema:"compas-activos-origen/v1",registros:[...new Set(territorialPreview.rows.map(r=>r.id_localiza_salud))].map(id=>({id_localiza_salud:id}))},"localiza-identificadores-busqueda.json")}>Exportar IDs del resultado para leer fichas</button>
+   <button className="accion accion--consulta" type="button" disabled={!territorialPreview.rows.length} onClick={()=>downloadJson({schema:"compas-activos-origen/v1",registros:[...new Set(territorialPreview.rows.map(r=>r.id_localiza_salud))].map(id=>({id_localiza_salud:id}))},"localiza-identificadores-busqueda.json")}>Exportar IDs del resultado para leer fichas</button>
   </div>}
   <p>{ids.length} identificadores oficiales reconocidos en {records.length} fichas estructuradas. El lector externo consulta los IDs y produce un archivo de cotejo. No busca nuevos recursos ni sustituye el inventario.</p>
-  <button type="button" disabled={!ids.length} onClick={exportIds}>Exportar identificadores para consultar</button>
+  <button className="accion accion--consulta" type="button" disabled={!ids.length} onClick={exportIds}>Exportar identificadores para consultar</button>
   <label>Archivo de cotejo (.json) <input type="file" accept=".json,application/json" onChange={e=>{const f=e.currentTarget.files?.[0];e.currentTarget.value="";void load(f);}} /></label>
   {error&&<p role="alert">{error}</p>}
   {preview.length>0&&<>

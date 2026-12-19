@@ -53,7 +53,7 @@ export function CollectionPreparation({projects,onSave,onDirtyChange,municipalCh
  {municipalChoiceTitle && <p role="note">La consulta ciudadana del Plan de Acción no se prepara aquí, sino en <a href="#ges-municipal-choice">{municipalChoiceTitle}</a>, al principio de este panel.</p>}
  <p><strong>Una propuesta por población y finalidad.</strong> Selecciona las alternativas que deseas estudiar. El contenido y la adecuación de los instrumentos siguen pendientes de revisión.</p>
  <p><strong>Propuestas guardadas:</strong> {projects.length}</p>
- {projects.map(p=><button type="button" key={p.id} onClick={()=>open(p)}>Abrir propuesta · {p.name}</button>)}
+ {projects.map(p=><button className="accion accion--consulta" type="button" key={p.id} onClick={()=>open(p)}>Abrir propuesta · {p.name}</button>)}
  <p role="status"><strong>{dirty ? 'Cambios sin guardar' : 'Sin cambios pendientes'}</strong>{dirty && ' · Guarda la propuesta antes de salir si deseas conservar la edición.'}</p>
  <div className="planning-instruments__filters">
  <label>Nombre de la propuesta<input value={name} onChange={e=>setName(e.target.value)}/></label>
@@ -64,11 +64,11 @@ export function CollectionPreparation({projects,onSave,onDirtyChange,municipalCh
  <p>La modalidad elegida es una <strong>intención de uso</strong>; no acredita que todos los instrumentos sean adecuados para ella.</p>
  <PlanningInstrumentCatalog selectionLabel="Seleccionar para esta propuesta" onSelect={instrument=>setConfig({...config,ids:[...new Set([...config.ids,instrument.id])]})}/>
  <h4>Instrumentos seleccionados · {selected.length}</h4>
- {selected.map(i=><p key={i.id}><strong>{i.name}</strong> · {i.population} <button type="button" onClick={()=>setConfig({...config,ids:config.ids.filter(x=>x!==i.id)})}>Retirar · {i.name}</button></p>)}
+ {selected.map(i=><p key={i.id}><strong>{i.name}</strong> · {i.population} <button className="accion accion--borrado" type="button" onClick={()=>setConfig({...config,ids:config.ids.filter(x=>x!==i.id)})}>Retirar · {i.name}</button></p>)}
  {config.ids.includes('til') && config.ids.includes('djg') && <p role="note"><strong>Posible duplicidad:</strong> TIL y De Jong Gierveld evalúan soledad. Justifica el uso conjunto o selecciona una alternativa.</p>}
  <label>Justificación, adaptación pendiente y calendario<textarea aria-label="Justificación, adaptación pendiente y calendario" value={config.notes} onChange={e=>setConfig({...config,notes:e.target.value})}/></label>
  <p><strong>Extensión y duración:</strong> pendientes de concretar las versiones. No se estiman sumando instrumentos aún sin preparar.</p>
- <button type="button" onClick={save}>Guardar propuesta de recogida</button> <button type="button" disabled={!selected.length} onClick={download}>Descargar especificación de trabajo</button>
+ <button className="accion accion--edicion" type="button" onClick={save}>Guardar propuesta de recogida</button> <button className="accion accion--consulta" type="button" disabled={!selected.length} onClick={download}>Descargar especificación de trabajo</button>
  <button type="button" disabled={!name.trim() || !selected.length} onClick={duplicate}>Duplicar propuesta</button>
  <button type="button" onClick={()=>{if(!canReplace())return;setId(undefined);setName('');setConfig(empty);setBaseline(JSON.stringify({name:'',config:empty}));setMessage('Nueva propuesta.');}}>Nueva propuesta</button>
  <p role="status">{message}</p>

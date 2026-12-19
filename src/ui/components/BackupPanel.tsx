@@ -21,7 +21,7 @@ export function BackupPanel({workspace, ready = true, recovery = false}: {worksp
   <h2>Conservar y recuperar el trabajo</h2>
   <p>Descarga una copia de <strong>todos los ámbitos guardados en este navegador</strong>, sus fichas, decisiones, borradores y originales disponibles. Incluye los cambios incorporados al expediente actual.</p>
   <p>Antes de copiar, incorpora los formularios que tengas pendientes. La copia puede contener información personal: guárdala en un lugar de acceso restringido.</p>
-  <div className="backup-panel__actions"><button type="button" disabled={busy || !ready} onClick={download}>Descargar copia con originales</button>
+  <div className="backup-panel__actions"><button className="accion accion--consulta" type="button" disabled={busy || !ready} onClick={download}>Descargar copia con originales</button>
    {!recovery && <a href="?vista=recuperacion">Comprobar o recuperar una copia</a>}
   </div>
   {!ready && <p>Espera a que termine la carga del expediente para crear la copia.</p>}

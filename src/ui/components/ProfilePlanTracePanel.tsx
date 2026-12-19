@@ -60,7 +60,7 @@ export function ProfilePlanTracePanel({ options, links, onSave, onRemove }: {
           <p>Línea de base · {profilePlanBaselineText(detail.baseline)}</p>
           <small>{detail.profileTitle}</small>
         </> : <p>{link.recommendationId} · Vínculo pendiente de revisar tras un cambio en el Perfil, la prioridad o el Plan.</p>}
-        {onRemove && <button type="button" disabled={busy} onClick={() => {
+        {onRemove && <button className="accion accion--borrado" type="button" disabled={busy} onClick={() => {
           if (window.confirm("¿Quitar este vínculo del Plan en preparación?")) void run(() => onRemove(link), "Vínculo eliminado.");
         }}>Quitar vínculo</button>}
       </li>;
@@ -105,7 +105,7 @@ export function ProfilePlanTracePanel({ options, links, onSave, onRemove }: {
             {options.baselines.map(b => <option key={b.id} value={b.id}>{b.title} · {b.value} {b.unit} · {b.period} · {b.scale || "ámbito sin declarar"} · {b.source}</option>)}
           </select></label>}
           {baselineResultId && <label><input type="checkbox" checked={sameMeasure} onChange={e => setSameMeasure(e.target.checked)} /> La cifra coincide con la definición y el ámbito del indicador.</label>}
-          <button type="submit" disabled={!target || Boolean(baselineResultId && !sameMeasure)}>Guardar vínculo</button>
+          <button className="accion accion--edicion" type="submit" disabled={!target || Boolean(baselineResultId && !sameMeasure)}>Guardar vínculo</button>
         </fieldset>
       </form>}
     {message && <p role="status">{message}</p>}

@@ -1,0 +1,55 @@
+/*
+ * Botones por tipo de acción (VISUAL-CONTRACT §2 y §17).
+ *
+ * consulta  Ver, Abrir, Descargar, Consultar, Exportar, Imprimir: no cambian nada.
+ * edicion   Guardar, Registrar o Generar un dato: mismo aspecto que la consulta.
+ * decision  Validar, Aceptar, Confirmar, Restaurar y registrar una validación,
+ *           una aprobación o la decisión del Grupo Motor.
+ * borrado   Eliminar, Quitar, Retirar, Descartar.
+ *
+ * Las reglas llevan especificidad de identificador (:not(#_)) para prevalecer
+ * sobre el estilo propio de cada componente: todos los botones con tipo tienen
+ * la misma forma, y solo la decisión y el borrado cambian de color.
+ */
+
+button.accion:not(#_) {
+  padding: 0.4em 0.85em;
+  border-radius: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.3;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button.accion.accion--consulta:not(#_),
+button.accion.accion--edicion:not(#_) {
+  background: var(--blanco, #fff);
+  color: var(--texto-principal, #1e293b);
+  border: 1px solid var(--borde, #e2e8f0);
+  border-left: 3px solid var(--azul, #0074c8);
+  font-weight: 500;
+}
+button.accion.accion--consulta:not(#_):hover:not(:disabled),
+button.accion.accion--edicion:not(#_):hover:not(:disabled) { background: var(--fondo-principal, #f8fafc); }
+
+button.accion.accion--decision:not(#_) {
+  background: var(--azul, #0074c8);
+  color: #fff;
+  border: 1px solid var(--azul, #0074c8);
+  font-weight: 600;
+}
+button.accion.accion--decision:not(#_):hover:not(:disabled) { background: #005fa3; border-color: #005fa3; }
+
+button.accion.accion--borrado:not(#_) {
+  background: var(--blanco, #fff);
+  color: #b91c1c;
+  border: 1px solid #f1a7b5;
+  font-weight: 500;
+  /* Al final de su grupo. */
+  order: 99;
+}
+/* Separado de las demás acciones cuando comparte grupo con ellas. */
+button.accion.accion--borrado:not(#_):not(:only-child) { margin-left: 1.25rem; }
+button.accion.accion--borrado:not(#_):hover:not(:disabled) { background: #fff0f0; border-color: var(--rojo, #dc143c); }
+
+button.accion:not(#_):disabled { opacity: 0.55; cursor: not-allowed; }

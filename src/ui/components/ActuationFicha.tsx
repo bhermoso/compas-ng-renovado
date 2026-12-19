@@ -108,10 +108,10 @@ export function ActuationFicha({ actuation, worksheets, onSave, onClose, onSaveA
           </p>
         </div>
         <div className="ficha-actions">
-          <button type="button" disabled={missingName} onClick={() => onSave(draft)}>Guardar ficha</button>
+          <button className="accion accion--edicion" type="button" disabled={missingName} onClick={() => onSave(draft)}>Guardar ficha</button>
           {dirty && confirmDiscard ? (
             <>
-              <button type="button" className="ficha-secondary" onClick={onClose}>Descartar cambios y cerrar</button>
+              <button type="button" className="ficha-secondary accion accion--borrado" onClick={onClose}>Descartar cambios y cerrar</button>
               <button type="button" className="ficha-secondary" onClick={() => setConfirmDiscard(false)}>Seguir editando</button>
             </>
           ) : (
@@ -128,13 +128,13 @@ export function ActuationFicha({ actuation, worksheets, onSave, onClose, onSaveA
       )}
       {onSaveAsTemplate && !linked && (
         templateName === null ? (
-          <button type="button" className="ficha-secondary" onClick={() => setTemplateName(draft.name ?? "")}>Guardar como actuación-tipo</button>
+          <button type="button" className="ficha-secondary accion accion--edicion" onClick={() => setTemplateName(draft.name ?? "")}>Guardar como actuación-tipo</button>
         ) : (
           <form className="agenda-new" onSubmit={(e) => { e.preventDefault(); if (!templateName.trim()) return; onSaveAsTemplate(draft, templateName); setTemplateName(null); }}>
             <label><span className="agenda-sr">Nombre de la actuación-tipo</span>
               <input autoFocus type="text" value={templateName} placeholder="Nombre de la actuación-tipo" onChange={(e) => setTemplateName(e.target.value)} />
             </label>
-            <button type="submit" disabled={!templateName.trim()}>Guardar actuación-tipo</button>
+            <button className="accion accion--edicion" type="submit" disabled={!templateName.trim()}>Guardar actuación-tipo</button>
             <button type="button" onClick={() => setTemplateName(null)}>Cancelar</button>
             <span className="ficha-hint">Solo se guarda lo descriptivo: sin fechas, responsables, participantes ni resultados.</span>
           </form>

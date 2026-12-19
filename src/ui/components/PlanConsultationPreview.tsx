@@ -57,7 +57,7 @@ export function PlanConsultationPreview({municipalityId, priorityId, modules, co
       </select></label> : <h3>{module.title}</h3>}
       <ConsultationQuestionnaire key={saved?.id ?? `${priorityId}/${module.id}/${module.version}`} ballot={saved ?? consultationBallot(module)} />
       <p>Prepara el CSV para REDCap en el Gestor. El enlace, el QR o la recogida en papel se organizan después.</p>
-      <button type="button" onClick={() => onOpenManager({moduleId: module.id, consultationId: saved?.id})}>
+      <button className="accion accion--consulta" type="button" onClick={() => onOpenManager({moduleId: module.id, consultationId: saved?.id})}>
         {saved ? "Abrir consulta guardada en el Gestor" : "Preparar este cuestionario en el Gestor"}
       </button>
     </> : <p>Registra en Priorización una línea adoptada por el Grupo Motor para ver su cuestionario.</p>}

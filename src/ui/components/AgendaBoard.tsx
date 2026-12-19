@@ -100,15 +100,15 @@ export function AgendaBoard({ municipalityId, municipalityName, ineCodes, actuat
           <details className="agenda-menu">
             <summary aria-label={`Más acciones de ${r.name}`}>⋮</summary>
             <div className="agenda-menu__list">
-              <button type="button" onClick={() => setOpenId(a.id)}>Ver y editar ficha</button>
+              <button className="accion accion--consulta" type="button" onClick={() => setOpenId(a.id)}>Ver y editar ficha</button>
               {!a.linkedAction && <button type="button" onClick={() => onChange(duplicateManualActuation(actuations, a.id, newId(), now()))}>Duplicar</button>}
               {confirmDelete === a.id ? (
                 <>
-                  <button type="button" className="agenda-danger" onClick={() => { setUndo({ list: [...actuations], name: r.name }); onChange(removeActuation(actuations, a.id)); setConfirmDelete(null); if (openId === a.id) setOpenId(undefined); }}>Eliminar de verdad</button>
+                  <button type="button" className="agenda-danger accion accion--borrado" onClick={() => { setUndo({ list: [...actuations], name: r.name }); onChange(removeActuation(actuations, a.id)); setConfirmDelete(null); if (openId === a.id) setOpenId(undefined); }}>Eliminar de verdad</button>
                   <button type="button" onClick={() => setConfirmDelete(null)}>Cancelar</button>
                 </>
               ) : (
-                <button type="button" onClick={() => setConfirmDelete(a.id)}>Eliminar</button>
+                <button className="accion accion--borrado" type="button" onClick={() => setConfirmDelete(a.id)}>Eliminar</button>
               )}
             </div>
           </details>
@@ -213,7 +213,7 @@ export function AgendaBoard({ municipalityId, municipalityName, ineCodes, actuat
           <button type="button" className="agenda-primary" onClick={() => setCreating(true)}>Nueva actuación</button>
         )}
         <button type="button" onClick={() => setTab("tipo")}>Desde actuación-tipo</button>
-        <button type="button" disabled={actuations.length === 0} onClick={() => {
+        <button className="accion accion--consulta" type="button" disabled={actuations.length === 0} onClick={() => {
           const blob = new Blob([agendaToCsv(actuations, worksheets)], { type: "text/csv;charset=utf-8" });
           const link = document.createElement("a");
           link.href = URL.createObjectURL(blob);
@@ -222,7 +222,7 @@ export function AgendaBoard({ municipalityId, municipalityName, ineCodes, actuat
           setTimeout(() => URL.revokeObjectURL(link.href), 1000);
         }}>Exportar CSV</button>
         {(["docx", "pdf"] as const).map((format) => (
-          <button key={format} type="button" disabled={actuations.length === 0} onClick={async () => {
+          <button className="accion accion--consulta" key={format} type="button" disabled={actuations.length === 0} onClick={async () => {
             setMessage(`Preparando la agenda en ${format === "docx" ? "Word" : "PDF"}…`);
             try {
               const [{ agendaDocumentModel }, { downloadEditorialDocument }] = await Promise.all([
@@ -284,7 +284,7 @@ export function AgendaBoard({ municipalityId, municipalityName, ineCodes, actuat
           </select>
         </label>
         <span className="agenda-total" role="status">{COLUMNS.reduce((n, c) => n + items(c.key).length, 0)} {COLUMNS.reduce((n, c) => n + items(c.key).length, 0) === 1 ? "actuación" : "actuaciones"}</span>
-        {filtering && <button type="button" onClick={() => { setQuery(""); setStatusFilter(""); setYearFilter(""); setSettingFilter(""); setGapFilter(""); }}>Quitar filtros</button>}
+        {filtering && <button className="accion accion--borrado" type="button" onClick={() => { setQuery(""); setStatusFilter(""); setYearFilter(""); setSettingFilter(""); setGapFilter(""); }}>Quitar filtros</button>}
         {filtering && <span className="panel-note" role="status">{COLUMNS.reduce((n, c) => n + items(c.key).length, 0)} de {actuations.length} actuaciones. Con filtro activo, mueve las tarjetas con el selector de entorno.</span>}
       </div>
       </>)}
@@ -293,7 +293,7 @@ export function AgendaBoard({ municipalityId, municipalityName, ineCodes, actuat
         <p role="status" className="panel-note agenda-undo">
           «{undo.name}» eliminada.{" "}
           <button type="button" onClick={() => { onChange(undo.list); setUndo(null); setMessage("Eliminación deshecha."); }}>Deshacer</button>{" "}
-          <button type="button" onClick={() => setUndo(null)}>Descartar aviso</button>
+          <button className="accion accion--borrado" type="button" onClick={() => setUndo(null)}>Descartar aviso</button>
         </p>
       )}
 

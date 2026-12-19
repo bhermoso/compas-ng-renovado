@@ -113,7 +113,7 @@ function DocumentRow({
         {onDelete && !managed && (
           <button
             type="button"
-            className="doc-repo__delete"
+            className="doc-repo__delete accion accion--borrado"
             onClick={() => {
               if (
                 window.confirm(
@@ -177,7 +177,7 @@ function LibraryDocumentRow({
         {item.alreadyAssigned && onRemove && (
           <button
             type="button"
-            className="doc-repo__delete"
+            className="doc-repo__delete accion accion--borrado"
             onClick={() => {
               if (
                 window.confirm(

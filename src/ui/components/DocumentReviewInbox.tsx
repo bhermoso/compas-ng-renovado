@@ -317,7 +317,7 @@ export function DocumentReviewInbox({
             <strong>{active.importResult.ok ? "Incorporado al expediente" : "Incorporación no completada"}</strong>
             {lastImportId === active.id && getLoaderMessage?.(active.importResult.route, active.importResult.studyId) && <p>{getLoaderMessage(active.importResult.route, active.importResult.studyId)}</p>}
           </div>}
-          <button type="button" onClick={() => { filesRef.current.delete(active.id); setItems((before) => before.filter((item) => item.id !== active.id)); setSelected(null); setMessage(alreadyImported ? "Ficha retirada de la bandeja. El documento incorporado permanece en el expediente." : "Ficha descartada. No se han modificado documentos."); }}>{alreadyImported ? "Retirar de la bandeja" : "Descartar ficha"}</button>
+          <button className="accion accion--borrado" type="button" onClick={() => { filesRef.current.delete(active.id); setItems((before) => before.filter((item) => item.id !== active.id)); setSelected(null); setMessage(alreadyImported ? "Ficha retirada de la bandeja. El documento incorporado permanece en el expediente." : "Ficha descartada. No se han modificado documentos."); }}>{alreadyImported ? "Retirar de la bandeja" : "Descartar ficha"}</button>
         </div>}
       </div></>}
     </section>

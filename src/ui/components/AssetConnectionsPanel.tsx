@@ -94,8 +94,8 @@ export function AssetConnectionsPanel({ municipalityId, connections, localizaRec
           <label>Perspectiva de género (opcional) <input value={gender} onChange={event => setGender(event.currentTarget.value)} /></label>
           <label>Evidencia citada (opcional) <input value={evidence} onChange={event => setEvidence(event.currentTarget.value)} /></label>
           <label>Quién declara <input value={author} onChange={event => setAuthor(event.currentTarget.value)} /></label>
-          <p><button type="button" onClick={() => add(false)}>Registrar como propuesta</button>{" "}
-            <button type="button" className="tp-panel__open-btn" onClick={() => add(true)}>Registrar y validar</button></p>
+          <p><button className="accion accion--edicion" type="button" onClick={() => add(false)}>Registrar como propuesta</button>{" "}
+            <button type="button" className="tp-panel__open-btn accion accion--decision" onClick={() => add(true)}>Registrar y validar</button></p>
         </details>}
 
         {mine.length > 0 && <>
@@ -108,8 +108,8 @@ export function AssetConnectionsPanel({ municipalityId, connections, localizaRec
               `registrada por ${c.recordedBy} el ${day(c.recordedAt)}`,
               c.validatedBy && c.validatedAt && `validada por ${c.validatedBy} el ${day(c.validatedAt)}`,
               c.withdrawnBy && c.withdrawnAt && `retirada por ${c.withdrawnBy} el ${day(c.withdrawnAt)}`].filter(Boolean).join(" · ")}</p>
-            {!readOnly && c.status === "propuesta" && localizaRecords.some(r => r.atomId === c.asset.atomId) && <button type="button" onClick={() => act(() => validateConnection(c, author))}>Validar</button>}{" "}
-            {!readOnly && c.status !== "retirada" && <button type="button" onClick={() => act(() => withdrawConnection(c, author))}>Retirar</button>}
+            {!readOnly && c.status === "propuesta" && localizaRecords.some(r => r.atomId === c.asset.atomId) && <button className="accion accion--decision" type="button" onClick={() => act(() => validateConnection(c, author))}>Validar</button>}{" "}
+            {!readOnly && c.status !== "retirada" && <button className="accion accion--borrado" type="button" onClick={() => act(() => withdrawConnection(c, author))}>Retirar</button>}
           </li>)}</ul>
         </>}
       </>}

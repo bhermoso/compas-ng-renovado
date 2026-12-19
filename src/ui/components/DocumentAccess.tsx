@@ -45,14 +45,14 @@ export function DocumentAccess({document:doc,documentLabel,retainedTextAvailable
    <p className="document-access__notice">Si el visor integrado muestra una pestaña vacía, usa la descarga {contextualLabel ? `del ${contextualLabel}` : "del PDF original"}.</p>
   </div>}
   {url && !isPdfDocumentAccess(doc.source.url) && <a className="doc-repo__open" href={url} target="_blank" rel="noopener noreferrer" aria-label={`Abrir documento: ${doc.title} (nueva pestaña)`}>Abrir documento ↗</a>}
-  {file && <p><button type="button" onClick={openOriginal}>Abrir original</button> <button type="button" onClick={download}>Descargar original · {file.name}</button> <small>{remoteOriginal ? 'Original guardado en el expediente compartido.' : 'Original solo en este navegador; pendiente de sincronizar.'}</small></p>}
+  {file && <p><button className="accion accion--consulta" type="button" onClick={openOriginal}>Abrir original</button> <button className="accion accion--consulta" type="button" onClick={download}>Descargar original · {file.name}</button> <small>{remoteOriginal ? 'Original guardado en el expediente compartido.' : 'Original solo en este navegador; pendiente de sincronizar.'}</small></p>}
   {!loading && !file && !url && !retainedTextAvailable && !doc.sourceText?.trim() && <p className="document-access__notice">No hay archivo ni transcripción incorporados.</p>}
   {showText && doc.sourceText?.trim() && <details><summary>Consultar texto conservado</summary><p style={{whiteSpace:'pre-wrap'}}>{doc.sourceText}</p></details>}
   {(context?.derivatives ?? []).filter(d=>d.derivedFromDocumentId===doc.id).length>0 && <div className="document-access__derivatives">
     <strong>Copias derivadas (no originales)</strong>
     <ul>{(context?.derivatives ?? []).filter(d=>d.derivedFromDocumentId===doc.id).map(d=><li key={d.id}>
       {d.name} · {d.provenance==='transcription-reconstruction'?'Reconstrucción desde transcripción':'Conversión de formato'} · SHA-256: {d.sha256.slice(0,12)}…
-      {' '}<button type="button" onClick={async()=>{try{const derived=await decodeDocumentOriginal(d);const href=URL.createObjectURL(derived);const a=window.document.createElement('a');a.href=href;a.download=d.name;a.click();setTimeout(()=>URL.revokeObjectURL(href),1000);}catch(error){setMessage((error as Error).message);}}}>Descargar copia</button>
+      {' '}<button className="accion accion--consulta" type="button" onClick={async()=>{try{const derived=await decodeDocumentOriginal(d);const href=URL.createObjectURL(derived);const a=window.document.createElement('a');a.href=href;a.download=d.name;a.click();setTimeout(()=>URL.revokeObjectURL(href),1000);}catch(error){setMessage((error as Error).message);}}}>Descargar copia</button>
     </li>)}</ul>
   </div>}
   {management?.storeDerivative && <details className="document-access__actions"><summary>Vincular PDF o DOCX como copia reconstruida o convertida</summary><div className="document-access__derivatives">
@@ -106,7 +106,7 @@ export function DocumentAccess({document:doc,documentLabel,retainedTextAvailable
       try{setMessage('Archivando en Firebase…');await management.archiveDocument?.(doc.id);setMessage('Documento archivado y conservado en Firebase.');}
       catch(error){setMessage('No se ha podido archivar: '+(error as Error).message);}
     }}>Archivar documento</button>}
-    <button type="button" onClick={async()=>{
+    <button className="accion accion--borrado" type="button" onClick={async()=>{
       if(!window.confirm(`¿Eliminar definitivamente «${doc.title}» de Firebase y retirar sus evidencias derivadas? Esta acción no equivale a archivar y no se puede deshacer.`))return;
       try{setMessage('Eliminando en Firebase…');const deleted=await management.deleteDocument?.(doc.id);setMessage(deleted?'Eliminación confirmada por Firebase.':'Firebase no ha confirmado la eliminación.');}
       catch(error){setMessage('No se ha podido eliminar: '+(error as Error).message);}

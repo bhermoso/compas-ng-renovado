@@ -34,7 +34,7 @@ export function GroupMotorDecisionSummary({ selection, lectura, isStale, registe
             <ul>{withdrawn.map((w) => (
               <li key={w.id}>
                 Registrada por {w.selection.decidedBy} el {date(w.selection.decidedAt)}, con {w.selection.adoptedModuleIds?.length ?? 0} líneas adoptadas; retirada por {w.withdrawnBy} el {date(w.withdrawnAt)}.
-                {onRestore && <button type="button" onClick={() => {
+                {onRestore && <button className="accion accion--decision" type="button" onClick={() => {
                   if (window.confirm(`¿Restaurar la decisión registrada por ${w.selection.decidedBy} el ${date(w.selection.decidedAt)}? Vuelve tal como estaba.`)) onRestore(w.id);
                 }}>Restaurar</button>}
               </li>
@@ -107,7 +107,7 @@ export function GroupMotorDecisionSummary({ selection, lectura, isStale, registe
           </ul>
         </div>
       )}
-      {!isStale && lines.length > 0 && onOpenPlan && <button type="button" onClick={onOpenPlan}>Abrir líneas en el Plan de Acción</button>}
+      {!isStale && lines.length > 0 && onOpenPlan && <button className="accion accion--consulta" type="button" onClick={onOpenPlan}>Abrir líneas en el Plan de Acción</button>}
       <details>
         <summary>Motivación e influencia de profesionales y ciudadanía</summary>
         <p>{selection.deliberationRationale}</p>
@@ -121,7 +121,7 @@ export function GroupMotorDecisionSummary({ selection, lectura, isStale, registe
             vigente y el Plan de Acción lo declara; la decisión se conserva con quién la retiró y cuándo, y se puede
             restaurar tal como estaba.
           </p>
-          <button type="button" onClick={() => {
+          <button className="accion accion--borrado" type="button" onClick={() => {
             if (window.confirm(`¿Retirar la decisión registrada por ${selection.decidedBy} el ${date(selection.decidedAt)}? Podrás restaurarla.`)) onWithdraw();
           }}>Retirar la decisión</button>
         </details>

@@ -39,7 +39,7 @@ export function WorkspaceConflictNotice({ conflict, municipalityName, onChoose }
         <small>Se pierden los cambios de este navegador en esas secciones.</small>
       </div>
       <div>
-        <button type="button" onClick={() => onChoose("local")}>Guardar la mía encima</button>
+        <button className="accion accion--edicion" type="button" onClick={() => onChoose("local")}>Guardar la mía encima</button>
         <small>Se pierden los cambios de Firebase en esas secciones.</small>
       </div>
     </div>

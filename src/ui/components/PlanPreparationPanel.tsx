@@ -325,7 +325,7 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
   {/* Visible sin abrir la línea (13/12/2026): el marco incompleto se resuelve aquí con un clic. */}
   {frameworkAcceptable && <div className="pcm-compas-preselection" role="status">
    <p><strong>Marco de evaluación pendiente en «{module.title}».</strong> COMPÁS preselecciona en los menús, para cada uno de los {evaluationOptions.length} objetivos incluidos, la pregunta del semáforo, la medición al cierre de cada año y la línea base de la ficha del indicador, y la coordinación del Grupo Motor como responsable.{legacyFramework && !legacyReplaced ? " El marco anterior en texto libre se conserva como historial." : ""} Se puede cambiar después menú a menú.</p>
-   <button type="button" className="tp-panel__open-btn" onClick={() => emitDraftPatch({evaluationFramework: acceptPreselectedChoices(evaluationOptions, draft?.evaluationFramework)})}>Aceptar preselección COMPÁS del marco</button>
+   <button type="button" className="tp-panel__open-btn accion accion--decision" onClick={() => emitDraftPatch({evaluationFramework: acceptPreselectedChoices(evaluationOptions, draft?.evaluationFramework)})}>Aceptar preselección COMPÁS del marco</button>
   </div>}
   <details className="pcm-line-fold">
   <summary className="pcm-line-fold__summary">
@@ -347,7 +347,7 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
    <p><strong>Preselección COMPÁS.</strong> {compasSpecifics.length
     ? `La tabla de correspondencias validada relaciona esta línea con ${compasSpecifics.length} objetivo${compasSpecifics.length === 1 ? "" : "s"} específico${compasSpecifics.length === 1 ? "" : "s"}: ${compasSpecifics.map(sp => actionPlanElementCode(module, sp.code)).join(", ")}. Al aceptarla entran con su indicador; el resto queda excluido y se puede incluir después.`
     : "La tabla de correspondencias validada relaciona esta línea sin precisar objetivos: al aceptarla entran todos, con sus indicadores."}</p>
-   <button type="button" className="tp-panel__open-btn" onClick={acceptCompasObjectives}>Aceptar preselección COMPÁS</button>
+   <button type="button" className="tp-panel__open-btn accion accion--decision" onClick={acceptCompasObjectives}>Aceptar preselección COMPÁS</button>
   </div>}
   {consultation && <p className="panel-note">El Grupo Motor no ha adoptado esta línea. Puedes consultar sus objetivos, indicadores y fichas; para incorporarla al Plan, el Grupo Motor debe adoptarla en «Priorización».</p>}
   {!consultation && <details className="pcm-guidance-fold"><summary>Cómo revisar y editar</summary>
@@ -460,7 +460,7 @@ export function PlanPreparationPanel({module, municipalityId, municipalityName, 
      : <>
       {canEditProposal && !consultation && framework.state !== "complete" && <div className="pcm-compas-preselection" role="status">
        <p><strong>Preselección COMPÁS.</strong> Los menús sin elección muestran la propuesta: la pregunta del semáforo respecto al punto de partida, medición al cierre de cada año del Plan, la línea base registrada en la ficha del indicador o, si no la hay, una primera medición antes de las actuaciones, y la coordinación del Grupo Motor como responsable. Se registra al aceptarla o al cambiar cada menú.</p>
-       <button type="button" className="tp-panel__open-btn" onClick={() => emitDraftPatch({evaluationFramework: acceptPreselectedChoices(evaluationOptions, draft?.evaluationFramework)})}>Aceptar preselección COMPÁS</button>
+       <button type="button" className="tp-panel__open-btn accion accion--decision" onClick={() => emitDraftPatch({evaluationFramework: acceptPreselectedChoices(evaluationOptions, draft?.evaluationFramework)})}>Aceptar preselección COMPÁS</button>
       </div>}
       <label>Responsable de evaluación de la línea
        <select aria-label="Responsable de evaluación" disabled={!canEditProposal || consultation}

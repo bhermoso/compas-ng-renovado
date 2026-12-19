@@ -124,7 +124,7 @@ export function ActivosSaludPanel({ repository, onDeleteDocument, onRenameDocume
                       onChange={(e) => setRenaming({ id: doc.id, title: e.target.value })}
                     />
                   </label>
-                  <button
+                  <button className="accion accion--edicion"
                     type="button"
                     disabled={renaming.title.trim() === "" || renaming.title.trim() === doc.title}
                     onClick={() => { onRenameDocument?.(doc.id, renaming.title); setRenaming(null); }}
@@ -149,7 +149,7 @@ export function ActivosSaludPanel({ repository, onDeleteDocument, onRenameDocume
               {onDeleteDocument && (
                 <button
                   type="button"
-                  className="activos-source__delete"
+                  className="activos-source__delete accion accion--borrado"
                   onClick={() => {
                     if (
                       window.confirm(

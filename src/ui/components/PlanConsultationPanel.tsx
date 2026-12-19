@@ -53,7 +53,7 @@ function SetupConsultation({module, onCreate, disabled}: {
         <summary>Vista previa del cuestionario</summary>
         <ConsultationQuestionnaire key={selected.join("/")} ballot={consultationBallot(module, selected)} />
       </details>}
-      <button type="submit" disabled={!selected.length}>Guardar consulta y descargar CSV para REDCap</button>
+      <button className="accion accion--edicion" type="submit" disabled={!selected.length}>Guardar consulta y descargar CSV para REDCap</button>
     </fieldset>
   </form>;
 }
@@ -125,7 +125,7 @@ function ConsultationReturn({consultation, current, busy, onUpdate, onApply, onO
       .filter(rule => rules[rule] !== undefined).map(rule =>
         <li key={rule}>{rule === "maxObjectives" && !consultation.groups ? "Máximo de objetivos de la propuesta" : ruleLabels[rule]} · {rules[rule]}</li>)}</ul>}
     {!current && <p role="status">La priorización o el catálogo han cambiado. El historial sigue disponible. Prepara una nueva consulta para incorporar objetivos.</p>}
-    <button type="button" onClick={() => downloadDictionary(consultation)}>Descargar diccionario REDCap</button>
+    <button className="accion accion--consulta" type="button" onClick={() => downloadDictionary(consultation)}>Descargar diccionario REDCap</button>
     {consultation.groups && <details>
       <summary>Vista previa del cuestionario</summary>
       <ConsultationQuestionnaire ballot={consultation} />
@@ -145,7 +145,7 @@ function ConsultationReturn({consultation, current, busy, onUpdate, onApply, onO
       }
     }}>
       <label>Enlace público de la encuesta REDCap <input name="redcap-url" type="url" required defaultValue={consultation.url} disabled={busy}/></label>
-      <button type="submit" disabled={busy}>Guardar enlace</button>
+      <button className="accion accion--edicion" type="submit" disabled={busy}>Guardar enlace</button>
     </form>}
     {rules && !consultation.applied && <label className="pcm-consultation-rule">
       Revisar la exportación CSV de REDCap (nombres y valores brutos)
@@ -201,7 +201,7 @@ function ConsultationReturn({consultation, current, busy, onUpdate, onApply, onO
       {consultation.applied ? <>
         <p>Resultado incorporado al borrador el {consultation.applied.at.slice(0, 10)}.{result.closePending && " Se dejaron fuera los demás objetivos pendientes, salvo los de generales que quedaron por concretar."}</p>
         {result.tieResolution && <p>Resolución del empate · {result.tieResolution}</p>}
-        <button type="button" onClick={onOpenPlan}>Abrir líneas e indicadores del Plan</button>
+        <button className="accion accion--consulta" type="button" onClick={onOpenPlan}>Abrir líneas e indicadores del Plan</button>
       </> : current && result.hasQuorum && onApply && <>
         {!!result.pending.length && <fieldset disabled={busy}>
           <legend>Resolución documentada del empate</legend>

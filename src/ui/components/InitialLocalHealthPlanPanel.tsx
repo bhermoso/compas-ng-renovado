@@ -35,8 +35,8 @@ export function InitialLocalHealthPlanPanel({ workspace, groupMotor }: {
   {ready.ok && <p role="status">Perfil: {ready.profileValidation.label}. {ready.pending.length ? `Pendiente para completar el documento: ${ready.pending.join("; ")}.` : "Sin pendientes: listo para aprobación."}</p>}
   {!ready.ok && <ul>{ready.issues.map(issue => <li key={issue}>{issue}</li>)}</ul>}
   {current && <>
-   <button type="button" disabled={busy} onClick={() => void download("docx")}>Descargar en Word</button>
-   <button type="button" disabled={busy} onClick={() => void download("pdf")}>Descargar en PDF</button>
+   <button className="accion accion--consulta" type="button" disabled={busy} onClick={() => void download("docx")}>Descargar en Word</button>
+   <button className="accion accion--consulta" type="button" disabled={busy} onClick={() => void download("pdf")}>Descargar en PDF</button>
    {(() => { const plan = latestValidatedPlan(workspace.validatedActionPlans ?? [],workspace.municipality.identity.id); return plan && <CompactDashboard plan={plan} worksheets={workspace.indicatorWorksheets} rounds={workspace.evaluationRounds} municipalityName={workspace.municipality.identity.name} />; })()}
    <DocumentModelViewer model={current} label="Plan Local de Salud" />
   </>}

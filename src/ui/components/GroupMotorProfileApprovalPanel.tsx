@@ -35,7 +35,7 @@ export function GroupMotorProfileApprovalPanel({ profile, approvals, authorName,
       : current
         ? <>
           <p><strong>Aprobado</strong> · {current.profileTitle} · sesión del {day(current.sessionDate)}{current.reference && ` · ${current.reference}`}. Registrado por {current.recordedBy} el {day(current.recordedAt)}.</p>
-          {onChange && <button type="button" onClick={() => {
+          {onChange && <button className="accion accion--borrado" type="button" onClick={() => {
             if (!window.confirm("¿Retirar la aprobación? Queda en el historial y la consulta de elección popular deja de poder prepararse.")) return;
             onChange(approvals.map(a => a === current ? { ...a, withdrawnAt: new Date().toISOString(), withdrawnBy: authorName || recordedBy } : a));
           }}>Retirar la aprobación</button>}
@@ -56,7 +56,7 @@ export function GroupMotorProfileApprovalPanel({ profile, approvals, authorName,
               <label>Fecha de aprobación del Perfil por el Grupo Motor <input type="date" required value={sessionDate} onChange={e => setSessionDate(e.target.value)} /></label>
               <label>Acta o referencia de la sesión (opcional) <input type="text" value={reference} onChange={e => setReference(e.target.value)} /></label>
               <label>Quién registra <input type="text" required value={recordedBy} onChange={e => setRecordedBy(e.target.value)} /></label>
-              <button type="submit">Registrar la aprobación del Perfil</button>
+              <button className="accion accion--decision" type="submit">Registrar la aprobación del Perfil</button>
             </form>
             : <p>El registro requiere permiso de edición sobre el expediente.</p>}
     {message && <p role="status">{message}</p>}
@@ -66,7 +66,7 @@ export function GroupMotorProfileApprovalPanel({ profile, approvals, authorName,
         {a.profileTitle} · sesión del {day(a.sessionDate)} · registrada por {a.recordedBy}{a.withdrawnAt
           ? ` · retirada el ${day(a.withdrawnAt)}${a.withdrawnBy ? ` por ${a.withdrawnBy}` : ""}`
           : " · de una revisión anterior del Perfil"}
-        {onChange && canDeleteProfileApproval(a, current, citing) && <> <button type="button" onClick={() => {
+        {onChange && canDeleteProfileApproval(a, current, citing) && <> <button className="accion accion--borrado" type="button" onClick={() => {
           if (!window.confirm(`¿Eliminar del historial la aprobación de «${a.profileTitle}», sesión del ${day(a.sessionDate)}? Nada del expediente la cita. No se puede deshacer.`)) return;
           onChange(approvals.filter(x => x.id !== a.id));
           setMessage("Aprobación eliminada del historial.");

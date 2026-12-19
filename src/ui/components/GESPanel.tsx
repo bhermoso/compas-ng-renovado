@@ -371,7 +371,7 @@ export function GESPanel({
               </p>
               <button
                 type="button"
-                className="ges-btn ges-btn--primary"
+                className="ges-btn ges-btn--primary accion accion--consulta"
                 onClick={downloadPrioritisationREDCap}
               >
                 Descargar diccionario · priorización de temáticas
@@ -422,13 +422,13 @@ export function GESPanel({
                           </p>
                         )}
                         <div className="ges-project-card__actions">
-                          <button type="button" className="ges-btn ges-btn--secondary" onClick={() => openDetail(project)}>
+                          <button type="button" className="ges-btn ges-btn--secondary accion accion--consulta" onClick={() => openDetail(project)}>
                             Ver detalle
                           </button>
                           <button type="button" className="ges-btn ges-btn--secondary" onClick={() => openEdit(project)}>
                             Editar
                           </button>
-                          <button type="button" className="ges-btn ges-btn--danger" onClick={() => deleteProject(project.id)}>
+                          <button type="button" className="ges-btn ges-btn--danger accion accion--borrado" onClick={() => deleteProject(project.id)}>
                             Eliminar
                           </button>
                         </div>
@@ -716,7 +716,7 @@ export function GESPanel({
                     </p>
                     <button
                       type="button"
-                      className="ges-btn ges-btn--primary"
+                      className="ges-btn ges-btn--primary accion accion--consulta"
                       onClick={() => downloadREDCap(selectedProject)}
                       disabled={selectedProject.questionnaire.methodologicalModules.length === 0 && !selectedProject.questionnaire.classificationBlocks.includes("eas-sociodemographic")}
                     >
@@ -732,7 +732,7 @@ export function GESPanel({
                     </p>
                     <button
                       type="button"
-                      className="ges-btn ges-btn--secondary"
+                      className="ges-btn ges-btn--secondary accion accion--consulta"
                       onClick={() => downloadSpec(selectedProject)}
                     >
                       Descargar Especificación
@@ -808,7 +808,7 @@ export function GESPanel({
                 <button type="button" className="ges-btn ges-btn--secondary" onClick={() => openEdit(selectedProject)}>
                   Editar proyecto
                 </button>
-                <button type="button" className="ges-btn ges-btn--danger" onClick={() => deleteProject(selectedProject.id)}>
+                <button type="button" className="ges-btn ges-btn--danger accion accion--borrado" onClick={() => deleteProject(selectedProject.id)}>
                   Eliminar proyecto
                 </button>
               </div>

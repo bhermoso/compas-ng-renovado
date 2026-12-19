@@ -28,7 +28,7 @@ describe("Marco de evaluación exigible para validar el Plan de Acción", () => 
     expect(html).toContain(`${AGING_FOUR_BLOCKS_BASE.title}: sin definir`);
     expect(html).toContain("No se puede validar hasta completar el marco de la línea");
     expect(html).toContain("«Aceptar preselección COMPÁS del marco»");
-    expect(html).toMatch(/<button type="button" disabled="">Validar y guardar versión actual<\/button>/);
+    expect(html).toMatch(/<button class="accion accion--decision" type="button" disabled="">Validar y guardar versión actual<\/button>/);
   });
 
   it("con el marco completo, el botón queda disponible", () => {
@@ -36,7 +36,7 @@ describe("Marco de evaluación exigible para validar el Plan de Acción", () => 
     const html = render(draft({ evaluationQuestions: ["¿P?"], evaluationMoments: ["2030"], evaluationResponsible: "R", baselineNote: "N", objectiveChoices }));
     expect(html).toContain(`${AGING_FOUR_BLOCKS_BASE.title}: completo`);
     expect(html).not.toContain("No se puede validar hasta completar");
-    expect(html).toMatch(/<button type="button">Validar y guardar versión actual<\/button>/);
+    expect(html).toMatch(/<button class="accion accion--decision" type="button">Validar y guardar versión actual<\/button>/);
   });
 });
 
@@ -44,6 +44,6 @@ describe("Armonía entre expedientes (13/12/2026)", () => {
   it("un marco en texto libre no permite validar: se eligen los menús", () => {
     const html = render(draft({ evaluationQuestions: ["¿P?"], evaluationMoments: ["2030"], evaluationResponsible: "R", baselineNote: "N" }));
     expect(html).toContain("el marco anterior está en texto libre");
-    expect(html).toMatch(/<button type="button" disabled="">Validar y guardar versión actual<\/button>/);
+    expect(html).toMatch(/<button class="accion accion--decision" type="button" disabled="">Validar y guardar versión actual<\/button>/);
   });
 });

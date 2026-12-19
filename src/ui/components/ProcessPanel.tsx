@@ -103,7 +103,7 @@ export function ProcessPanel({ profile, approvedProfileSessionDate, milestones, 
       {meetingSlides.length > 0 ? <>
         <button type="button" className="primary-button" onClick={() => setPresenting("zagra-meeting")}>Presentación del Grupo Motor · {meeting!.session} · {meetingSlides.length} diapositivas</button>
         <p className="panel-note">{meeting!.planApproved ? `Recorrido, resultados del Perfil, epidemiología con periodos y fuentes, participación, activos y ${zagraPlanConfirmed ? "Plan de acción aprobado" : "propuesta única de Plan de Acción"}.` : meeting!.contents}</p>
-        <button type="button" className="secondary-button" onClick={onGoToCycle}>{!meeting!.planApproved ? "Abrir Priorización" : zagraPlanConfirmed ? "Abrir el Plan de acción" : "Abrir la propuesta del Plan de Acción"}</button>
+        <button type="button" className="secondary-button accion accion--consulta" onClick={onGoToCycle}>{!meeting!.planApproved ? "Abrir Priorización" : zagraPlanConfirmed ? "Abrir el Plan de acción" : "Abrir la propuesta del Plan de Acción"}</button>
       </> : <>
         <button type="button" className="primary-button" onClick={() => setPresenting("current")}>Presentar el recorrido y la próxima reunión</button>
         {slides.some(slide => slide.type === "meeting") && <button type="button" className="secondary-button" onClick={() => setPresenting("meeting")}>Ir a la próxima reunión</button>}
@@ -111,8 +111,8 @@ export function ProcessPanel({ profile, approvedProfileSessionDate, milestones, 
         <p className="panel-note">{slides.length} diapositivas con el recorrido registrado, los materiales del expediente y una propuesta de trabajo para la próxima reunión.</p>
       </>}
       {meetingSlides.length > 0 && <details className="zpt__previous-plan"><summary>Archivo documental del proceso (no es el guion de la reunión)</summary>
-        <button type="button" className="secondary-button" onClick={() => setPresenting("current")}>Consultar recorrido documentado</button>
-        {historicalSlides && <button type="button" className="secondary-button" onClick={() => setPresenting("historical")}>Consultar revisión anterior</button>}
+        <button type="button" className="secondary-button accion accion--consulta" onClick={() => setPresenting("current")}>Consultar recorrido documentado</button>
+        {historicalSlides && <button type="button" className="secondary-button accion accion--consulta" onClick={() => setPresenting("historical")}>Consultar revisión anterior</button>}
       </details>}
       {(onSavePresentation || savedPresentation) && <DeckContainer className="process-deck">
         {meetingSlides.length ? <summary>Archivo: documento de presentación incorporado al expediente</summary> : <h3>Presentación del expediente</h3>}
@@ -130,7 +130,7 @@ export function ProcessPanel({ profile, approvedProfileSessionDate, milestones, 
               if (file) void changePresentation(file);
             }} />
           </label>
-          {savedPresentation && <button type="button" className="secondary-button" disabled={savingPresentation} onClick={() => {
+          {savedPresentation && <button type="button" className="secondary-button accion accion--borrado" disabled={savingPresentation} onClick={() => {
             if (window.confirm("¿Retirar la presentación guardada de este expediente?")) void changePresentation();
           }}>Retirar presentación</button>}
         </div>}
@@ -160,7 +160,7 @@ export function ProcessPanel({ profile, approvedProfileSessionDate, milestones, 
             <span className="process-milestone__body"><strong>{m.title}</strong><span className="process-milestone__note">{m.note}</span></span>
           </li>)}
         </ol>
-        {onChange ? <button type="button" className="primary-button" onClick={() => {
+        {onChange ? <button type="button" className="primary-button accion accion--decision" onClick={() => {
           const createdAt = new Date().toISOString();
           onChange([...milestones, ...pendingConfirmedMilestones.map(m => ({...m, createdAt, ...(authorName ? {createdBy: authorName} : {})}))]);
         }}>Registrar los hitos confirmados</button> : <p className="panel-note">La incorporación al expediente requiere acceso de edición.</p>}
@@ -178,7 +178,7 @@ export function ProcessPanel({ profile, approvedProfileSessionDate, milestones, 
                   {m.place && <span>{m.place}</span>}
                   {m.note && <span className="process-milestone__note">{m.note}</span>}
                 </span>
-                {onChange && <button type="button" className="secondary-button" onClick={() => remove(m)}>Eliminar</button>}
+                {onChange && <button type="button" className="secondary-button accion accion--borrado" onClick={() => remove(m)}>Eliminar</button>}
               </li>
             ))}
           </ol>

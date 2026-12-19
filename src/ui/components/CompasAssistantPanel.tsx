@@ -133,7 +133,7 @@ export function CompasAssistantPanel({
       done: profile.validated,
       action: profile.validated ? undefined : profileDone && profile.structureIssues?.length ? open("perfil", "Abrir el Perfil") : profileDone && onValidateProfile ? <>
         {open("perfil", "Revisar el documento")}{" "}
-        <button type="button" disabled={busy} onClick={() => {
+        <button className="accion accion--decision" type="button" disabled={busy} onClick={() => {
           const warning = profile.structureIssues?.length ? `\n\nAviso: ${profile.structureIssues.join(" ")}` : "";
           if (!window.confirm(`¿Registrar la validación técnica de «${profile.title}» con tu cuenta?${warning}`)) return;
           void run(onValidateProfile, "Validación técnica del Perfil registrada.");
@@ -147,7 +147,7 @@ export function CompasAssistantPanel({
     if (!planPreview.blocked) return planPreview.applied.length
       ? { action: <>
         {onApplyPlan
-          ? <button type="button" className="tp-panel__open-btn" disabled={busy} onClick={() => void run(onApplyPlan, "Propuestas de COMPÁS aceptadas y guardadas en Firebase.")}>Aceptar las propuestas de COMPÁS</button>
+          ? <button type="button" className="tp-panel__open-btn accion accion--decision" disabled={busy} onClick={() => void run(onApplyPlan, "Propuestas de COMPÁS aceptadas y guardadas en Firebase.")}>Aceptar las propuestas de COMPÁS</button>
           : null}{" "}{open("plan", "Ver la propuesta en Plan de acción")}
       </>, ...(proposal?.length ? { tool: <details className="compas-assistant__tool">
         <summary>Ver la propuesta de Plan de Acción de COMPÁS ({proposal.length} {proposal.length === 1 ? "línea" : "líneas"})</summary>
@@ -165,7 +165,7 @@ export function CompasAssistantPanel({
         ? { tool: <details className="compas-assistant__tool" open><summary>Declarar la tabla de correspondencias aquí</summary>{correspondenceTool}</details> }
         : { action: open("priorizacion", "Declarar la tabla en Priorización") };
       case "grupo-motor": return { action: onOpenGroupMotor
-        ? <button type="button" onClick={onOpenGroupMotor}>Confirmar o actualizar la decisión del Grupo Motor</button>
+        ? <button className="accion accion--decision" type="button" onClick={onOpenGroupMotor}>Confirmar o actualizar la decisión del Grupo Motor</button>
         : open("priorizacion", "Abrir la decisión del Grupo Motor") };
       case "perfil": return { action: open("perfil", "Incorporar el Perfil") };
       case "eleccion": return { action: open("perfil", "Abrir la elección del Perfil") };

@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
+import './ui/actionKinds.css'
 import { BackupPanel } from './ui/components/BackupPanel'
 import BrowserRelasAccess from './ui/components/BrowserRelasAccess.tsx'
 
