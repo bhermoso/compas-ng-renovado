@@ -1,7 +1,7 @@
 # CONTRACT-PROFILE-UPDATER
 
 > Actualizador de perfiles: aplicar un cambio declarado a cualquier expediente
-> Versión 1.8.0 — 2026-12-11
+> Versión 1.10.0 — 2026-12-19
 > Estado: VIGENTE
 >
 > Implementación: `src/application/health-profile/profileUpdater.ts`,
@@ -85,7 +85,11 @@ expediente de forma reproducible.
 2. Operaciones: `replace-section` (cuerpo de una sección por su rótulo),
    `upsert-conclusion` (sustituye o añade «Cn.»), `set-fundamento` (de «Rn.»),
    `replace-paragraph` (por su comienzo, si es único), `add-references` (sin
-   duplicar etiquetas) y `set-links` (vínculos y condiciones).
+   duplicar etiquetas), `set-links` (vínculos y condiciones) y `set-result-links`
+   (las conclusiones a las que apoya cada resultado del paquete, `supportsConclusions`;
+   sustituye la lista de cada resultado nombrado y una lista vacía la quita). Si un
+   resultado no existe o cita una conclusión que no está en el texto, el paquete no se
+   aplica (19/12/2026).
 3. Si la revisión vigente no es aquella sobre la que se redactó el paquete, o una
    operación no encuentra su sitio, el paquete no se aplica a ese expediente.
 4. El paquete se aplica con el actualizador, como cualquier otro cambio, y produce
@@ -170,6 +174,7 @@ Decisión del responsable del 11/12/2026: la vigilancia guarda la descarga y pre
 
 | Fecha | Versión | Cambio | Responsable |
 |---|---|---|---|
+| 2026-12-19 | 1.10.0 | §7.2: operación `set-result-links`, para que quien redacta declare qué resultados apoyan cada conclusión. Motivo: en Loja los enlaces de los resultados seguían una numeración anterior de las conclusiones | COMPÁS |
 | 2026-12-15 | 1.9.1 | §10: una consulta sin novedades no deja el Perfil «para revisar» por la fecha que citarían las páginas de datos. Origen: Prueba 0.4.0, al día con la descarga guardada, seguía en ámbar | COMPÁS |
 | 2026-12-15 | 1.9.0 | §8.5 y §8.5 bis: no se marca la propuesta que el texto de partida ya no dejaba reconocer, se retira la marca heredada y no se anuncia como cambio lo que no modifica el Perfil. Origen: en Prueba, R1–R3 y las páginas de datos dejaban el indicador «Perfil» en ámbar tras cada revisión validada | COMPÁS |
 | 2026-12-11 | 1.8.0 | §12 bis.1: la vigilancia une la consulta a la descarga guardada fuente a fuente en lugar de exigir una consulta completa (CONTRACT-TERRITORIAL-STATISTICS 2.0.0). Decisión del responsable | COMPÁS |

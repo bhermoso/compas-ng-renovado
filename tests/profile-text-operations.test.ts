@@ -165,3 +165,35 @@ describe("replace-section respeta los anexos", () => {
     expect(r.text).toBe(text.replace("Texto anterior.", "Texto nuevo."));
   });
 });
+
+describe("capa 3: conclusiones de cada resultado (set-result-links, 19/12/2026)", () => {
+  const result = (id: string, supportsConclusions?: string[]) => ({ id, title: id, value: "1", unit: "%", source: "", page: "", period: "2025", caution: "", ...(supportsConclusions ? { supportsConclusions } : {}) });
+  const base: ExternalHealthProfile = {
+    schema: "compas-external-profile/v1", id: "v1", municipalityId: "alfacar", title: "Perfil · revisión 0.9.0 · 18/11/2026",
+    period: "", author: "", createdAt: "2026-11-18T00:00:00Z", status: "review", summary: "", text,
+    results: [result("a", ["C3"]), result("b"), result("c", ["C1"])], findings: [], limitations: [], areas: [], attachmentIds: [],
+  };
+  const pkg = (links: Array<{ resultId: string; conclusions: string[] }>) => parseTextPackage({
+    schema: "compas-profile-text-package/v1", createdAt: "2026-12-19", author: "B", note: "enlaces",
+    entries: [{ municipalityId: "alfacar", baseTitle: base.title, operations: [{ op: "set-result-links", links }] }],
+  });
+  const run = (links: Array<{ resultId: string; conclusions: string[] }>) => buildProfileUpdate({
+    library: { profiles: [base], attachments: [], activeId: "v1" }, kinds: ["paquete-texto"], textPackage: pkg(links),
+    author: "B", now: new Date("2026-12-19T10:00:00Z"), newId: () => "n",
+  });
+
+  it("sustituye, añade y quita las conclusiones de los resultados nombrados", () => {
+    const r = run([{ resultId: "a", conclusions: ["C14"] }, { resultId: "b", conclusions: ["C1", "C14"] }, { resultId: "c", conclusions: [] }]);
+    expect(r.blocked).toBeUndefined();
+    const byId = new Map(r.profile!.results.map(x => [x.id, x.supportsConclusions]));
+    expect(byId.get("a")).toEqual(["C14"]);
+    expect(byId.get("b")).toEqual(["C1", "C14"]);
+    expect(byId.get("c")).toBeUndefined();
+  });
+
+  it("no se aplica si el resultado no existe o la conclusión no está en el texto", () => {
+    expect(run([{ resultId: "x", conclusions: ["C1"] }]).blocked).toMatch(/no existen los resultados x/);
+    expect(run([{ resultId: "a", conclusions: ["C9"] }]).blocked).toMatch(/cita C9/);
+    expect(() => pkg([{ resultId: "a", conclusions: ["R1"] }])).toThrow();
+  });
+});

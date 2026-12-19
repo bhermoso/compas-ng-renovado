@@ -192,7 +192,12 @@ export type TextOperation =
   | { op: "set-fundamento"; recommendation: string; conclusions: string[] }
   | { op: "replace-paragraph"; startsWith: string; text: string }
   | { op: "add-references"; references: string[] }
-  | { op: "set-links"; bindings: ProfileBinding[]; conditions: ProfileCondition[] };
+  | { op: "set-links"; bindings: ProfileBinding[]; conditions: ProfileCondition[] }
+  /**
+   * Conclusiones a las que apoya cada resultado (`supportsConclusions`), declaradas por quien
+   * redacta (19/12/2026). Sustituye la lista de cada resultado nombrado; una lista vacía la quita.
+   */
+  | { op: "set-result-links"; links: Array<{ resultId: string; conclusions: string[] }> };
 
 export interface TextPackageEntry {
   municipalityId: string;
@@ -243,14 +248,21 @@ export function parseTextPackage(raw: unknown): ProfileTextPackage {
         (o.op === "set-fundamento" && typeof o.recommendation === "string" && /^R\d+$/.test(o.recommendation) && strs(o.conclusions)) ||
         (o.op === "replace-paragraph" && typeof o.startsWith === "string" && o.startsWith.length >= 8 && typeof o.text === "string") ||
         (o.op === "add-references" && strs(o.references)) ||
-        (o.op === "set-links" && validBindings(o.bindings) && validConditions(o.conditions));
+        (o.op === "set-links" && validBindings(o.bindings) && validConditions(o.conditions)) ||
+        (o.op === "set-result-links" && Array.isArray(o.links) && o.links.length > 0 && o.links.every(l =>
+          isObj(l) && typeof l.resultId === "string" && l.resultId.trim() !== "" && strs(l.conclusions) &&
+          l.conclusions.every(c => /^C[1-9]\d*$/.test(c)) && new Set(l.conclusions).size === l.conclusions.length));
       if (!ok) throw new Error(`Operación no válida en ${e.municipalityId}: ${JSON.stringify(o).slice(0, 120)}`);
     }
   }
   return raw as unknown as ProfileTextPackage;
 }
 
-export interface TextPackageResult { text: string; bindings?: ProfileBinding[]; conditions?: ProfileCondition[]; changes: string[]; problems: string[] }
+export interface TextPackageResult {
+  text: string; bindings?: ProfileBinding[]; conditions?: ProfileCondition[]; changes: string[]; problems: string[];
+  /** Conclusiones de cada resultado nombrado por «set-result-links»; las aplica el actualizador. */
+  resultLinks?: Map<string, string[]>;
+}
 
 export function applyTextPackage(base: Pick<ExternalHealthProfile, "text" | "bindings" | "conditions">, entry: TextPackageEntry): TextPackageResult {
   let paras = base.text.split("\n\n");
@@ -258,6 +270,7 @@ export function applyTextPackage(base: Pick<ExternalHealthProfile, "text" | "bin
   const problems: string[] = [];
   let bindings = base.bindings;
   let conditions = base.conditions;
+  const resultLinks = new Map<string, string[]>();
   for (const o of entry.operations) {
     if (o.op === "replace-section") {
       const r = sectionRange(paras, o.heading);
@@ -310,13 +323,22 @@ export function applyTextPackage(base: Pick<ExternalHealthProfile, "text" | "bin
       while (end < paras.length && !/^Anexo [A-Z]\./.test(paras[end].trim())) end++;
       paras.splice(end, 0, ...add);
       if (add.length) changes.push(`${add.length} referencias añadidas.`);
+    } else if (o.op === "set-result-links") {
+      for (const l of o.links) resultLinks.set(l.resultId, l.conclusions);
+      changes.push(`Conclusiones de ${o.links.length} resultados fijadas.`);
     } else {
       bindings = o.bindings; conditions = o.conditions;
       changes.push(`${o.bindings.length} cifras enlazadas y ${o.conditions.length} condiciones fijadas.`);
     }
   }
   if (problems.length) return { ...base, changes: [], problems };
-  return { text: paras.join("\n\n"), bindings, conditions, changes, problems };
+  const text = paras.join("\n\n");
+  for (const [resultId, ids] of resultLinks) {
+    const missing = ids.filter(id => !paras.some(p => isConclusion(p, id)));
+    if (missing.length) problems.push(`El resultado ${resultId} cita ${missing.join(", ")}, que no están en el texto.`);
+  }
+  if (problems.length) return { ...base, changes: [], problems };
+  return { text, bindings, conditions, changes, problems, ...(resultLinks.size ? { resultLinks } : {}) };
 }
 
 // ── Campos derivados del texto ──────────────────────────────────────────────

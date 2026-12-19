@@ -230,6 +230,18 @@ export function buildProfileUpdate(input: ProfileUpdateInput): ProfileUpdateResu
     for (const id of proposalParagraphIds(text)) {
       if (!returnedProposals.has(id)) removedByTextPackage.add(id);
     }
+    if (r.resultLinks) {
+      const known = new Set(results.map(x => x.id));
+      const unknown = [...r.resultLinks.keys()].filter(id => !known.has(id));
+      if (unknown.length) return { base, changes: r.changes, blocked: `El paquete no se puede aplicar: no existen los resultados ${unknown.join(", ")}.` };
+      results = results.map(x => {
+        const ids = r.resultLinks!.get(x.id);
+        if (!ids) return x;
+        const next = { ...x };
+        if (ids.length) next.supportsConclusions = ids; else delete next.supportsConclusions;
+        return next;
+      });
+    }
     text = r.text; bindings = r.bindings; conditions = r.conditions;
     changes.push(`Paquete de texto (${input.textPackage!.createdAt.slice(0, 10)}): ${r.changes.join(" ")}`);
   }
