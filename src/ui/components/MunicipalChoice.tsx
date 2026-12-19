@@ -20,11 +20,11 @@ import "./MunicipalChoice.css";
  */
 
 
-function downloadDictionary(consultation: MunicipalChoiceConsultation) {
+function downloadDictionary(consultation: MunicipalChoiceConsultation, fileName = `${consultation.id}_DataDictionary.csv`) {
   const url = URL.createObjectURL(new Blob([municipalChoiceDictionary(consultation)], { type: "text/csv;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url;
-  link.download = `${consultation.id}_DataDictionary.csv`;
+  link.download = fileName;
   link.click();
   URL.revokeObjectURL(url);
 }
@@ -300,6 +300,18 @@ export function MunicipalChoiceSpace({
   const cannotGenerate = blockedReason ?? (!onSave
     ? "Para generar el diccionario hace falta recuperar el expediente compartido con permiso de edición."
     : !selection?.lines.length ? "Marca al menos una línea u objetivo." : municipalChoiceBlockedReason(selection));
+  // Borrador del diccionario (19/12/2026): si solo falta la aprobación del Perfil por el Grupo Motor,
+  // se puede preparar y probar el proyecto REDCap antes de la sesión. No se guarda ni se publica.
+  const onlyApprovalMissing = Boolean(cannotGenerate && selection?.lines.length && onSave && cannotGenerate === municipalChoiceBlockedReason(selection) &&
+    municipalChoiceBlockedReason({ ...selection, profileApproval: selection.profileApproval ?? ({} as NonNullable<typeof selection.profileApproval>) }) === undefined);
+  function downloadDraft() {
+    if (!selection) return;
+    const draft = { id: `borrador_${municipalityId}`, kind: "municipio-elige", municipalityId, createdAt: new Date().toISOString(), ...selection,
+      presentation: { municipalityName, ...(profile ? { profile } : {}) } } as MunicipalChoiceConsultation;
+    const safe = municipalityName.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "-");
+    downloadDictionary(draft, `${safe}-elige_BORRADOR_DataDictionary.csv`);
+    setMessage("Borrador descargado: sirve para crear y probar el proyecto en REDCap. No se guarda en el expediente ni se publica; el diccionario definitivo se genera cuando el Grupo Motor apruebe el Perfil.");
+  }
   async function generate() {
     if (!offer || !selection || !onSave) return;
     setBusy(true);
@@ -324,6 +336,7 @@ export function MunicipalChoiceSpace({
       {current && !sameAsCurrent ? completeCatalog ? "Generar un diccionario nuevo del catálogo completo" : "Generar un diccionario nuevo con esta selección" : "Generar el diccionario REDCap"}
     </button>
     {cannotGenerate && <p className="mce-note">{cannotGenerate}</p>}
+    {onlyApprovalMissing && <p><button type="button" onClick={downloadDraft}>Descargar borrador del diccionario REDCap (para preparar el proyecto; no publicable)</button></p>}
     {where === "bottom" && message && <p role="status">{message}</p>}
   </div>;
   return <article className="hp mce" aria-labelledby="mce-title">
