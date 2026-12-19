@@ -83,6 +83,6 @@ export function atarfeMeetingSlides(slides: Slide[], profile?: ExternalHealthPro
     ...participation,
     ...assets,
     ...profileSynthesis(profile, "atarfe"),
-    pendingDecisionsSlide(profile, state, approvedSessionDate),
+    pendingDecisionsSlide(profile, state, approvedSessionDate, "Atarfe"),
   ];
 }

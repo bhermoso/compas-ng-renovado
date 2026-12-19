@@ -8,6 +8,7 @@ import type { MeetingDecisionState } from "./meetingPresentation";
 import { zagraMeetingSlides } from "./zagraMeetingPresentation";
 import { atarfeMeetingSlides } from "./atarfeMeetingPresentation";
 import { genericMeetingSlides } from "./genericMeetingPresentation";
+import { withPublishedComparators } from "./presentationComparators";
 
 export interface MeetingPresentation {
   slides: Slide[];
@@ -21,8 +22,10 @@ export interface MeetingPresentation {
   planApproved: boolean;
 }
 
-export function meetingPresentation(slides: Slide[], profile?: ExternalHealthProfile, approvedSessionDate?: string,
+export function meetingPresentation(slides: Slide[], ownProfile?: ExternalHealthProfile, approvedSessionDate?: string,
   state: MeetingDecisionState = {}): MeetingPresentation | undefined {
+  // Comparativas de la provincia y Andalucía publicadas por la fuente, cuando el expediente las tiene.
+  const profile = withPublishedComparators(ownProfile, state.territorialStatistics);
   const zagra = zagraMeetingSlides(slides, profile, approvedSessionDate);
   if (zagra.length) return { slides: zagra, session: "17 de diciembre", summary: "Grupo Motor · 17 de diciembre · síntesis y acuerdos",
     contents: "Recorrido, resultados del Perfil, epidemiología con periodos y fuentes, participación, activos y Plan de acción aprobado.", planApproved: true };

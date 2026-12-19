@@ -369,3 +369,29 @@ export function revisionPackage(snapshot: TerritorialStatisticsSnapshot, profile
     failures: snapshot.failures,
   };
 }
+
+/**
+ * Comparadores publicados para los resultados del Perfil que la estadística descargada
+ * recoge con el mismo valor y periodo (cotejo «al día»): la provincia y Andalucía, tal como
+ * los publica la fuente (Art. 13 bis, Art. 17 quater). Un resultado sin cotejo inequívoco
+ * no recibe comparadores. No cambia el Perfil: sirve a las piezas que lo proyectan (19/12/2026).
+ */
+export function publishedComparators(snapshot: TerritorialStatisticsSnapshot | undefined,
+  results: ProfileResult[], catalog: IndicatorFicha[] = TERRITORIAL_INDICATORS): Map<string, Array<{ label: string; value: number }>> {
+  const out = new Map<string, Array<{ label: string; value: number }>>();
+  if (!snapshot) return out;
+  for (const ficha of catalog) {
+    if (ficha.reference || !ficha.comparators.length) continue;
+    const local = municipalObservation(snapshot, ficha.id);
+    if (!local || local.value === null) continue;
+    const municipal = preferredProfileMatches(profileMatches(ficha, results, snapshot.ineCode), undefined, snapshot, local);
+    if (municipal.length !== 1 || compareWithProfile(ficha, local, municipal[0].result) !== "al-dia") continue;
+    const sameUrbanization = ficha.source.kind === "badea" && !!ficha.source.matchDimensions?.length;
+    const comparisons = (["provincia", "andalucia"] as const).flatMap(level => {
+      const c = snapshot.observations.find(x => x.indicatorId === ficha.id && x.level === level && x.period === local.period);
+      return c && c.value !== null ? [{ label: COMPARATOR_LABEL(c) + (sameUrbanization ? ", mismo grado de urbanización" : ""), value: c.value }] : [];
+    });
+    if (comparisons.length) out.set(municipal[0].result.id, comparisons);
+  }
+  return out;
+}

@@ -17,6 +17,7 @@
 import { parseSpanishNumber, conclusionHeadline, recommendationLabel, type Figure, type Slide } from "./processPresentation";
 import type { ExternalHealthProfile, ProfileResult } from "../../domain/health-profile/ExternalHealthProfile";
 import { chosenProposals } from "../health-profile/profileChoices";
+import { comparableMeasure } from "./presentationComparators";
 
 export type Metric = Extract<Slide, { type: "zagra-evidence" }>["metrics"][number];
 export type StoryCard = Extract<Slide, { type: "zagra-story" }>["cards"][number];
@@ -122,7 +123,10 @@ export function liveEvidence(profile: ExternalHealthProfile | undefined, municip
   shownElsewhere: (r: ProfileResult) => boolean = () => false): Slide[] {
   if (!profile || profile.municipalityId !== municipalityId) return [];
   const earlier = [...previous.flatMap(slide => slide.type === "zagra-evidence" ? slide.metrics : []), ...presentedElsewhere];
-  const candidates = profile.results.filter(r => !shownElsewhere(r) && !alreadyPresented(r, earlier, municipalityName) && !/secci[oó]n|^(provincia|andaluc[ií]a|españa)$/i.test((r.scale ?? "").trim()) &&
+  // Un dato comparable sin comparativa publicada no se proyecta (19/12/2026); la participación
+  // tiene su propia lámina (participationSlide).
+  const candidates = profile.results.filter(r => !participatory(r) &&
+    (!comparableMeasure(r) || !!(r.comparisons?.length || r.comparison)) && !shownElsewhere(r) && !alreadyPresented(r, earlier, municipalityName) && !/secci[oó]n|^(provincia|andaluc[ií]a|españa)$/i.test((r.scale ?? "").trim()) &&
     !!r.value && !!r.title && !!r.source && (r.chartValue !== undefined || parseSpanishNumber(r.value) !== undefined));
   const used = new Set<string>();
   const pages: Slide[] = [];
@@ -147,6 +151,23 @@ export function liveEvidence(profile: ExternalHealthProfile | undefined, municip
     });
   }
   return pages;
+}
+/** Resultados de la escucha del propio proceso (cuestionarios a participantes): no son datos poblacionales comparables. */
+export function participatory(r: Pick<ProfileResult, "scale" | "source" | "unit">): boolean {
+  return /participantes/i.test(r.scale ?? "") || (/^menciones$/i.test(r.unit.trim()) && /cuestionario|encuesta|consulta/i.test(r.source));
+}
+
+/** Lámina de participación con lo que señalaron las personas participantes, como la escucha ciudadana de Zagra. */
+export function participationSlide(profile: ExternalHealthProfile | undefined, municipalityId: string): Slide[] {
+  if (!profile || profile.municipalityId !== municipalityId) return [];
+  const rows = profile.results.filter(r => participatory(r) && (r.chartValue ?? parseSpanishNumber(r.value)) !== undefined);
+  const unit = rows[0]?.unit;
+  if (rows.length < 2 || rows.some(r => r.unit !== unit)) return [];
+  const bars = rows.map(r => ({ section: r.title, value: (r.chartValue ?? parseSpanishNumber(r.value))!, label: `${r.value} ${r.unit}` }))
+    .sort((a, b) => b.value - a.value);
+  const sources = [...new Set(rows.map(r => r.source.replace(/\s*·\s*Pregunta.*$/i, "")))];
+  return [{ type: "sections", eyebrow: `Escucha ciudadana · ${rows[0].period}`, title: "Lo que señalaron las personas participantes", unit, period: rows[0].period,
+    participation: true, bars, source: `${sources.join("; ")} · respuestas de participantes, no prevalencias poblacionales.` }];
 }
 /** Conclusiones y recomendaciones elegidas por el equipo técnico (o todas, si el Perfil se validó sin menú). */
 export function profileSynthesis(profile: ExternalHealthProfile | undefined, municipalityId: string): Slide[] {
@@ -184,10 +205,12 @@ export interface MeetingDecisionState {
   milestones?: readonly import("../../domain/process/ProcessMilestone").ProcessMilestone[];
   /** Código INE del ámbito (pirámide del Padrón, si COMPÁS la conserva). */
   ineCode?: string;
+  /** Última descarga de estadística territorial: comparadores de la provincia y Andalucía. */
+  territorialStatistics?: import("../../domain/territorial-statistics/TerritorialStatistics").TerritorialStatisticsSnapshot;
 }
 
 /** Cierre del modelo sin Plan aprobado: lo que la sesión tiene que resolver, leído del expediente. */
-export function pendingDecisionsSlide(profile: ExternalHealthProfile | undefined, state: MeetingDecisionState, approvedSessionDate?: string): Slide {
+export function pendingDecisionsSlide(profile: ExternalHealthProfile | undefined, state: MeetingDecisionState, approvedSessionDate?: string, municipalityName?: string): Slide {
   const notes: string[] = [];
   if (!profile) notes.push("Incorporar el Perfil de Salud Local: sin Perfil vigente no hay priorización ni Plan.");
   else {
@@ -201,6 +224,8 @@ export function pendingDecisionsSlide(profile: ExternalHealthProfile | undefined
   else notes.push("Registrar la decisión del Grupo Motor: líneas del Plan de Acción y modalidad de la priorización.");
   if (!state.correspondenceValidated) notes.push("Declarar y validar en Priorización la tabla de correspondencias recomendación → línea para la revisión vigente del Perfil.");
   if (!state.validatedPlans) notes.push("Acordar objetivos e indicadores y validar una versión del Plan de Acción. No inventar valores basales.");
+  // Modalidad de aprobación del Plan (decisión del responsable, 19/12/2026, para Padul y Atarfe).
+  if (!state.validatedPlans && municipalityName) notes.push(`Decidir cómo se valida el Plan: de forma soberana por el Grupo Motor, o contrastada y enriquecida antes con «${municipalityName} elige».`);
   return { type: "proposal-review", title: "Lo que la sesión tiene que decidir", subtitle: "Del Perfil al Plan de Acción · estado del expediente", notes, actionLabel: "Abrir Priorización" };
 }
 

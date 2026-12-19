@@ -12,7 +12,8 @@ const profile = {
   areas: [{ id: "R1", title: "R1. Bienestar emocional. Tratar…", rationale: "Abordar · C1" }], choices: [],
   results: [
     { id: "r1", title: "Renta neta media por persona", value: "11.200", unit: "€/persona/año", period: "2024", source: "INE · ADRH", comparisons: [{ label: "Granada", value: 13509 }] },
-    { id: "r2", title: "Prevalencia de diabetes", value: "8,4", unit: "%", period: "2024", source: "BPS" },
+    { id: "r2", title: "Prevalencia de diabetes", value: "8,4", unit: "%", period: "2024", source: "BPS", comparisons: [{ label: "Granada", value: 8.9 }, { label: "Andalucía", value: 9.1 }] },
+    { id: "r8", title: "Prevalencia de asma", value: "5,1", unit: "%", period: "2024", source: "BPS" },
     { id: "r3", title: "Población total", value: "20.952", unit: "habitantes", period: "2025", source: "INE", scale: "Atarfe" },
     { id: "r6", title: "Población de 65 años o más", value: "13,4", unit: "%", period: "2025", source: "INE" },
     { id: "r7", title: "Recursos registrados en Localiza Salud", value: "20", unit: "recursos", period: "2026", source: "Localiza Salud" },
@@ -57,6 +58,8 @@ describe("Presentación del Grupo Motor de Atarfe según el modelo de Zagra", ()
     expect(ids).not.toContain("r5");
     expect(ids).not.toContain("r6");
     expect(ids).not.toContain("r7");
+    // Un dato comparable sin comparativa publicada no se proyecta (19/12/2026).
+    expect(ids).not.toContain("r8");
     expect(ids).toEqual(expect.arrayContaining(["r1", "r2"]));
     expect(evidence.every(s => s.municipality === "Atarfe")).toBe(true);
   });

@@ -2089,9 +2089,10 @@ export default function App() {
     validatedPlans: evaluationValidatedPlans.length,
     assets: proposalAssets,
     ineCode: workspace.municipality.identity.ineCode,
+    territorialStatistics: latestSnapshot(workspace.territorialStatistics),
   // Las entradas se recalculan en cada render; la firma evita recomponer el guion sin cambios.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [JSON.stringify([groupMotorDecision?.decidedAt, groupMotorLineTitles, runtime.prioritySelectionIsStale, correspondenceApplied?.id, evaluationValidatedPlans.length, proposalAssets.map(a => a.nombre + a.tematicas.join()), workspace.municipality.identity.ineCode])]);
+  }), [JSON.stringify([groupMotorDecision?.decidedAt, groupMotorLineTitles, runtime.prioritySelectionIsStale, correspondenceApplied?.id, evaluationValidatedPlans.length, proposalAssets.map(a => a.nombre + a.tematicas.join()), workspace.municipality.identity.ineCode, latestSnapshot(workspace.territorialStatistics)?.id])]);
   const handleEvaluationRoundsChange = useCallback((next: EvaluationRound[]) => {
     setWorkspace((prev) => ({ ...prev, evaluationRounds: next, updatedAt: new Date().toISOString() }));
   }, [setWorkspace]);

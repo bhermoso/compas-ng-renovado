@@ -14,7 +14,7 @@ import type { ExternalHealthProfile, ProfileResult } from "../../domain/health-p
 import type { ProcessMilestone } from "../../domain/process/ProcessMilestone";
 import { sortMilestones } from "../../domain/process/ProcessMilestone";
 import {
-  assetsSlide, figuresOf, shownInPanel, liveEvidence, pendingDecisionsSlide, profileCard, profileSynthesis, shortDate, story,
+  assetsSlide, figuresOf, shownInPanel, liveEvidence, participationSlide, pendingDecisionsSlide, profileCard, profileSynthesis, shortDate, story,
   type MeetingDecisionState, type StoryCard,
 } from "./meetingPresentation";
 import { ATARFE_POPULATION_2025 } from "../../../fixtures/population/atarfe-population-2025";
@@ -95,8 +95,9 @@ export function genericMeetingSlides(slides: Slide[], profile?: ExternalHealthPr
     ...opening,
     ...(municipalityId ? liveEvidence(profile, municipalityId, name, opening, figuresOf([...opening, ...participation]), shownElsewhere) : []),
     ...participation,
+    ...(municipalityId ? participationSlide(profile, municipalityId) : []),
     ...assets,
     ...(municipalityId ? profileSynthesis(profile, municipalityId) : []),
-    pendingDecisionsSlide(profile, state, approvedSessionDate),
+    pendingDecisionsSlide(profile, state, approvedSessionDate, name),
   ];
 }

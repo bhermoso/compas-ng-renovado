@@ -1,3 +1,5 @@
+import { withPublishedComparators } from "./presentationComparators";
+import { latestSnapshot } from "../territorial-statistics/snapshots";
 import { municipalMeetingPages } from "./municipalMeetingPages";
 import { recoverProcessMeeting } from "./recoveredProcessMeeting";
 import { buildProcessMeeting, type ProcessMeeting } from "./processMeeting";
@@ -201,7 +203,7 @@ export function buildHistoricalProcessPresentation(workspace: MunicipalityWorksp
 
 export function buildProcessPresentation(workspace: MunicipalityWorkspace, options: { ibseCsvText?: string; surveyYear?: number } = {}): Slide[] {
   const identity = workspace.municipality.identity;
-  const profile: ExternalHealthProfile | undefined = activeExternalProfile(workspace);
+  const profile: ExternalHealthProfile | undefined = withPublishedComparators(activeExternalProfile(workspace), latestSnapshot(workspace.territorialStatistics));
   const stored = workspace.processPresentation;
   const custom = profile && isStoredProcessPresentation(stored) && stored.municipalityId === identity.id &&
     stored.profileId === profile.id ? stored : undefined;
