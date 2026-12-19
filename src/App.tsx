@@ -2248,7 +2248,14 @@ export default function App() {
           const reviewed = m.id === currentId ? undefined : await readRemoteWorkspaceVersion(remoteClient, m.id);
           const ws = m.id === currentId ? workspace : reviewed?.workspace;
           if (!ws) { out.push({ id: m.id, name: m.name, ok: false, text: "No hay expediente en Firebase." }); continue; }
-          const r = applyDistrictReading(ws, reading, author);
+          // Como para el expediente abierto, el catálogo común completa el código INE y la composición de una mancomunidad.
+          const id0 = ws.municipality.identity;
+          const completed = { ...ws, municipality: { ...ws.municipality, identity: { ...id0,
+            ...(id0.ineCode || !m.ineCode ? {} : { ineCode: m.ineCode }),
+            ...(m.memberMunicipalities ? { memberMunicipalities: m.memberMunicipalities, ...(m.territorialType ? { territorialType: m.territorialType } : {}) } : {}) } } };
+          const r0 = applyDistrictReading(completed, reading, author);
+          // Solo se guardan las fichas y las casillas; la identidad guardada no cambia.
+          const r = { ...r0, workspace: { ...r0.workspace, municipality: ws.municipality } };
           const summary = `${r.activos} activos · ${r.recursos} recursos · ${r.added} fichas nuevas · ${r.checked} casillas registradas${r.unmatched.length ? ` · sin identificar: ${r.unmatched.join(", ")}` : ""}${r.absent ? ` · ${r.absent} ya no listadas (se conservan)` : ""}`;
           if (r.added || r.checked) {
             onProgress(`${m.name}: guardando…`);
