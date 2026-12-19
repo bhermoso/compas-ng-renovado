@@ -111,7 +111,13 @@ export function applyDistrictReading(workspace: MunicipalityWorkspace, reading: 
     const byLink = records.filter(r => localizaResourceId(r.cotejoParticipativo?.sourceUrl ?? r.enlace) === x.id);
     const byName = byLink.length ? [] : records.filter(r => !localizaResourceId(r.cotejoParticipativo?.sourceUrl ?? r.enlace) && norm(r.nombre) === norm(x.nombre));
     const nameUnique = incoming.filter(y => norm(y.nombre) === norm(x.nombre)).length === 1;
-    const target = byLink.length === 1 ? byLink[0] : byName.length === 1 && nameUnique ? byName[0] : undefined;
+    // Con nombres repetidos (dos fichas «GRAFA»), decide la descripción si es única en ambos lados.
+    const sameText = (a?: string, b?: string) => !!a && !!b && norm(a) === norm(b);
+    const byDescription = byName.length > 1 || !nameUnique
+      ? byName.filter(r => sameText(r.descripcion, x.descripcion)) : [];
+    const descriptionUnique = incoming.filter(y => norm(y.nombre) === norm(x.nombre) && sameText(y.descripcion, x.descripcion)).length === 1;
+    const target = byLink.length === 1 ? byLink[0] : byName.length === 1 && nameUnique ? byName[0]
+      : byDescription.length === 1 && descriptionUnique ? byDescription[0] : undefined;
     if (!target?.documentId) { unmatched.push(x.nombre); continue; }
     const checkedOn = new Date(x.consultado_en).toISOString().slice(0, 10);
     const prev = target.cotejoParticipativo;
