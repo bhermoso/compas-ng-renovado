@@ -44,6 +44,9 @@ interface CompasAssistantPanelProps {
   choiceTool?: ReactNode;
   /** Tabla de correspondencias del Perfil vigente, para declararla y validarla en Inicio (13/12/2026). */
   correspondenceTool?: ReactNode;
+  /** Priorización propuesta por COMPÁS, para verla antes de aceptarla (19/12/2026). */
+  proposal?: ReadonlyArray<{ title: string; recommendationIds: readonly string[]; motive?: string; wholeLine: boolean;
+    generals: ReadonlyArray<{ label: string; specifics: ReadonlyArray<{ code: string; label: string }> }> }>;
   /** Confirmación de lo último registrado desde una herramienta que ya no se muestra (14/12/2026). */
   notice?: string;
 }
@@ -75,7 +78,7 @@ const PHASE: Record<string, { n: string; verb: string; phase: number | "pls" }> 
  */
 export function CompasAssistantPanel({
   municipalityName, healthReport, profile, planPreview, planValidated, planStale = false, agendaCount = 0, evaluation, newerRevision,
-  onAdoptRevision, onAcceptProfileChoices, onValidateProfile, onApplyPlan, onOpen, onOpenGroupMotor, correspondenceTool, notice,
+  onAdoptRevision, onAcceptProfileChoices, onValidateProfile, onApplyPlan, onOpen, onOpenGroupMotor, correspondenceTool, notice, proposal,
 }: CompasAssistantPanelProps) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -142,9 +145,20 @@ export function CompasAssistantPanel({
   // 3. Del Perfil al Plan de Acción: tabla, priorización, objetivos, marco y necesidades.
   const planAction = (): { action?: ReactNode; tool?: ReactNode } => {
     if (!planPreview.blocked) return planPreview.applied.length
-      ? { action: onApplyPlan
-        ? <button type="button" className="tp-panel__open-btn" disabled={busy} onClick={() => void run(onApplyPlan, "Propuestas de COMPÁS aceptadas y guardadas en Firebase.")}>Aceptar las propuestas de COMPÁS</button>
-        : open("priorizacion", "Abrir Priorización") }
+      ? { action: <>
+        {onApplyPlan
+          ? <button type="button" className="tp-panel__open-btn" disabled={busy} onClick={() => void run(onApplyPlan, "Propuestas de COMPÁS aceptadas y guardadas en Firebase.")}>Aceptar las propuestas de COMPÁS</button>
+          : null}{" "}{open("priorizacion", "Ver la propuesta en Priorización")}
+      </>, ...(proposal?.length ? { tool: <details className="compas-assistant__tool">
+        <summary>Ver la priorización que propone COMPÁS ({proposal.length} {proposal.length === 1 ? "línea" : "líneas"})</summary>
+        <ol className="compas-assistant__proposal">{proposal.map(line => <li key={line.title}>
+          <strong>{line.title}</strong>{line.recommendationIds.length > 0 && <> · desde {line.recommendationIds.join(", ")}</>}
+          {line.motive && <p>{line.motive}</p>}
+          <ul>{line.generals.map(g => <li key={g.label}>{g.label}{g.specifics.length > 0 && <ul>{g.specifics.map(sp => <li key={sp.code}>{sp.code} · {sp.label}</li>)}</ul>}</li>)}</ul>
+          {line.wholeLine && <p className="compas-assistant__note">La recomendación apunta a la línea sin precisar objetivos: entran todos los del catálogo.</p>}
+        </li>)}</ol>
+        <p>Es una propuesta: aceptarla la registra como priorización COMPÁS y genera el Plan de Acción. La decisión es del Grupo Motor, que puede confirmarla o cambiarla en Priorización.</p>
+      </details> } : {}) }
       : {};
     switch (planPreview.resolve) {
       case "tabla": return correspondenceTool

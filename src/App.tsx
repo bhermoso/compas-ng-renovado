@@ -4366,6 +4366,13 @@ export default function App() {
             })()}
             onOpenGroupMotor={() => { setFocusGroupMotorDecision(true); setView("priorizacion"); }}
             {...(assistantNotice?.municipalityId === consultationMunicipalityId ? { notice: assistantNotice.text } : {})}
+            {...(compasProposal && !groupMotorDecision ? { proposal: compasProposal.lines.map(l => {
+              const catalogLine = choiceCatalogLines.find(c => c.moduleId === l.moduleId);
+              return { title: l.title, recommendationIds: l.recommendationIds, wholeLine: l.wholeLine,
+                motive: l.recommendationIds.map(r => compasTable?.reasons.get(`${r}·${l.moduleId}`)).filter(Boolean).join(" "),
+                generals: (l.wholeLine ? (catalogLine?.generals ?? []).map(g => ({ label: g.label, specifics: g.specifics })) : l.generals)
+                  .map(g => ({ label: g.label, specifics: g.specifics.map(sp => ({ code: sp.code, label: sp.label })) })) };
+            }) } : {})}
             {...(blockedStep?.resolve === "tabla" && choiceExternalProfile ? { correspondenceTool: <CorrespondenceTablePanel
               key={`inicio-${consultationMunicipalityId}-${choiceExternalProfile.id}-${correspondenceLatest?.id ?? "nueva"}`}
               municipalityId={consultationMunicipalityId}
