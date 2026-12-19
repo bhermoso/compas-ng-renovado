@@ -249,6 +249,8 @@ export function buildProfileUpdate(input: ProfileUpdateInput): ProfileUpdateResu
     results = merged.results;
     const added = merged.changes.filter(c => c.kind === "añadido").length, updated = merged.changes.filter(c => c.kind === "actualizado").length;
     if (added || updated) changes.push(`Indicadores: ${added} añadidos y ${updated} actualizados desde la descarga del ${snapshot.retrievedAt.slice(0, 10)}.`);
+    const consolidated = merged.changes.filter(c => c.kind === "consolidado").length;
+    if (consolidated) changes.push(`Indicadores: ${consolidated} registros censales RC2024 consolidados; literal, identificación y procedencia anteriores conservados en la cautela, y ambas filas en la revisión de origen.`);
     for (const issue of merged.changes.filter(c => c.issue === "ambiguo")) {
       const candidates = issue.candidates?.map(candidate =>
         `«${candidate.title}» [${candidate.id}], ${candidate.value} ${candidate.unit}, ${candidate.period}, ${candidate.source} ${candidate.page}`.trim()

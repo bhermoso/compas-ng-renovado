@@ -164,7 +164,7 @@ export function TerritorialStatisticsPanel({ municipalityId, municipalityName, i
 
       {activeProfile && merge && <details className="workspace-disclosure tsp-block tsp-revision">
         <summary><strong>Llevar estos datos al Perfil</strong></summary>
-        <p>Se prepara una nueva revisión de «{activeProfile.title}» con los indicadores de esta descarga: <strong>{count('añadido')} añadidos</strong> y <strong>{count('actualizado')} actualizados</strong> (dato más reciente o valor distinto del publicado por la fuente); {count('conservado')} se conservan como están. Los añadidos se muestran en las páginas de datos del Perfil, en el orden del marco de determinantes sociales: «Contexto y población», «Ejes de desigualdad» (con la desigualdad por sección), «Condiciones de vida» y «Servicios».</p>
+        <p>Se prepara una nueva revisión de «{activeProfile.title}» con los indicadores de esta descarga: <strong>{count('añadido')} añadidos</strong> y <strong>{count('actualizado')} actualizados</strong> (dato más reciente o valor distinto del publicado por la fuente); {count('conservado')} se conservan como están; {count('consolidado')} registros de renta censal duplicados se consolidan conservando la procedencia anterior. Los añadidos se muestran en las páginas de datos del Perfil, en el orden del marco de determinantes sociales: «Contexto y población», «Ejes de desigualdad» (con la desigualdad por sección), «Condiciones de vida» y «Servicios».</p>
         <p className="ep-help">El texto del Perfil no cambia, y la revisión vigente tampoco: la nueva queda en revisión hasta que la valides. El PDF original adjunto no contiene estos datos; la revisión lo declara entre sus limitaciones.</p>
         <details><summary>Ver los cambios uno a uno ({merge.changes.length})</summary>
           <div className="tsp-scroll"><table className="tsp-table">
@@ -173,8 +173,8 @@ export function TerritorialStatisticsPanel({ municipalityId, municipalityName, i
           </table></div>
         </details>
         {onPrepareRevision && <div className="tsp-run">
-          <button type="button" className="ep-primary" disabled={busy || !!fresh || count('añadido') + count('actualizado') === 0}
-            onClick={() => onPrepareRevision(merge.results, `Esta revisión incorpora ${count('añadido')} indicadores y actualiza ${count('actualizado')} con estadística territorial oficial (INE, IECA) descargada en COMPÁS el ${when(shown.retrievedAt)} (catálogo ${shown.catalogVersion}). El PDF original adjunto no contiene estos datos.`)}>
+          <button type="button" className="ep-primary" disabled={busy || !!fresh || count('añadido') + count('actualizado') + count('consolidado') === 0}
+            onClick={() => onPrepareRevision(merge.results, `Esta revisión incorpora ${count('añadido')} indicadores y actualiza ${count('actualizado')} con estadística territorial oficial (INE, IECA) descargada en COMPÁS el ${when(shown.retrievedAt)} (catálogo ${shown.catalogVersion}). Consolida ${count('consolidado')} registros censales RC2024 conservando la procedencia. El PDF original adjunto no contiene estos datos.`)}>
             Preparar la nueva revisión del Perfil
           </button>
           {fresh && <span className="ep-help">Guarda antes la descarga en el expediente, para que la revisión remita a ella.</span>}
