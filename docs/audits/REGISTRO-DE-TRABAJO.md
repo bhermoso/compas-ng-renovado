@@ -7,6 +7,20 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-19 · Loja 0.13.0: datos del núcleo y enlaces de las conclusiones
+
+**Decisión del responsable (19/12/2026):** trabajar sobre la revisión 0.12.0 de Loja, la más reciente; aprobó el texto propuesto, poner la 0.12.0 como vigente y crear la 0.13.0 en revisión.
+
+**Hecho observado:** en la 0.11.0 y la 0.12.0 los enlaces de los resultados a las conclusiones (`supportsConclusions`) seguían una numeración anterior: renta, estudios y datos por sección apuntaban a C3 (hoy ansiedad) en lugar de C7; cribados y vacunación, a C7 en lugar de C6; las ITS, a C6 en lugar de C5.
+
+**Hechos (código):** operación `set-result-links` del paquete de texto (CONTRACT-PROFILE-UPDATER 1.10.0, §7.2), con pruebas en `tests/profile-text-operations.test.ts`.
+
+**Hechos (expediente de Loja, en la web, con la cuenta del responsable):** 0.12.0 establecida como vigente. Revisión 0.13.0 creada con el Actualizador (solo paquete de texto y campos derivados): C7 ampliada con Gini y P80/P20 municipales, enlazados y con condición; C8 (artrosis, hipotiroidismo, asma) y C10 (mortalidad por causa, causas mal definidas, incidencia de cáncer) nuevas; R10 (Conocer, causas de muerte); laguna nueva en «Lo que no sabemos»; filas C8 y C10 en la trazabilidad; fundamento de R7 sin duplicado; 260 resultados enlazados a la numeración actual. 11 conclusiones, 10 recomendaciones, 41 cifras enlazadas y 21 condiciones. Releída desde Firebase. Del núcleo solo queda sin conclusión la tuberculosis (5 casos), propuesta para «conservar sin conclusión».
+
+**Leído para redactar:** cuerpo del Perfil 0.12.0, Informe de Salud de 2026 completo y «Series comparadas entre ciclos, 2003-2026». **No leído:** los otros 55 documentos del expediente.
+
+**Pendiente:** la 0.13.0 no es vigente ni está validada; validar es decisión del responsable.
+
 ## 2026-12-19 · Núcleo del Perfil y aviso de datos sin conclusión
 
 **Decisión del responsable (19/12/2026, punto 6 del plan del 15/12):** el aviso de datos del Perfil sin conclusión se basa en el núcleo cerrado de indicadores (Art. 17 quater). La lista del núcleo la propuso Claude y el responsable la certificó el mismo día.
