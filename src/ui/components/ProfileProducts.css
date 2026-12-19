@@ -61,7 +61,7 @@
 .pp .pp-print--light { position: absolute; top: 22px; right: 24px; background: transparent !important; color: #fff !important; border-color: rgba(255,255,255,.45); }
 .pi-hero__figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0; margin: 0; border-top: 1px solid rgba(255,255,255,.25); padding-top: 16px; }
 .pi-hero__figures > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding-right: 16px; }
-.pi-hero__figures dd { margin: 0; font-size: clamp(1.9rem, 3.6vw, 2.8rem); font-weight: 800; line-height: 1; }
+.pi-hero__figures dd { white-space: nowrap; margin: 0; font-size: clamp(1.9rem, 3.6vw, 2.8rem); font-weight: 800; line-height: 1; }
 .pi-hero__figures dd small { font-size: .45em; font-weight: 600; color: #cfe3ee; }
 .pi-hero__figures dt { font-size: .82rem; color: #cfe3ee; margin-top: 4px; }
 .pi-hero__figures .pi-hero__period { order: -1; font-size: .7rem; font-weight: 400; color: #9fb7c9; margin-top: 2px; }
