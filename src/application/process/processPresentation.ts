@@ -254,10 +254,10 @@ export function buildProcessPresentation(workspace: MunicipalityWorkspace, optio
       slides.push({
         type: "ibse", n: a.n, nValid: a.nValid,
         factors: [
-          { label: "Vínculo", value: a.meanFactorVinculo },
+          { label: "Estatus", value: a.meanFactorVinculo },
           { label: "Persona", value: a.meanFactorPersona },
           { label: "Situación", value: a.meanFactorSituacion },
-          { label: "Control", value: a.meanFactorControl },
+          { label: "Poder", value: a.meanFactorControl },
           { label: "IBSE total", value: a.meanTotal },
         ],
         strata, highlights: wellbeing, source: `Monitor de bienestar socioemocional · ${ibse.sourceFileName}`,

@@ -16,10 +16,10 @@ import { parseIBSECSV } from "./IBSECSVParser";
 
 export const IBSE_FIELDS: ReadonlyArray<{ field: IBSEMeanField; label: string }> = [
   { field: "meanTotal", label: "IBSE total" },
-  { field: "meanFactorVinculo", label: "Vínculo" },
+  { field: "meanFactorVinculo", label: "Estatus" },
   { field: "meanFactorPersona", label: "Persona" },
   { field: "meanFactorSituacion", label: "Situación" },
-  { field: "meanFactorControl", label: "Control" },
+  { field: "meanFactorControl", label: "Poder" },
 ];
 
 export const MIN_N_FOR_INTERVAL = 10;

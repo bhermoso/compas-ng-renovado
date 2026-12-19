@@ -25,8 +25,8 @@ export const IBSE_MODULE: MethodologicalModule = {
       "agrupados en 4 factores y un índice total. Se aplica a la " +
       "población general, con muestras municipales de distintas edades.",
     purpose:
-      "Evaluar el estado de bienestar subjetivo de la población participante en sus " +
-      "dimensiones de vínculo, situación vital, control percibido y aspectos personales.",
+      "Evaluar el bienestar socioemocional de la población participante en las cuatro " +
+      "dimensiones de Bericat (2014): estatus, situación, persona y poder.",
     // El instrumento es de origen escolar, pero NO es exclusivamente escolar: una
     // muestra municipal puede incluir menores de 16 y personas de 16 o más. El
     // universo etario real lo declara el discriminador `sampleScope` de cada
@@ -228,29 +228,29 @@ export const IBSE_MODULE: MethodologicalModule = {
   dimensions: [
     {
       id: "factor-vinculo",
-      name: "Vínculo",
-      description: "Dimensión que recoge el sentido de pertenencia y las relaciones afectivas de la persona.",
+      name: "Estatus",
+      description: "Evaluación emocional de la estima y el reconocimiento que se reciben de los demás; su carencia se expresa en tristeza, depresión y soledad (Bericat, 2014). El cuestionario municipal no incluye «triste».",
       itemIds: ["ibse_deprimido", "ibse_solo"],
       outputField: "meanFactorVinculo",
     },
     {
       id: "factor-situacion",
       name: "Situación",
-      description: "Dimensión que evalúa la valoración de la situación vital actual de la persona.",
+      description: "Evaluación emocional de las condiciones generales de vida, que se expresa en disfrute y felicidad (Bericat, 2014).",
       itemIds: ["ibse_feliz", "ibse_disfrutar"],
       outputField: "meanFactorSituacion",
     },
     {
       id: "factor-control",
-      name: "Control",
-      description: "Dimensión que mide el sentido de control percibido sobre la propia vida.",
+      name: "Poder",
+      description: "Evaluación emocional de los recursos para afrontar la vida social, que se expresa en sentirse descansado, tranquilo y con energía (Bericat, 2014). El cuestionario municipal no incluye «descansado».",
       itemIds: ["ibse_energia", "ibse_tranquilo"],
       outputField: "meanFactorControl",
     },
     {
       id: "factor-persona",
       name: "Persona",
-      description: "Dimensión que recoge aspectos de la autopercepción y la identidad personal.",
+      description: "Evaluación emocional de uno mismo, en autoestima y optimismo (Bericat, 2014).",
       itemIds: ["ibse_optimista", "ibse_bienmismo"],
       outputField: "meanFactorPersona",
     },
@@ -298,8 +298,8 @@ export const IBSE_MODULE: MethodologicalModule = {
       "Cuando el export trae los ocho ítems, el parser ejecuta los pasos 2 a 5 desde las respuestas " +
       "individuales: cada ítem se lleva a 0–100 (más es mejor), cada factor es la media de sus dos ítems " +
       "y el total, la media de los cuatro factores. Las puntuaciones calculadas por el proyecto REDCap " +
-      "Monitor IBSE Atarfe 2026 no se usan: sus fórmulas no comparten escala (Vínculo 0–75; Situación y " +
-      "Control 25–100; Persona 0–100). Sin ítems, el parser lee las columnas calculadas por compatibilidad.",
+      "Monitor IBSE Atarfe 2026 no se usan: sus fórmulas no comparten escala (Estatus 0–75; Situación y " +
+      "Poder 25–100; Persona 0–100). Sin ítems, el parser lee las columnas calculadas por compatibilidad.",
   },
 
   interpretation: {
@@ -308,34 +308,8 @@ export const IBSE_MODULE: MethodologicalModule = {
       max: 100,
       direction: "higher-is-better",
     },
-    // Umbrales heurísticos del sistema. No son normativos ni clínicos.
-    // Definidos operativamente para orientar la lectura diagnóstica del técnico municipal.
-    thresholds: [
-      {
-        min: 75,
-        max: 100,
-        label: "alto",
-        description: "Nivel alto de bienestar socioemocional (≥75/100). Umbral heurístico del sistema.",
-      },
-      {
-        min: 60,
-        max: 74,
-        label: "medio",
-        description: "Nivel medio de bienestar socioemocional (60–74/100). Umbral heurístico del sistema.",
-      },
-      {
-        min: 50,
-        max: 59,
-        label: "medio-bajo",
-        description: "Nivel medio-bajo de bienestar socioemocional (50–59/100). Umbral heurístico del sistema.",
-      },
-      {
-        min: 0,
-        max: 49,
-        label: "bajo",
-        description: "Nivel bajo de bienestar socioemocional (<50/100). Umbral heurístico del sistema.",
-      },
-    ],
+    // Sin umbrales: los niveles y tipos de Bericat (felices, contentos, satisfechos, insatisfechos,
+    // infelices) se definen sobre su propia escala y no se aplican a la escala 0–100 de COMPÁS (19/12/2026).
     referenceValues: {
       population: "Valores históricos de referencia IBSE para Andalucía y Granada (pendientes de validación de comparabilidad)",
       source: "Valores de referencia procedentes del COMPÁS histórico (monitor IBSE): " +
@@ -343,8 +317,9 @@ export const IBSE_MODULE: MethodologicalModule = {
     },
     contextualNotes: [
       "Escala 0–100 común a los cuatro factores y al total, calculada desde los ítems cuando el export los incluye.",
-      "Los umbrales (alto ≥75, medio 60–74, medio-bajo 50–59, bajo <50) son heurísticos " +
-      "del sistema, NO normativos ni clínicos. No tienen validez científica independiente.",
+      "No es la escala de Bericat (2014), con 0 en la media de la población de referencia y máximo 100; " +
+      "por eso no se aplican sus tipos (felices, contentos, satisfechos, insatisfechos, infelices).",
+      "El cuestionario municipal usa 8 de los 10 estados emocionales del índice original: faltan «triste» y «descansado».",
       "Valores de referencia históricos (pendientes de contraste con EAS oficial): " +
       "Andalucía ≈ 75.94 · Granada ≈ 81.78.",
       "Los resultados son medias de la muestra disponible, no estimaciones poblacionales.",
@@ -357,14 +332,14 @@ export const IBSE_MODULE: MethodologicalModule = {
     "La interpretación de los resultados debe especificar las edades de la muestra y comprobar la comparabilidad de las referencias utilizadas.",
     "No permite análisis por subgrupos sin disponer de los registros individuales y tamaños suficientes.",
     "La comparación con otros municipios requiere que el proceso de administración sea metodológicamente equivalente.",
-    "Los ítems específicos y sus opciones de respuesta deben contrastarse con la publicación original de Bericat (2014).",
+    "El cuestionario municipal usa 8 de los 10 estados emocionales de Bericat (2014) y una escala de frecuencia de 4 categorías: sus puntuaciones no son comparables con las publicadas por Bericat.",
   ],
 
   bibliography: [
     {
       authors: "Bericat, E.",
       year: 2014,
-      notes: "Referencia bibliográfica completa pendiente de contraste con la fuente primaria.",
+      notes: "The Socioemotional Well-Being Index (SEWBI): Theoretical Framework and Empirical Operationalisation. Social Indicators Research, 119(2), 599–626. DOI 10.1007/s11205-013-0528-z.",
     },
   ],
 
@@ -413,23 +388,18 @@ export const IBSE_MODULE: MethodologicalModule = {
       "El IBSE es un estudio de bienestar socioemocional de la " +
       "población participante, con datos propios recogidos mediante el " +
       "cuestionario REDCap municipal. Mide el bienestar subjetivo de las personas " +
-      "en cuatro dimensiones: Vínculo (sentido de pertenencia y relaciones afectivas), " +
-      "Situación (valoración de la propia vida), Control (sensación de control sobre " +
-      "la propia vida) y Persona (autoestima e identidad personal). " +
-      "El índice total resume estas cuatro dimensiones en una escala 0–100. " +
-      "Cuando la dispersión interfactorial es alta (más de 20 puntos entre el factor " +
-      "más alto y el más bajo), el índice total puede ocultar diferencias relevantes " +
-      "entre dimensiones: en ese caso, el análisis por factor individual proporciona " +
-      "información diagnóstica más precisa. El factor con menor puntuación señala " +
-      "la dimensión de bienestar socioemocional con menor puntuación en la muestra.",
+      "en las cuatro dimensiones de Bericat (2014): Estatus (estima y reconocimiento de los demás; " +
+      "tristeza, depresión, soledad), Situación (condiciones generales de vida; disfrute, felicidad), " +
+      "Persona (uno mismo; autoestima, optimismo) y Poder (recursos para afrontar la vida social; " +
+      "descanso, tranquilidad, energía). COMPÁS expresa el índice y cada dimensión en una escala 0–100 " +
+      "calculada desde los ítems, que no es la de Bericat. La dimensión con menor puntuación señala " +
+      "dónde es menor el bienestar socioemocional en la muestra.",
 
     implications: [
-      "Análisis de los factores de bienestar socioemocional con menor puntuación, que señalan " +
-      "las dimensiones con menor puntuación entre las personas participantes.",
-      "Atención especial al Factor Vínculo (soledad, pertenencia): niveles bajos pueden " +
-      "indicar dificultades de pertenencia, apoyo o relaciones sociales.",
-      "Cuando la dispersión interfactorial supere los 20 puntos, analizar cada factor " +
-      "de forma independiente antes de extraer conclusiones del índice total.",
+      "Análisis de las dimensiones con menor puntuación entre las personas participantes.",
+      "Atención especial a Estatus (tristeza, depresión, soledad): puntuaciones bajas pueden " +
+      "indicar falta de estima, reconocimiento o vínculos sociales.",
+      "Leer cada dimensión antes de extraer conclusiones del índice total.",
       "Cruce con otros indicadores municipales pertinentes " +
       "cuando estén disponibles.",
       "Comparación con los valores de referencia disponibles (Andalucía ≈ 75.94, " +
@@ -440,11 +410,10 @@ export const IBSE_MODULE: MethodologicalModule = {
     publicHealthApplication: {
       measures: [
         "Bienestar socioemocional subjetivo de las personas participantes en el municipio.",
-        "Factor Vínculo: sentido de pertenencia y calidad de las relaciones afectivas.",
-        "Factor Situación: valoración de la situación vital actual.",
-        "Factor Control: sensación de control sobre la propia vida.",
-        "Factor Persona: autoestima e identidad personal.",
-        "Dispersión interfactorial: heterogeneidad entre dimensiones del bienestar.",
+        "Estatus: estima y reconocimiento de los demás (tristeza, depresión, soledad).",
+        "Situación: condiciones generales de vida (disfrute, felicidad).",
+        "Persona: valoración de uno mismo (autoestima, optimismo).",
+        "Poder: recursos para afrontar la vida social (descanso, tranquilidad, energía).",
       ],
       doesNotMeasure: [
         "Salud mental clínica ni diagnósticos psicológicos o psiquiátricos.",
@@ -463,10 +432,9 @@ export const IBSE_MODULE: MethodologicalModule = {
       commonMisinterpretations: [
         "IBSE bajo no equivale a enfermedad mental: mide bienestar subjetivo cotidiano " +
         "en la población estudiada, no psicopatología.",
-        "El índice total puede ser engañoso cuando la dispersión interfactorial es alta: " +
-        "siempre revisar los factores individuales cuando rango > 20 puntos.",
-        "Los umbrales (alto ≥75, medio 60–74, medio-bajo 50–59, bajo <50) son heurísticos " +
-        "del sistema, no normativos ni clínicos. No validan diagnósticos individuales.",
+        "El índice total resume cuatro dimensiones distintas: siempre leerlas por separado.",
+        "La escala 0–100 de COMPÁS no es la de Bericat: no se aplican sus tipos (felices, contentos, " +
+        "satisfechos, insatisfechos, infelices) ni se compara con sus puntuaciones publicadas.",
         "Los datos representan a quienes respondieron el cuestionario: " +
         "pueden no representar a toda la población del municipio.",
       ],

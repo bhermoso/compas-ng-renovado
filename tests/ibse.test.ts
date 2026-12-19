@@ -47,19 +47,13 @@ describe("IBSEStudyToEvidenceAtoms — escala 0–100", () => {
     expect(resumen!.content).not.toContain("/10 ");
   });
 
-  it("la clasificación de nivel usa umbrales 0–100 (≥75 alto, 60–74 medio, 50–59 medio-bajo, <50 bajo)", () => {
+  it("no clasifica en niveles inventados: usa las dimensiones de Bericat (2014) y declara su escala", () => {
     const atoms = ibseStudyToEvidenceAtoms(makeStudy());
     const resumen = atoms.find((a) => a.kind === "qualitative-observation");
-    // meanTotal = 63.5 → debe clasificar como 'medio'
-    expect(resumen!.content).toMatch(/63\.5\/100.*medio/);
-  });
-
-  it("la dispersión interfactorial alta se detecta a partir de 20 puntos, no de 2", () => {
-    // Rango = max(74.8) - min(49.6) = 25.2 → dispersión alta
-    const atoms = ibseStudyToEvidenceAtoms(makeStudy());
-    const resumen = atoms.find((a) => a.kind === "qualitative-observation");
-    expect(resumen!.content).toContain("alta");
-    expect(resumen!.content).toContain("20 puntos");
+    expect(resumen!.content).toContain("63.5 puntos sobre 100");
+    expect(resumen!.content).not.toMatch(/medio-bajo|nivel|dispersión interfactorial/);
+    expect(resumen!.content).toMatch(/Estatus|Situación|Persona|Poder/);
+    expect(atoms.map(a => a.title).join(" ")).not.toMatch(/Vínculo|Control/);
   });
 
   it("no detecta dispersión alta cuando el rango es de 10 puntos (escala 0–100)", () => {
@@ -117,14 +111,11 @@ describe("IBSEStudyToEvidenceAtoms — escala 0–100", () => {
     expect(atoms.every((a) => a.confidence === "medium")).toBe(true);
   });
 
-  it("methodology.limitations del resumen usa el umbral correcto >20 puntos, no >2 puntos", () => {
+  it("las limitaciones dicen que la escala 0–100 no es la de Bericat y que faltan dos estados", () => {
     const atoms = ibseStudyToEvidenceAtoms(makeStudy());
     const resumen = atoms.find((a) => a.kind === "qualitative-observation");
-    expect(resumen).toBeDefined();
-    const limitations = resumen!.methodology.limitations;
-    const alertaDispersion = limitations.find((l) => l.includes("dispersión interfactorial"));
-    expect(alertaDispersion).toBeDefined();
-    expect(alertaDispersion).toContain(">20 puntos");
-    expect(alertaDispersion).not.toMatch(/>2 puntos[^0-9]/);
+    const limitations = resumen!.methodology.limitations.join(" ");
+    expect(limitations).toContain("no es la escala de Bericat (2014)");
+    expect(limitations).toContain("«triste»");
   });
 });

@@ -65,7 +65,7 @@ const IBSE_ITEM_SCORING: ReadonlyArray<{ column: string; factor: "vinculo" | "si
 export const IBSE_ITEM_SCORING_CAUTION =
   "Factores e índice recalculados desde los ocho ítems en una escala común 0–100 (más es mejor). " +
   "No se usan las puntuaciones calculadas por REDCap porque sus fórmulas no comparten escala " +
-  "(Vínculo 0–75; Situación y Control 25–100; Persona 0–100).";
+  "(Estatus 0–75; Situación y Poder 25–100; Persona 0–100).";
 
 /** Puntuaciones de un registro desde sus ítems, o `undefined` si falta o es inválido algún ítem. */
 export function scoreIBSEItems(
@@ -99,7 +99,7 @@ export function scoreIBSEItems(
  */
 export const IBSE_REDCAP_SCALE_CONVERSION_CAUTION =
   "Factores e índice convertidos a una escala común 0–100 desde las puntuaciones de REDCap, " +
-  "cuyas fórmulas no comparten escala (Vínculo 0–75; Situación y Control 25–100; Persona 0–100). " +
+  "cuyas fórmulas no comparten escala (Estatus 0–75; Situación y Poder 25–100; Persona 0–100). " +
   "La conversión es lineal y exacta.";
 
 function convertRedcapScores(v: { vinculo: number; situacion: number; control: number; persona: number }) {

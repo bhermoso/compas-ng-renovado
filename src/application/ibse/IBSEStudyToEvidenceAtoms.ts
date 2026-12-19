@@ -3,7 +3,7 @@
  *
  * IBSE_FACTORES — 5 átomos, kind: "indicator"
  *   Evidencia cuantitativa primaria. Fuente directa del instrumento IBSE.
- *   Un átomo por valor: índice total + 4 factores (Vínculo, Situación, Control, Persona).
+ *   Un átomo por valor: índice total + 4 dimensiones de Bericat (2014): Estatus, Situación, Persona y Poder.
  *   Son la base de cualquier análisis territorial que use datos IBSE.
  *   El MIT los utiliza como evidencia principal.
  *
@@ -41,24 +41,24 @@ const IBSE_FACTOR_DEFS: IBSEFactorDef[] = [
     description: "Índice total (media de los 8 ítems IBSE). Escala 0–100, mayor = mejor bienestar.",
   },
   {
-    title: "IBSE – Factor Vínculo",
+    title: "IBSE – Dimensión Estatus",
     field: "meanFactorVinculo",
-    description: "Sentido de pertenencia y relaciones afectivas (ítems: deprimido, solo). Escala 0–100.",
+    description: "Estatus (Bericat, 2014): evaluación emocional de la estima y el reconocimiento que se reciben de los demás; su carencia se expresa en tristeza, depresión y soledad (ítems: deprimido, solo). Escala 0–100 de COMPÁS.",
   },
   {
-    title: "IBSE – Factor Situación",
+    title: "IBSE – Dimensión Situación",
     field: "meanFactorSituacion",
-    description: "Valoración de la situación vital actual (ítems: feliz, disfrutar). Escala 0–100.",
+    description: "Situación (Bericat, 2014): evaluación emocional de las condiciones generales de vida, en disfrute y felicidad (ítems: feliz, disfrutar). Escala 0–100 de COMPÁS.",
   },
   {
-    title: "IBSE – Factor Control",
+    title: "IBSE – Dimensión Poder",
     field: "meanFactorControl",
-    description: "Control percibido sobre la propia vida (ítems: energía, tranquilo). Escala 0–100.",
+    description: "Poder (Bericat, 2014): evaluación emocional de los recursos para afrontar la vida social; se expresa en sentirse descansado, tranquilo y con energía (ítems: energía, tranquilo). Escala 0–100 de COMPÁS.",
   },
   {
-    title: "IBSE – Factor Persona",
+    title: "IBSE – Dimensión Persona",
     field: "meanFactorPersona",
-    description: "Autopercepción e identidad personal (ítems: optimista, bienmismo). Escala 0–100.",
+    description: "Persona (Bericat, 2014): evaluación emocional de uno mismo, en autoestima y optimismo (ítems: optimista, bien consigo mismo). Escala 0–100 de COMPÁS.",
   },
 ];
 
@@ -115,51 +115,28 @@ export function ibseStudyToEvidenceAtoms(study: IBSEStudy): EvidenceAtom[] {
 // Nivel secundario. No es fuente primaria de evidencia.
 // El MIT usa IBSE_FACTORES como evidencia principal; IBSE_RESUMEN es apoyo contextual.
 
-// [Regla del sistema] Umbrales de nivel — heurísticos, no normativos ni clínicos.
-function clasificarNivelIBSE(valor: number): string {
-  if (valor >= 75) return "alto (≥75/100)";
-  if (valor >= 60) return "medio (60–74)";
-  if (valor >= 50) return "medio-bajo (50–59)";
-  return "bajo (<50)";
-}
 
 function buildIBSEResumen(study: IBSEStudy, confidence: "low" | "medium"): EvidenceAtom {
   const agg = study.aggregates;
 
   const factores = [
-    { nombre: "Vínculo",   valor: agg.meanFactorVinculo   },
+    { nombre: "Estatus",   valor: agg.meanFactorVinculo   },
     { nombre: "Situación", valor: agg.meanFactorSituacion },
-    { nombre: "Control",   valor: agg.meanFactorControl   },
+    { nombre: "Poder",     valor: agg.meanFactorControl   },
     { nombre: "Persona",   valor: agg.meanFactorPersona   },
   ];
 
   const min = factores.reduce((a, b) => (a.valor < b.valor ? a : b));
   const max = factores.reduce((a, b) => (a.valor > b.valor ? a : b));
-  const rango = Math.round((max.valor - min.valor) * 10) / 10;
-
-  const asimetriaLabel =
-    rango > 20 ? `alta (${rango} puntos)` :
-    rango > 10 ? `moderada (${rango} puntos)` :
-                 `baja (${rango} puntos)`;
 
   const partes: string[] = [
     // Header: mark as auto-generated derivative, not primary evidence
     "Síntesis automática derivada de IBSE_FACTORES. No es fuente primaria de evidencia cuantitativa.",
     // Factual description of quantitative results
-    `Índice IBSE total: ${agg.meanTotal}/100 — ${clasificarNivelIBSE(agg.meanTotal)}.`,
-    `Factor con menor puntuación: ${min.nombre} (${min.valor}/100) — dimensión con menor bienestar relativo en la muestra.`,
-    `Factor con mayor puntuación: ${max.nombre} (${max.valor}/100) — dimensión con mayor bienestar relativo.`,
-    `Dispersión interfactorial: ${asimetriaLabel}.`,
+    `Índice IBSE total: ${agg.meanTotal} puntos sobre 100.`,
+    `Dimensión con menor puntuación: ${min.nombre} (${min.valor}/100).`,
+    `Dimensión con mayor puntuación: ${max.nombre} (${max.valor}/100).`,
   ];
-
-  // [Regla del sistema] Heuristic alert — not a methodological conclusion of IBSE
-  if (rango > 20) {
-    partes.push(
-      "[Regla del sistema] Dispersión interfactorial alta (>" + "20 puntos): los factores presentan perfiles diferenciados. " +
-      "El índice total puede no representar adecuadamente la diversidad de dimensiones. " +
-      "Se recomienda revisar cada factor de forma independiente."
-    );
-  }
 
   partes.push(
     `Muestra: ${agg.nValid} registro(s) válido(s) de ${agg.n} totales.`,
@@ -184,15 +161,15 @@ function buildIBSEResumen(study: IBSEStudy, confidence: "low" | "medium"): Evide
     methodology: {
       description:
         "Síntesis automática derivada del procesamiento de los resultados de IBSE_FACTORES. " +
-        "Identifica el factor de menor puntuación, el de mayor puntuación y la dispersión interfactorial. " +
+        "Identifica la dimensión de menor y la de mayor puntuación (Bericat, 2014: Estatus, Situación, Persona, Poder). " +
         "IBSE_RESUMEN no es una fuente primaria de conocimiento ni una interpretación experta. " +
         "No debe prevalecer sobre los datos cuantitativos (IBSE_FACTORES) cuando exista discrepancia. " +
         "IBSE_RESUMEN constituye una síntesis automática derivada del procesamiento de los resultados " +
         "del estudio y requiere validación técnica humana antes de utilizarse como apoyo a la " +
         "interpretación territorial o a la planificación.",
       limitations: [
-        "[Regla del sistema] Los umbrales de clasificación (alto/medio/bajo) son heurísticos definidos por el sistema, no por el instrumento IBSE ni por criterios normativos o clínicos.",
-        "[Regla del sistema] La alerta por dispersión interfactorial alta (>20 puntos) es una regla automática del sistema, no una conclusión metodológica del instrumento IBSE (Bericat, 2014).",
+        "Escala 0–100 calculada por COMPÁS desde los ítems: no es la escala de Bericat (2014), con 0 en la media de la población de referencia, ni permite aplicar sus tipos de bienestar.",
+        "El cuestionario municipal usa 8 de los 10 estados emocionales del índice: faltan «triste» (Estatus) y «descansado» (Poder).",
         "La interpretación es comparativa dentro de la muestra municipal, sin referencias poblacionales externas.",
         "IBSE_RESUMEN debe emplearse solo como observación contextual de apoyo; IBSE_FACTORES constituye la fuente primaria de evidencia cuantitativa.",
         ...study.methodologicalCautions,

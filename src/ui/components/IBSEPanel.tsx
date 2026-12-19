@@ -27,13 +27,14 @@ function formatDate(iso: string): string {
   } catch { return iso.slice(0, 10); }
 }
 
-// [Regla del sistema] Umbrales heurísticos — no normativos ni clínicos.
-function getIBSELevel(value: number): "alto" | "medio" | "medio-bajo" | "bajo" {
-  if (value >= 75) return "alto";
-  if (value >= 60) return "medio";
-  if (value >= 50) return "medio-bajo";
-  return "bajo";
-}
+// Dimensiones de Bericat (2014): Estatus, Situación, Persona y Poder (19/12/2026). COMPÁS no
+// clasifica en niveles: las categorías de Bericat (felices, contentos, satisfechos, insatisfechos,
+// infelices) se definen sobre su propia escala, con la media de la población de referencia en 0,
+// y no se obtienen de la escala 0–100 de este cuestionario.
+export const BERICAT_SCALE_NOTE = "Puntuaciones 0–100 calculadas por COMPÁS desde los ítems del cuestionario (más es mejor). " +
+  "No son la escala de Bericat (2014), en la que 0 es la media de la población de referencia y el máximo 100, " +
+  "ni permiten aplicar sus tipos (felices, contentos, satisfechos, insatisfechos, infelices). " +
+  "El cuestionario municipal usa 8 de los 10 estados emocionales del índice: no incluye «triste» (Estatus) ni «descansado» (Poder).";
 
 const IBSE_FACTORS: Array<{
   label: string;
@@ -42,9 +43,9 @@ const IBSE_FACTORS: Array<{
   isTotal?: boolean;
 }> = [
   { label: "Índice total IBSE", field: "meanTotal", isTotal: true },
-  { label: "Vínculo",     field: "meanFactorVinculo" },
+  { label: "Estatus",     field: "meanFactorVinculo" },
   { label: "Situación",   field: "meanFactorSituacion" },
-  { label: "Control",     field: "meanFactorControl" },
+  { label: "Poder",       field: "meanFactorControl" },
   { label: "Persona",     field: "meanFactorPersona" },
 ];
 
@@ -71,7 +72,6 @@ export function IBSEPanel({ ibseStudy, municipalityName }: IBSEPanelProps) {
     hasAgeSexDistribution: (ibseStudy.ageSexObserved?.assignedCount ?? 0) > 0,
   });
 
-  const totalLevel = getIBSELevel(agg.meanTotal);
 
   // Dictamen SAM gobernado por el discriminador de muestra. Una muestra mixta sin
   // desglose etario válido NO produce dictamen por estrato (no evaluable). Cuando
@@ -93,40 +93,26 @@ export function IBSEPanel({ ibseStudy, municipalityName }: IBSEPanelProps) {
         .join(" ")
     : `SAM por estrato: ${sam.notEvaluableReason ?? "sin referencia poblacional verificada para este municipio."}`;
 
-  // Dispersión interfactorial
-  const factorValues = [
-    agg.meanFactorVinculo, agg.meanFactorSituacion,
-    agg.meanFactorControl, agg.meanFactorPersona,
-  ];
-  const minFactor = Math.min(...factorValues);
-  const maxFactor = Math.max(...factorValues);
-  const dispersion = Math.round((maxFactor - minFactor) * 10) / 10;
-  const dispLevel: "alta" | "moderada" | "baja" =
-    dispersion > 20 ? "alta" : dispersion > 10 ? "moderada" : "baja";
-
   const factorNames = [
-    { value: agg.meanFactorVinculo, label: "Vínculo" },
+    { value: agg.meanFactorVinculo, label: "Estatus" },
     { value: agg.meanFactorSituacion, label: "Situación" },
-    { value: agg.meanFactorControl, label: "Control" },
+    { value: agg.meanFactorControl, label: "Poder" },
     { value: agg.meanFactorPersona, label: "Persona" },
   ];
   const lowestFactor = factorNames.reduce((a, b) => a.value < b.value ? a : b);
 
   const executiveSummary: string[] = [
     scopeDesc.sampleSentence,
-    `La muestra municipal participante de ${mun} obtiene un Índice IBSE de ${agg.meanTotal}/100 — nivel ${totalLevel} (umbrales heurísticos del sistema, no normativos).`,
-    `El factor con menor puntuación es ${lowestFactor.label} (${lowestFactor.value}/100), que señala la dimensión más vulnerable del bienestar socioemocional en la muestra.`,
-    dispLevel === "alta"
-      ? `La dispersión interfactorial es alta (${dispersion} puntos): el índice total puede no representar adecuadamente la diversidad de dimensiones. Se recomienda el análisis por factor.`
-      : `La dispersión interfactorial es ${dispLevel} (${dispersion} puntos). Los factores presentan un perfil relativamente homogéneo.`,
+    `La muestra municipal participante de ${mun} obtiene ${agg.meanTotal} puntos sobre 100 en el índice total.`,
+    `La dimensión con menor puntuación es ${lowestFactor.label} (${lowestFactor.value}/100).`,
+    BERICAT_SCALE_NOTE,
     samSummaryNote,
   ];
 
   const pslParagraph =
     `En ${mun}, el Índice de Bienestar Socioemocional (IBSE) de la muestra municipal participante ` +
-    `(n = ${agg.nValid} registros válidos) es de ${agg.meanTotal}/100 — nivel ${totalLevel}. ` +
-    `El factor ${lowestFactor.label} (${lowestFactor.value}/100) es la dimensión con menor puntuación. ` +
-    `La dispersión interfactorial es ${dispLevel} (${dispersion} puntos). ` +
+    `(n = ${agg.nValid} registros válidos) es de ${agg.meanTotal} puntos sobre 100. ` +
+    `${lowestFactor.label} (${lowestFactor.value}/100) es la dimensión con menor puntuación. ` +
     `Este resultado aporta evidencia sobre el bienestar subjetivo de la muestra municipal participante ` +
     `para el capítulo de Diagnóstico de Salud del Perfil de Salud Local.`;
 
@@ -172,16 +158,12 @@ export function IBSEPanel({ ibseStudy, municipalityName }: IBSEPanelProps) {
         <div className="study-bar-section">
           {/* Escala de referencia */}
           <div className="study-bar-scale">
-            <span style={{ left: "50%" }} className="study-bar-scale__mark" title="50">50</span>
-            <span style={{ left: "60%" }} className="study-bar-scale__mark" title="60">60</span>
-            <span style={{ left: "75%" }} className="study-bar-scale__mark" title="75">75</span>
             <span style={{ left: "100%" }} className="study-bar-scale__mark study-bar-scale__mark--end" title="100">100</span>
           </div>
           <table className="study-bar-table">
             <tbody>
               {IBSE_FACTORS.map(({ label, field, isTotal }) => {
                 const value = agg[field];
-                const level = getIBSELevel(value);
                 return (
                   <tr key={field} className={`study-bar-row${isTotal ? " study-bar-row--total" : ""}`}>
                     <td className="study-bar-row__label">{label}</td>
@@ -191,13 +173,9 @@ export function IBSEPanel({ ibseStudy, municipalityName }: IBSEPanelProps) {
                           style={{ width: `${value}%` }}
                           aria-label={`${value} sobre 100`}
                         />
-                        <span className="study-bar-mark study-bar-mark--50" title="Umbral medio-bajo (50)" />
-                        <span className="study-bar-mark study-bar-mark--60" title="Umbral medio (60)" />
-                        <span className="study-bar-mark study-bar-mark--75" title="Umbral alto (75)" />
                       </div>
                     </td>
                     <td className="study-bar-row__value">{value}</td>
-                    <td className="study-bar-row__level" data-level={level}>{level}</td>
                   </tr>
                 );
               })}
@@ -205,24 +183,7 @@ export function IBSEPanel({ ibseStudy, municipalityName }: IBSEPanelProps) {
           </table>
         </div>
 
-        {/* Leyenda de umbrales */}
-        <p className="study-threshold-legend">
-          Umbrales del sistema (heurísticos, no normativos):
-          {" "}<span className="study-threshold-badge" data-level="bajo">bajo &lt;50</span>
-          {" "}<span className="study-threshold-badge" data-level="medio-bajo">medio-bajo 50–59</span>
-          {" "}<span className="study-threshold-badge" data-level="medio">medio 60–74</span>
-          {" "}<span className="study-threshold-badge" data-level="alto">alto ≥75</span>
-        </p>
-
-        {/* Dispersión interfactorial */}
-        <p className={`study-dispersion study-dispersion--${dispLevel}`}>
-          Dispersión interfactorial: {dispersion} puntos ({dispLevel}).
-          {dispLevel === "alta" && (
-            <> El índice total puede no representar adecuadamente la diversidad
-            de dimensiones. Revisar cada factor de forma independiente.
-            <em> [Regla del sistema]</em></>
-          )}
-        </p>
+        <p className="study-threshold-legend">{BERICAT_SCALE_NOTE}</p>
 
         {/* Por estrato de edad: menores de 16 y 16 o más, cada uno con sus medias. */}
         {hasValidBreakdown && ibseStudy.strataCounts?.under16?.means && ibseStudy.strataCounts?.plus16?.means && (
@@ -278,10 +239,6 @@ export function IBSEPanel({ ibseStudy, municipalityName }: IBSEPanelProps) {
           <div className="study-report__quality-cell">
             <span className="study-report__quality-label">Registros brutos</span>
             <span className="study-report__quality-value">{agg.n}</span>
-          </div>
-          <div className="study-report__quality-cell">
-            <span className="study-report__quality-label">Dispersión</span>
-            <span className="study-report__quality-value">{dispLevel}</span>
           </div>
           <div className="study-report__quality-cell">
             <span className="study-report__quality-label">Valoración</span>
@@ -361,7 +318,7 @@ export function IBSEPanel({ ibseStudy, municipalityName }: IBSEPanelProps) {
           Cuando el SF-12 MCS está disponible, la comparación entre el bienestar emocional
           de la muestra IBSE y la salud mental percibida adulta puede caracterizar si el perfil
           de bienestar subjetivo de {mun} muestra diferencias relevantes entre grupos.
-          Si el IBSE muestra un nivel bajo en el Factor Vínculo, resulta coherente explorarlo
+          Si la dimensión Estatus (tristeza, depresión, soledad) puntúa baja, resulta coherente explorarla
           junto al DUKE-EAS, dado que ambos abordan dimensiones relacionales del bienestar.
           Cualquier concordancia o discrepancia entre instrumentos amplía el diagnóstico sin
           permitir establecer relaciones causales.
@@ -401,12 +358,12 @@ export function IBSEPanel({ ibseStudy, municipalityName }: IBSEPanelProps) {
             <dt>Acrónimo</dt><dd>{module.identity.shortName}</dd>
             <dt>Constructo</dt><dd>{module.identity.description}</dd>
             <dt>Población</dt><dd>{module.identity.targetPopulation}</dd>
-            <dt>Ítems</dt><dd>{module.items.length} ítems · escala Likert 1–5</dd>
-            <dt>Rango</dt><dd>0–100 · mayor puntuación = mayor bienestar</dd>
+            <dt>Ítems</dt><dd>{module.items.length} ítems · frecuencia de 4 categorías (de «en ningún momento» a «todo o casi todo el tiempo»)</dd>
+            <dt>Escala</dt><dd>0–100 calculada por COMPÁS · no es la escala de Bericat (2014)</dd>
             <dt>Fuente</dt><dd>REDCap municipal (exportación de datos del municipio)</dd>
-            <dt>Estado módulo</dt><dd>En revisión (draft) — pendiente contraste con Bericat (2014)</dd>
+            <dt>Referencia</dt><dd>Bericat, E. (2014). The Socioemotional Well-Being Index (SEWBI): Theoretical Framework and Empirical Operationalisation. Social Indicators Research, 119(2), 599–626.</dd>
           </dl>
-          <p className="study-report__subsection-title">Factores</p>
+          <p className="study-report__subsection-title">Dimensiones (Bericat, 2014)</p>
           {module.dimensions
             .filter(d => !d.isComposite)
             .map(d => (

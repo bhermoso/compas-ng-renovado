@@ -118,6 +118,8 @@ interface IndicatorSpec {
   id: string;
   /** Fragmento normalizado que identifica el título real del átomo. */
   match: string;
+  /** Título anterior del átomo, que siguen teniendo los expedientes guardados antes del cambio. */
+  legacyMatch?: string;
   narrativeLabel: string;
   instrument: string;
   blockId: string;
@@ -141,13 +143,14 @@ const INDICATOR_SPECS: IndicatorSpec[] = [
     value: (w) => w.ibseStudy?.aggregates.meanTotal,
     provincial: "monitor",
     sourceFile: (w) => w.ibseStudy?.sourceFileName,
-    calculationMethod: "media de los 8 ítems IBSE, escala 0–100",
+    calculationMethod: "media de los 8 ítems IBSE, escala 0–100 de COMPÁS (no la escala de Bericat, 2014)",
     tracerPriority: 1,
   },
   {
     id: "ibse-factor-vinculo",
-    match: "factor vinculo",
-    narrativeLabel: "el factor Vínculo del IBSE",
+    match: "dimension estatus",
+    legacyMatch: "factor vinculo",
+    narrativeLabel: "la dimensión Estatus del IBSE",
     instrument: "IBSE",
     blockId: "bienestar-socioemocional-escolar",
     unit: "/100",
@@ -157,8 +160,9 @@ const INDICATOR_SPECS: IndicatorSpec[] = [
   },
   {
     id: "ibse-factor-situacion",
-    match: "factor situacion",
-    narrativeLabel: "el factor Situación del IBSE",
+    match: "dimension situacion",
+    legacyMatch: "factor situacion",
+    narrativeLabel: "la dimensión Situación del IBSE",
     instrument: "IBSE",
     blockId: "bienestar-socioemocional-escolar",
     unit: "/100",
@@ -168,8 +172,9 @@ const INDICATOR_SPECS: IndicatorSpec[] = [
   },
   {
     id: "ibse-factor-control",
-    match: "factor control",
-    narrativeLabel: "el factor Control del IBSE",
+    match: "dimension poder",
+    legacyMatch: "factor control",
+    narrativeLabel: "la dimensión Poder del IBSE",
     instrument: "IBSE",
     blockId: "bienestar-socioemocional-escolar",
     unit: "/100",
@@ -179,8 +184,9 @@ const INDICATOR_SPECS: IndicatorSpec[] = [
   },
   {
     id: "ibse-factor-persona",
-    match: "factor persona",
-    narrativeLabel: "el factor Persona del IBSE",
+    match: "dimension persona",
+    legacyMatch: "factor persona",
+    narrativeLabel: "la dimensión Persona del IBSE",
     instrument: "IBSE",
     blockId: "bienestar-socioemocional-escolar",
     unit: "/100",
@@ -654,7 +660,7 @@ export function buildIndicatorComparisonReferences(
     // Un indicador solo se referencia si su átomo consta en la evidencia.
     const atomTitle = normalizedTitles.find(
       (t) =>
-        t.norm.includes(normalize(spec.match)) &&
+        (t.norm.includes(normalize(spec.match)) || (!!spec.legacyMatch && t.norm.includes(normalize(spec.legacyMatch)))) &&
         t.norm.includes(normalize(spec.instrument.split(" ")[0]))
     );
     if (atomTitle === undefined) continue;
