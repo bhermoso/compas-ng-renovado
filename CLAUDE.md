@@ -13,7 +13,7 @@ La única verdad es: el código, el historial Git, los contratos en docs/contrac
 ## Objetivo del producto
 Producto prioritario: el Perfil de Salud Local — documento científico, editorial e institucional de referencia. Toda decisión se justifica contra una pregunta: ¿acerca esto al Perfil a su forma definitiva? Si la respuesta no es claramente afirmativa, detente y explica por qué antes de tocar código.
 
-## Doctrina vigente (contrato metodológico v3.5.0, 18/12/2026; no reabrir)
+## Doctrina vigente (contrato metodológico v3.6.0, 19/12/2026; no reabrir)
 - El Perfil se rige por cuatro documentos: `docs/contracts/CONTRACT-LOCAL-HEALTH-PROFILE-METHODOLOGY.md` (rector: qué es, qué afirma, estructura, aceptación), `docs/contracts/CONTRACT-PROFILE-PRODUCTION-AND-CUSTODY.md` (entrega, custodia, cotejo, menú, validación, publicación), `docs/contracts/CONTRACT-PROFILE-UPDATER.md` (cambios de modelo o datos) y `docs/guides/GUIA-ESCRITURA-PERFIL.md`. Los contratos anteriores del Perfil están en `docs/historico/contratos-perfil/` y no son vigentes.
 - El Perfil se elabora fuera de COMPÁS y se carga: quien redacta propone; el equipo técnico elige y valida; COMPÁS conserva, muestra y comprueba, y no genera ni completa afirmaciones (Alcance, Art. 16). Se actualiza dentro: el Actualizador de perfiles es la única excepción regulada y produce una revisión nueva que valida el equipo técnico (Alcance, CONTRACT-PROFILE-UPDATER).
 - Regla N+1 (Art. 7 bis A / I-LHPM-7): Informe solo no es Perfil. Perfil = Informe + al menos una de: estudios complementarios, activos, priorización ciudadana.
@@ -23,7 +23,7 @@ Producto prioritario: el Perfil de Salud Local — documento científico, editor
 - Estructura (Art. 16 quater, 17 ter): seis páginas de datos en el orden del marco de determinantes sociales (Art. 4 quater), cuerpo de siete apartados con la conclusión como unidad, conclusiones en prosa con lectura de conjunto y trazabilidad en una tabla del anexo.
 - Clasificación única (Art. 8, I-LHPM-24): tipos del Art. 8 y grados del Art. 8 bis. Localiza Salud es la fuente exclusiva de la lectura de activos (Art. 9).
 - Datos epidemiológicos oficiales (Art. 13 bis): se reproducen como los publica su fuente, sin cautelas añadidas.
-- Panel comparable (Art. 17 quater): núcleo cerrado de indicadores; comparadores Distrito, provincia y Andalucía cuando la fuente los publica; colores solo con intervalos o significación de la fuente; renta por sección censal del INE.
+- Panel comparable (Art. 17 quater): núcleo cerrado de 34 indicadores (lista 1.0.0, 19/12/2026; `profileCore.ts`); al validar, COMPÁS avisa de los datos del núcleo sin conclusión, sin impedir la validación (custodia §8.6); comparadores Distrito, provincia y Andalucía cuando la fuente los publica; colores solo con intervalos o significación de la fuente; renta por sección censal del INE.
 - Evaluación: `docs/contracts/CONTRACT-EVALUATION.md` (v1.0, doctrina vigente; implementada el 29/11/2026, sin comprobar todavía con expedientes reales).
 
 ## Escritura y edición

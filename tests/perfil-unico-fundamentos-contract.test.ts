@@ -103,7 +103,7 @@ describe("Reforma de los contratos del Perfil (2026-11-23)", () => {
 
   it("el Perfil se rige por cuatro documentos vigentes", () => {
     const rector = flatten(readRaw("contracts/CONTRACT-LOCAL-HEALTH-PROFILE-METHODOLOGY.md"));
-    expect(rector).toContain("Versión 3.5.0");
+    expect(rector).toContain("Versión 3.6.0");
     expect(rector).toContain("**COMPÁS actualiza lo declarado.** La única excepción es el Actualizador de perfiles");
     expect(rector).toContain("Quien redacta propone.");
     expect(rector).toContain("Validar la revisión es aceptar todas sus conclusiones y recomendaciones.");

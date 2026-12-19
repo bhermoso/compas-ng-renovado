@@ -7,6 +7,21 @@ persona que la conduzca. Las conversaciones no son fuente: cuando una entrada
 recoge una afirmación hecha en una conversación, indica si se ha comprobado.
 
 
+## 2026-12-19 · Núcleo del Perfil y aviso de datos sin conclusión
+
+**Decisión del responsable (19/12/2026, punto 6 del plan del 15/12):** el aviso de datos del Perfil sin conclusión se basa en el núcleo cerrado de indicadores (Art. 17 quater). La lista del núcleo la propuso Claude y el responsable la certificó el mismo día.
+
+**Hechos observados (Perfiles vigentes leídos de Firebase el 19/12/2026, con la cuenta del responsable, sin modificar nada):** Alfacar 0.14.0, Atarfe 0.15.0, Churriana de la Vega 0.2.0, Fuente Vaqueros 0.2.0, Loja 0.11.0, Padul 0.3.0 y Zagra 0.11.0; las siete copias superan la comprobación de longitud del manifiesto. Con los 46 indicadores municipales del catálogo territorial como núcleo, el aviso saldría 156 veces (Alfacar 32, Atarfe 27, Churriana 15, Fuente Vaqueros 16, Loja 14, Padul 38, Zagra 14), casi todas por datos de contexto. Con el núcleo certificado de 34 indicadores sale 52 veces: Alfacar 9, Atarfe 5, Churriana 3, Fuente Vaqueros 11, Loja 12, Padul 8, Zagra 4.
+
+**Hechos (código y contratos):**
+- `src/application/health-profile/profileCore.ts`: núcleo 1.0.0 con ficha de cada indicador (24 de salud reconocidos por el título; 10 con ficha territorial, reconocidos por su identificador o su título). Cuenta solo filas municipales; excluye desgloses por sexo, datos de provincia, Distrito o sección y menciones de cuestionario. Vinculado es `supportsConclusions` o el enlace de una cifra a una conclusión (no a la lectura de conjunto).
+- `ExternalHealthProfile.coreNoteHistory`: constancias del equipo técnico («conservar sin conclusión» y su retirada), con cuenta y fecha. Una revisión nueva, importada o del Actualizador, empieza sin ellas.
+- `ProfileCoreWarning`: en «Gestión y versiones», bajo la validación de la revisión vigente. No impide validar. Botones «Conservar sin conclusión» (decisión), «Retirar la constancia» (borrado) y acceso al Actualizador.
+- Glosario: término «Núcleo del Perfil», también en el paso de validación del recorrido asistido.
+- Contrato metodológico 3.6.0 (Art. 17 quater, lista del núcleo); contrato de custodia 1.6 (§8.6). `tests/profile-core.test.ts`.
+
+**No verificado:** el aviso en la web con un expediente real (pendiente de publicar). El reconocimiento de los indicadores de salud por el título puede cambiar en uno o dos por expediente cuando tengan identificador propio en el paquete del Perfil.
+
 ## 2026-12-19 · Términos de COMPÁS explicados en la aplicación
 
 **Decisión del responsable (15/12/2026, punto 5, segunda parte):** las explicaciones de los términos propios forman parte de la aplicación, no solo de la conversación.

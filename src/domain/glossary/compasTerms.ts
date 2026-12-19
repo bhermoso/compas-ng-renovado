@@ -5,7 +5,7 @@
  */
 export type CompasTermId =
   | "informe" | "perfil" | "regla-n1" | "revision" | "perfil-vigente" | "actualizador"
-  | "validacion-tecnica" | "conclusiones" | "recomendaciones" | "version-institucional"
+  | "validacion-tecnica" | "nucleo" | "conclusiones" | "recomendaciones" | "version-institucional"
   | "activo" | "grupo-motor" | "priorizacion" | "municipio-elige" | "tabla-correspondencias"
   | "propuesta-compas" | "plan-accion" | "plan-local" | "agenda" | "actuaciones-tipo" | "evaluacion";
 
@@ -38,6 +38,9 @@ export const COMPAS_TERMS: readonly CompasTerm[] = [
   { id: "validacion-tecnica", term: "Validación técnica del Perfil",
     definition: "Registro, con nombre y fecha, de que el equipo técnico asume la revisión del Perfil, con sus conclusiones y recomendaciones. Lo que no asume se corrige en una revisión nueva. Se puede retirar y restaurar con historial.",
     source: "Contrato metodológico del Perfil, Art. 16 ter" },
+  { id: "nucleo", term: "Núcleo del Perfil",
+    definition: "Indicadores comunes a todos los municipios: morbilidad, causas de muerte, cribados, vacunación y vigilancia que publica el Informe de salud, y renta, desigualdad y determinantes sociales de la estadística oficial. Si el Perfil recoge uno sin vincularlo a ninguna conclusión, COMPÁS lo avisa al validar; el equipo técnico lo lleva a una revisión nueva o deja constancia de que lo conserva sin conclusión.",
+    source: "Contrato metodológico del Perfil, Art. 17 quater; contrato de producción y custodia, §8.6" },
   { id: "conclusiones", term: "Conclusiones del Perfil",
     definition: "Lo que el Perfil afirma a partir de la evidencia, numerado C1, C2… y precedido por una lectura de conjunto.",
     source: "Contrato metodológico del Perfil, Art. 16 quater" },

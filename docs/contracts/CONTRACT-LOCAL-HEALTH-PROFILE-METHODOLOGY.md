@@ -1,7 +1,7 @@
 # CONTRACT-LOCAL-HEALTH-PROFILE-METHODOLOGY
 
 > Contrato metodológico canónico del Perfil de Salud Local (PSL) en COMPÁS.
-> Versión 3.5.0 — 2026-12-18 (historial en el registro de revisiones)
+> Versión 3.6.0 — 2026-12-19 (historial en el registro de revisiones)
 > Estado: VIGENTE. Contrato rector del Perfil.
 >
 > Este contrato define qué es metodológicamente un Perfil de Salud Local, qué
@@ -590,6 +590,18 @@ Los indicadores de determinantes sociales y de desigualdad del núcleo se obtien
 
 Una descarga es material para la próxima revisión del Perfil: no modifica la revisión vigente ni genera evidencia del expediente. El valor publicado se conserva sin redondear; un porcentaje que la fuente no publica y COMPÁS calcula a partir de dos recuentos publicados se declara como derivado. La comparación con el Perfil vigente señala qué indicadores faltan y cuáles tienen un dato más reciente; qué se incorpora lo decide el equipo redactor.
 
+#### Lista del núcleo — 2026-12-19
+
+El responsable certificó el 19/12/2026 la lista del núcleo, versión 1.0.0, con 34 indicadores. Los 24 de salud son los que los Informes de salud publican por municipio en los Perfiles vigentes de Alfacar, Atarfe, Churriana de la Vega, Fuente Vaqueros, Loja, Padul y Zagra:
+
+- **Morbilidad y servicios:** prevalencia registrada de hipertensión arterial, dislipemia, diabetes, obesidad, asma, trastorno de ansiedad, trastorno del estado de ánimo, artrosis y espondilosis, dependencia del tabaco, hipotiroidismo y EPOC; incidencia de todos los cánceres.
+- **Esperanza de vida y causas de muerte:** porcentaje de defunciones por enfermedades circulatorias, por tumores y por enfermedades respiratorias. Las defunciones totales, la esperanza de vida y la mortalidad infantil tienen ficha en `CONTRACT-TERRITORIAL-STATISTICS`; las de SIDEMA son referencia supramunicipal.
+- **Protección de la salud:** cribado de cáncer colorrectal (participación), de mama (invitación y participación) y de cuello de útero (invitación y participación); vacunación infantil con pauta completa y triple vírica, primera dosis; infecciones de transmisión sexual y tuberculosis declaradas.
+
+Los 10 de desigualdad y determinantes sociales tienen ficha en el catálogo territorial: renta neta media por persona, población por debajo del 60 % de la mediana, índice de Gini, P80/P20 y población con estudios primarios o inferiores; tasa de desempleo registrado, hogares unipersonales, población de 65 años o más, población de nacionalidad extranjera e índice de envejecimiento.
+
+Los dominios de conductas y de infancia y juventud no tienen hoy indicador del núcleo: ninguna fuente andaluza los publica por municipio. Sus datos llegan como estudios complementarios del Gestor de Encuestas o como contexto autonómico. Las fichas están en `src/application/health-profile/profileCore.ts`. Ninguna fuente del núcleo publica intervalos ni significación (apartado 3).
+
 *Consecuencia si se viola:* los perfiles de distintos municipios y ciclos dejan de poder compararse, o el panel atribuye diferencias que la fuente no sostiene.
 
 ---
@@ -928,6 +940,7 @@ Pasaron a `docs/historico/contratos-perfil/` el 2026-11-23, como historial y sin
 | 2026-12-08 | 3.3.0 | Art. 16 bis e I-LHPM-23: la decisión del Grupo Motor adopta líneas del Plan de Acción. Las recomendaciones del Perfil son un resumen informativo previo; citarlas como apoyo de una línea es opcional y no adopta la línea. Se registra la modalidad (soberana del Grupo Motor, o ampliada con profesionales y ciudadanía). Desaparecen la selección de recomendaciones y las prioridades propias; las decisiones anteriores quedan pendientes de revisión. Decisión del responsable del 2026-12-08 | COMPÁS |
 | 2026-12-11 | 3.4.0 | Art. 16 ter.1 ter: COMPÁS presenta una preselección (decisión de la revisión anterior o elegida), que la persona confirma o cambia antes de registrarla; ninguna propuesta nace registrada como elegida. Art. 16 ter.4 bis: la elección validada se reabre retirando la validación. | Responsable |
 | 2026-12-18 | 3.5.0 | Art. 16 ter e I-LHPM-16: se retira el menú elegible. Las conclusiones y recomendaciones se aceptan con el Perfil validado; lo que no se asume se corrige en una revisión nueva; el Grupo Motor las conoce y decide su impacto y efecto sobre el Plan de Acción. Las elecciones anteriores quedan como historial. Decisión del responsable del 2026-12-18 («no se discuten. Se aceptan… Y así simplificamos COMPÁS») | Responsable |
+| 2026-12-19 | 3.6.0 | Art. 17 quater: lista del núcleo, versión 1.0.0 (34 indicadores: 24 de salud tomados de los Informes de salud de los siete Perfiles vigentes y 10 de desigualdad y determinantes sociales con ficha territorial). Aviso de datos del núcleo sin conclusión en la validación técnica (`CONTRACT-PROFILE-PRODUCTION-AND-CUSTODY` §8.6). Certificado por el responsable el 2026-12-19 | COMPÁS |
 | 2026-11-29 | 3.2.0 | Art. 16 ter.4 y 4 bis, I-LHPM-16: toda elección es reversible. El texto entregado conserva todas las propuestas; el equipo redactor ya no retira las descartadas. En borrador, COMPÁS las rotula; validada la revisión, la versión institucional las omite. En borrador, cada decisión puede cambiarse o dejarse sin resolver, con historial; tras validar, se cambia en una revisión nueva, cuyo menú presenta todas las propuestas con la decisión anterior. Decisión del responsable del 2026-11-29 | COMPÁS |
 | 2026-11-28 | 3.1.0 | Art. 16 bis e I-LHPM-23: el Grupo Motor puede adoptar prioridades propias que no proceden del Perfil, por priorización ciudadana o por su propia deliberación, registradas con su origen y su motivación y presentadas siempre como tales. Decisión del responsable del 2026-11-28 (casos de Atarfe y Zagra) | COMPÁS |
 | 2026-11-24 | 3.0.1 | Alcance: el Actualizador de perfiles, única excepción regulada a la regla de que COMPÁS no reescribe el Perfil; su resultado es una revisión nueva que valida el equipo técnico. Decisión del responsable del 2026-11-24 («el perfil se genera fuera, pero se actualiza dentro») | COMPÁS |

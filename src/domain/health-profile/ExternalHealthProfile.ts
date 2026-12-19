@@ -80,6 +80,20 @@ export interface ExternalHealthProfile {
   * (CONTRACT-PROFILE-UPDATER §2.2). No forma parte del texto del Perfil.
   */
  revisionLog?: string[];
+ /**
+  * Constancias del equipo técnico sobre los indicadores del núcleo que esta revisión
+  * recoge sin conclusión (Art. 17 quater; CONTRACT-PROFILE-PRODUCTION-AND-CUSTODY §8.6).
+  * Historial en orden; una revisión nueva empieza sin constancias.
+  */
+ coreNoteHistory?: ProfileCoreNoteEvent[];
+}
+
+/** «kept»: el equipo técnico conserva el dato sin conclusión; «undone»: retira esa constancia. */
+export interface ProfileCoreNoteEvent {
+ indicatorId: string;
+ action: 'kept' | 'undone';
+ by: string;
+ at: string;
 }
 
 /** Decisión registrada sobre una conclusión («C3») o una recomendación («R2»). */

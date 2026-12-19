@@ -62,7 +62,7 @@ const STEP_TERMS: Record<string, readonly CompasTermId[]> = {
   informe: ["informe"],
   revision: ["revision", "perfil-vigente", "actualizador"],
   perfil: ["perfil", "regla-n1"],
-  validacion: ["validacion-tecnica", "conclusiones", "recomendaciones", "version-institucional"],
+  validacion: ["validacion-tecnica", "nucleo", "conclusiones", "recomendaciones", "version-institucional"],
   plan: ["tabla-correspondencias", "propuesta-compas", "grupo-motor", "priorizacion", "municipio-elige"],
   "validar-plan": ["plan-accion"],
   pls: ["plan-local"],

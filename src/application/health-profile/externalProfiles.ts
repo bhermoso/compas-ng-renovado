@@ -1,6 +1,7 @@
 import type { ExternalHealthProfile, ExternalProfileLibrary, ProfileAttachment, ProfileResult } from '../../domain/health-profile/ExternalHealthProfile';
 import { isProfileChoiceHistory, isProfileChoices } from './profileChoices';
 import { validBindings, validConditions } from './profileTextOperations';
+import { isProfileCoreNoteHistory } from './profileCore';
 
 export const MAX_PROFILE_FILE_BYTES = 20 * 1024 * 1024;
 export const MAX_PROFILE_LIBRARY_BYTES = 40 * 1024 * 1024;
@@ -16,7 +17,7 @@ export function prepareImportedProfileRevision(
 ): ExternalHealthProfile {
  // La elección es del equipo técnico en COMPÁS: un archivo cargado no la trae (§7.1).
  if (!previous) return profile.choices || profile.choiceHistory ? {...profile,choices:undefined,choiceHistory:undefined} : profile;
- return {...profile,revisionOf:previous.id,status:'review',validatedAt:undefined,validatedBy:undefined,choices:undefined,choiceHistory:undefined};
+ return {...profile,revisionOf:previous.id,status:'review',validatedAt:undefined,validatedBy:undefined,choices:undefined,choiceHistory:undefined,coreNoteHistory:undefined};
 }
 
 
@@ -58,6 +59,7 @@ export function isExternalProfileLibrary(value: unknown, municipalityId: string)
   (p.archivedBy === undefined || string(p.archivedBy)) &&
   (p.choices === undefined || isProfileChoices(p.choices)) &&
   (p.choiceHistory === undefined || isProfileChoiceHistory(p.choiceHistory)) &&
+  (p.coreNoteHistory === undefined || isProfileCoreNoteHistory(p.coreNoteHistory)) &&
   (p.revisionLog === undefined || (Array.isArray(p.revisionLog) && p.revisionLog.every(string))) &&
   (p.validationHistory === undefined || (Array.isArray(p.validationHistory) && p.validationHistory.every(e => object(e) && (e.action === 'validated' || e.action === 'withdrawn') && string(e.by) && string(e.at) && Number.isFinite(Date.parse(e.at))))))) return false;
  const ids = new Set(profiles.map(p => p.id));

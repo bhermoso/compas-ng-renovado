@@ -387,6 +387,8 @@ export function buildProfileUpdate(input: ProfileUpdateInput): ProfileUpdateResu
     // La revisión nueva se presenta como menú sin elegir (CONTRACT-PROFILE-PRODUCTION-AND-CUSTODY §7.1).
     choices: undefined,
     choiceHistory: undefined,
+    // Las constancias del núcleo son de cada revisión (§8.6).
+    coreNoteHistory: undefined,
     title,
     period: base.period.replace(/Revisión\s+\d+\.\d+(?:\.\d+)?\s*·\s*\d{2}\/\d{2}\/\d{4}/i, `Revisión ${to ?? ""} · ${date}`),
     text,
