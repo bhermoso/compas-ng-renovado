@@ -87,7 +87,7 @@ export function CorrespondenceTablePanel({ municipalityId, profileId, profileVal
     <p>COMPÁS declara la tabla para cada revisión del Perfil: relaciona cada recomendación con las líneas del catálogo que justifica y, si procede, con sus objetivos específicos, y se aplica directamente. Puedes corregirla marcando o desmarcando y validando: tu tabla sustituye a la de COMPÁS para esta revisión. Sirve de partida a la priorización COMPÁS, a los objetivos de las líneas adoptadas y a la consulta «elige».</p>
     {compasNote && latest?.recordedBy.startsWith("COMPÁS") && <details className="mce-help" open>
       <summary>{compasNote.method === "razonada" ? "Declarada por COMPÁS, razonada recomendación por recomendación y comprobada con el diccionario" : "Declarada por COMPÁS con el diccionario versionado"}</summary>
-      <ul>{[...compasNote.reasons].map(([k, v]) => <li key={k}><b>{k.replace("·", " → ")}</b>: {v}</li>)}</ul>
+      <ul>{[...compasNote.reasons].map(([k, v]) => { const [rec, moduleId] = k.split("·"); return <li key={k}><b>{rec} → {lines.find(l => l.moduleId === moduleId)?.title ?? moduleId}</b>: {v}</li>; })}</ul>
       {compasNote.omitted && Object.keys(compasNote.omitted).length > 0 && <><p><b>Sin línea</b></p><ul>{Object.entries(compasNote.omitted).map(([id, why]) => <li key={id}><b>{id}</b>: {why}</li>)}</ul></>}
       {compasNote.discrepancies.length > 0 && <><p><b>Diferencias entre la razonada y el diccionario</b> (se aplica la razonada)</p><ul>{compasNote.discrepancies.map(d => <li key={d}>{d}</li>)}</ul></>}
     </details>}
