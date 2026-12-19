@@ -163,10 +163,10 @@ export function participationSlide(profile: ExternalHealthProfile | undefined, m
   const rows = profile.results.filter(r => participatory(r) && (r.chartValue ?? parseSpanishNumber(r.value)) !== undefined);
   const unit = rows[0]?.unit;
   if (rows.length < 2 || rows.some(r => r.unit !== unit)) return [];
-  const bars = rows.map(r => ({ section: r.title, value: (r.chartValue ?? parseSpanishNumber(r.value))!, label: `${r.value} ${r.unit}` }))
+  const bars = rows.map(r => ({ section: r.title, value: (r.chartValue ?? parseSpanishNumber(r.value))!, label: r.value }))
     .sort((a, b) => b.value - a.value);
   const sources = [...new Set(rows.map(r => r.source.replace(/\s*·\s*Pregunta.*$/i, "")))];
-  return [{ type: "sections", eyebrow: `Escucha ciudadana · ${rows[0].period}`, title: "Lo que señalaron las personas participantes", unit, period: rows[0].period,
+  return [{ type: "sections", eyebrow: `Escucha ciudadana · ${rows[0].period}`, title: "Lo que señalaron las personas participantes", unit: unit === "menciones" ? "número de menciones" : unit, period: rows[0].period,
     participation: true, bars, source: `${sources.join("; ")} · respuestas de participantes, no prevalencias poblacionales.` }];
 }
 /** Conclusiones y recomendaciones elegidas por el equipo técnico (o todas, si el Perfil se validó sin menú). */

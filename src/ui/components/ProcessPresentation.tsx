@@ -399,14 +399,18 @@ function SlideView({ slide, onGoToCycle, step }: { slide: Slide; onGoToCycle: ()
         </section>
       );
     case "sections": {
-      if (slide.participation) return <section className="pp-slide pp-z pp-z-votes">
+      if (slide.participation) {
+        // Porcentajes sobre el eje 0–100; otras unidades (menciones), a escala del mayor valor y sin eje.
+        const percent = /%/.test(slide.unit);
+        const top = percent ? 100 : Math.max(...slide.bars.map(b => b.value)) || 1;
+        return <section className="pp-slide pp-z pp-z-votes">
         <p className="pp-eyebrow">{slide.eyebrow}</p><h2>{slide.title}</h2>
         <p className="pp-z-votes__sub">{slide.period} · {slide.unit}</p>
         <div className="pp-z-votes__chart">
-          <div className="pp-z-votes__axis"><span/><div>{[0,25,50,75,100].map(n=><span key={n}>{n} %</span>)}</div><span/></div>
-          {slide.bars.map(b=><div key={b.section} className="pp-z-votes__row"><strong>{b.section}</strong><div className="pp-z-votes__track"><span style={{width:`${b.value}%`}}/></div><b>{b.label}</b></div>)}
+          {percent && <div className="pp-z-votes__axis"><span/><div>{[0,25,50,75,100].map(n=><span key={n}>{n} %</span>)}</div><span/></div>}
+          {slide.bars.map(b=><div key={b.section} className="pp-z-votes__row"><strong>{b.section}</strong><div className="pp-z-votes__track"><span style={{width:`${b.value / top * 100}%`}}/></div><b>{b.label}</b></div>)}
         </div><Foot>{slide.source}</Foot>
-      </section>;
+      </section>; }
       const max = Math.max(...slide.bars.map((b) => b.value)) || 1;
       return (
         <section className="pp-slide">
