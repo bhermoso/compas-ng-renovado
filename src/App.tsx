@@ -2090,9 +2090,18 @@ export default function App() {
     assets: proposalAssets,
     ineCode: workspace.municipality.identity.ineCode,
     territorialStatistics: latestSnapshot(workspace.territorialStatistics),
+    ...(compasProposal ? { proposedPriorities: {
+      tableBy: compasTable && correspondenceApplied?.id === compasTable.table.id ? `declarada por COMPÁS (${compasTable.method}) para ${choiceExternalProfile?.title ?? "el Perfil vigente"}` : `validada para ${choiceExternalProfile?.title ?? "el Perfil vigente"}`,
+      lines: compasProposal.lines.map(l => {
+        const catalogLine = choiceCatalogLines.find(c => c.moduleId === l.moduleId);
+        return { title: l.title, recommendationIds: l.recommendationIds, wholeLine: l.wholeLine,
+          motive: l.recommendationIds.map(r => compasTable?.reasons.get(`${r}·${l.moduleId}`)).filter(Boolean).join(" "),
+          generals: l.wholeLine ? (catalogLine?.generals ?? []).map(g => ({ label: g.label, specifics: g.specifics.length }))
+            : l.generals.map(g => ({ label: g.label, specifics: g.specifics.length })) };
+      }) } } : {}),
   // Las entradas se recalculan en cada render; la firma evita recomponer el guion sin cambios.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [JSON.stringify([groupMotorDecision?.decidedAt, groupMotorLineTitles, runtime.prioritySelectionIsStale, correspondenceApplied?.id, evaluationValidatedPlans.length, proposalAssets.map(a => a.nombre + a.tematicas.join()), workspace.municipality.identity.ineCode, latestSnapshot(workspace.territorialStatistics)?.id])]);
+  }), [JSON.stringify([groupMotorDecision?.decidedAt, groupMotorLineTitles, runtime.prioritySelectionIsStale, correspondenceApplied?.id, evaluationValidatedPlans.length, proposalAssets.map(a => a.nombre + a.tematicas.join()), workspace.municipality.identity.ineCode, latestSnapshot(workspace.territorialStatistics)?.id, compasProposal?.codes, compasProposal?.lines.map(l => l.moduleId + l.recommendationIds.join()), compasTable?.table.id])]);
   const handleEvaluationRoundsChange = useCallback((next: EvaluationRound[]) => {
     setWorkspace((prev) => ({ ...prev, evaluationRounds: next, updatedAt: new Date().toISOString() }));
   }, [setWorkspace]);

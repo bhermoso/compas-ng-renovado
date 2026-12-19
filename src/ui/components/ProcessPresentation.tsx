@@ -236,6 +236,15 @@ function ZagraPyramid({slide}: {slide:Extract<Slide,{type:"zagra-pyramid"}>}) {
   </section>;
 }
 function ZagraPlanMap({slide}: {slide: Extract<Slide,{type:"zagra-plan-map"}>}) {
+  const p = slide.proposed;
+  if (p) return <section className="pp-slide pp-z pp-z-map">
+    <p className="pp-eyebrow">{p.eyebrow}</p><h2>{p.title}</h2>
+    <div className="pp-z-map__body">{slide.lines.map(l=><div className="pp-z-map__line" key={l.line}>
+      <h3>{l.line}</h3><div className="pp-z-map__branches">{l.blocks.map(b=><article key={b.title}><p>Objetivo general</p><strong>{b.title}</strong><div className="pp-z-map__oes">{Array.from({length:b.count},(_,i)=><span key={i}>OE {i+1}<small>+ indicador</small></span>)}</div></article>)}</div>
+    </div>)}</div>
+    <p className="pp-z__note">{p.note}</p>
+    <Foot>{p.source}</Foot>
+  </section>;
   return <section className="pp-slide pp-z pp-z-map">
     {slide.strategic ? <div className="pp-z-map__goal"><p className="pp-eyebrow">Objetivo estratégico · meta del Plan a largo plazo</p><h2>{slide.strategic}</h2><p className="pp-z-map__structure">Plan de Acción aprobado por el Grupo Motor el 17/12/2026 · dos líneas · cuatro objetivos generales · ocho específicos</p></div>
       : <><p className="pp-eyebrow">Plan de Acción aprobado · Grupo Motor 17/12/2026</p><h2>Dos líneas, cuatro objetivos generales, ocho específicos</h2></>}

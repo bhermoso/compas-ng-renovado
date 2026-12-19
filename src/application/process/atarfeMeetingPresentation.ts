@@ -13,7 +13,7 @@ import type { Slide } from "./processPresentation";
 import type { ExternalHealthProfile, ProfileResult } from "../../domain/health-profile/ExternalHealthProfile";
 import { parseSpanishNumber } from "./processPresentation";
 import {
-  assetsSlide, figuresOf, shownInPanel, liveEvidence, pendingDecisionsSlide, profileCard, profileSynthesis, shortDate, story,
+  assetsSlide, figuresOf, shownInPanel, liveEvidence, pendingDecisionsSlide, proposalSlides, profileCard, profileSynthesis, shortDate, story,
   type MeetingDecisionState, type StoryCard,
 } from "./meetingPresentation";
 import { ATARFE_POPULATION_2025 } from "../../../fixtures/population/atarfe-population-2025";
@@ -83,6 +83,7 @@ export function atarfeMeetingSlides(slides: Slide[], profile?: ExternalHealthPro
     ...participation,
     ...assets,
     ...profileSynthesis(profile, "atarfe"),
+    ...proposalSlides("Atarfe", state),
     pendingDecisionsSlide(profile, state, approvedSessionDate, "Atarfe"),
   ];
 }

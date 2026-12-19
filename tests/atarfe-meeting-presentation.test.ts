@@ -66,7 +66,7 @@ describe("Presentación del Grupo Motor de Atarfe según el modelo de Zagra", ()
   it("cierra con lo pendiente leído del expediente", () => {
     const last = slides.at(-1);
     if (last?.type !== "proposal-review") throw new Error("cierre ausente");
-    expect(last.notes.join(" ")).toContain("Validar técnicamente el Perfil vigente (Perfil de Salud Local de Atarfe · revisión 0.14.0)");
+    expect(last.notes.join(" ")).toContain("1. Validar el Perfil (Perfil de Salud Local de Atarfe · revisión 0.14.0): falta la validación técnica");
     expect(last.notes.join(" ")).toContain("Confirmar o cambiar la decisión del Grupo Motor del 26/11/2026 (Bienestar emocional y salud mental)");
     expect(last.notes.join(" ")).toContain("tabla de correspondencias");
     expect(slides.some(s => s.type === "zagra-story" && s.title === "2 activos validados en Atarfe")).toBe(true);
@@ -82,7 +82,7 @@ describe("Presentación del Grupo Motor de Atarfe según el modelo de Zagra", ()
     const loja = meetingPresentation([{ type: "cover", municipality: "Loja" }], undefined, undefined, {
       milestones: [{ id: "h1", kind: "impulso", date: "2025-03-04", title: "Taller de impulso", place: "Casa de la Cultura", note: "Asociaciones y centro de salud", createdAt: "2025-03-04" }] });
     expect(loja?.planApproved).toBe(false);
-    expect(loja?.slides.map(s => s.type)).toEqual(["cover", "zagra-story", "zagra-story", "proposal-review"]);
+    expect(loja?.slides.map(s => s.type)).toEqual(["cover", "zagra-story", "zagra-story", "zagra-story", "proposal-review"]);
     expect(JSON.stringify(loja?.slides)).toContain("Taller de impulso");
     expect(JSON.stringify(loja?.slides)).toContain("Por incorporar");
     expect(JSON.stringify(loja?.slides)).not.toMatch(/Zagra|Atarfe|17 de diciembre/);

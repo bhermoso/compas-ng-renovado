@@ -188,7 +188,7 @@ export function profileCard(profile: ExternalHealthProfile | undefined, approved
   const validated = profile ? profile.status === "validated" : Boolean(validatedAtFallback);
   const approved = validated && Boolean(approvedSessionDate);
   return {label:"Perfil local de salud",headline:approved ? "Perfil aprobado" : validated ? "Perfil validado" : "Perfil vigente",
-    detail:approved ? `Aprobación del Grupo Motor: ${shortDate(approvedSessionDate!)}. Presentar resultados y conclusiones.` : validated ? "Validación técnica registrada. Presentar resultados y conclusiones." : "Presentar sus resultados; comprobar la validación en el expediente."};
+    detail:approved ? `Aprobación del Grupo Motor: ${shortDate(approvedSessionDate!)}. Presentar resultados y conclusiones.` : validated ? `Validación técnica provisional${profile?.validatedAt ? ` del ${shortDate(profile.validatedAt)}` : ""}; la definitiva, en la sesión del Grupo Motor.` : "Presentar sus resultados; comprobar la validación en el expediente."};
 }
 
 /** Estado del expediente que decide el cierre cuando no hay Plan aprobado. */
@@ -205,28 +205,74 @@ export interface MeetingDecisionState {
   milestones?: readonly import("../../domain/process/ProcessMilestone").ProcessMilestone[];
   /** Código INE del ámbito (pirámide del Padrón, si COMPÁS la conserva). */
   ineCode?: string;
+  /** Priorización propuesta por COMPÁS desde la tabla de correspondencias (sin decisión vigente del Grupo Motor). */
+  proposedPriorities?: {
+    tableBy: string;
+    lines: ReadonlyArray<{ title: string; recommendationIds: readonly string[]; motive?: string; wholeLine: boolean;
+      generals: ReadonlyArray<{ label: string; specifics: number }> }>;
+  };
   /** Última descarga de estadística territorial: comparadores de la provincia y Andalucía. */
   territorialStatistics?: import("../../domain/territorial-statistics/TerritorialStatistics").TerritorialStatisticsSnapshot;
 }
 
 /** Cierre del modelo sin Plan aprobado: lo que la sesión tiene que resolver, leído del expediente. */
 export function pendingDecisionsSlide(profile: ExternalHealthProfile | undefined, state: MeetingDecisionState, approvedSessionDate?: string, municipalityName?: string): Slide {
-  const notes: string[] = [];
-  if (!profile) notes.push("Incorporar el Perfil de Salud Local: sin Perfil vigente no hay priorización ni Plan.");
-  else {
-    if (profile.status !== "validated") notes.push(`Validar técnicamente el Perfil vigente (${profile.title}).`);
-    else if (!approvedSessionDate) notes.push(`Aprobar en el Grupo Motor el Perfil vigente, ya validado técnicamente (${profile.title}).`);
-  }
+  // Decisiones de la sesión, numeradas (decisión del responsable, 19/12/2026): validar el Perfil,
+  // aprobar la propuesta de Plan de COMPÁS y decidir si se despliega «<Municipio> elige».
+  const decisions: string[] = [];
+  const context: string[] = [];
+  if (!profile) context.push("Incorporar el Perfil de Salud Local: sin Perfil vigente no hay priorización ni Plan.");
+  else if (profile.status !== "validated") decisions.push(`Validar el Perfil (${profile.title}): falta la validación técnica.`);
+  else if (!approvedSessionDate) decisions.push(`Validar el Perfil (${profile.title}). La validación técnica${profile.validatedAt ? ` del ${shortDate(profile.validatedAt)}` : ""} es provisional; la definitiva es la de esta sesión.`);
   const d = state.groupMotorDecision;
-  if (d) notes.push(d.stale
+  if (d) context.push(d.stale
     ? `Confirmar o cambiar la decisión del Grupo Motor del ${shortDate(d.decidedAt)}${d.lines.length ? ` (${d.lines.join(" · ")})` : ""}: se tomó sobre otra revisión del Perfil.`
     : `Decisión del Grupo Motor vigente (${shortDate(d.decidedAt)})${d.lines.length ? `: ${d.lines.join(" · ")}` : ""}.`);
-  else notes.push("Registrar la decisión del Grupo Motor: líneas del Plan de Acción y modalidad de la priorización.");
-  if (!state.correspondenceValidated) notes.push("Declarar y validar en Priorización la tabla de correspondencias recomendación → línea para la revisión vigente del Perfil.");
-  if (!state.validatedPlans) notes.push("Acordar objetivos e indicadores y validar una versión del Plan de Acción. No inventar valores basales.");
-  // Modalidad de aprobación del Plan (decisión del responsable, 19/12/2026, para Padul y Atarfe).
-  if (!state.validatedPlans && municipalityName) notes.push(`Decidir cómo se valida el Plan: de forma soberana por el Grupo Motor, o contrastada y enriquecida antes con «${municipalityName} elige».`);
+  if (!state.validatedPlans) {
+    decisions.push(state.proposedPriorities && !(d && !d.stale)
+      ? "Aprobar o no la propuesta de COMPÁS: priorización y Plan de Acción derivados de la tabla de correspondencias, con los cambios que acuerde el Grupo Motor."
+      : "Acordar las líneas, objetivos e indicadores del Plan de Acción. No inventar valores basales.");
+    if (municipalityName) decisions.push(`Decidir si se despliega «${municipalityName} elige» antes de validar el Plan, o si lo valida el Grupo Motor de forma soberana.`);
+  }
+  if (!state.correspondenceValidated) context.push("Declarar y validar en Priorización la tabla de correspondencias recomendación → línea para la revisión vigente del Perfil.");
+  const notes = [...decisions.map((text, i) => `${i + 1}. ${text}`), ...context];
   return { type: "proposal-review", title: "Lo que la sesión tiene que decidir", subtitle: "Del Perfil al Plan de Acción · estado del expediente", notes, actionLabel: "Abrir Priorización" };
+}
+
+/**
+ * Del Perfil al Plan (decisión del responsable, 19/12/2026): tras las conclusiones y recomendaciones,
+ * la priorización propuesta por COMPÁS, el Plan que de ella resulta y las dos formas de cerrarlo.
+ * La priorización y el Plan son propuestas: deciden el Grupo Motor y, si se convoca, la ciudadanía.
+ */
+export function proposalSlides(municipalityName: string, state: MeetingDecisionState): Slide[] {
+  const out: Slide[] = [];
+  const p = state.proposedPriorities;
+  const decided = state.groupMotorDecision && !state.groupMotorDecision.stale;
+  if (p && !decided && !state.validatedPlans) {
+    for (let i = 0; i < p.lines.length; i += 3) out.push(story("Priorización propuesta · COMPÁS",
+      i ? "Lo que COMPÁS propone priorizar (cont.)" : "Lo que COMPÁS propone priorizar",
+      p.lines.slice(i, i + 3).map(l => ({ label: l.recommendationIds.join(" · ") || "Recomendación del Perfil", headline: l.title,
+        detail: l.motive || (l.wholeLine ? "La recomendación apunta a la línea sin precisar objetivos: entran todos los del catálogo." : "Objetivos señalados por la tabla de correspondencias.") })),
+      `Tabla de correspondencias recomendación → línea · ${p.tableBy}. Es una propuesta: prioriza el Grupo Motor.`,
+      "Cada recomendación del Perfil se lleva a la línea del catálogo que la recoge; el motivo consta en la tabla.", "grid"));
+    const generals = p.lines.reduce((n, l) => n + l.generals.length, 0);
+    const specifics = p.lines.reduce((n, l) => n + l.generals.reduce((m, g) => m + g.specifics, 0), 0);
+    const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+    out.push({ type: "zagra-plan-map", lines: p.lines.map(l => ({ line: l.title, blocks: l.generals.map(g => ({ title: g.label, count: g.specifics })) })),
+      proposed: { eyebrow: "Plan de Acción propuesto · COMPÁS",
+        title: `${plural(p.lines.length, "línea", "líneas")}, ${plural(generals, "objetivo general", "objetivos generales")}, ${plural(specifics, "específico", "específicos")}`,
+        note: "Borrador que se deriva de la priorización propuesta: cada objetivo específico llega con su indicador y su herramienta de medición. El Grupo Motor lo confirma, lo cambia o lo amplía.",
+        source: "Repertorio estratégico de COMPÁS · Plan propuesto, no aprobado. Los enunciados literales están en Plan de acción." } });
+  }
+  if (!state.validatedPlans) out.push(story("Cómo se cierra el Plan", "Dos caminos para validar el Plan de Acción", [
+    { label: "Camino 1 · soberano", headline: "El Grupo Motor valida el Plan",
+      detail: "Parte del Plan propuesto por COMPÁS. El Grupo Motor lo confirma, lo cambia o lo amplía y lo valida en la sesión." },
+    { label: `Camino 2 · «${municipalityName} elige»`, headline: "Consulta pública antes de validar",
+      detail: `La ciudadanía marca líneas y objetivos de todo el catálogo en un cuestionario REDCap con el Perfil a la vista. El Grupo Motor contrasta el resultado con la propuesta y valida el Plan enriquecido.` },
+    { label: "En los dos", headline: "Decide el Grupo Motor",
+      detail: "El Perfil concluye y recomienda; la priorización y el Plan los decide y valida el Grupo Motor. Ninguna propuesta de COMPÁS es una decisión." },
+  ], "CONTRACT-ACTION-PLAN-CATALOG §15–§18 · modalidad soberana o ampliada con la ciudadanía.", undefined, "grid"));
+  return out;
 }
 
 /** Activos validados agrupados por temática de Localiza Salud, como tarjetas del modelo. */

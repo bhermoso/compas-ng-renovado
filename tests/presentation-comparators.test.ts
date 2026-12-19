@@ -40,3 +40,22 @@ describe("Comparativas de la provincia y Andalucía en las presentaciones", () =
     expect(slide.type === "sections" && slide.participation && slide.bars.map(b => b.section)).toEqual(["Enfermedades crónicas", "Adicciones"]);
   });
 });
+
+import { proposalSlides } from "../src/application/process/meetingPresentation";
+describe("Del Perfil al Plan en la presentación", () => {
+  const proposed = { tableBy: "declarada por COMPÁS", lines: [
+    { title: "Bienestar emocional", recommendationIds: ["R1"], motive: "Recomendar activos.", wholeLine: false, generals: [{ label: "OG4", specifics: 1 }] },
+    { title: "Hábitos saludables", recommendationIds: ["R2"], wholeLine: true, generals: [{ label: "OG1", specifics: 2 }, { label: "OG2", specifics: 1 }] },
+  ] };
+  it("muestra la priorización propuesta, el Plan propuesto y los dos caminos, en ese orden", () => {
+    const s = proposalSlides("Padul", { proposedPriorities: proposed });
+    expect(s.map(x => x.type)).toEqual(["zagra-story", "zagra-plan-map", "zagra-story"]);
+    const map = s[1];
+    expect(map.type === "zagra-plan-map" && map.proposed?.title).toBe("2 líneas, 3 objetivos generales, 4 específicos");
+    expect(s[2].type === "zagra-story" && s[2].cards[1].label).toBe("Camino 2 · «Padul elige»");
+  });
+  it("con decisión vigente del Grupo Motor no propone priorización; con Plan validado no muestra nada", () => {
+    expect(proposalSlides("Padul", { proposedPriorities: proposed, groupMotorDecision: { decidedAt: "2026-11-26", lines: [], stale: false } }).map(x => x.type)).toEqual(["zagra-story"]);
+    expect(proposalSlides("Padul", { proposedPriorities: proposed, validatedPlans: 1 })).toEqual([]);
+  });
+});

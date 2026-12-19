@@ -189,6 +189,17 @@ export const DECLARED_CORRESPONDENCES: readonly (DeclaredCorrespondence & { omit
     ],
     omitted: {},
   },
+  // 0.3.0: revisión del Actualizador con la estadística del 19/12/2026; recomendaciones sin cambios.
+  {
+    municipalityId: "padul", revision: "0.3.0", declaredAt: "2026-12-19T10:20:00.000Z",
+    profileTitle: "Perfil de Salud Local de Padul · revisión 0.3.0 · 19/12/2026",
+    rows: [
+      { recommendationId: "R1", moduleId: BEM, specificCodes: ["BEM-L-OE4.2"], motivo: "Cómo se informa y orienta hacia los apoyos de bienestar emocional que existen: recomendación de activos." },
+      { recommendationId: "R2", moduleId: HAB, specificCodes: [], motivo: "Prevención cardiovascular desde el municipio: solo la línea de hábitos; el catálogo no tiene objetivos clínicos." },
+      { recommendationId: "R3", moduleId: EQ, specificCodes: [], motivo: "Información y orientación ante el desempleo en la sección 01-001: línea de Equidad sin objetivo propio." },
+    ],
+    omitted: {},
+  },
   {
     municipalityId: "fuente-vaqueros", revision: "0.2.0", declaredAt: "2026-12-19T09:40:00.000Z",
     profileTitle: "Perfil de Salud Local de Fuente Vaqueros · revisión 0.2.0 · 13/12/2026",
